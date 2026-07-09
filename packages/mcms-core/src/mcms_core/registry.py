@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+from typing import Generic, Iterator, TypeVar
+
+from mcms_core.exceptions import (
+    RegistryError,
+    RegistryItemAlreadyRegisteredError,
+    RegistryItemNotFoundError,
+)
+
+T = TypeVar("T")
+
+
+class Registry(Generic[T]):
+    """
+    Generic registry for django-mcms.
+    """
+
+    def __init__(self) -> None:
+        self._items: dict[str, T] = {}
+
+    def register(self, name: str, item: T) -> None:
+        if name in self._items:
+            raise RegistryItemAlreadyRegisteredError(
+                f"'{name}' is already registered."
+            )
+
+        self._items[name] = item
+
+    def get(self, name: str) -> T:
+        try:
+            return self._items[name]
+        except KeyError as exc:
+            raise RegistryItemNotFoundError(
+                f"'{name}' is not registered."
+            ) from exc
+        
+    def unregister(self, name: str) -> None:
+        try:
+            del self._items[name]
+        except KeyError as exc:
+            raise RegistryItemNotFoundError(
+                f"'{name}' is not registered."
+            ) from exc
+
+    def clear(self) -> None:
+        self._items.clear()
+
+
+    def keys(self):
+        return self._items.keys()
+
+
+    def values(self):
+        return self._items.values()
+
+
+    def items(self):
+        return self._items.items()
+
+    def __contains__(self, name: object) -> bool:
+        return name in self._items
+
+
+    def __getitem__(self, name: str) -> T:
+        return self.get(name)
+
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._items)

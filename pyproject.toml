@@ -1,0 +1,30 @@
+[project]
+name = "django-mcms"
+version = "0.1.0"
+description = "This is "
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.0.7",
+    "mcms-core"
+]
+
+[tool.uv.workspace]
+members = [
+    "apps/mcms",
+    "packages/mcms-core",
+]
+
+[tool.uv.sources]
+mcms-core = { workspace = true }
+mcms-dev = {workspace = true }
+
+[dependency-groups]
+dev = [
+    "coverage>=7.15.0",
+    "mypy>=2.1.0",
+    "pre-commit>=4.6.0",
+    "pytest>=9.1.1",
+    "pytest-django>=4.12.0",
+    "ruff>=0.15.20",
+]

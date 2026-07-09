@@ -1,0 +1,37 @@
+# Development Procedures
+
+## Package Generation
+
+1. Run Package Generator
+   `scripts/create-package.bat mcms-[package-name]`
+2. Add Package to the Root Dependencies
+   'dependencies = [ # ...
+   "mcms-[package-name] # ...
+   ]'
+3. Add Package to tool.uv.sources
+   '
+   [tool.uv.sources]
+   mcms-[package-name] = { workspace = true }
+   '
+4. Run `uv sync`
+5. Add it to INSTALLED_APPS in apps/mcms Django app
+   `INSTALLED_APPS = [
+    # ...
+    ""mcms_core.apps.Mcms[package-class]","
+]`
+
+## Testing
+
+In the root directory, run:
+`uv run pytest`
+
+## Migrations
+
+In the root directory, run:
+`uv run python apps/mcms/manage.py makemigrations`
+`uv run python apps/mcms/manage.py migrate`
+
+## Checks
+
+In the root directory, run:
+`uv run python apps/mcms/manage.py check`
