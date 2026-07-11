@@ -46,3 +46,7 @@ class DependencyError(MCMSError):
 # Package Errors
 class PackageError(MCMSError):
     """Raised when a package cannot be loaded or initialized."""
+
+# Content Errors
+class ContentError(MCMSError):
+    """Raised when a content cannot be loaded or initialized."""

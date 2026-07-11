@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Generic, Iterator, TypeVar
 
 from mcms_core.exceptions import (
-    RegistryError,
     RegistryItemAlreadyRegisteredError,
     RegistryItemNotFoundError,
 )

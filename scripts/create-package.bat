@@ -66,11 +66,7 @@ REM ----------------------------------------------------------------
 mkdir "%PACKAGE_PATH%\docs"
 
 mkdir "%MODULE_PATH%\models"
-mkdir "%MODULE_PATH%\services"
-mkdir "%MODULE_PATH%\compiler"
-mkdir "%MODULE_PATH%\registry"
-mkdir "%MODULE_PATH%\tests"
-mkdir "%MODULE_PATH%\migrations"
+mkdir "%PACKAGE_PATH%\tests"
 
 REM ----------------------------------------------------------------
 REM Create empty files
@@ -79,11 +75,9 @@ REM ----------------------------------------------------------------
 type nul > "%MODULE_PATH%\apps.py"
 
 type nul > "%MODULE_PATH%\models\__init__.py"
-type nul > "%MODULE_PATH%\services\__init__.py"
-type nul > "%MODULE_PATH%\compiler\__init__.py"
-type nul > "%MODULE_PATH%\registry\__init__.py"
-type nul > "%MODULE_PATH%\tests\__init__.py"
-type nul > "%MODULE_PATH%\migrations\__init__.py"
+type nul > "%MODULE_PATH%\exceptions.py"
+type nul > "%MODULE_PATH%\registry.py"
+type nul > "%MODULE_PATH%\settings.py"
 
 type nul > "%PACKAGE_PATH%\docs\README.md"
 

@@ -1,0 +1,11 @@
+pyproject.toml
+mcms/__init__.py
+mcms/asgi.py
+mcms/settings.py
+mcms/urls.py
+mcms/wsgi.py
+mcms_dev.egg-info/PKG-INFO
+mcms_dev.egg-info/SOURCES.txt
+mcms_dev.egg-info/dependency_links.txt
+mcms_dev.egg-info/requires.txt
+mcms_dev.egg-info/top_level.txt
