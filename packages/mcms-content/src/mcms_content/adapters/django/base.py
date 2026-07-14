@@ -37,6 +37,7 @@ class DjangoAdapterMixin:
         kwargs: dict[str, Any] = {
             "verbose_name": field.label,
             "blank": not field.required,
+            "unique": field.unique,
         }
 
         if field.help_text is not None:

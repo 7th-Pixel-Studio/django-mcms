@@ -20,6 +20,7 @@ def test_initialization():
         name="title",
         required=True,
         default="Hello",
+        unique=True,
         help_text="Some help",
     )
 
@@ -27,6 +28,7 @@ def test_initialization():
     assert field.label == "Title"
     assert field.required is True
     assert field.default == "Hello"
+    assert field.unique is True
     assert field.help_text == "Some help"
 
 def test_field_definition_defaults():

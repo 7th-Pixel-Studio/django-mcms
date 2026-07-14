@@ -2,28 +2,17 @@
 Text field implementation.
 """
 
-from typing import Any, ClassVar
+from typing import Any
 
 from mcms_content.exceptions import FieldValidationError
 
-from .base import Field, FieldDefinition
+from mcms_content.fields.base import Field
 
 
-class TextField(Field):
+class BaseStringField(Field):
     """
     Field representing textual content.
     """
-
-    metadata: ClassVar[FieldDefinition] = FieldDefinition(
-        identifier="text",
-        type_name="Text",
-        python_type=str,
-        searchable=True,
-        sortable=True,
-        filterable=True,
-        widget="text",
-        description="Single-line textual content.",
-    )
 
     def __init__(
         self,
@@ -32,6 +21,7 @@ class TextField(Field):
         label: str | None = None,
         required: bool = False,
         default: str | None = None,
+        unique: bool = False,
         help_text: str = "",
         max_length: int | None = None,
         min_length: int = 0,
@@ -46,6 +36,7 @@ class TextField(Field):
             label=label,
             required=required,
             default=default,
+            unique=unique,
             help_text=help_text,
         )
 

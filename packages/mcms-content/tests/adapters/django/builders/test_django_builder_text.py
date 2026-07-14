@@ -5,7 +5,7 @@ from django.db import models
 from mcms_content.adapters.django.builders.text import (
     TextModelBuilder,
 )
-from mcms_content.fields.text import TextField
+from mcms_content.fields.string.text import TextField
 
 
 def test_build_charfield() -> None:

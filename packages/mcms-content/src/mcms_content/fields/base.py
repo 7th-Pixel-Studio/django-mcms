@@ -82,6 +82,7 @@ class Field(ABC):
         label: str | None = None,
         required: bool = False,
         default: Any = None,
+        unique: bool = False,
         help_text: str = "",
     ) -> None:
         """
@@ -101,6 +102,9 @@ class Field(ABC):
         default:
             Default value.
 
+        unique:
+            Whether a value is unique.
+
         help_text:
             Help text shown by user interfaces.
         """
@@ -108,6 +112,7 @@ class Field(ABC):
         self.label = label or name.replace("_", " ").title()
         self.required = required
         self.default = default
+        self.unique = unique
         self.help_text = help_text
 
     @property
@@ -142,6 +147,7 @@ class Field(ABC):
             If a required value is missing.
         """
         self._validate_required(value)
+        self._validate_type(value)
         self._validate(value)
         
     def _validate(self, value: Any) -> None:
@@ -166,7 +172,20 @@ class Field(ABC):
             raise FieldValidationError(
                 f"'{self.name}' is required."
             )
+        
+    def _validate_type(
+        self,
+        value: Any,
+    ) -> None:
+        expected = self.python_type
 
+        if not isinstance(value, expected):
+            if (not self.required) and value is None:
+                return
+            raise FieldValidationError(
+                f"'{self.name}' must be of type "
+                f"{expected}. Current Type is {type(value)}"
+            )
 
     def to_python(self, value: Any) -> Any:
         """

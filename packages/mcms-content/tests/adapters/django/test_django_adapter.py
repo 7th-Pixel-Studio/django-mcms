@@ -1,7 +1,7 @@
 from mcms_content.adapters.django.builders.registry import ModelBuilderRegistry
 from mcms_content.adapters.django.builders.text import TextModelBuilder
 from mcms_content.adapters.django.adapter import DjangoModelFieldAdapter
-from mcms_content.fields.text import TextField
+from mcms_content.fields.string.text import TextField
 
 from django.db import models
 
