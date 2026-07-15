@@ -8,7 +8,8 @@ dependencies = [
     "django>=6.0.7",
     "mcms-core",
     "mcms-dev",
-    "mcms-content"
+    "mcms-content",
+    "mcms-design",
 ]
 
 [tool.uv.workspace]
@@ -16,12 +17,14 @@ members = [
     "apps/mcms",
     "packages/mcms-core",
     "packages/mcms-content",
+    "packages/mcms-design",
 ]
 
 [tool.uv.sources]
 mcms-core = { workspace = true }
 mcms-dev = {workspace = true }
 mcms-content = {workspace = true }
+mcms-design = {workspace = true }
 
 [dependency-groups]
 dev = [

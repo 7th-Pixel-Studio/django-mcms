@@ -20,7 +20,7 @@ requires = ["uv_build>=0.11.27,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-package-data = ["src/mcms_core/py.typed"]
+package-data = ["src/mcms_content/py.typed"]
 
 [tool.ruff]
 

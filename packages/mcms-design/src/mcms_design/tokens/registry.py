@@ -1,0 +1,50 @@
+from collections.abc import Iterable
+
+from mcms_core.registry import Registry
+from mcms_design.tokens.token import Token
+
+
+
+class TokenRegistry(Registry[type[Token]]):
+    """
+    Registry of design tokens.
+
+    The registry stores tokens by their unique identifier and
+    provides lookup and iteration facilities for the active theme.
+    """
+
+    def register(
+        self,
+        token: Token,
+    ) -> None:
+        """
+        Register a token.
+
+        Raises:
+            DuplicateItemError
+        """
+        super().register(
+            token.identifier,
+            token,
+        )
+
+    def unregister(
+        self,
+        identifier: str,
+    ) -> None:
+        """
+        Remove a field type from the registry.
+
+        Parameters
+        ----------
+        identifier:
+            Identifier of the field type.
+        """
+        super().unregister(identifier)
+
+    def register_many(
+        self,
+        tokens: Iterable[Token],
+    ) -> None:
+        for token in tokens:
+            self.register(token)

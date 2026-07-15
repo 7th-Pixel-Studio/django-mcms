@@ -50,3 +50,7 @@ class PackageError(MCMSError):
 # Content Errors
 class ContentError(MCMSError):
     """Raised when a content cannot be loaded or initialized."""
+
+# Design System Errors
+class DesignSystemError(MCMSError):
+    """Raised when a content cannot be loaded or initialized."""
