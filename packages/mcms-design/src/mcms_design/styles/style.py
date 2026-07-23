@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from mcms_design.styles.property import StyleProperty
 from mcms_design.styles.values.base import StyleValue
 
 
@@ -15,11 +14,10 @@ class Style:
     Represents a design style.
 
     Styles are immutable design objects that can be merged,
-    inherited and resolved.
     """
 
     properties: dict[
-        StyleProperty,
+        str,
         StyleValue,
     ] = field(
         default_factory=dict,

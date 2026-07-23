@@ -1,25 +1,25 @@
-from __future__ import annotations
-
-from copy import deepcopy
-
-from mcms_design.styles.style import Style
-from mcms_design.theme import Theme
 from mcms_design.exceptions import DesignValidationError
+from mcms_design.styles.style import Style
+from mcms_design.styles.values.token_reference import TokenReference
+from mcms_design.styles.style import StyleValue
+from mcms_design.theme import Theme
+from mcms_core.exceptions import RegistryItemNotFoundError
 
 
 class StyleResolver:
     """
-    Resolves styles into their final computed representation.
+    Resolves and validates styles.
 
-    Resolution is performed in a fixed pipeline:
+    Resolution consists of:
 
-        1. Inheritance
-        2. Property overrides
-        3. Responsive overrides
-        4. State overrides
-        5. Token resolution
+        1. Resolving style inheritance.
+        2. Merging parent and child styles.
+        3. Validating the complete style tree.
 
-    Every stage returns a new Style instance.
+    Token values are never substituted into styles.
+
+    Token references remain intact so that styles can later be
+    exported as CSS custom-property references.
     """
 
     def resolve(
@@ -28,7 +28,9 @@ class StyleResolver:
         theme: Theme,
     ) -> Style:
         """
-        Resolve a style into its final representation.
+        Resolve and validate a style.
+
+        The returned style retains TokenReference values.
         """
 
         style = self._resolve_inheritance(
@@ -36,16 +38,13 @@ class StyleResolver:
             theme,
         )
 
-        style = self._resolve_properties(style)
-
-        style = self._resolve_responsive(style)
-
-        style = self._resolve_states(style)
-
-        style = self._resolve_tokens(style, theme)
+        self._validate_style(
+            style,
+            theme,
+        )
 
         return style
-    
+
     def _resolve_inheritance(
         self,
         style: Style,
@@ -53,7 +52,7 @@ class StyleResolver:
         visited: set[str] | None = None,
     ) -> Style:
         """
-        Resolve style inheritance.
+        Resolve style inheritance recursively.
         """
 
         if style.extends is None:
@@ -62,19 +61,29 @@ class StyleResolver:
         if visited is None:
             visited = set()
 
-        if style.extends in visited:
+        parent_identifier = style.extends
+
+        if parent_identifier in visited:
             raise DesignValidationError(
-                f"Circular style inheritance detected for '{style.extends}'."
+                (
+                    "Circular style inheritance detected for "
+                    f"'{parent_identifier}'."
+                )
             )
 
-        visited.add(style.extends)
+        visited = {
+            *visited,
+            parent_identifier,
+        }
 
-        parent = theme.styles.get(style.extends)
-
-        if parent is None:
-            raise DesignValidationError(
-                f"Unknown parent style '{style.extends}'."
+        try:
+            parent = theme.styles.get(
+                parent_identifier,
             )
+        except RegistryItemNotFoundError as exc:
+            raise DesignValidationError(
+                f"Unknown parent style '{parent_identifier}'."
+            ) from exc
 
         parent = self._resolve_inheritance(
             parent,
@@ -86,7 +95,6 @@ class StyleResolver:
             parent,
             style,
         )
-
 
     def _merge(
         self,
@@ -100,35 +108,47 @@ class StyleResolver:
         all unspecified values from the parent.
         """
 
-        responsive = dict(parent.responsive)
+        responsive = dict(
+            parent.responsive,
+        )
 
-        for identifier, style in child.responsive.items():
-            if identifier in responsive:
+        for identifier, child_style in child.responsive.items():
+            parent_style = responsive.get(
+                identifier,
+            )
+
+            if parent_style is None:
+                responsive[identifier] = child_style
+            else:
                 responsive[identifier] = self._merge(
-                    responsive[identifier],
-                    style,
+                    parent_style,
+                    child_style,
                 )
+
+        states = dict(
+            parent.states,
+        )
+
+        for identifier, child_style in child.states.items():
+            parent_style = states.get(
+                identifier,
+            )
+
+            if parent_style is None:
+                states[identifier] = child_style
             else:
-                responsive[identifier] = style
-
-        states = dict(parent.states)
-
-        for identifier, style in child.states.items():
-            if identifier in states:
                 states[identifier] = self._merge(
-                    states[identifier],
-                    style,
+                    parent_style,
+                    child_style,
                 )
-            else:
-                states[identifier] = style
 
         return Style(
             properties={
                 **parent.properties,
                 **child.properties,
             },
-            responsive=responsive,
             states=states,
+            responsive=responsive,
             effects=tuple(
                 dict.fromkeys(
                     (
@@ -147,28 +167,119 @@ class StyleResolver:
             ),
             extends=None,
         )
-    
-    def _resolve_properties(
-        self,
-        style: Style,
-    ) -> Style:
-        return style
-    
-    def _resolve_responsive(
-        self,
-        style: Style,
-    ) -> Style:
-        return style
-    
-    def _resolve_states(
-        self,
-        style: Style,
-    ) -> Style:
-        return style
-    
-    def _resolve_tokens(
+
+    def _validate_style(
         self,
         style: Style,
         theme: Theme,
-    ) -> Style:
-        return style
+    ) -> None:
+        """
+        Validate a complete style tree.
+
+        Validation recursively traverses:
+
+            - properties
+            - responsive styles
+            - state styles
+        """
+
+        self._validate_properties(
+            style,
+            theme,
+        )
+
+        for responsive_style in style.responsive.values():
+            self._validate_style(
+                responsive_style,
+                theme,
+            )
+
+        for state_style in style.states.values():
+            self._validate_style(
+                state_style,
+                theme,
+            )
+
+    def _validate_properties(
+        self,
+        style: Style,
+        theme: Theme,
+    ) -> None:
+        """
+        Validate all properties defined by a style.
+        """
+
+        for property_name, value in style.properties.items():
+            self._validate_property(
+                property_name,
+                value,
+                theme,
+            )
+
+    def _validate_property(
+        self,
+        property_name,
+        value,
+        theme: Theme,
+    ) -> None:
+        """
+        Validate a single style property.
+        """
+    
+        if not isinstance(
+            value,
+            StyleValue,
+        ):
+            raise DesignValidationError(
+                (
+                    f"Style property "
+                    f"'{property_name}' "
+                    "must be a valid Style Value"
+                )
+            )
+
+    def _validate_token_reference(
+        self,
+        property_name,
+        token_reference: TokenReference,
+        theme: Theme,
+    ) -> None:
+        """
+        Validate a token reference.
+
+        Validation ensures that:
+
+            1. The referenced token exists.
+        """
+
+        try:
+            theme.tokens.get(
+                token_reference.identifier,
+            )
+        except RegistryItemNotFoundError as exc:
+            raise DesignValidationError(
+                (
+                    f"Style property "
+                    f"'{property_name}' references "
+                    f"unknown token "
+                    f"'{token_reference}'."
+                )
+            ) from exc
+    @staticmethod
+    def _format_expected_type(
+        accepted_value_type,
+    ) -> str:
+        """
+        Format an accepted value type for an error message.
+        """
+
+        if isinstance(
+            accepted_value_type,
+            tuple,
+        ):
+            return " or ".join(
+                value_type.__name__
+                for value_type in accepted_value_type
+            )
+
+        return accepted_value_type.__name__

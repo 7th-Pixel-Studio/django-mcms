@@ -1,29 +1,6 @@
 from mcms_core.registry import Registry
 
-from mcms_design.styles.property import StyleProperty
 from mcms_design.styles.style import Style
-
-
-class StylePropertyRegistry(Registry[type[StyleProperty]]):
-    """
-    Registry of style properties.
-
-    The registry stores all supported style properties and
-    provides lookup by identifier.
-    """
-
-    def register(
-        self,
-        property: StyleProperty,
-    ) -> None:
-        """
-        Register a style property.
-        """
-        super().register(property.identifier, property)
-
-    def unregister(self, name):
-        return super().unregister(name)
-
 
 class StyleRegistry(
     Registry[Style],

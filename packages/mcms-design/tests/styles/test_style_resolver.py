@@ -5,9 +5,9 @@ from mcms_design.exceptions import DesignValidationError
 from mcms_design.styles.resolver import StyleResolver
 from mcms_design.styles.style import Style
 from mcms_design.theme import Theme
+from mcms_design.tokens.token import Token
+from mcms_design.styles.values.token_reference import TokenReference
 
-from mcms_design.styles.builtin.background import BACKGROUND_COLOR
-from mcms_design.styles.builtin.border import BORDER_COLOR
 from mcms_design.styles.values.primitives.color import ColorValue
 from mcms_core.exceptions import RegistryItemNotFoundError
 
@@ -38,7 +38,7 @@ def test_resolve_style_without_inheritance():
 
     style = Style(
         properties={
-            BACKGROUND_COLOR: ColorValue("#ffffff"),
+            "background-color": TokenReference("background.color"),
         },
     )
 
@@ -46,6 +46,8 @@ def test_resolve_style_without_inheritance():
         identifier="default",
         name="Default",
     )
+
+    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
 
     resolved = resolver.resolve(
         style,
@@ -59,7 +61,7 @@ def test_resolve_inherited_properties():
 
     parent = Style(
         properties={
-            BACKGROUND_COLOR: ColorValue("#ffffff"),
+            "background-color": TokenReference("background.color"),
         },
     )
 
@@ -71,6 +73,8 @@ def test_resolve_inherited_properties():
         identifier="default",
         name="Default",
     )
+
+    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -89,14 +93,14 @@ def test_child_overrides_parent():
 
     parent = Style(
         properties={
-            BACKGROUND_COLOR: ColorValue("#ffffff"),
+            "background-color": TokenReference("background.color"),
         },
     )
 
     child = Style(
         extends="parent",
         properties={
-            BACKGROUND_COLOR: ColorValue("#000000"),
+            "background-color": ColorValue("#000000"),
         },
     )
 
@@ -104,6 +108,8 @@ def test_child_overrides_parent():
         identifier="default",
         name="Default",
     )
+
+    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -116,7 +122,7 @@ def test_child_overrides_parent():
     )
 
     assert (
-        resolved.properties[BACKGROUND_COLOR]
+        resolved.properties["background-color"]
         == ColorValue("#000000")
     )
 
@@ -127,7 +133,7 @@ def test_merge_responsive_styles():
         responsive={
             "md": Style(
                 properties={
-                    BACKGROUND_COLOR: ColorValue("#ffffff"),
+                    "background-color": TokenReference("background.color"),
                 },
             ),
         },
@@ -138,7 +144,7 @@ def test_merge_responsive_styles():
         responsive={
             "md": Style(
                 properties={
-                    BORDER_COLOR: ColorValue("#000000"),
+                    "border-color": ColorValue("#000000"),
                 },
             ),
         },
@@ -148,6 +154,8 @@ def test_merge_responsive_styles():
         identifier="default",
         name="Default Theme",
     )
+
+    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -162,8 +170,8 @@ def test_merge_responsive_styles():
     md = resolved.responsive["md"]
 
     assert md.properties == {
-        BACKGROUND_COLOR: ColorValue("#ffffff"),
-        BORDER_COLOR: ColorValue("#000000"),
+        "background-color": TokenReference("background.color"),
+        "border-color": ColorValue("#000000"),
     }
 
 def test_merge_effects():
@@ -221,9 +229,6 @@ def test_missing_parent_raises():
             theme,
         )
 
-import pytest
-
-from mcms_design.exceptions import DesignValidationError
 
 
 def test_missing_parent_raises():
@@ -238,7 +243,7 @@ def test_missing_parent_raises():
         name="Default Theme",
     )
 
-    with pytest.raises(RegistryItemNotFoundError):
+    with pytest.raises(DesignValidationError):
         resolver.resolve(
             style,
             theme,

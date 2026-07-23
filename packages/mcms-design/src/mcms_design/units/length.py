@@ -16,13 +16,3 @@ class LengthUnit(Unit):
     VH = "vh"
     VMIN = "vmin"
     VMAX = "vmax"
-
-    CH = "ch"
-    EX = "ex"
-
-    CM = "cm"
-    MM = "mm"
-    Q = "q"
-    IN = "in"
-    PC = "pc"
-    PT = "pt"
