@@ -20,3 +20,6 @@ class NumberValue(LiteralValue):
         NumberValidator.validate(
             self.value,
         )
+
+    def __str__(self):
+        return "number"

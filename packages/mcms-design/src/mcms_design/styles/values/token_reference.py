@@ -15,3 +15,6 @@ class TokenReference(StyleValue):
         TokenReferenceValidator.validate(
             self.identifier
         )
+
+    def __str__(self):
+        return "token"

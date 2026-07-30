@@ -14,3 +14,6 @@ class LiteralValue(StyleValue):
         """
         Validate the literal value.
         """
+
+    def __str__(self):
+        return "literal"

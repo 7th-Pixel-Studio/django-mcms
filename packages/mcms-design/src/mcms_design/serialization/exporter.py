@@ -1,0 +1,219 @@
+import json
+from pathlib import Path
+from typing import Any
+
+from mcms_design.serialization.registry import (
+    ValueSerializationRegistry,
+)
+from mcms_design.styles.style import Style
+from mcms_design.theme import Theme
+
+
+class JSONExporter:
+    """
+    Exports Theme objects to JSON.
+    """
+
+    def __init__(
+        self,
+        value_serialization_registry: ValueSerializationRegistry,
+    ) -> None:
+        self.value_serialization_registry = (
+            value_serialization_registry
+        )
+
+    def export_file(
+        self,
+        theme: Theme,
+        path: Path,
+    ) -> None:
+        """
+        Export a theme to a JSON file.
+        """
+
+        with path.open(
+            "w",
+            encoding="utf-8",
+        ) as file:
+            json.dump(
+                self.export_dict(theme),
+                file,
+                indent=4,
+                sort_keys=False,
+            )
+
+    def export_dict(
+        self,
+        theme: Theme,
+    ) -> dict[str, Any]:
+        """
+        Export a theme to a dictionary.
+        """
+
+        return {
+            "metadata": self._export_metadata(theme),
+            "tokens": self._export_tokens(theme),
+            "styles": self._export_styles(theme),
+            # "effects": self._export_effects(theme),
+            # "animations": self._export_animations(theme),
+        }
+
+    def _export_metadata(
+        self,
+        theme: Theme,
+    ) -> dict[str, Any]:
+        """
+        Export theme metadata.
+        """
+
+        return {
+            "identifier": theme.identifier,
+            "name": theme.name,
+            "description": theme.description,
+            "version": theme.version,
+            "author": theme.author,
+        }
+
+    def _export_tokens(
+        self,
+        theme: Theme,
+    ) -> dict[str, Any]:
+        """
+        Export theme tokens.
+        """
+
+        res_json = {}
+
+        for token in theme.tokens:
+            parent_token = token.split(".")[0]
+            main_token = ".".join(token.split(".")[1:])
+            
+            if not parent_token in res_json.keys():
+                res_json[parent_token] = {}
+
+
+            res_json[parent_token] |= {
+                main_token: self.value_serialization_registry.serialize(
+                    theme.tokens.get(token).value,
+                )
+            }
+
+        return self._remove_empty(res_json)
+
+    def _export_styles(
+        self,
+        theme: Theme,
+    ) -> dict[str, Any]:
+        """
+        Export theme styles.
+        """
+
+        return self._remove_empty({
+            identifier: self._export_style(style)
+            for identifier, style in theme.styles.items()
+        })
+
+    def _export_style(
+        self,
+        style: Style,
+    ) -> dict[str, Any]:
+        """
+        Export a Style recursively.
+        """
+
+        new_style: dict[str, Any] = {}
+
+        if style.properties:
+            new_style["properties"] = dict(style.properties)
+            
+        if style.states:
+            new_style["states"] = {
+                identifier: self._remove_empty(self._export_style(child))
+                for identifier, child
+                in style.states.items()
+            },
+
+        if style.responsive:
+            new_style["responsive"] = {
+                identifier: self._remove_empty(self._export_style(child))
+                for identifier, child
+                in style.responsive.items()
+            },
+
+        if style.effects:
+            new_style["effects"] = style.effects
+
+        if style.animations:
+            new_style["animations"] = style.animations
+
+        if style.extends:
+            new_style["extends"] = style.extends
+
+        return new_style
+
+
+        # return {
+        #     "properties": dict(style.properties),
+        #     "states": {
+        #         identifier: self._remove_empty(self._export_style(child))
+        #         for identifier, child
+        #         in style.states.items()
+        #     },
+        #     "responsive": {
+        #         identifier: self._remove_empty(self._export_style(child))
+        #         for identifier, child
+        #         in style.responsive.items()
+        #     },
+        #     "effects": list(style.effects),
+        #     "animations": list(style.animations),
+        #     "extends": style.extends,
+        # }
+
+    def _remove_empty(
+        self,
+        data: dict[str, Any],
+    ) -> dict[str, Any]:
+        """
+        Remove empty values from a dictionary.
+        """
+        if not data:
+            return None
+
+        return {
+            key: value
+            for key, value in data.items()
+            if value not in (
+                None,
+                {},
+                [],
+                (),
+            )
+        }
+
+    # def _export_effects(
+    #     self,
+    #     theme: Theme,
+    # ) -> dict[str, Any]:
+    #     """
+    #     Export theme effects.
+    #     """
+
+    #     return self._remove_empty({
+    #         identifier: effect.to_dict()
+    #         for identifier, effect
+    #         in theme.effects.items()
+    #     })
+
+    # def _export_animations(
+    #     self,
+    #     theme: Theme,
+    # ) -> dict[str, Any]:
+    #     """
+    #     Export theme animations.
+    #     """
+
+    #     return self._remove_empty({
+    #         identifier: animation.to_dict()
+    #         for identifier, animation
+    #         in theme.animations.items()
+    #     })

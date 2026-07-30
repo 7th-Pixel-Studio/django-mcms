@@ -19,3 +19,6 @@ class DurationValue(
             self.value,
             self.unit,
         )
+
+    def __str__(self):
+        return "duration"

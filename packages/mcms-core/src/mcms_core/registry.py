@@ -71,3 +71,15 @@ class Registry(Generic[T]):
 
     def __iter__(self) -> Iterator[str]:
         return iter(self._items)
+
+    def __eq__(
+        self,
+        other: Registry,
+    ) -> bool:
+        if not isinstance(
+            other,
+            Registry,
+        ):
+            return NotImplemented
+
+        return self._items == other._items

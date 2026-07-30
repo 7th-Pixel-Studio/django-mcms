@@ -23,3 +23,6 @@ class LengthValue(
             self.value,
             self.unit,
         )
+
+    def __str__(self):
+        return "length"

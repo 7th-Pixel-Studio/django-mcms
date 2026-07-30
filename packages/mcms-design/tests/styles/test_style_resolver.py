@@ -24,6 +24,9 @@ def test_resolve_empty_style():
     theme = Theme(
         identifier="default",
         name="Default",
+        description="",
+        version="",
+        author=""
     )
 
     resolved = resolver.resolve(
@@ -45,6 +48,9 @@ def test_resolve_style_without_inheritance():
     theme = Theme(
         identifier="default",
         name="Default",
+        description="",
+        version="",
+        author=""
     )
 
     theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
@@ -72,6 +78,9 @@ def test_resolve_inherited_properties():
     theme = Theme(
         identifier="default",
         name="Default",
+        description="",
+        version="",
+        author=""
     )
 
     theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
@@ -107,6 +116,9 @@ def test_child_overrides_parent():
     theme = Theme(
         identifier="default",
         name="Default",
+        description="",
+        version="",
+        author=""
     )
 
     theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
@@ -153,6 +165,9 @@ def test_merge_responsive_styles():
     theme = Theme(
         identifier="default",
         name="Default Theme",
+        description="",
+        version="",
+        author=""
     )
 
     theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
@@ -193,6 +208,9 @@ def test_merge_effects():
     theme = Theme(
         identifier="default",
         name="Default Theme",
+        description="",
+        version="",
+        author=""
     )
 
     theme.styles.register(
@@ -221,6 +239,9 @@ def test_missing_parent_raises():
     theme = Theme(
         identifier="default",
         name="Default Theme",
+        description="",
+        version="",
+        author=""
     )
 
     with pytest.raises(DesignValidationError):
@@ -241,6 +262,9 @@ def test_missing_parent_raises():
     theme = Theme(
         identifier="default",
         name="Default Theme",
+        description="",
+        version="",
+        author=""
     )
 
     with pytest.raises(DesignValidationError):

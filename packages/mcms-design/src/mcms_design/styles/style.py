@@ -1,8 +1,4 @@
-from __future__ import annotations
-
 from dataclasses import dataclass, field
-
-from mcms_design.styles.values.base import StyleValue
 
 
 @dataclass(
@@ -18,7 +14,7 @@ class Style:
 
     properties: dict[
         str,
-        StyleValue,
+        str,
     ] = field(
         default_factory=dict,
     )

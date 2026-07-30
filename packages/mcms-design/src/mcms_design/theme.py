@@ -16,9 +16,12 @@ class Theme:
     language through tokens and reusable styles.
     """
 
+    ## Metadata
     identifier: str
-
     name: str
+    description: str
+    version: str
+    author: str
 
     tokens: TokenRegistry = field(
         default_factory=TokenRegistry,

@@ -1,7 +1,7 @@
 from mcms_design.exceptions import DesignValidationError
 from mcms_design.styles.style import Style
 from mcms_design.styles.values.token_reference import TokenReference
-from mcms_design.styles.style import StyleValue
+from mcms_design.styles.values.base import StyleValue
 from mcms_design.theme import Theme
 from mcms_core.exceptions import RegistryItemNotFoundError
 

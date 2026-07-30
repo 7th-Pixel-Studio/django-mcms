@@ -19,3 +19,6 @@ class AngleValue(
             self.value,
             self.unit,
         )
+
+    def __str__(self):
+        return "angle"

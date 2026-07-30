@@ -19,3 +19,6 @@ class StringValue(LiteralValue):
         StringValidator.validate(
             self.value,
         )
+
+    def __str__(self):
+        return "string"

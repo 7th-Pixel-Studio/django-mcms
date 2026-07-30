@@ -16,3 +16,6 @@ class BooleanValue(
         BooleanValidator.validate(
             self.value,
         )
+
+    def __str__(self):
+        return "boolean"
