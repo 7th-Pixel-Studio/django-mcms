@@ -127,18 +127,16 @@ class JSONExporter:
             new_style["properties"] = dict(style.properties)
             
         if style.states:
-            new_style["states"] = {
-                identifier: self._remove_empty(self._export_style(child))
-                for identifier, child
-                in style.states.items()
-            },
+            new_state = {}
+            for identifier, child in style.states.items():
+                new_state[identifier] = self._remove_empty(self._export_style(child))
+            new_style["states"] = new_state
 
         if style.responsive:
-            new_style["responsive"] = {
-                identifier: self._remove_empty(self._export_style(child))
-                for identifier, child
-                in style.responsive.items()
-            },
+            new_responsive = {}
+            for identifier, child in style.responsive.items():
+                new_responsive[identifier] = self._remove_empty(self._export_style(child))
+            new_style["responsive"] = new_responsive
 
         if style.effects:
             new_style["effects"] = style.effects
@@ -150,25 +148,6 @@ class JSONExporter:
             new_style["extends"] = style.extends
 
         return new_style
-
-
-        # return {
-        #     "properties": dict(style.properties),
-        #     "states": {
-        #         identifier: self._remove_empty(self._export_style(child))
-        #         for identifier, child
-        #         in style.states.items()
-        #     },
-        #     "responsive": {
-        #         identifier: self._remove_empty(self._export_style(child))
-        #         for identifier, child
-        #         in style.responsive.items()
-        #     },
-        #     "effects": list(style.effects),
-        #     "animations": list(style.animations),
-        #     "extends": style.extends,
-        # }
-
     def _remove_empty(
         self,
         data: dict[str, Any],

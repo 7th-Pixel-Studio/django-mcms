@@ -19,4 +19,8 @@ class ColorValue(LiteralValue):
         ColorValidator.validate(self.value)
 
     def __str__(self):
+        return self.value
+
+    @property
+    def type(self):
         return "color"

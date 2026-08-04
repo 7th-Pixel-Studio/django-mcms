@@ -31,3 +31,7 @@ class Token:
             raise DesignValidationError(
                 "Token value must be a StyleValue."
             )
+
+    @property
+    def css_identifier(self) -> str:
+        return "--" + self.identifier.replace(".", "-")

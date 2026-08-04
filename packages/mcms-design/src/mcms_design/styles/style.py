@@ -49,3 +49,12 @@ class Style:
             and not self.animations
             and self.extends is None
         )
+
+    def __dict__(self):
+        return {
+            self.properties,
+            self.states,
+            self.animations,
+            self.effects,
+            self.extends
+        }

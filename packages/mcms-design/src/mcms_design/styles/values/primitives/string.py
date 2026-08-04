@@ -21,4 +21,8 @@ class StringValue(LiteralValue):
         )
 
     def __str__(self):
+        return self.value
+
+    @property
+    def type(self):
         return "string"

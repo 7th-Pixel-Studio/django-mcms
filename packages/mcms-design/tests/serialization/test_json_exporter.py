@@ -141,13 +141,11 @@ def test_export_styles():
         create_theme(),
     )
 
-    print(data['styles'])
-
     assert data["styles"] == {
         "root": {
             "properties": {
-                "color": "var(--text-color)",
-                "padding": "var(--spacing-md)",
+                "color": "var(--color-text-color)",
+                "padding": "var(--typography-spacing-md)",
             },
         },
     }
@@ -173,8 +171,6 @@ def test_export_nested_states():
     data = exporter.export_dict(
         theme,
     )
-
-    print(data["styles"]["button"]["states"])
 
     assert data["styles"]["button"]["states"] == {
         "hover": {

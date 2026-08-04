@@ -21,4 +21,8 @@ class DurationValue(
         )
 
     def __str__(self):
+        return f"{self.value}{self.unit}"
+
+    @property
+    def type(self):
         return "duration"

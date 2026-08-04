@@ -27,7 +27,7 @@ class ValueSerializationRegistry(
         """
 
         serializer = self.get(
-            str(value),
+            value.type,
         )
 
         return serializer.serialize(

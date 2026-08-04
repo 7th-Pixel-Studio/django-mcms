@@ -18,4 +18,8 @@ class BooleanValue(
         )
 
     def __str__(self):
+        return str(self.value)
+
+    @property
+    def type(self):
         return "boolean"

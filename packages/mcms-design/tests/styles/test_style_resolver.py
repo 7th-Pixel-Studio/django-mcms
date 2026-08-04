@@ -41,7 +41,7 @@ def test_resolve_style_without_inheritance():
 
     style = Style(
         properties={
-            "background-color": TokenReference("background.color"),
+            "background-color": "var(--color-background-color)",
         },
     )
 
@@ -53,7 +53,7 @@ def test_resolve_style_without_inheritance():
         author=""
     )
 
-    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
+    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
 
     resolved = resolver.resolve(
         style,
@@ -67,7 +67,7 @@ def test_resolve_inherited_properties():
 
     parent = Style(
         properties={
-            "background-color": TokenReference("background.color"),
+            "background-color": "var(--color-background-color)",
         },
     )
 
@@ -83,7 +83,7 @@ def test_resolve_inherited_properties():
         author=""
     )
 
-    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
+    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -102,14 +102,14 @@ def test_child_overrides_parent():
 
     parent = Style(
         properties={
-            "background-color": TokenReference("background.color"),
+            "background-color": "var(--color-background-color)",
         },
     )
 
     child = Style(
         extends="parent",
         properties={
-            "background-color": ColorValue("#000000"),
+            "background-color": "#000000",
         },
     )
 
@@ -121,7 +121,7 @@ def test_child_overrides_parent():
         author=""
     )
 
-    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
+    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -135,7 +135,7 @@ def test_child_overrides_parent():
 
     assert (
         resolved.properties["background-color"]
-        == ColorValue("#000000")
+        == "#000000"
     )
 
 def test_merge_responsive_styles():
@@ -145,7 +145,7 @@ def test_merge_responsive_styles():
         responsive={
             "md": Style(
                 properties={
-                    "background-color": TokenReference("background.color"),
+                    "background-color": "var(--color-background-color)",
                 },
             ),
         },
@@ -156,7 +156,7 @@ def test_merge_responsive_styles():
         responsive={
             "md": Style(
                 properties={
-                    "border-color": ColorValue("#000000"),
+                    "border-color": "#000000",
                 },
             ),
         },
@@ -170,7 +170,7 @@ def test_merge_responsive_styles():
         author=""
     )
 
-    theme.tokens.register(token=Token("background.color", ColorValue("#ffffff")))
+    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -185,8 +185,8 @@ def test_merge_responsive_styles():
     md = resolved.responsive["md"]
 
     assert md.properties == {
-        "background-color": TokenReference("background.color"),
-        "border-color": ColorValue("#000000"),
+        "background-color": "var(--color-background-color)",
+        "border-color": "#000000",
     }
 
 def test_merge_effects():

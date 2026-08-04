@@ -228,7 +228,7 @@ class StyleResolver:
     
         if not isinstance(
             value,
-            StyleValue,
+            str,
         ):
             raise DesignValidationError(
                 (
