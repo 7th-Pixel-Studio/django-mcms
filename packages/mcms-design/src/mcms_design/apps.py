@@ -1,7 +1,21 @@
 from django.apps import AppConfig
 
+from mcms_design.builtin import register_builtin_serializers
+from mcms_design.manager import DesignManager
+from mcms_design.serialization.registry import (
+    ValueSerializationRegistry,
+)
+
 
 class MCMSDesignConfig(AppConfig):
+    """
+    Django application configuration for MCMS Design.
+
+    The application owns the shared runtime services required by the
+    design system. It exposes a DesignManager together with the
+    ValueSerializationRegistry used for JSON import/export.
+    """
+
     default_auto_field = "django.db.models.BigAutoField"
 
     name = "mcms_design"
@@ -10,15 +24,38 @@ class MCMSDesignConfig(AppConfig):
 
     def __init__(
         self,
-        app_name,
+        app_name: str,
         app_module,
-    ):
+    ) -> None:
         super().__init__(
             app_name,
             app_module,
         )
 
-    def ready(self):
-        from mcms_design.builtin import register_builtin
+        self.value_serialization_registry = (
+            ValueSerializationRegistry()
+        )
 
-        register_builtin(self)
+        self.design_manager = DesignManager()
+
+    def ready(self) -> None:
+        """
+        Initialise the design system.
+        """
+        if getattr(self, "_initialised", False):
+            return
+    
+        register_builtin_serializers(
+            self.value_serialization_registry,
+        )
+
+        self._initialised = True
+
+    @property
+    def manager(self) -> DesignManager:
+        return self.design_manager
+
+
+    @property
+    def serializers(self) -> ValueSerializationRegistry:
+        return self.value_serialization_registry
