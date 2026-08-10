@@ -4,7 +4,7 @@ Application configuration for django-mcms.
 
 from django.apps import AppConfig
 
-from mcms_content.fields.text import TextField
+from mcms_content.fields.string.text import TextField
 from mcms_content.registry import FieldRegistry
 
 # from mcms_content.adapters.django.builders.registry import ModelBuilderRegistry

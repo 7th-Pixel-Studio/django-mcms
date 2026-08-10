@@ -39,7 +39,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # MCMS Apps
-    "mcms_core.apps.McmsCoreConfig",
+    "mcms_core.apps.MCMSCoreConfig",
+    "mcms_content.apps.MCMSContentConfig",
+    "mcms_design.apps.MCMSDesignConfig",
+    "mcms_components.apps.MCMSComponentsConfig",
 ]
 
 MIDDLEWARE = [

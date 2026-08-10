@@ -10,6 +10,7 @@ dependencies = [
     "mcms-dev",
     "mcms-content",
     "mcms-design",
+    "mcms-components",
 ]
 
 [tool.uv.workspace]
@@ -18,6 +19,7 @@ members = [
     "packages/mcms-core",
     "packages/mcms-content",
     "packages/mcms-design",
+    "packages/mcms-components",
 ]
 
 [tool.uv.sources]
@@ -25,6 +27,7 @@ mcms-core = { workspace = true }
 mcms-dev = {workspace = true }
 mcms-content = {workspace = true }
 mcms-design = {workspace = true }
+mcms-components = {workspace = true }
 
 [dependency-groups]
 dev = [

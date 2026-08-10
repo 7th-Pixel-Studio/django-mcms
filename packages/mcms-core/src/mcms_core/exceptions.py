@@ -54,3 +54,7 @@ class ContentError(MCMSError):
 # Design System Errors
 class DesignSystemError(MCMSError):
     """Raised when a content cannot be loaded or initialized."""
+
+# Components Errors
+class ComponentError(MCMSError):
+    """Raised when a component cannot be loaded or initialized."""

@@ -5,7 +5,7 @@ Application configuration for the MCMS Core package.
 from django.apps import AppConfig
 
 
-class McmsCoreConfig(AppConfig):
+class MCMSCoreConfig(AppConfig):
     """
     Django application configuration for MCMS Core.
 

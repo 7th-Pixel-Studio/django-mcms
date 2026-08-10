@@ -1,0 +1,30 @@
+"""
+Table header component.
+
+This module defines the built-in MCMS TableHeader component.
+
+The TableHeader component represents a header cell within a table.
+"""
+
+from mcms_components.component import Component
+from mcms_components.metadata import ComponentMetadata
+from mcms_content.fields import TextField
+
+
+TABLE_HEADER = Component(
+    metadata=ComponentMetadata(
+        identifier="table_header",
+        label="Table Header",
+        description="A header cell within a table.",
+        category="content",
+    ),
+    html_tag="th",
+    fields={
+        "value": TextField(
+            name="value",
+            required=False,
+            default="",
+        ),
+    },
+    content_field="value",
+)

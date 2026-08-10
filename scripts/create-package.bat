@@ -78,6 +78,7 @@ type nul > "%MODULE_PATH%\models\__init__.py"
 type nul > "%MODULE_PATH%\exceptions.py"
 type nul > "%MODULE_PATH%\registry.py"
 type nul > "%MODULE_PATH%\settings.py"
+type nul > "%MODULE_PATH%\py.typed"
 
 type nul > "%PACKAGE_PATH%\docs\README.md"
 

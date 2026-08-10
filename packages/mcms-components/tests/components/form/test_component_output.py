@@ -1,0 +1,108 @@
+"""
+Tests for the built-in Output component.
+"""
+
+import pytest
+
+from mcms_components.components.form import OUTPUT
+from mcms_content.exceptions import FieldValidationError
+
+
+def test_output_has_expected_identifier() -> None:
+    """
+    The Output component should expose its stable identifier.
+    """
+    assert OUTPUT.metadata.identifier == "output"
+
+
+def test_output_has_expected_label() -> None:
+    """
+    The Output component should expose its human-readable label.
+    """
+    assert OUTPUT.metadata.label == "Output"
+
+
+def test_output_uses_output_html_tag() -> None:
+    """
+    The Output component should render as an output element.
+    """
+    assert OUTPUT.html_tag == "output"
+
+
+def test_output_uses_value_as_content_field() -> None:
+    """
+    The Output value should be rendered as element content.
+    """
+    assert OUTPUT.content_field == "value"
+
+
+def test_output_defines_expected_fields() -> None:
+    """
+    The Output component should define its global and
+    component-specific fields.
+    """
+    expected_fields = {
+        "id",
+        "value",
+        "for",
+        "name",
+    }
+
+    assert set(OUTPUT.fields) == expected_fields
+
+
+def test_output_maps_expected_attributes() -> None:
+    """
+    Output fields should map to their corresponding HTML attributes.
+    """
+    expected_attributes = {
+        "id": "id",
+        "for": "for",
+        "name": "name",
+    }
+
+    assert OUTPUT.attribute_fields == expected_attributes
+
+
+def test_output_value_is_required() -> None:
+    """
+    The Output value should be required.
+    """
+    assert OUTPUT.fields["value"].required is True
+
+
+def test_output_value_accepts_string() -> None:
+    """
+    The Output value should accept strings.
+    """
+    OUTPUT.fields["value"].validate("125")
+
+
+def test_output_value_rejects_non_string() -> None:
+    """
+    The Output value should reject non-string values.
+    """
+    with pytest.raises(FieldValidationError):
+        OUTPUT.fields["value"].validate(125)
+
+
+def test_output_value_rejects_none() -> None:
+    """
+    The required Output value should reject None.
+    """
+    with pytest.raises(FieldValidationError):
+        OUTPUT.fields["value"].validate(None)
+
+
+def test_output_for_is_optional() -> None:
+    """
+    The for attribute is optional.
+    """
+    OUTPUT.fields["for"].validate(None)
+
+
+def test_output_name_is_optional() -> None:
+    """
+    The name attribute is optional.
+    """
+    OUTPUT.fields["name"].validate(None)

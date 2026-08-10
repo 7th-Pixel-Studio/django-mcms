@@ -8,7 +8,7 @@ All Documentation is provided in the docs/ folder
 
 1. Run Package Generator
    `uv run scripts/create-package.bat mcms-[package-name]`
-2. Add Package to the Root Dependencies
+2. Add Package to the Root Dependencies in pyproject.toml
    `dependencies = [ ..., "mcms-[package-name] ]`
 3. Add Package to tool.uv.sources
    `[tool.uv.sources] mcms-[package-name] = { workspace = true }`

@@ -1,6 +1,6 @@
 # ADR: Design Language and Style Values
 
-- **Status:** Accepted
+- **Status:** Draft
 - **Date:** 2026-07-15
 
 ## Context

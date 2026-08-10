@@ -170,6 +170,13 @@ class BaseSelectionField(
                     f"Items should not exceed maximum_items value '{self.maximum_items}"
                 )
 
+        if value is None:
+            if self.required:
+                raise FieldValidationError(
+                    f"'{self.name}' is required."
+                )
+            return
+
         if value not in self.values:
             raise FieldValidationError(
                 f"'{value}' is not a valid choice "

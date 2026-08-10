@@ -4,6 +4,7 @@ from mcms_design.css.compiler import CSSCompiler
 from mcms_design.context import DesignContext
 from mcms_design.serialization.exporter import JSONExporter
 from mcms_design.serialization.importer import JSONImporter
+from mcms_design.serialization.registry import ValueSerializationRegistry
 from mcms_design.styles.resolver import StyleResolver
 from mcms_design.theme import Theme
 
@@ -31,9 +32,13 @@ class DesignManager:
             resolver=self.resolver,
         )
 
-        self.importer = importer or JSONImporter()
+        self.importer = importer or JSONImporter(
+            value_serialization_registry=ValueSerializationRegistry(),
+        )
 
-        self.exporter = exporter or JSONExporter()
+        self.exporter = exporter or JSONExporter(
+            value_serialization_registry=ValueSerializationRegistry(),
+        )
 
     def create_context(
         self,
