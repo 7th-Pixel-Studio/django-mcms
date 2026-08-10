@@ -31,3 +31,8 @@ In the root directory, run:
 
 In the root directory, run:
 `uv run python apps/mcms/manage.py check`
+
+## Run Server Locally
+
+In the root directory, run:
+`uv run python apps/mcms/manage.py runserver`

@@ -67,7 +67,7 @@ class Renderer:
 
         The tree is validated before rendering.
         """
-        tree.validate()
+        tree.validate(self.component_registry)
 
         return self.render_node(tree.root, tree)
 
@@ -86,7 +86,8 @@ class Renderer:
         )
 
         if tag is None:
-            return self._render_children(node, tree)
+            content = self._render_content(component, node, tree)
+            return content + self._render_children(node, tree)
 
         attributes = self._render_attributes(
             component,

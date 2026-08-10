@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "mcms_content.apps.MCMSContentConfig",
     "mcms_design.apps.MCMSDesignConfig",
     "mcms_components.apps.MCMSComponentsConfig",
+    "mcms_render.apps.MCMSRenderConfig",
 ]
 
 MIDDLEWARE = [

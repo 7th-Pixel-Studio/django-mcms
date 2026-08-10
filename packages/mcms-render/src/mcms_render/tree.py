@@ -40,6 +40,7 @@ from mcms_render.exceptions import (
     RenderTreeRootError,
     RenderTreeValidationError,
 )
+from mcms_components import ComponentRegistry
 from mcms_render.node import RenderNode
 from mcms_render.registry import RenderNodeRegistry
 
@@ -405,7 +406,6 @@ class RenderTree:
             )
 
         removed_ids = self._collect_subtree(node_id)
-        print(removed_ids)
 
         self._children[parent_id].remove(node_id)
 
@@ -705,7 +705,7 @@ class RenderTree:
     # Validation
     # ------------------------------------------------------------------
 
-    def validate(self) -> None:
+    def validate(self, component_registry: ComponentRegistry | None = None) -> None:
         """
         Validate the complete structural integrity of the tree.
 
@@ -828,6 +828,10 @@ class RenderTree:
                 "The tree contains nodes that are not reachable "
                 f"from the root: {sorted(unreachable)}."
             )
+
+        if component_registry:
+            for id, node in self.nodes.items():
+                component_registry.get(node.component_id).validate_values(node.values)
 
     # ------------------------------------------------------------------
     # Internal helpers

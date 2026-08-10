@@ -587,7 +587,6 @@ def test_remove_subtree_removes_all_descendants() -> None:
     tree.add_child(child.id, grandchild)
 
     removed = tree.remove(parent.id)
-    print(removed)
 
     assert removed == (
         parent,

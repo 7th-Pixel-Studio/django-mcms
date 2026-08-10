@@ -125,7 +125,7 @@ class Component:
         mcms_content. This class does not attempt to duplicate or wrap
         their behavior.
         """
-        global_fields = get_global_fields() if self.html_tag != None else {}
+        global_fields = get_global_fields()
         object.__setattr__(
             self,
             "fields",
@@ -134,7 +134,7 @@ class Component:
             ),
         )
 
-        global_attribute_fields = get_global_attribute_fields() if self.html_tag != None else {}
+        global_attribute_fields = get_global_attribute_fields()
 
         object.__setattr__(
             self,

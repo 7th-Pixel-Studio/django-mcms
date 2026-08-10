@@ -595,16 +595,11 @@ def test_compile_preserves_property_order():
     )
 
     css = compiler.compile(theme)
-    print(css)
 
     display = css.index("display")
     padding = css.index("padding")
     margin = css.index("margin")
     color = css.index("color")
-    print(display)
-    print(padding)
-    print(margin)
-    print(color)
 
     assert display < padding
     assert padding < margin

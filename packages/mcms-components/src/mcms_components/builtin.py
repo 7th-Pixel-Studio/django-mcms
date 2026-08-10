@@ -20,7 +20,8 @@ from mcms_components.components.content import (
     SUPERSCRIPT,
     DELETED,
     INSERTED,
-    ABBREVIATION
+    ABBREVIATION,
+    SPAN,
 )
 from mcms_components.components.media import (
     IMAGE,
@@ -101,6 +102,7 @@ def register_builtin_components(
     registry.register(DELETED)
     registry.register(INSERTED)
     registry.register(ABBREVIATION)
+    registry.register(SPAN)
 
     # Media components
     registry.register(IMAGE)
