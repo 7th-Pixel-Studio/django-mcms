@@ -1,0 +1,169 @@
+"""
+Render node implementation for django-mcms.
+
+A RenderNode represents a single runtime instance of an MCMS Component.
+
+RenderNodes contain instance-specific state such as:
+
+- Persistent node identity.
+- Component reference.
+- Field values.
+- Instance-level styles.
+
+RenderNodes deliberately do not know about their parent, children, or
+RenderTree. Structural relationships are owned exclusively by RenderTree.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any
+from uuid import UUID, uuid4
+
+from mcms_render.exceptions import RenderNodeValidationError
+from mcms_design import Style
+
+
+@dataclass(init=False)
+class RenderNode:
+    """
+    Represents a single instance of an MCMS Component.
+
+    A RenderNode is the runtime representation of a component instance
+    within a RenderTree.
+
+    The node owns component-instance state, but it does not own any
+    structural relationships. Parent and child relationships are managed
+    exclusively by RenderTree.
+
+    Every RenderNode has a persistent UUID which acts as the canonical
+    identity of the node.
+
+    The UUID is also used as the value of the component's global
+    ``id`` field. The following invariant must therefore always hold:
+
+        node.id == node.values["id"]
+
+    The node identity is immutable after construction. Other node state,
+    including field values and instance-level styles, remains mutable.
+
+    Parameters
+    ----------
+    component_id:
+        string value representing the component identifier in the component registry.
+
+    values:
+        Values supplied to the component's fields.
+
+        The component's global ``id`` field is automatically populated
+        using the RenderNode UUID. Callers therefore do not normally need
+        to provide an ``id`` value.
+
+    style:
+        Optional instance-level style override.
+
+    id:
+        Optional persistent UUID. This is primarily useful when
+        reconstructing a RenderNode from persisted or serialized data.
+
+    Raises
+    ------
+    ValueError
+        If an explicitly supplied ``id`` value conflicts with the
+        RenderNode UUID.
+
+    FieldValidationError
+        If supplied values do not satisfy the component's field
+        definitions.
+    """
+
+    component_id: str
+
+    values: dict[str, Any] = field(
+        default_factory=dict,
+    )
+
+    style: Style | None = field(
+        default_factory=Style,
+    )
+
+    _id: UUID = field(
+        default_factory=uuid4,
+        repr=False,
+        init=False,
+    )
+
+    def __init__(
+        self,
+        component_id: str,
+        values: dict = {},
+        style: Style | None = None,
+        *,
+        id: UUID | None = None,
+    ) -> None:
+        self.component_id = component_id
+        self.values = values
+        self.style = style
+        self._id = id or uuid4()
+
+        self.__post_init__()
+
+    @property
+    def id(self) -> UUID:
+        """
+        Return the persistent identity of this RenderNode.
+
+        The identity is intentionally exposed as a read-only property.
+        RenderNode instances are mutable, but their identity is not.
+
+        Returns
+        -------
+        UUID
+            Persistent identifier for this node.
+        """
+        return self._id
+
+    def __post_init__(self) -> None:
+        """
+        Initialise and validate the RenderNode.
+
+        The component's global fields are expected to include the
+        ``id`` field. The RenderNode owns the value of this field because
+        the node UUID is the canonical identity of the component
+        instance.
+
+        User-provided values are copied before modification so that
+        constructing a RenderNode does not mutate the caller's original
+        dictionary.
+
+        Validation is delegated to the Component after the identity
+        value has been established.
+        """
+        self.values = dict(self.values)
+
+        self._set_identity_value()
+
+    def _set_identity_value(self) -> None:
+        """
+        Set the component's global ``id`` value to the node UUID.
+
+        If the caller explicitly supplied an ``id`` value, it must match
+        the RenderNode UUID.
+
+        A conflicting ID is rejected rather than silently overwritten,
+        because silently correcting the value could hide invalid
+        persisted or programmatically constructed data.
+        """
+        identity_value = str(self.id)
+
+        if "id" not in self.values:
+            self.values["id"] = identity_value
+            return
+
+        supplied_id = self.values["id"]
+
+        if supplied_id != identity_value:
+            raise RenderNodeValidationError(
+                "RenderNode id must match the component "
+                "'id' field. "
+                f"Expected '{identity_value}', "
+                f"received '{supplied_id}'."
+            )

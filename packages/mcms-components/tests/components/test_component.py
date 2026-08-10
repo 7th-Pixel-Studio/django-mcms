@@ -2,10 +2,15 @@
 Tests for the MCMS Component domain object.
 """
 
+from mcms_content.exceptions import FieldValidationError
 import pytest
 
 from mcms_components import Component, ComponentMetadata
 from mcms_content.fields.string.text import TextField
+from mcms_components.component import Component
+from mcms_components.exceptions import ComponentValidationError
+from mcms_components.metadata import ComponentMetadata
+from mcms_content.fields import IntegerField, TextField
 
 
 def create_text_component() -> Component:
@@ -45,90 +50,6 @@ def test_component_label():
     component = create_text_component()
 
     assert component.label == "Text"
-
-
-def test_component_is_leaf_when_it_has_no_children():
-    """
-    A component without children should be identified as a leaf.
-    """
-    component = create_text_component()
-
-    assert component.is_leaf is True
-    assert component.is_composite is False
-
-
-def test_component_is_composite_when_it_has_children():
-    """
-    A component containing child components should be identified as
-    composite.
-    """
-    text = create_text_component()
-
-    container = Component(
-        metadata=ComponentMetadata(
-            identifier="container",
-            label="Container",
-        ),
-        children=(text,),
-    )
-
-    assert container.is_leaf is False
-    assert container.is_composite is True
-
-
-def test_component_children_are_components():
-    """
-    Components should directly contain other Component objects.
-
-    No separate composition node is required.
-    """
-    text = create_text_component()
-
-    container = Component(
-        metadata=ComponentMetadata(
-            identifier="container",
-            label="Container",
-        ),
-        children=(text,),
-    )
-
-    assert container.children == (text,)
-    assert isinstance(container.children[0], Component)
-
-
-def test_component_can_create_a_nested_tree():
-    """
-    Components should support arbitrary recursive nesting.
-    """
-    text = create_text_component()
-
-    column = Component(
-        metadata=ComponentMetadata(
-            identifier="column",
-            label="Column",
-        ),
-        children=(text,),
-    )
-
-    row = Component(
-        metadata=ComponentMetadata(
-            identifier="row",
-            label="Row",
-        ),
-        children=(column,),
-    )
-
-    container = Component(
-        metadata=ComponentMetadata(
-            identifier="container",
-            label="Container",
-        ),
-        children=(row,),
-    )
-
-    assert container.children[0] is row
-    assert row.children[0] is column
-    assert column.children[0] is text
 
 
 def test_component_can_access_field():
@@ -175,23 +96,6 @@ def test_component_defaults_are_immutable():
         component.defaults["content"] = "Changed"
 
 
-def test_component_children_are_stored_as_tuple():
-    """
-    Component children should be normalized to an immutable tuple.
-    """
-    text = create_text_component()
-
-    component = Component(
-        metadata=ComponentMetadata(
-            identifier="container",
-            label="Container",
-        ),
-        children=[text],
-    )
-
-    assert isinstance(component.children, tuple)
-
-
 def test_component_is_immutable():
     """
     A component should not allow its top-level attributes to be replaced.
@@ -203,3 +107,94 @@ def test_component_is_immutable():
             identifier="image",
             label="Image",
         )
+
+def test_validate_values_validates_attribute_field_reference():
+    """
+    validate_values() should resolve an attribute field to the
+    corresponding component field and validate the supplied value
+    using that field.
+    """
+    component = Component(
+        metadata=ComponentMetadata(
+            identifier="test",
+            label="Test",
+            description="Test component.",
+            category="test",
+        ),
+        html_tag="div",
+        fields={
+            "id": TextField(
+                name="id",
+                required=False,
+            ),
+        },
+        attribute_fields={
+            "id": "id",
+        },
+    )
+
+    component.validate_values(
+        {
+            "id": "test-id",
+        },
+    )
+
+
+def test_validate_values_raises_for_invalid_attribute_field_value():
+    """
+    validate_values() should raise ComponentValidationError when a value
+    supplied through an attribute field fails validation.
+    """
+    component = Component(
+        metadata=ComponentMetadata(
+            identifier="test",
+            label="Test",
+            description="Test component.",
+            category="test",
+        ),
+        html_tag="div",
+        fields={
+            "id": IntegerField(
+                name= "ID",
+                required=False,
+            ),
+        },
+        attribute_fields={
+            "id": "id",
+        },
+    )
+
+    with pytest.raises(FieldValidationError):
+        component.validate_values(
+            {
+                "id": "not-an-integer",
+            },
+        )
+
+
+def test_validate_values_raises_when_required_attribute_field_is_missing():
+    """
+    validate_values() should raise ComponentValidationError when an
+    attribute field references a required field and the value is missing.
+    """
+    component = Component(
+        metadata=ComponentMetadata(
+            identifier="test",
+            label="Test",
+            description="Test component.",
+            category="test",
+        ),
+        html_tag="div",
+        fields={
+            "id": TextField(
+                name="id",
+                required=True,
+            ),
+        },
+        attribute_fields={
+            "id": "id",
+        },
+    )
+
+    with pytest.raises(FieldValidationError):
+        component.validate_values({})

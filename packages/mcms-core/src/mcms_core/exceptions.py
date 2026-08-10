@@ -58,3 +58,7 @@ class DesignSystemError(MCMSError):
 # Components Errors
 class ComponentError(MCMSError):
     """Raised when a component cannot be loaded or initialized."""
+
+# Render Errors
+class RenderError(MCMSError):
+    """Raised when a renderer cannot be loaded or initialized."""

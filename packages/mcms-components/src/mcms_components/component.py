@@ -1,39 +1,15 @@
 """
 Core component implementation for django-mcms.
 
-A Component represents a reusable visual element and, at the same time,
-a node in the MCMS component tree.
-
-Components can therefore be either:
-
-* Leaf components, which have no children.
-* Composite components, which contain other Components.
-
-The same model is used for both cases.
-
-Examples of leaf components include:
-
-* Text
-* Image
-* Button
-
-Examples of composite components include:
-
-* Container
-* Grid
-* Row
-* Column
-* Header
-* Hero
-* Card
-
-The component tree is recursive because every child is itself a Component.
+A Component represents a reusable visual element that
+can be rendered as part of a RenderTree.
 """
 
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from mcms_components.exceptions import ComponentValidationError
 from mcms_content.fields.base import Field
 
 from mcms_components.metadata import ComponentMetadata
@@ -92,12 +68,6 @@ class Component:
         component definition but is resolved by the rendering/design
         system.
 
-    ``children``
-        Contains the component's child components. Every child is itself
-        a Component, making the component tree recursive. This allows
-        both simple components and complex layouts to be represented by
-        the same render-tree model.
-
     The Component does not render itself. It describes the structure and
     semantics of a renderable node, while ``mcms_render`` is responsible
     for recursively interpreting the component tree and producing HTML.
@@ -139,8 +109,6 @@ class Component:
 
     content_field: str | None = None
 
-    children: tuple["Component", ...] = ()
-
     def __post_init__(self) -> None:
         """
         Normalize mutable input collections.
@@ -152,7 +120,6 @@ class Component:
 
         * copy ``fields`` and ``defaults``;
         * expose them through read-only mapping proxies;
-        * normalize children to a tuple.
 
         The Field objects themselves remain the domain objects owned by
         mcms_content. This class does not attempt to duplicate or wrap
@@ -185,12 +152,6 @@ class Component:
             ),
         )
 
-        object.__setattr__(
-            self,
-            "children",
-            tuple(self.children),
-        )
-
     @property
     def name(self) -> str:
         """
@@ -204,20 +165,6 @@ class Component:
         Return the human-readable component label.
         """
         return self.metadata.label
-
-    @property
-    def is_leaf(self) -> bool:
-        """
-        Return whether the component has no child components.
-        """
-        return not self.children
-
-    @property
-    def is_composite(self) -> bool:
-        """
-        Return whether the component contains child components.
-        """
-        return bool(self.children)
 
     @property
     def name(self) -> str:
@@ -269,3 +216,73 @@ class Component:
         value = values[self.html_tag.field]
 
         return self.html_tag.resolve(value)
+
+    def validate_values(
+        self,
+        values: Mapping[str, Any],
+    ) -> None:
+        """
+        Validate values supplied to this component.
+
+        Component fields and attribute fields together define the complete
+        set of values accepted by a component.
+
+        Validation is delegated to the individual Field instances, allowing
+        each field to enforce its own type and semantic constraints.
+
+        Parameters
+        ----------
+        values:
+            Mapping containing values supplied to the component.
+
+        Raises
+        ------
+        ComponentValidationError
+            If a supplied value fails validation or a required field is
+            missing.
+
+        ValueError
+            If a value is supplied for a field that is not defined by the
+            component.
+        """
+        expected_fields = self.fields
+        expected_attribute_fields = self.attribute_fields
+
+        expected_values = {
+            *expected_fields.keys(),
+            *expected_attribute_fields.keys(),
+        }
+
+        supplied_values = set(values.keys())
+
+        unknown_values = supplied_values - expected_values
+
+        if unknown_values:
+            unknown = ", ".join(
+                sorted(unknown_values),
+            )
+
+            raise ComponentValidationError(
+                f"Component '{self.metadata.identifier}' received "
+                f"undefined value(s): {unknown}."
+            )
+
+        for name, field_name in expected_fields.items():
+            if name not in values:
+                if field_name.required:
+                    field_name.validate(None)
+
+                continue
+
+            field_name.validate(values[name])
+
+        for name, field_name in expected_attribute_fields.items():
+            field = expected_fields[field_name]
+
+            if name not in values:
+                if field.required:
+                    field.validate(None)
+
+                continue
+
+            field.validate(values[name])

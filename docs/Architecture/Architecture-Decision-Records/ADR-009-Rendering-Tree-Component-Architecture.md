@@ -18,17 +18,14 @@ The initial architecture proposed three independent concepts:
 - Layouts
 - Pages
 
-During the architectural design process, it became apparent that layouts and components both described recursive visual composition. Maintaining both abstractions introduced unnecessary duplication of concepts such as:
+During the architectural design process, it became apparent that layouts and components both described visual composition. Maintaining both abstractions introduced unnecessary duplication of concepts such as:
 
-- nesting
-- ordering
 - composition
 - rendering
 - runtime editing
 
 Additionally, both reusable components (such as a Hero) and page structures require the same capabilities:
 
-- recursive composition
 - runtime editing
 - versioning
 - styling
@@ -40,7 +37,7 @@ This led to the conclusion that layouts should not exist as a separate architect
 
 ## Decision
 
-MCMS adopts a **recursive component tree architecture**.
+MCMS adopts a **component tree architecture**.
 
 Every visible element in the system is represented as a component.
 
@@ -48,14 +45,13 @@ This includes:
 
 - primitive components
 - structural components
-- composite components
 - page roots
 
 There is no separate layout abstraction.
 
 Component composition is the single mechanism used to construct every visual structure within the CMS.
 
-Pages reference a single root component instance which recursively composes the entire page.
+Pages reference a single root component instance which composes the entire page via dependency relationships.
 
 ---
 
@@ -101,56 +97,6 @@ Although these components primarily influence layout, they:
 - generate HTML
 
 Structural components are therefore treated no differently from any other component.
-
----
-
-### Composite Components
-
-Composite components are recursively composed from other components.
-
-Examples include:
-
-- Header
-- Hero
-- Footer
-- Navigation
-- Card
-- Gallery
-
-Composite components define reusable UI concepts through composition rather than direct HTML generation.
-
----
-
-## Recursive Composition
-
-Every component may contain child component instances.
-
-Composition is recursive and unlimited in depth.
-
-For example:
-
-```text
-Hero
-└── Container
-    └── Grid
-        ├── Image
-        └── Column
-            ├── Heading
-            ├── Text
-            └── Button
-```
-
-Pages follow exactly the same model.
-
-```text
-Page
-├── Header
-├── Hero
-├── Features
-└── Footer
-```
-
-The page is therefore simply the root of a component tree.
 
 ---
 
@@ -302,7 +248,7 @@ The package intentionally contains no business logic specific to individual comp
 
 ### Separate Layout and Component Systems
 
-Rejected because layouts and components ultimately described the same recursive composition model, resulting in duplicated concepts and unnecessary complexity.
+Rejected because layouts and components ultimately described the same composition model, resulting in duplicated concepts and unnecessary complexity.
 
 ### Components Rendering Themselves
 
@@ -323,7 +269,7 @@ Rejected because template-driven rendering limits runtime customization and prev
 This decision establishes the following architectural principles for MCMS.
 
 - Every visible element is a component.
-- Components compose recursively.
+- Components relationships are represented in the Render Tree.
 - Pages reference a root component.
 - Component composition is the only composition mechanism.
 - Component definitions are declarative.

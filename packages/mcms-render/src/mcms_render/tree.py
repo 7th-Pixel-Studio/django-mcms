@@ -1,0 +1,865 @@
+"""
+Render tree implementation for django-mcms.
+
+A RenderTree is the aggregate responsible for managing the complete
+structure of RenderNodes.
+
+RenderNodes contain component-instance state:
+
+    - Component.
+    - Values.
+    - Instance-level style.
+    - Persistent identity.
+
+RenderTree contains structural state:
+
+    - Root node.
+    - Parent relationships.
+    - Ordered child relationships.
+    - Node registration.
+
+The tree therefore separates node identity from node relationships.
+
+The internal structure is:
+
+    RenderNodeRegistry
+        UUID -> RenderNode
+
+    _parent
+        child UUID -> parent UUID
+
+    _children
+        parent UUID -> ordered list of child UUIDs
+"""
+
+from collections.abc import Iterator
+from uuid import UUID
+
+from mcms_render.exceptions import (
+    RenderTreeCycleError,
+    RenderTreeRootError,
+    RenderTreeValidationError,
+)
+from mcms_render.node import RenderNode
+from mcms_render.registry import RenderNodeRegistry
+
+
+class RenderTree:
+    """
+    Represents and manages a complete RenderNode tree.
+
+    RenderTree is the sole owner of parent/child relationships.
+
+    A tree has exactly one root node. Every other node must be reachable
+    from the root through the child relationship index.
+
+    The tree maintains three structural structures:
+
+        _nodes
+            Registry containing every RenderNode.
+
+        _parent
+            Mapping from child UUID to parent UUID.
+
+        _children
+            Mapping from parent UUID to an ordered list of child UUIDs.
+
+    These structures are maintained together by all mutation operations.
+
+    RenderTree also provides full-tree validation through ``validate()``.
+    """
+
+    def __init__(
+        self,
+        root: RenderNode,
+    ) -> None:
+        """
+        Create a RenderTree with ``root`` as its root node.
+
+        Parameters
+        ----------
+        root:
+            Root RenderNode.
+
+        Raises
+        ------
+        RenderTreeValidationError
+            If the root cannot be registered.
+        """
+        self._nodes = RenderNodeRegistry()
+
+        self._parent: dict[
+            UUID,
+            UUID | None,
+        ] = {}
+
+        self._children: dict[
+            UUID,
+            list[UUID],
+        ] = {}
+
+        self._root_id = root.id
+
+        self._nodes.register(root)
+
+        self._parent[root.id] = None
+        self._children[root.id] = []
+
+        self.validate()
+
+    # ------------------------------------------------------------------
+    # Basic access
+    # ------------------------------------------------------------------
+
+    @property
+    def root(self) -> RenderNode:
+        """
+        Return the root RenderNode.
+        """
+        return self._nodes.get(self._root_id)
+
+    @property
+    def root_id(self) -> UUID:
+        """
+        Return the UUID of the root node.
+        """
+        return self._root_id
+
+    @property
+    def nodes(self) -> RenderNodeRegistry:
+        """
+        Return the RenderNode registry.
+
+        The registry should primarily be used for node lookup. Structural
+        changes should be performed through RenderTree methods.
+        """
+        return self._nodes
+
+    def get_node(
+        self,
+        node_id: UUID,
+    ) -> RenderNode:
+        """
+        Retrieve a node by UUID.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the node.
+
+        Returns
+        -------
+        RenderNode
+            Requested node.
+
+        Raises
+        ------
+        KeyError
+            If the node does not exist.
+        """
+        return self._nodes.get(node_id)
+
+    def get_parent(
+        self,
+        node_id: UUID,
+    ) -> RenderNode | None:
+        """
+        Return the parent of a node.
+
+        The root has no parent.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the node.
+
+        Returns
+        -------
+        RenderNode | None
+            Parent node, or ``None`` for the root.
+        """
+        self._ensure_node_exists(node_id)
+
+        parent_id = self._parent[node_id]
+
+        if parent_id is None:
+            return None
+
+        return self._nodes.get(parent_id)
+
+    def get_children(
+        self,
+        node_id: UUID,
+    ) -> list[RenderNode]:
+        """
+        Return the children of a node in rendering order.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the parent node.
+
+        Returns
+        -------
+        list[RenderNode]
+            Ordered child nodes.
+        """
+        self._ensure_node_exists(node_id)
+
+        return [
+            self._nodes.get(child_id)
+            for child_id in self._children[node_id]
+        ]
+
+    def iter_children(
+        self,
+        node_id: UUID,
+    ) -> Iterator[RenderNode]:
+        """
+        Iterate over a node's children in rendering order.
+        """
+        self._ensure_node_exists(node_id)
+
+        for child_id in self._children[node_id]:
+            yield self._nodes.get(child_id)
+
+    # ------------------------------------------------------------------
+    # Insertion
+    # ------------------------------------------------------------------
+
+    def add_child(
+        self,
+        parent_id: UUID,
+        child: RenderNode,
+    ) -> None:
+        """
+        Add a new node as the last child of ``parent_id``.
+
+        This is equivalent to:
+
+            insert(parent_id, child, len(children))
+
+        Parameters
+        ----------
+        parent_id:
+            UUID of the parent.
+
+        child:
+            New RenderNode.
+
+        Raises
+        ------
+        KeyError
+            If the parent does not exist.
+
+        RenderTreeValidationError
+            If the child is already registered.
+        """
+        self.insert(
+            parent_id=parent_id,
+            child=child,
+        )
+
+    def insert(
+        self,
+        parent_id: UUID,
+        child: RenderNode,
+        index: int | None = None,
+    ) -> None:
+        """
+        Insert a new RenderNode into the tree.
+
+        Parameters
+        ----------
+        parent_id:
+            UUID of the parent node.
+
+        child:
+            New RenderNode to insert.
+
+        index:
+            Position at which the child should be inserted.
+
+            ``None`` appends the child to the end.
+
+            Negative indexes are not accepted because tree positions
+            should be explicit and unambiguous.
+
+        Raises
+        ------
+        KeyError
+            If the parent does not exist.
+
+        RenderTreeValidationError
+            If the node is already registered or the index is invalid.
+        """
+        self._ensure_node_exists(parent_id)
+
+        if str(child.id) in self._nodes:
+            raise RenderTreeValidationError(
+                f"RenderNode '{child.id}' already belongs "
+                "to this RenderTree."
+            )
+
+        children = self._children[parent_id]
+
+        insertion_index = self._resolve_insert_index(
+            index=index,
+            length=len(children),
+        )
+
+        self._nodes.register(child)
+
+        self._parent[child.id] = parent_id
+        self._children[child.id] = []
+
+        children.insert(
+            insertion_index,
+            child.id,
+        )
+
+        self.validate()
+
+    def _resolve_insert_index(
+        self,
+        index: int | None,
+        length: int,
+    ) -> int:
+        """
+        Resolve and validate an insertion index.
+
+        Parameters
+        ----------
+        index:
+            Requested index.
+
+        length:
+            Current number of children.
+
+        Returns
+        -------
+        int
+            Valid insertion index.
+
+        Raises
+        ------
+        RenderTreeValidationError
+            If the index is negative or exceeds the valid insertion
+            position.
+        """
+        if index is None:
+            return length
+
+        if index < 0 or index > length:
+            raise RenderTreeValidationError(
+                f"Child insertion index '{index}' is out of range. "
+                f"Expected a value between 0 and {length}."
+            )
+
+        return index
+
+    # ------------------------------------------------------------------
+    # Removal
+    # ------------------------------------------------------------------
+
+    def remove(
+        self,
+        node_id: UUID,
+    ) -> tuple[RenderNode, ...]:
+        """
+        Remove a node and its entire descendant subtree.
+
+        The root cannot be removed because a RenderTree must always have
+        exactly one root.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the node to remove.
+
+        Returns
+        -------
+        tuple[RenderNode, ...]
+            Removed nodes in depth-first traversal order.
+
+        Raises
+        ------
+        KeyError
+            If the node does not exist.
+
+        RenderTreeRootError
+            If an attempt is made to remove the root.
+        """
+        self._ensure_node_exists(node_id)
+
+        if node_id == self._root_id:
+            raise RenderTreeRootError(
+                "The root RenderNode cannot be removed."
+            )
+
+        parent_id = self._parent[node_id]
+
+        if parent_id is None:
+            raise RenderTreeValidationError(
+                f"Non-root node '{node_id}' has no parent."
+            )
+
+        removed_ids = self._collect_subtree(node_id)
+        print(removed_ids)
+
+        self._children[parent_id].remove(node_id)
+
+        removed_nodes: list[RenderNode] = []
+
+        for removed_id in removed_ids:
+            removed_nodes.append(
+                self._nodes.unregister(removed_id),
+            )
+
+            del self._parent[removed_id]
+            del self._children[removed_id]
+
+        self.validate()
+
+        return tuple(removed_nodes)
+
+    def _collect_subtree(
+        self,
+        node_id: UUID,
+    ) -> list[UUID]:
+        """
+        Collect a node and all descendants using depth-first traversal.
+
+        Parameters
+        ----------
+        node_id:
+            Root of the subtree.
+
+        Returns
+        -------
+        list[UUID]
+            Node UUIDs in depth-first order.
+        """
+        result: list[UUID] = []
+
+        def visit(current_id: UUID) -> None:
+            result.append(current_id)
+
+            for child_id in self._children[current_id]:
+                visit(child_id)
+
+        visit(node_id)
+
+        return result
+
+    # ------------------------------------------------------------------
+    # Movement
+    # ------------------------------------------------------------------
+
+    def move(
+        self,
+        node_id: UUID,
+        new_parent_id: UUID,
+        index: int | None = None,
+    ) -> None:
+        """
+        Move an existing subtree under another parent.
+
+        The complete subtree rooted at ``node_id`` moves together.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the node being moved.
+
+        new_parent_id:
+            UUID of the new parent.
+
+        index:
+            New position within the parent's children.
+
+            ``None`` appends the node to the end.
+
+        Raises
+        ------
+        KeyError
+            If either node does not exist.
+
+        RenderTreeRootError
+            If the root is moved.
+
+        RenderTreeCycleError
+            If the new parent is inside the moved subtree.
+
+        RenderTreeValidationError
+            If the requested position is invalid.
+        """
+        self._ensure_node_exists(node_id)
+        self._ensure_node_exists(new_parent_id)
+
+        if node_id == self._root_id:
+            raise RenderTreeRootError(
+                "The root RenderNode cannot be moved."
+            )
+
+        if node_id == new_parent_id:
+            raise RenderTreeCycleError(
+                "A RenderNode cannot be moved under itself."
+            )
+
+        if self._is_descendant(
+            ancestor_id=node_id,
+            node_id=new_parent_id,
+        ):
+            raise RenderTreeCycleError(
+                "A RenderNode cannot be moved under one of "
+                "its own descendants."
+            )
+
+        old_parent_id = self._parent[node_id]
+
+        if old_parent_id is None:
+            raise RenderTreeValidationError(
+                f"Non-root node '{node_id}' has no parent."
+            )
+
+        old_children = self._children[old_parent_id]
+
+        old_index = old_children.index(node_id)
+
+        # If moving within the same parent, removing the node first
+        # changes the available insertion indexes.
+        if old_parent_id == new_parent_id:
+            old_children.pop(old_index)
+
+            new_children = old_children
+
+            insertion_index = self._resolve_insert_index(
+                index=index,
+                length=len(new_children),
+            )
+
+            new_children.insert(
+                insertion_index,
+                node_id,
+            )
+
+            self.validate()
+            return
+
+        new_children = self._children[new_parent_id]
+
+        insertion_index = self._resolve_insert_index(
+            index=index,
+            length=len(new_children),
+        )
+
+        old_children.pop(old_index)
+
+        new_children.insert(
+            insertion_index,
+            node_id,
+        )
+
+        self._parent[node_id] = new_parent_id
+
+        self.validate()
+
+    # ------------------------------------------------------------------
+    # Reordering
+    # ------------------------------------------------------------------
+
+    def reorder(
+        self,
+        node_id: UUID,
+        index: int,
+    ) -> None:
+        """
+        Change the position of an existing node among its siblings.
+
+        The node's parent does not change.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the node to reorder.
+
+        index:
+            New zero-based child position.
+
+        Raises
+        ------
+        KeyError
+            If the node does not exist.
+
+        RenderTreeRootError
+            If an attempt is made to reorder the root.
+
+        RenderTreeValidationError
+            If the index is invalid.
+        """
+        self._ensure_node_exists(node_id)
+
+        if node_id == self._root_id:
+            raise RenderTreeRootError(
+                "The root RenderNode cannot be reordered."
+            )
+
+        parent_id = self._parent[node_id]
+
+        if parent_id is None:
+            raise RenderTreeValidationError(
+                f"Non-root node '{node_id}' has no parent."
+            )
+
+        siblings = self._children[parent_id]
+
+        current_index = siblings.index(node_id)
+
+        if index < 0 or index >= len(siblings):
+            raise RenderTreeValidationError(
+                f"Child reorder index '{index}' is out of range. "
+                f"Expected a value between 0 and {len(siblings) - 1}."
+            )
+
+        if current_index == index:
+            return
+
+        siblings.pop(current_index)
+        siblings.insert(index, node_id)
+
+        self.validate()
+
+    # ------------------------------------------------------------------
+    # Cycle detection
+    # ------------------------------------------------------------------
+
+    def would_create_cycle(
+        self,
+        node_id: UUID,
+        new_parent_id: UUID,
+    ) -> bool:
+        """
+        Determine whether moving a node under a parent would create a
+        cycle.
+
+        Parameters
+        ----------
+        node_id:
+            Node being moved.
+
+        new_parent_id:
+            Proposed parent.
+
+        Returns
+        -------
+        bool
+            ``True`` if the operation would create a cycle.
+        """
+        self._ensure_node_exists(node_id)
+        self._ensure_node_exists(new_parent_id)
+
+        if node_id == new_parent_id:
+            return True
+
+        return self._is_descendant(
+            ancestor_id=node_id,
+            node_id=new_parent_id,
+        )
+
+    def _is_descendant(
+        self,
+        ancestor_id: UUID,
+        node_id: UUID,
+    ) -> bool:
+        """
+        Determine whether ``node_id`` occurs below ``ancestor_id``.
+
+        Parameters
+        ----------
+        ancestor_id:
+            Potential ancestor.
+
+        node_id:
+            Node being tested.
+
+        Returns
+        -------
+        bool
+            ``True`` when ``node_id`` is a descendant of
+            ``ancestor_id``.
+        """
+        for child_id in self._children[ancestor_id]:
+            if child_id == node_id:
+                return True
+
+            if self._is_descendant(
+                ancestor_id=child_id,
+                node_id=node_id,
+            ):
+                return True
+
+        return False
+
+    # ------------------------------------------------------------------
+    # Validation
+    # ------------------------------------------------------------------
+
+    def validate(self) -> None:
+        """
+        Validate the complete structural integrity of the tree.
+
+        Validation checks:
+
+        - The root is registered.
+        - The root has no parent.
+        - Every registered node has a parent entry.
+        - Every registered node has a child entry.
+        - Every non-root node has exactly one parent.
+        - Every parent exists.
+        - Every child exists.
+        - Parent and child relationships agree.
+        - Child UUIDs are unique within each parent.
+        - No cycles exist.
+        - Every registered node is reachable from the root.
+
+        Raises
+        ------
+        RenderTreeValidationError
+            If any structural invariant is violated.
+        """
+        registered_ids = {
+            UUID(key)
+            for key in self._nodes.keys()
+        }
+
+        relationship_ids = set(self._parent)
+        child_map_ids = set(self._children)
+
+        if self._root_id not in registered_ids:
+            raise RenderTreeValidationError(
+                "The root node is not registered."
+            )
+
+        if relationship_ids != registered_ids:
+            raise RenderTreeValidationError(
+                "Parent relationship index does not match "
+                "the registered nodes."
+            )
+
+        if child_map_ids != registered_ids:
+            raise RenderTreeValidationError(
+                "Child relationship index does not match "
+                "the registered nodes."
+            )
+
+        if self._parent[self._root_id] is not None:
+            raise RenderTreeValidationError(
+                "The root node must not have a parent."
+            )
+
+        for node_id in registered_ids:
+            if node_id == self._root_id:
+                continue
+
+            parent_id = self._parent[node_id]
+
+            if parent_id is None:
+                raise RenderTreeValidationError(
+                    f"Non-root node '{node_id}' has no parent."
+                )
+
+            if parent_id not in registered_ids:
+                raise RenderTreeValidationError(
+                    f"Node '{node_id}' references missing parent "
+                    f"'{parent_id}'."
+                )
+
+        for parent_id, child_ids in self._children.items():
+            if len(child_ids) != len(set(child_ids)):
+                raise RenderTreeValidationError(
+                    f"Node '{parent_id}' contains duplicate children."
+                )
+
+            for child_id in child_ids:
+                if child_id not in registered_ids:
+                    raise RenderTreeValidationError(
+                        f"Node '{parent_id}' references missing child "
+                        f"'{child_id}'."
+                    )
+
+                if child_id == self._root_id:
+                    raise RenderTreeValidationError(
+                        "The root node cannot appear as a child."
+                    )
+
+                if self._parent[child_id] != parent_id:
+                    raise RenderTreeValidationError(
+                        f"Parent relationship for '{child_id}' "
+                        f"does not agree with its child relationship."
+                    )
+
+        visited: set[UUID] = set()
+        active: set[UUID] = set()
+
+        def visit(node_id: UUID) -> None:
+            if node_id in active:
+                raise RenderTreeValidationError(
+                    f"Cycle detected involving node '{node_id}'."
+                )
+
+            if node_id in visited:
+                return
+
+            active.add(node_id)
+
+            for child_id in self._children[node_id]:
+                visit(child_id)
+
+            active.remove(node_id)
+            visited.add(node_id)
+
+        visit(self._root_id)
+
+        unreachable = registered_ids - visited
+
+        if unreachable:
+            raise RenderTreeValidationError(
+                "The tree contains nodes that are not reachable "
+                f"from the root: {sorted(unreachable)}."
+            )
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _ensure_node_exists(
+        self,
+        node_id: UUID,
+    ) -> None:
+        """
+        Ensure that a node exists in the registry.
+
+        Parameters
+        ----------
+        node_id:
+            UUID of the node.
+
+        Raises
+        ------
+        KeyError
+            If the node is not registered.
+        """
+        if not str(node_id) in self._nodes:
+            raise RenderTreeValidationError(
+                f"RenderNode '{node_id}' does not exist "
+                "in this RenderTree."
+            )
+
+    @property
+    def children_mapping(self):
+        return self._children
+
+    @property
+    def parent_mapping(self):
+        return self._parent

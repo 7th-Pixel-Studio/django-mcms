@@ -36,7 +36,9 @@ class Registry(Generic[T]):
         
     def unregister(self, name: str) -> None:
         try:
+            deleted_item = self._items[name]
             del self._items[name]
+            return deleted_item
         except KeyError as exc:
             raise RegistryItemNotFoundError(
                 f"'{name}' is not registered."

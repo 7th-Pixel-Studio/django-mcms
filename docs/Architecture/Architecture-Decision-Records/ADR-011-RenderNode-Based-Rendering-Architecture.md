@@ -33,7 +33,7 @@ Page
 └── Button
 ```
 
-Each instance may have different values, styles, positions and children.
+Each instance may have different values, styles, positions and relationships within the page.
 
 The system therefore requires a separate runtime representation of component instances and their relationships.
 
@@ -51,7 +51,7 @@ The rendering system must also support:
 - Future reusable component templates.
 - Future page compositions.
 
-The architecture should provide these capabilities without introducing separate models for layouts, composite components, page layouts or other concepts that can already be represented by a recursive component tree.
+The architecture should provide these capabilities without introducing separate models for layouts, composite components, page layouts or other concepts that can already be represented by a component tree.
 
 ---
 
@@ -59,11 +59,11 @@ The architecture should provide these capabilities without introducing separate 
 
 `django-mcms` will use a **RenderNode tree** as the fundamental representation of runtime component composition.
 
-The `mcms_render` package will own this rendering tree and the runtime representation of component instances.
+The `mcms_render` package will own the render tree and the runtime representation of component instances.
 
 Every component instance in the tree will be represented by a `RenderNode`.
 
-The architecture will therefore distinguish between:
+The architecture will distinguish between:
 
 ```text
 mcms_components
@@ -83,22 +83,20 @@ Component Definition
    RenderNode
         │
         ├── values
-        ├── style
-        └── children
+        └── style
 ```
 
-A complete render tree is recursively composed of RenderNodes:
+The `RenderTree` is responsible for composing these nodes:
 
 ```text
-RenderNode
-├── component
-├── values
-├── style
-└── children
-    ├── RenderNode
-    ├── RenderNode
-    └── RenderNode
+RenderTree
+├── RenderNode
+├── RenderNode
+├── RenderNode
+└── ...
 ```
+
+The tree itself maintains the relationships between nodes rather than requiring nodes to maintain references to their parents or children.
 
 ---
 
@@ -106,13 +104,20 @@ RenderNode
 
 A `RenderNode` represents a single runtime instance of an MCMS component.
 
-A RenderNode will contain, at minimum:
+A RenderNode contains component-instance state, including:
 
 - A persistent UUID.
 - A reference to the component it represents.
 - Component field values.
 - Instance-level style overrides.
-- Child RenderNodes.
+
+A RenderNode does **not** own its position within a render tree.
+
+It therefore does not maintain:
+
+- A parent reference.
+- A list of child references.
+- Structural relationships with other RenderNodes.
 
 Conceptually:
 
@@ -126,11 +131,23 @@ RenderNode(
         "type": "submit",
     },
     style=...,
-    children=[],
 )
 ```
 
 The exact Python implementation is intentionally left to the implementation phase.
+
+The distinction between RenderNode and RenderTree is therefore:
+
+```text
+RenderNode
+    Represents component-instance state.
+
+RenderTree
+    Represents the structure and relationships between
+    component instances.
+```
+
+This separation ensures that structural mutations are always controlled by the RenderTree.
 
 ---
 
@@ -291,8 +308,9 @@ This invariant must be validated during:
 
 - Node construction.
 - Node mutation.
+- Tree operations that modify node identity.
 - Deserialization.
-- Other operations capable of modifying node identity or the global `id` field.
+- Other operations capable of modifying the global `id` field.
 
 A mismatch must result in an appropriate validation error rather than being silently corrected.
 
@@ -307,9 +325,8 @@ A cloned node may retain:
 - The same component.
 - The same field values, subject to identity updates.
 - The same style.
-- Cloned child structures.
 
-However, the cloned node and all cloned descendants must receive new persistent UUIDs.
+However, the cloned node and all cloned descendants must receive new persistent UUIDs when a subtree is cloned.
 
 For example:
 
@@ -335,7 +352,9 @@ and:
 clone.id == clone.values["id"]
 ```
 
-This prevents two distinct nodes from sharing an identity.
+Structural relationships of cloned nodes will be established by the `RenderTree` rather than by the nodes themselves.
+
+This prevents two distinct nodes from sharing an identity while keeping structural ownership within the tree.
 
 ---
 
@@ -382,23 +401,294 @@ Container
 └── Footer
 ```
 
-The renderer will recursively traverse this tree.
+The renderer will recursively traverse the relationships maintained by the RenderTree.
 
 There is no need for a separate `mcms_layouts` application.
 
 ---
 
-## Parent and Child Relationships
+## RenderTree
 
-A RenderNode may contain child RenderNodes.
+`RenderTree` is the aggregate responsible for the complete structural representation of a collection of RenderNodes.
 
-At runtime, a node may maintain a reference to its parent to facilitate tree manipulation.
+The RenderTree owns:
 
-A RenderNode may have only one parent.
+- RenderNode registration.
+- Node identity lookup.
+- Parent relationships.
+- Child relationships.
+- Child ordering.
+- Root-node management.
+- Structural validation.
+- Tree manipulation.
+- Tree serialization and deserialization.
+- Persistence boundaries for the render tree.
 
-The serialized representation will primarily represent the hierarchy through child relationships rather than serializing redundant parent references.
+The RenderNode itself remains unaware of its position in the tree.
 
-This ensures that the tree has a single unambiguous structural representation.
+The conceptual structure is:
+
+```text
+RenderTree
+│
+├── nodes
+│
+├── parent
+│
+├── children
+│
+└── root
+```
+
+---
+
+## Node Registry
+
+The RenderTree maintains a registry of all nodes belonging to the tree.
+
+Conceptually:
+
+```python
+nodes: dict[UUID, RenderNode]
+```
+
+For example:
+
+```text
+nodes
+──────────────────────────────
+A → RenderNode
+B → RenderNode
+C → RenderNode
+D → RenderNode
+```
+
+This allows direct lookup of a node by its persistent UUID.
+
+Node lookup therefore does not require traversal of the tree.
+
+```python
+tree.nodes[node_id]
+```
+
+is an O(1) lookup.
+
+Node UUIDs must be unique within a RenderTree.
+
+---
+
+## Parent Relationships
+
+The RenderTree maintains a parent index:
+
+```python
+parent: dict[UUID, UUID | None]
+```
+
+For example:
+
+```text
+parent
+──────────────────────────────
+A → None
+B → A
+C → A
+D → A
+```
+
+The root node has no parent.
+
+Every other node must have exactly one parent.
+
+The parent index allows parent lookup in O(1) time:
+
+```python
+tree.parent[node_id]
+```
+
+A RenderNode does not need to store a direct reference to its parent.
+
+This prevents structural relationships from being distributed across multiple objects.
+
+---
+
+## Child Relationships
+
+The RenderTree maintains an ordered child index:
+
+```python
+children: dict[UUID, list[UUID]]
+```
+
+For example:
+
+```text
+children
+──────────────────────────────
+A → [B, C, D]
+B → []
+C → []
+D → []
+```
+
+The order of IDs in the list is significant.
+
+It represents the order in which child nodes are intended to appear in the rendered output.
+
+Therefore:
+
+```text
+A → [B, C, D]
+```
+
+is different from:
+
+```text
+A → [D, B, C]
+```
+
+The child index is therefore both a relationship structure and an ordering structure.
+
+---
+
+## RenderTree as the Structural Authority
+
+All structural relationships between RenderNodes must be managed by the RenderTree.
+
+Structural operations must therefore be performed through the tree rather than directly manipulating RenderNode relationships.
+
+Examples include:
+
+```text
+add node
+add child
+insert child
+remove node
+remove child
+replace node
+move node
+reorder children
+```
+
+A RenderNode does not expose operations such as:
+
+```python
+node.children.append(...)
+node.parent = ...
+```
+
+because it does not own those relationships.
+
+Instead, operations are performed through the RenderTree:
+
+```python
+tree.add_child(parent_id, child_id)
+tree.remove_child(parent_id, child_id)
+tree.move_node(node_id, new_parent_id)
+tree.reorder_children(parent_id, ...)
+```
+
+The exact API will be determined during implementation.
+
+This ensures that every structural mutation passes through a single authority capable of maintaining all tree invariants.
+
+---
+
+## Tree Invariants
+
+The RenderTree must maintain the following invariants.
+
+### Unique Node Identity
+
+Every node ID must be unique within the tree.
+
+```text
+node.id ∈ unique(tree.nodes)
+```
+
+### Valid Node Registry
+
+Every ID referenced by the parent or child indexes must exist in the node registry.
+
+```text
+children[parent_id]
+    references only IDs present in nodes
+```
+
+and:
+
+```text
+parent[child_id]
+    references only IDs present in nodes
+```
+
+### Single Parent
+
+Every non-root node must have exactly one parent.
+
+```text
+parent[node_id] = parent_id
+```
+
+### Root
+
+The root node must not have a parent.
+
+```text
+parent[root_id] is None
+```
+
+### Bidirectional Relationship Consistency
+
+If:
+
+```text
+parent[B] = A
+```
+
+then:
+
+```text
+B ∈ children[A]
+```
+
+Likewise, if:
+
+```text
+B ∈ children[A]
+```
+
+then:
+
+```text
+parent[B] = A
+```
+
+### No Cycles
+
+A node cannot become its own ancestor.
+
+The tree must always remain acyclic.
+
+### Ordering
+
+The order of child IDs in:
+
+```python
+children[parent_id]
+```
+
+must represent the authoritative rendering order.
+
+### ID Synchronization
+
+Every node must satisfy:
+
+```text
+node.id == node.values["id"]
+```
+
+These invariants must be maintained after every structural operation and validated when appropriate.
 
 ---
 
@@ -409,72 +699,227 @@ This ensures that the tree has a single unambiguous structural representation.
 These may include:
 
 ```text
+add node
 add child
 insert child
+remove node
 remove child
-replace child
-move child
+replace node
+move node
+reorder children
 ```
 
-Tree manipulation must preserve the structural invariants of the RenderNode tree.
+Tree manipulation must preserve all structural invariants.
 
-In particular:
+For example, moving a node:
 
-- A node cannot have multiple parents.
-- A node cannot become its own ancestor.
-- Node identity must remain unique within the tree.
-- The RenderNode ID and HTML `id` field must remain synchronized.
+```text
+A
+├── B
+└── C
 
-The exact API for tree manipulation will be defined during implementation.
+D
+└── E
+```
+
+so that `C` becomes a child of `D` results in:
+
+```text
+A
+└── B
+
+D
+├── E
+└── C
+```
+
+The relevant indexes change from:
+
+```text
+parent[C] = A
+
+children[A] = [B, C]
+children[D] = [E]
+```
+
+to:
+
+```text
+parent[C] = D
+
+children[A] = [B]
+children[D] = [E, C]
+```
+
+The RenderNode representing `C` itself does not need to change.
 
 ---
 
-## Serialization
+## Editor Access and Performance
+
+The RenderTree's indexed representation is intentionally designed to support visual editors and frequent tree manipulation.
+
+The primary operations are expected to have the following characteristics:
+
+| Operation             |            Complexity |
+| --------------------- | --------------------: |
+| Get node by ID        |                  O(1) |
+| Get parent            |                  O(1) |
+| Get children          |                  O(1) |
+| Add node              |                  O(1) |
+| Find node by ID       |                  O(1) |
+| Get siblings          | O(1) to retrieve list |
+| Find sibling position |                  O(n) |
+| Remove child          |                  O(n) |
+| Move node             |                  O(n) |
+| Reorder children      |                  O(n) |
+| Traverse entire tree  |                  O(n) |
+
+The ordered child list is intentionally implemented as a normal ordered collection rather than introducing a more complex data structure prematurely.
+
+If profiling later demonstrates that very large trees require more efficient sibling reordering, the internal representation may be optimized without changing the external RenderTree abstraction.
+
+---
+
+## Recursive Traversal
+
+The RenderTree provides the structure required for recursive traversal.
+
+For:
+
+```text
+Container
+├── Heading
+└── Button
+```
+
+the renderer can perform:
+
+```text
+render(Container)
+    ├── get children(Container)
+    ├── render(Heading)
+    └── render(Button)
+```
+
+The renderer does not need to follow Python object references between nodes.
+
+Instead, it resolves relationships through the RenderTree.
+
+This makes the tree structure explicit and deterministic.
+
+---
+
+## Serialization and Persistence
 
 Serialization belongs to `mcms_render`, not `mcms_components`.
 
-A Component definition describes what a component is and therefore does not need to contain runtime serialization state.
+A Component definition describes what a component is and therefore does not contain runtime serialization state.
 
-A RenderNode tree, on the other hand, represents mutable runtime state and must be serializable.
+A RenderNode contains component-instance state.
 
-A serialized RenderNode will contain enough information to reconstruct the tree, including:
+A RenderTree contains both the node collection and the structural relationships between those nodes.
 
-- RenderNode UUID.
-- Component identifier.
+Therefore, **the RenderTree is the serialization and persistence boundary for the render tree**.
+
+A serialized RenderTree must contain enough information to reconstruct:
+
+- RenderNode identities.
+- Component references.
 - Component field values.
-- Instance-level style.
-- Serialized child nodes.
+- Instance-level styles.
+- Root-node identity.
+- Parent/child relationships.
+- Child ordering.
 
 A conceptual representation is:
 
 ```json
 {
-  "id": "550e8400-e29b-41d4-a716-446655440000",
-  "component": "button",
-  "values": {
-    "id": "550e8400-e29b-41d4-a716-446655440000",
-    "value": "Submit",
-    "type": "submit"
+  "root": "550e8400-e29b-41d4-a716-446655440000",
+  "nodes": {
+    "550e8400-e29b-41d4-a716-446655440000": {
+      "component": "container",
+      "values": {
+        "id": "550e8400-e29b-41d4-a716-446655440000"
+      },
+      "style": {}
+    },
+    "8f14e45f-ea3f-4f3c-8c8c-123456789abc": {
+      "component": "button",
+      "values": {
+        "id": "8f14e45f-ea3f-4f3c-8c8c-123456789abc",
+        "value": "Submit"
+      },
+      "style": {}
+    }
   },
-  "style": {},
-  "children": []
+  "children": {
+    "550e8400-e29b-41d4-a716-446655440000": [
+      "8f14e45f-ea3f-4f3c-8c8c-123456789abc"
+    ]
+  }
 }
 ```
 
-Serialization must preserve RenderNode identity.
+The exact serialization schema will be determined during implementation.
 
-Deserialization must validate the resulting tree and its invariants.
+The important architectural principle is that the tree is serialized as a **graph of node identities and relationships**, rather than recursively embedding child objects inside each RenderNode.
+
+Deserialization must reconstruct the RenderTree and validate all structural invariants.
+
+---
+
+## Database Persistence
+
+The RenderTree is also the conceptual persistence boundary for a render composition.
+
+The internal representation should remain independent of a specific database implementation.
+
+A future persistence implementation may represent the tree using structures equivalent to:
+
+```text
+render_nodes
+────────────────────────
+id
+component
+values
+style
+```
+
+and:
+
+```text
+render_node_relationships
+────────────────────────
+parent_id
+child_id
+position
+```
+
+The ordered relationship representation maps naturally to the RenderTree's child index:
+
+```python
+children[parent_id] = [child_id_1, child_id_2, child_id_3]
+```
+
+The persistence layer must preserve node identity and child ordering.
+
+The exact database schema is outside the scope of this ADR.
 
 ---
 
 ## Rendering
 
-`mcms_render` will provide a renderer capable of recursively traversing the RenderNode tree.
+`mcms_render` will provide a renderer capable of traversing a RenderTree and converting its nodes into HTML.
 
 Conceptually:
 
 ```text
 Renderer
+    │
+    ▼
+RenderTree
     │
     ▼
 RenderNode
@@ -483,10 +928,10 @@ RenderNode
     ├── Resolve Values
     ├── Resolve Style
     ├── Render HTML Element
-    └── Render Children Recursively
+    └── Traverse Children
 ```
 
-For a tree:
+For:
 
 ```text
 Container
@@ -505,6 +950,10 @@ render(Container)
 The resulting HTML will be assembled from the rendered component and its recursively rendered children.
 
 The RenderNode itself will not contain HTML rendering logic.
+
+The RenderTree will not contain HTML rendering logic.
+
+Rendering is the responsibility of the Renderer.
 
 ---
 
@@ -538,7 +987,7 @@ The exact dynamic-content architecture will be decided separately once the core 
 
 Reusable compositions of components will be treated as **component templates**, rather than as a separate kind of component.
 
-A template may eventually represent a reusable RenderNode composition such as:
+A template may eventually represent a reusable RenderTree composition such as:
 
 ```text
 Card Template
@@ -551,7 +1000,7 @@ Card Template
 
 Templates are intentionally outside the scope of the initial `mcms_render` implementation.
 
-The RenderNode architecture must nevertheless be capable of supporting templates in the future.
+The RenderTree architecture must nevertheless be capable of supporting templates in the future.
 
 When a template is instantiated, its resulting RenderNodes must receive independent persistent identities.
 
@@ -559,13 +1008,13 @@ When a template is instantiated, its resulting RenderNodes must receive independ
 
 ## Pages
 
-Pages will eventually use RenderNode trees as their published composition.
+Pages will eventually use RenderTrees as their published composition.
 
 A page may therefore be represented as:
 
 ```text
 Page
-└── RenderNode
+└── RenderTree
     └── Container
         ├── Header
         ├── Hero
@@ -617,7 +1066,7 @@ The resulting architectural relationship is:
                               ▼
 mcms_components ───────► mcms_render
       │                       │
-      │ definitions           │ RenderNode tree
+      │ definitions           │ RenderTree
       │                       │
       ▼                       ▼
   Component              Renderer
@@ -626,7 +1075,7 @@ mcms_components ───────► mcms_render
                              HTML
 ```
 
-Future applications can build upon the RenderNode system:
+Future applications can build upon the RenderTree system:
 
 ```text
 mcms_templates
@@ -647,9 +1096,16 @@ mcms_pages
 - Provides a single recursive representation for all component composition.
 - Eliminates the need for a separate layout tree.
 - Keeps component definitions immutable.
-- Allows individual component instances to have independent values and styles.
+- Separates component-instance state from structural relationships.
+- Gives `RenderTree` complete authority over tree integrity.
+- Prevents callers from bypassing tree invariants through direct node relationship manipulation.
+- Provides individual component instances with independent values and styles.
 - Provides persistent identity for every rendered component instance.
 - Makes runtime tree editing possible.
+- Provides O(1) node lookup by UUID.
+- Provides O(1) parent lookup.
+- Provides O(1) child-list lookup.
+- Preserves explicit sibling ordering.
 - Provides a natural representation for database persistence.
 - Allows serialized render trees to be restored without losing node identity.
 - Establishes a foundation for component templates.
@@ -659,10 +1115,12 @@ mcms_pages
 
 ### Negative
 
-- The RenderNode system introduces an additional layer between component definitions and HTML.
+- The RenderNode/RenderTree separation introduces an additional abstraction between component definitions and HTML.
+- Structural queries require access to the RenderTree rather than being directly available on RenderNode instances.
 - Tree mutation requires structural invariants to be maintained.
 - Persistent node identity requires careful handling when cloning and deserializing trees.
-- Rendering requires recursive traversal of the tree.
+- Ordered child lists make some reordering and removal operations O(n).
+- Rendering requires recursive traversal of the RenderTree.
 - Dynamic content will require an additional abstraction in the future.
 - Persisting complete render trees may require careful versioning as component definitions evolve.
 
@@ -683,9 +1141,9 @@ Column
 Grid
 ```
 
-are ultimately HTML elements with specific layout behavior and can therefore be represented as ordinary Components.
+are ultimately components with specific layout behavior and can therefore be represented as ordinary RenderNodes.
 
-A separate layout hierarchy would duplicate the RenderNode composition model.
+A separate layout hierarchy would duplicate the RenderTree composition model.
 
 ---
 
@@ -695,7 +1153,7 @@ A separate `CompositeComponent` abstraction was considered.
 
 It was rejected because compositions of existing components are better represented as component templates.
 
-A composite component would unnecessarily make composition a special kind of component rather than treating composition as a property of the RenderNode tree.
+A composite component would unnecessarily make composition a special kind of component rather than treating composition as a property of the RenderTree.
 
 ---
 
@@ -731,6 +1189,96 @@ is maintained as an invariant.
 
 ---
 
+### Parent and Child References on RenderNode
+
+An alternative was to allow each RenderNode to maintain:
+
+```python
+node.parent
+node.children
+```
+
+This was rejected as the primary architecture.
+
+Although direct references make simple tree traversal convenient, they distribute structural ownership across individual nodes.
+
+This introduces several disadvantages:
+
+- Structural mutations can bypass the tree's invariants.
+- Parent and child relationships must be kept synchronized.
+- Node objects become responsible for structural state in addition to component-instance state.
+- Serialization requires deciding how to represent or exclude redundant object references.
+- Moving nodes requires mutating multiple object relationships.
+- Editor operations become dependent on maintaining a potentially interconnected object graph.
+
+Instead, `RenderTree` owns structural relationships.
+
+RenderNodes contain component-instance state, while RenderTree contains the structure.
+
+---
+
+### Deriving Parent Relationships
+
+An alternative was to maintain only:
+
+```python
+children: dict[UUID, list[UUID]]
+```
+
+and derive the parent of a node by searching the child lists.
+
+This was rejected because parent lookup would require traversing potentially large portions of the tree.
+
+The RenderTree therefore maintains both:
+
+```python
+parent: dict[UUID, UUID | None]
+```
+
+and:
+
+```python
+children: dict[UUID, list[UUID]]
+```
+
+The two indexes are maintained together and validated for consistency.
+
+---
+
+### Recursive Child Embedding
+
+An alternative serialization model was to embed child RenderNodes recursively:
+
+```json
+{
+  "id": "...",
+  "component": "container",
+  "children": [
+    {
+      "id": "...",
+      "component": "button",
+      "children": []
+    }
+  ]
+}
+```
+
+This was not selected as the canonical internal representation.
+
+The RenderTree instead maintains a flat node registry and explicit relationships:
+
+```text
+nodes
+children
+parent
+```
+
+This provides efficient node lookup and makes structural operations such as moving and reordering nodes straightforward.
+
+A recursive representation may still be supported as an external serialization format if it proves useful, provided it can be converted to and from the canonical RenderTree representation without losing identity or ordering.
+
+---
+
 ## Future Considerations
 
 The following are intentionally left for future architectural decisions:
@@ -746,5 +1294,7 @@ The following are intentionally left for future architectural decisions:
 - Additional output formats.
 - Template inheritance.
 - Component template parameterization.
+- Alternative serialized representations.
+- Large-tree performance optimizations.
 
-These concerns must build upon the RenderNode architecture rather than introducing parallel composition models.
+These concerns must build upon the RenderTree architecture rather than introducing parallel composition models.
