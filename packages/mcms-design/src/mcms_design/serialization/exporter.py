@@ -80,7 +80,9 @@ class JSONExporter:
         }
 
         if breakpoint_dict:
-            metadata["breakpoints"] = breakpoint_dict
+            metadata["responsive"] = {
+                "breakpoints": breakpoint_dict
+            }
 
         return metadata
 

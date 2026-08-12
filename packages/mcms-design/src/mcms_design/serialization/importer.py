@@ -117,6 +117,7 @@ class JSONImporter:
         """
 
         metadata = data["metadata"]
+        responsive = metadata.get("responsive", {})
 
         return {
             "identifier": metadata["identifier"],
@@ -130,8 +131,8 @@ class JSONImporter:
             "author": metadata.get(
                 "author",
             ),
-            "breakpoints": metadata.get(
-                "breakpoints"
+            "breakpoints": responsive.get(
+                "breakpoints",
             )
         }
 

@@ -116,7 +116,9 @@ def test_export_metadata():
         "description": "Testing",
         "version": "1.0.0",
         "author": "MCMS",
-        "breakpoints": {'tiny': '(min-width: 40px)'},
+        "responsive": {
+            "breakpoints": {'tiny': '(min-width: 40px)'}
+        }
     }
 
 def test_export_tokens():
@@ -284,5 +286,8 @@ def test_export_import_round_trip():
     imported = importer.import_dict(
         exported,
     )
+
+    print(imported.breakpoints)
+    print(theme.breakpoints)
 
     assert imported == theme
