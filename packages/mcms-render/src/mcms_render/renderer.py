@@ -14,7 +14,7 @@ from mcms_core.registry import Registry
 
 from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
-
+from mcms_design import Style, DesignContext
 
 class Renderer:
     """
@@ -61,6 +61,7 @@ class Renderer:
     def render(
         self,
         tree: RenderTree,
+        design_context: DesignContext | None = None
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -69,12 +70,13 @@ class Renderer:
         """
         tree.validate(self.component_registry)
 
-        return self.render_node(tree.root, tree)
+        return self.render_node(tree.root, tree, design_context)
 
     def render_node(
         self,
         node: RenderNode,
-        tree: RenderTree
+        tree: RenderTree,
+        design_context: DesignContext | None = None
     ) -> str:
         """
         Render a RenderNode and all of its descendants.
@@ -86,18 +88,21 @@ class Renderer:
         )
 
         if tag is None:
-            content = self._render_content(component, node, tree)
-            return content + self._render_children(node, tree)
+            content = self._render_content(component, node, tree, design_context)
+            return content
 
         attributes = self._render_attributes(
             component,
             node.values,
+            node.style,
+            design_context
         )
 
         content = self._render_content(
             component,
             node,
-            tree
+            tree,
+            design_context
         )
 
         if tag.lower() in self.VOID_ELEMENTS:
@@ -121,6 +126,8 @@ class Renderer:
         self,
         component: Component,
         values: Mapping[str, Any],
+        style: Style,
+        design_context: DesignContext | None = None 
     ) -> str:
         rendered_attributes: list[str] = []
 
@@ -139,6 +146,13 @@ class Renderer:
 
             if rendered:
                 rendered_attributes.append(rendered)
+
+        rendered_attributes.append(f'class="{component.metadata.identifier}"')
+
+        if design_context and style:
+            compiled_style = design_context.compile_style(style)
+            if compiled_style.strip() != "":
+                rendered_attributes.append(f'style="{compiled_style}"')                
 
         if not rendered_attributes:
             return ""
@@ -169,7 +183,8 @@ class Renderer:
         self,
         component: Component,
         node: RenderNode,
-        tree: RenderTree
+        tree: RenderTree,
+        design_context: DesignContext | None = None
     ) -> str:
         if component.content_field is not None:
             value = node.values.get(
@@ -181,14 +196,20 @@ class Renderer:
                     str(value),
                 )
 
-        return self._render_children(node, tree)
+        # try:
+        return self._render_children(node, tree, design_context)
+        # except:
+        #     raise RenderTreeValidationError(
+        #         f"Failed to render child '{node.component_id}'"
+        #     )
 
     def _render_children(
         self,
         node: RenderNode,
-        tree: RenderTree
+        tree: RenderTree,
+        design_context: DesignContext | None = None
     ) -> str:
         return "".join(
-            self.render_node(child, tree)
+            self.render_node(child, tree, design_context)
             for child in tree.get_children(node.id)
         )

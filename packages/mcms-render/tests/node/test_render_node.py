@@ -54,3 +54,16 @@ def test_render_node_rejects_mismatched_component_id() -> None:
                 "id": "different-id",
             },
         )
+
+def test_render_none_rejects_invalid_style_and_id():
+    with pytest.raises(RenderNodeValidationError):
+        RenderNode(
+            id="invalid-id",
+            component_id="container",
+            values={
+                "id": "invalid-id",
+            },
+            style={
+                "display": "flex"
+            }
+        )

@@ -29,31 +29,31 @@ def test_subscript_uses_sub_html_tag() -> None:
     assert SUBSCRIPT.html_tag == "sub"
 
 
-def test_subscript_uses_value_as_content_field() -> None:
+def test_subscript_uses_content_as_content_field() -> None:
     """
-    The value field should provide the component content.
+    The content field should provide the component content.
     """
-    assert SUBSCRIPT.content_field == "value"
+    assert SUBSCRIPT.content_field == "content"
 
 
-def test_subscript_value_accepts_strings() -> None:
+def test_subscript_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    SUBSCRIPT.fields["value"].validate("2")
+    SUBSCRIPT.fields["content"].validate("2")
 
 
-def test_subscript_value_rejects_non_strings() -> None:
+def test_subscript_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        SUBSCRIPT.fields["value"].validate(2)
+        SUBSCRIPT.fields["content"].validate(2)
 
 
-def test_subscript_value_rejects_missing_value() -> None:
+def test_subscript_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        SUBSCRIPT.fields["value"].validate(None)
+        SUBSCRIPT.fields["content"].validate(None)

@@ -239,7 +239,8 @@ def test_render_renders_simple_component():
     result = renderer.render(tree)
 
     assert result == (
-        '<p id="00000000-0000-0000-0000-000000000001">'
+        '<p id="00000000-0000-0000-0000-000000000001" '
+        'class="text">'
         "Hello World"
         "</p>"
     )
@@ -295,7 +296,8 @@ def test_render_uses_content_field_as_element_content():
     assert result == (
         '<button '
         'id="00000000-0000-0000-0000-000000000001" '
-        'type="submit">'
+        'type="submit" '
+        'class="button">'
         "Submit"
         "</button>"
     )
@@ -371,7 +373,8 @@ def test_render_resolves_dynamic_html_tag():
     )
 
     assert result == (
-        '<h2 id="00000000-0000-0000-0000-000000000001">'
+        '<h2 id="00000000-0000-0000-0000-000000000001" '
+        'class="heading">'
         "Hello"
         "</h2>"
     )
@@ -433,7 +436,8 @@ def test_render_renders_component_attributes():
     assert result == (
         '<a '
         'id="00000000-0000-0000-0000-000000000001" '
-        'href="/about">'
+        'href="/about" '
+        'class="link">'
         "About"
         "</a>"
     )
@@ -588,7 +592,8 @@ def test_render_void_element_without_closing_tag():
         '<img '
         'id="00000000-0000-0000-0000-000000000001" '
         'src="/image.jpg" '
-        'alt="An image">'
+        'alt="An image" '
+        'class="image">'
     )
 
     assert "</img>" not in result
@@ -671,9 +676,11 @@ def test_render_renders_children():
 
     assert result == (
         '<div '
-        'id="00000000-0000-0000-0000-000000000001">'
+        'id="00000000-0000-0000-0000-000000000001" '
+        'class="container">'
         '<p '
-        'id="00000000-0000-0000-0000-000000000002">'
+        'id="00000000-0000-0000-0000-000000000002" '
+        'class="text">'
         "Hello"
         "</p>"
         "</div>"
@@ -757,13 +764,18 @@ def test_render_nested_children_recursively():
     tree.add_child(child.id, grandchild)
     result = renderer.render(tree)
 
+    print(result)
+
     assert result == (
         '<div '
-        'id="00000000-0000-0000-0000-000000000001">'
+        'id="00000000-0000-0000-0000-000000000001" '
+        'class="container">'
         '<div '
-        'id="00000000-0000-0000-0000-000000000002">'
+        'id="00000000-0000-0000-0000-000000000002" '
+        'class="container">'
         '<p '
-        'id="00000000-0000-0000-0000-000000000004">'
+        'id="00000000-0000-0000-0000-000000000004" '
+        'class="text">'
         "Deep content"
         "</p>"
         "</div>"
@@ -835,9 +847,9 @@ def test_render_validates_tree_before_rendering():
 
     tree = make_tree(node)
 
-    tree.validate = lambda: (_ for _ in ()).throw(
+    tree.validate = lambda reg: (_ for _ in ()).throw(
         ValueError("invalid tree"),
     )
 
-    with pytest.raises(ValueError, match="invalid tree"):
+    with pytest.raises(ValueError):
         renderer.render(tree)

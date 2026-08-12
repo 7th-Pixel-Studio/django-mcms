@@ -5,9 +5,11 @@ from typing import Any, List
 from uuid import UUID
 from types import FunctionType
 import json
+from pathlib import Path
 
 from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
+from mcms_design import Style
 
 from mcms_render.exceptions import InvalidRenderTreeDataError
 
@@ -21,7 +23,7 @@ class RenderTreeSerializer:
     """
 
     VERSION = 1
-    _INDENT = 4
+    _INDENT = 2
 
     def serialize(
         self,
@@ -73,6 +75,19 @@ class RenderTreeSerializer:
 
         return json.dumps(data, indent=self._INDENT)
 
+    def to_file(
+        self,
+        tree: RenderNode,
+        path: Path
+    ) -> str:
+        data = self.serialize(tree)
+
+        with path.open("w") as file:
+            json.dump(data, file)
+
+        return str(path)
+        
+
     def from_json(
         self,
         value: str,
@@ -94,6 +109,26 @@ class RenderTreeSerializer:
 
         return self.deserialize(data)
 
+    def from_file(
+            self,
+            path: Path
+        ) -> RenderTree:
+
+            try:
+                with path.open("r") as file:
+                    data = json.load(file)
+            except json.JSONDecodeError as exc:
+                raise InvalidRenderTreeDataError(
+                    "Invalid JSON render tree data."
+                ) from exc
+
+            if not isinstance(data, Mapping):
+                raise InvalidRenderTreeDataError(
+                    "JSON render tree data must decode to an object."
+                )
+    
+            return self.deserialize(data)
+
     def _serialize_node(
         self,
         node: RenderNode,
@@ -106,12 +141,33 @@ class RenderTreeSerializer:
             "id": str(node.id),
             "component_id": node.component_id,
             "values": dict(node.values),
-            "style": dict(node.style),
+            "style": self._serialize_style(node.style),
             "children": [
                 self._serialize_node(child, get_children)
                 for child in get_children(node.id)
             ],
         }
+
+    def _serialize_style(
+        self,
+        style: Style | None
+    ):
+        if not style:
+            return {}
+
+        style_dict = {}
+        if style.properties:
+            style_dict["properties"] = dict(style.properties)
+        if style.states:
+            state_dict = {}
+            for state, state_style in style.states.items():
+                state_dict[state] = self._serialize_style(state_style)
+            style_dict["states"] = state_dict
+        if style.effects:
+            style_dict["effects"] = list(style.effects)
+        if style.extends:
+            style_dict["extends"] = str(style.extends)
+        return style_dict
 
     def _deserialize_tree(
         self,
@@ -120,25 +176,24 @@ class RenderTreeSerializer:
         """
         Construct a RenderTree from serialized root node data.
         """
-        children_map: dict[UUID, RenderNode] = {}
-        root = self._deserialize_node(data, children_map)
 
-        id_list = list(children_map.keys())
-        id_list.reverse()
+        root = self._deserialize_node(data)
+
         tree = RenderTree(root=root)
 
-        if children_map:
-            for id in id_list:
-                children = children_map[id]
-                for child in children:
-                    tree.add_child(id, child=child)
+        self._restore_children(
+            tree=tree,
+            parent=root,
+            data=data,
+        )
+
+        tree.validate()
 
         return tree
 
     def _deserialize_node(
         self,
-        data: Mapping[str, Any],
-        children_map: dict[UUID, RenderNode],
+        data: Mapping[str, Any]
     ) -> RenderNode:
         """
         Deserialize a RenderNode recursively.
@@ -167,12 +222,65 @@ class RenderTreeSerializer:
                 "RenderNode 'children' must be a list."
             )
 
-        node = RenderNode(
+        return RenderNode(
             id=node_id,
             component_id=component_id,
             values=dict(values),
-            style=dict(style),
+            style=self._deserialize_style(style)
         )
+
+    def _deserialize_style(
+        self,
+        style_dict: Mapping[str, Any]
+    ):
+        style_dict = dict(style_dict)
+        style_state = {}
+        if "states"in style_dict:
+            for key, value in dict(style_dict["states"]).items():
+                style_state[key] = self._deserialize_style_properties(value)
+
+        responsive_state = {}
+        if "responsive" in style_dict:
+            for key, value in dict(style_dict["responsive"]).items():
+                responsive_state[key] = self._deserialize_style_properties(value)
+
+        return Style(
+            properties=self._deserialize_style_properties(style_dict),
+            states=style_state,
+            responsive=responsive_state,
+            effects=tuple(style_state["effects"]) if "effects" in style_state else (),
+            animations=tuple(style_state["animations"]) if "animations" in style_state else (),
+            extends=str(style_state["extends"]) if "extends" in style_state else None
+        )
+
+    def _deserialize_style_properties(
+        self,
+        style_dict: Mapping[str, str]
+    ):
+        if style_dict:
+            style_dict = dict(style_dict)
+            if "properties" in style_dict:
+                return dict(style_dict["properties"])
+
+        return {}
+        
+
+    def _restore_children(
+        self,
+        tree: RenderTree,
+        parent: RenderNode,
+        data: Mapping[str, Any],
+    ) -> None:
+        """
+        Restore the child relationships represented by serialized data.
+        """
+
+        children = data.get("children", [])
+
+        if not isinstance(children, list):
+            raise InvalidRenderTreeDataError(
+                "RenderNode 'children' must be a list."
+            )
 
         for child_data in children:
             if not isinstance(child_data, Mapping):
@@ -180,16 +288,18 @@ class RenderTreeSerializer:
                     "Each RenderNode child must be a mapping."
                 )
 
-            child = self._deserialize_node(child_data, children_map)
-            self._append_deserialized_node_children(node_id, child, children_map)
+            child = self._deserialize_node(child_data)
 
-        return node
+            tree.add_child(
+                parent.id,
+                child,
+            )
 
-    def _append_deserialized_node_children(self, parent_id: UUID, child: RenderNode, children_map: dict[UUID, List[RenderNode]],) -> None:
-        if parent_id in children_map:
-            children_map[parent_id].append(child)
-        else:
-            children_map[parent_id] = [child]
+            self._restore_children(
+                tree=tree,
+                parent=child,
+                data=child_data,
+            )
 
     @staticmethod
     def _get_version(

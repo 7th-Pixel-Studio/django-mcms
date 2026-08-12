@@ -21,11 +21,11 @@ TABLE_CELL = Component(
     ),
     html_tag="td",
     fields={
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=False,
             default="",
         ),
     },
-    content_field="value",
+    content_field="content",
 )

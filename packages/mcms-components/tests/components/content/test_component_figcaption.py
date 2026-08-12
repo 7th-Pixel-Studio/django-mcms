@@ -26,8 +26,8 @@ def test_figcaption_uses_figcaption_html_tag() -> None:
     assert FIGCAPTION.html_tag == "figcaption"
 
 
-def test_figcaption_uses_value_as_content_field() -> None:
+def test_figcaption_uses_content_as_content_field() -> None:
     """
-    The value field should provide the caption content.
+    The content field should provide the caption content.
     """
-    assert FIGCAPTION.content_field == "value"
+    assert FIGCAPTION.content_field == "content"

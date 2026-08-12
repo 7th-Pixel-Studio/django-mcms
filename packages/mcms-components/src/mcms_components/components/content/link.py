@@ -27,13 +27,13 @@ LINK = Component(
             required=True,
             allow_relative_urls=True
         ),
-        "label": TextField(
-            name="label",
+        "content": TextField(
+            name="content",
             required=True,
         ),
     },
     attribute_fields={
         "href": "href",
     },
-    content_field="label",
+    content_field="content",
 )

@@ -24,9 +24,11 @@ from mcms_design.tokens.token import Token
 from mcms_design.styles.values.primitives.color import (
     ColorValue,
 )
+from mcms_design.styles.breakpoints.registry import BreakpointRegistry
 from mcms_design.styles.values.primitives.length import (
     LengthValue,
 )
+from mcms_design.styles.breakpoint import Breakpoint
 from mcms_design.serialization.importer import JSONImporter
 
 def create_registry() -> ValueSerializationRegistry:
@@ -85,6 +87,9 @@ def create_theme() -> Theme:
         ),
     )
 
+    breakpoint_registry = BreakpointRegistry()
+    breakpoint_registry.register(Breakpoint(identifier="tiny", query="(min-width: 40px)"))
+
     return Theme(
         identifier="default",
         name="Default Theme",
@@ -93,6 +98,7 @@ def create_theme() -> Theme:
         author="MCMS",
         tokens=tokens,
         styles=styles,
+        breakpoints=breakpoint_registry
     )
 
 def test_export_metadata():
@@ -110,6 +116,7 @@ def test_export_metadata():
         "description": "Testing",
         "version": "1.0.0",
         "author": "MCMS",
+        "breakpoints": {'tiny': '(min-width: 40px)'},
     }
 
 def test_export_tokens():

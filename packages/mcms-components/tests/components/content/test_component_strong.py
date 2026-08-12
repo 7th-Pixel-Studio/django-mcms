@@ -29,40 +29,40 @@ def test_strong_uses_strong_html_tag() -> None:
     assert STRONG.html_tag == "strong"
 
 
-def test_strong_defines_value_field() -> None:
+def test_strong_defines_content_field() -> None:
     """
-    The Strong component should define a required value field.
+    The Strong component should define a required content field.
     """
-    field = STRONG.fields["value"]
+    field = STRONG.fields["content"]
 
     assert field.required is True
 
 
-def test_strong_uses_value_as_content_field() -> None:
+def test_strong_uses_content_as_content_field() -> None:
     """
-    The value field should provide the component content.
+    The content field should provide the component content.
     """
-    assert STRONG.content_field == "value"
+    assert STRONG.content_field == "content"
 
 
-def test_strong_value_accepts_strings() -> None:
+def test_strong_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    STRONG.fields["value"].validate("Important")
+    STRONG.fields["content"].validate("Important")
 
 
-def test_strong_value_rejects_non_strings() -> None:
+def test_strong_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        STRONG.fields["value"].validate(123)
+        STRONG.fields["content"].validate(123)
 
 
-def test_strong_value_rejects_missing_value() -> None:
+def test_strong_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        STRONG.fields["value"].validate(None)
+        STRONG.fields["content"].validate(None)

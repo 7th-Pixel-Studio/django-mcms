@@ -21,10 +21,10 @@ PARAGRAPH = Component(
     ),
     html_tag="p",
     fields={
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=True,
         ),
     },
-    content_field="value",
+    content_field="content",
 )

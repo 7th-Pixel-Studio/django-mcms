@@ -22,6 +22,7 @@ from mcms_components.components.content import (
     INSERTED,
     ABBREVIATION,
     SPAN,
+    TIME,
 )
 from mcms_components.components.media import (
     IMAGE,
@@ -48,6 +49,7 @@ from mcms_components.components.layout import (
     GRID,
     ROW,
     COLUMN,
+    EMPTY
 )
 
 from mcms_components.components.structure import (
@@ -103,6 +105,7 @@ def register_builtin_components(
     registry.register(INSERTED)
     registry.register(ABBREVIATION)
     registry.register(SPAN)
+    registry.register(TIME)
 
     # Media components
     registry.register(IMAGE)
@@ -128,6 +131,7 @@ def register_builtin_components(
     registry.register(GRID)
     registry.register(ROW)
     registry.register(COLUMN)
+    registry.register(EMPTY)
 
     # Structure components
     registry.register(SECTION)

@@ -105,49 +105,49 @@ def test_heading_level_rejects_invalid_value() -> None:
         field.validate(7)
 
 
-def test_heading_defines_value_field() -> None:
+def test_heading_defines_content_field() -> None:
     """
-    The Heading component should define a required value field.
+    The Heading component should define a required content field.
     """
-    assert "value" in HEADING.fields
+    assert "content" in HEADING.fields
 
-    field = HEADING.fields["value"]
+    field = HEADING.fields["content"]
 
-    assert field.name == "value"
+    assert field.name == "content"
     assert field.required is True
 
 
-def test_heading_uses_value_as_content_field() -> None:
+def test_heading_uses_content_as_content_field() -> None:
     """
-    The value field should provide the heading's textual content.
+    The content field should provide the heading's textual content.
     """
-    assert HEADING.content_field == "value"
+    assert HEADING.content_field == "content"
 
 
-def test_heading_value_accepts_strings() -> None:
+def test_heading_content_accepts_strings() -> None:
     """
-    The value field should accept string values.
+    The content field should accept string values.
     """
-    field = HEADING.fields["value"]
+    field = HEADING.fields["content"]
 
     field.validate("Welcome")
 
 
-def test_heading_value_rejects_non_strings() -> None:
+def test_heading_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
-    field = HEADING.fields["value"]
+    field = HEADING.fields["content"]
 
     with pytest.raises(FieldValidationError):
         field.validate(123)
 
 
-def test_heading_value_rejects_missing_value() -> None:
+def test_heading_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
-    field = HEADING.fields["value"]
+    field = HEADING.fields["content"]
 
     with pytest.raises(FieldValidationError):
         field.validate(None)

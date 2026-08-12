@@ -20,11 +20,11 @@ TABLE_HEADER = Component(
     ),
     html_tag="th",
     fields={
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=False,
             default="",
         ),
     },
-    content_field="value",
+    content_field="content",
 )

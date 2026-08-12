@@ -29,31 +29,31 @@ def test_inserted_uses_ins_html_tag() -> None:
     assert INSERTED.html_tag == "ins"
 
 
-def test_inserted_uses_value_as_content_field() -> None:
+def test_inserted_uses_content_as_content_field() -> None:
     """
-    The value field should provide the component content.
+    The content field should provide the component content.
     """
-    assert INSERTED.content_field == "value"
+    assert INSERTED.content_field == "content"
 
 
-def test_inserted_value_accepts_strings() -> None:
+def test_inserted_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    INSERTED.fields["value"].validate("2")
+    INSERTED.fields["content"].validate("2")
 
 
-def test_inserted_value_rejects_non_strings() -> None:
+def test_inserted_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        INSERTED.fields["value"].validate(2)
+        INSERTED.fields["content"].validate(2)
 
 
-def test_inserted_value_rejects_missing_value() -> None:
+def test_inserted_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        INSERTED.fields["value"].validate(None)
+        INSERTED.fields["content"].validate(None)

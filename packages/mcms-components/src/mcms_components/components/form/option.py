@@ -29,8 +29,8 @@ OPTION = Component(
         # Content
         # ------------------------------------------------------------------
 
-        "label": TextField(
-            name="label",
+        "content": TextField(
+            name="content",
             required=True,
         ),
 
@@ -52,7 +52,7 @@ OPTION = Component(
             default=False,
         ),
     },
-    content_field="label",
+    content_field="content",
     attribute_fields={
         "value": "value",
         "selected": "selected",

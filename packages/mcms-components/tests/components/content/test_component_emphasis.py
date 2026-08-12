@@ -29,38 +29,38 @@ def test_emphasis_uses_em_html_tag() -> None:
     assert EMPHASIS.html_tag == "em"
 
 
-def test_emphasis_defines_required_value_field() -> None:
+def test_emphasis_defines_required_content_field() -> None:
     """
-    The Emphasis component should define a required value field.
+    The Emphasis component should define a required content field.
     """
-    assert EMPHASIS.fields["value"].required is True
+    assert EMPHASIS.fields["content"].required is True
 
 
-def test_emphasis_uses_value_as_content_field() -> None:
+def test_emphasis_uses_content_as_content_field() -> None:
     """
-    The value field should provide the component content.
+    The content field should provide the component content.
     """
-    assert EMPHASIS.content_field == "value"
+    assert EMPHASIS.content_field == "content"
 
 
-def test_emphasis_value_accepts_strings() -> None:
+def test_emphasis_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    EMPHASIS.fields["value"].validate("Important")
+    EMPHASIS.fields["content"].validate("Important")
 
 
-def test_emphasis_value_rejects_non_strings() -> None:
+def test_emphasis_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        EMPHASIS.fields["value"].validate(123)
+        EMPHASIS.fields["content"].validate(123)
 
 
-def test_emphasis_value_rejects_missing_value() -> None:
+def test_emphasis_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        EMPHASIS.fields["value"].validate(None)
+        EMPHASIS.fields["content"].validate(None)

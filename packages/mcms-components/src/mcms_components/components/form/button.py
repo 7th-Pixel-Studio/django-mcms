@@ -34,8 +34,8 @@ BUTTON = Component(
         # Content
         # ------------------------------------------------------------------
 
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=True,
         ),
 
@@ -111,7 +111,7 @@ BUTTON = Component(
             name="formtarget",
         ),
     },
-    content_field="value",
+    content_field="content",
     attribute_fields={
         # Button behaviour
         "type": "type",

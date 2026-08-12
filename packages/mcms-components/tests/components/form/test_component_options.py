@@ -29,11 +29,11 @@ def test_option_uses_option_html_tag() -> None:
     assert OPTION.html_tag == "option"
 
 
-def test_option_uses_label_as_content_field() -> None:
+def test_option_uses_content_as_content_field() -> None:
     """
-    The option label should be rendered as element content.
+    The option content should be rendered as element content.
     """
-    assert OPTION.content_field == "label"
+    assert OPTION.content_field == "content"
 
 def test_option_defines_expected_fields() -> None:
     """
@@ -41,7 +41,7 @@ def test_option_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
-        "label",
+        "content",
         "value",
         "selected",
         "disabled",
@@ -62,34 +62,34 @@ def test_option_maps_expected_attributes() -> None:
 
     assert OPTION.attribute_fields == expected_attributes
 
-def test_option_label_is_required() -> None:
+def test_option_content_is_required() -> None:
     """
     An option should require its displayed label.
     """
-    assert OPTION.fields["label"].required is True
+    assert OPTION.fields["content"].required is True
 
 
-def test_option_label_accepts_string() -> None:
+def test_option_content_accepts_string() -> None:
     """
-    The option label should accept strings.
+    The option content should accept strings.
     """
-    OPTION.fields["label"].validate("Kenya")
+    OPTION.fields["content"].validate("Kenya")
 
 
-def test_option_label_rejects_non_string() -> None:
+def test_option_content_rejects_non_string() -> None:
     """
-    The option label should reject non-string values.
-    """
-    with pytest.raises(FieldValidationError):
-        OPTION.fields["label"].validate(123)
-
-
-def test_option_label_rejects_none() -> None:
-    """
-    A missing option label should be rejected.
+    The option content should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        OPTION.fields["label"].validate(None)
+        OPTION.fields["content"].validate(123)
+
+
+def test_option_content_rejects_none() -> None:
+    """
+    A missing option content should be rejected.
+    """
+    with pytest.raises(FieldValidationError):
+        OPTION.fields["content"].validate(None)
 
 def test_option_value_is_optional() -> None:
     """

@@ -29,13 +29,13 @@ def test_table_header_uses_th_html_tag() -> None:
 
 def test_table_header_defines_value_field() -> None:
     """
-    The Table Header component should define a required value field.
+    The Table Header component should define a required content field.
     """
-    assert "value" in TABLE_HEADER.fields
+    assert "content" in TABLE_HEADER.fields
 
-    field = TABLE_HEADER.fields["value"]
+    field = TABLE_HEADER.fields["content"]
 
-    assert field.name == "value"
+    assert field.name == "content"
     assert field.required is False
     assert field.default == ""
 
@@ -44,4 +44,4 @@ def test_table_header_has_value_content_field() -> None:
     """
     Table Header content should be represented by child RenderNodes.
     """
-    assert TABLE_HEADER.content_field == "value"
+    assert TABLE_HEADER.content_field == "content"

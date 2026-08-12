@@ -29,43 +29,43 @@ def test_code_uses_code_html_tag() -> None:
     assert CODE.html_tag == "code"
 
 
-def test_code_defines_value_field() -> None:
+def test_code_defines_content_field() -> None:
     """
-    The Code component should define a required value field.
+    The Code component should define a required content field.
     """
-    assert "value" in CODE.fields
+    assert "content" in CODE.fields
 
-    field = CODE.fields["value"]
+    field = CODE.fields["content"]
 
-    assert field.name == "value"
+    assert field.name == "content"
     assert field.required is True
 
 
-def test_code_uses_value_as_content_field() -> None:
+def test_code_uses_content_as_content_field() -> None:
     """
-    The value field should provide the code content.
+    The content field should provide the code content.
     """
-    assert CODE.content_field == "value"
+    assert CODE.content_field == "content"
 
 
-def test_code_value_accepts_strings() -> None:
+def test_code_content_accepts_strings() -> None:
     """
-    The value field should accept string values.
+    The content field should accept string values.
     """
-    CODE.fields["value"].validate("print('Hello')")
+    CODE.fields["content"].validate("print('Hello')")
 
 
-def test_code_value_rejects_non_strings() -> None:
+def test_code_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        CODE.fields["value"].validate(123)
+        CODE.fields["content"].validate(123)
 
 
-def test_code_value_rejects_missing_value() -> None:
+def test_code_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        CODE.fields["value"].validate(None)
+        CODE.fields["content"].validate(None)

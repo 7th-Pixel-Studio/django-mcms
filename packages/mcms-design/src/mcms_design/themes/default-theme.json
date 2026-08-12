@@ -32,11 +32,11 @@
         "ex"
       ],
       "breakpoints": {
-        "sm": "40rem",
-        "md": "48rem",
-        "lg": "64rem",
-        "xl": "80rem",
-        "2xl": "96rem"
+        "sm": "(min_width: 40rem)",
+        "md": "(min-width: 48rem)",
+        "lg": "(min-width: 64rem)",
+        "xl": "(min-width: 80rem)",
+        "2xl": "(min-width: 96rem)"
       }
     },
 
@@ -323,7 +323,7 @@
 
       "letter.spacing.heading": {
         "type": "length",
-        "value": "-0.025em"
+        "value": "0.025em"
       },
       "letter.spacing.body": {
         "type": "length",
@@ -431,6 +431,10 @@
         "value": "2.5rem"
       },
       "button.padding.inline": {
+        "type": "length",
+        "value": "1rem"
+      },
+      "button.margin.inline": {
         "type": "length",
         "value": "1rem"
       },
@@ -782,7 +786,6 @@
 
     "container": {
       "properties": {
-        "width": "100%",
         "max-width": "var(--layout-page-content-max-width)",
         "margin-inline": "auto",
         "padding-inline": "var(--spacing-page-padding-inline)"
@@ -805,6 +808,7 @@
         "justify-content": "center",
         "gap": "var(--spacing-inline-gap)",
         "min-height": "var(--component-button-height)",
+        "margin-inline": "var(--component-button-margin-inline)",
         "padding-inline": "var(--component-button-padding-inline)",
         "padding-block": "var(--component-button-padding-block)",
         "font-family": "var(--typography-font-family-body)",
@@ -915,8 +919,7 @@
         }
       }
     },
-
-    "textarea": {
+    "text_area": {
       "extends": "input",
       "properties": {
         "min-height": "8rem",
@@ -1182,9 +1185,30 @@
           }
         }
       }
+    },
+    "meter": {
+      "properties": {
+        "display": "block",
+        "width": "100%",
+        "height": "0.5rem",
+        "overflow": "hidden",
+        "border": "0",
+        "border-radius": "9999px",
+        "background-color": "var(--color-surface-tertiary)",
+        "accent-color": "var(--color-status-info)"
+      }
+    },
+
+    "output": {
+      "properties": {
+        "display": "block",
+        "margin-block-start": "var(--spacing-inline-gap)",
+        "font-size": "var(--typography-font-size-small)",
+        "line-height": "var(--typography-line-height-body)",
+        "color": "var(--color-text-secondary)"
+      }
     }
   },
-
   "animations": {
     "spin": {
       "from": {

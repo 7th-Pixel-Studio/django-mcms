@@ -29,43 +29,35 @@ def test_list_item_uses_li_html_tag() -> None:
     assert LIST_ITEM.html_tag == "li"
 
 
-def test_list_item_defines_value_field() -> None:
+def test_list_item_defines_content_field() -> None:
     """
-    The ListItem component should define a required value field.
+    The ListItem component should define a required content field.
     """
-    assert "value" in LIST_ITEM.fields
+    assert "content" in LIST_ITEM.fields
 
-    field = LIST_ITEM.fields["value"]
+    field = LIST_ITEM.fields["content"]
 
-    assert field.name == "value"
-    assert field.required is True
+    assert field.name == "content"
+    assert field.required is False
 
 
-def test_list_item_uses_value_as_content_field() -> None:
+def test_list_item_uses_content_as_content_field() -> None:
     """
-    The value field should provide the item's textual content.
+    The content field should provide the item's textual content.
     """
-    assert LIST_ITEM.content_field == "value"
+    assert LIST_ITEM.content_field == "content"
 
 
-def test_list_item_value_accepts_strings() -> None:
+def test_list_item_content_accepts_strings() -> None:
     """
-    The value field should accept string values.
+    The content field should accept string values.
     """
-    LIST_ITEM.fields["value"].validate("First item")
+    LIST_ITEM.fields["content"].validate("First item")
 
 
-def test_list_item_value_rejects_non_strings() -> None:
+def test_list_item_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
-    """
-    with pytest.raises(FieldValidationError):
-        LIST_ITEM.fields["value"].validate(123)
-
-
-def test_list_item_value_rejects_missing_value() -> None:
-    """
-    The required value field should reject None.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        LIST_ITEM.fields["value"].validate(None)
+        LIST_ITEM.fields["content"].validate(123)

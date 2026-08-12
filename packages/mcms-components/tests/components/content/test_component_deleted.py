@@ -29,31 +29,31 @@ def test_deleted_uses_del_html_tag() -> None:
     assert DELETED.html_tag == "del"
 
 
-def test_deleted_uses_value_as_content_field() -> None:
+def test_deleted_uses_content_as_content_field() -> None:
     """
-    The value field should provide the component content.
+    The content field should provide the component content.
     """
-    assert DELETED.content_field == "value"
+    assert DELETED.content_field == "content"
 
 
-def test_deleted_value_accepts_strings() -> None:
+def test_deleted_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    DELETED.fields["value"].validate("2")
+    DELETED.fields["content"].validate("2")
 
 
-def test_deleted_value_rejects_non_strings() -> None:
+def test_deleted_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        DELETED.fields["value"].validate(2)
+        DELETED.fields["content"].validate(2)
 
 
-def test_deleted_value_rejects_missing_value() -> None:
+def test_deleted_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        DELETED.fields["value"].validate(None)
+        DELETED.fields["content"].validate(None)

@@ -5,6 +5,7 @@ from mcms_design.serialization.exporter import JSONExporter
 from mcms_design.serialization.importer import JSONImporter
 from mcms_design.styles.resolver import StyleResolver
 from mcms_design.theme import Theme
+from mcms_design import Style
 
 
 @dataclass(slots=True)
@@ -58,6 +59,22 @@ class DesignContext:
             self.theme,
             path,
         )
+
+    def compile_style(
+        self,
+        style: Style
+    ):
+        """
+        Resolve a style in reference to the current theme
+        """
+        if not style:
+            return ""
+        
+        resolved_style = self.resolver.resolve(
+            style,
+            self.theme
+        )
+        return self.compiler.compile_style(resolved_style, self.theme)
 
     def resolve_style(
         self,

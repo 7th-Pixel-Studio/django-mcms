@@ -59,6 +59,9 @@ class Registry(Generic[T]):
     def items(self):
         return self._items.items()
 
+    def __str__(self):
+        return str(self._items)
+
     def __contains__(self, name: object) -> bool:
         return name in self._items
 

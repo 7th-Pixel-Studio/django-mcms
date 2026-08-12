@@ -25,8 +25,8 @@ from mcms_content import Choice
 
 TEXT_AREA = Component(
     metadata=ComponentMetadata(
-        identifier="textarea",
-        label="Textarea",
+        identifier="text_area",
+        label="Text Area",
         description="A multiline text input control.",
         category="form",
     ),
@@ -36,8 +36,8 @@ TEXT_AREA = Component(
         # Content
         # ------------------------------------------------------------------
 
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
         ),
 
         # ------------------------------------------------------------------
@@ -134,7 +134,7 @@ TEXT_AREA = Component(
             name="form",
         ),
     },
-    content_field="value",
+    content_field="content",
     attribute_fields={
         # Form control
         "name": "name",

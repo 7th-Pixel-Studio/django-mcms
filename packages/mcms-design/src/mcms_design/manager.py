@@ -1,4 +1,5 @@
 from pathlib import Path
+import copy
 
 from mcms_design.css.compiler import CSSCompiler
 from mcms_design.context import DesignContext
@@ -63,7 +64,7 @@ class DesignManager:
         """
         Load a theme from disk and create a context.
         """
-        theme = self.importer.load(
+        theme = self.importer.import_file(
             path,
         )
 
@@ -79,7 +80,7 @@ class DesignManager:
         """
         Save a context's theme to disk.
         """
-        self.exporter.dump(
+        self.exporter.export_file(
             context.theme,
             path,
         )

@@ -12,14 +12,14 @@ def test_textarea_has_expected_identifier() -> None:
     """
     The Textarea component should expose its stable identifier.
     """
-    assert TEXT_AREA.metadata.identifier == "textarea"
+    assert TEXT_AREA.metadata.identifier == "text_area"
 
 
 def test_textarea_has_expected_label() -> None:
     """
     The Textarea component should expose its human-readable label.
     """
-    assert TEXT_AREA.metadata.label == "Textarea"
+    assert TEXT_AREA.metadata.label == "Text Area"
 
 
 def test_textarea_uses_textarea_html_tag() -> None:
@@ -29,18 +29,18 @@ def test_textarea_uses_textarea_html_tag() -> None:
     assert TEXT_AREA.html_tag == "textarea"
 
 
-def test_textarea_uses_value_as_content_field() -> None:
+def test_textarea_uses_content_as_content_field() -> None:
     """
-    The textarea value should be rendered as element content.
+    The textarea content should be rendered as element content.
     """
-    assert TEXT_AREA.content_field == "value"
+    assert TEXT_AREA.content_field == "content"
 
 
-def test_textarea_value_is_not_an_html_attribute() -> None:
+def test_textarea_content_is_not_an_html_attribute() -> None:
     """
-    The textarea value should not be rendered as a value attribute.
+    The textarea content should not be rendered as a content attribute.
     """
-    assert "value" not in TEXT_AREA.attribute_fields
+    assert "content" not in TEXT_AREA.attribute_fields
 
 def test_textarea_defines_all_expected_fields() -> None:
     """
@@ -48,7 +48,7 @@ def test_textarea_defines_all_expected_fields() -> None:
     """
     expected_fields = {
         "id",
-        "value",
+        "content",
         "name",
         "placeholder",
         "autocomplete",
@@ -92,26 +92,26 @@ def test_textarea_maps_expected_attributes() -> None:
 
     assert TEXT_AREA.attribute_fields == expected_attributes
 
-def test_textarea_value_accepts_strings() -> None:
+def test_textarea_content_accepts_strings() -> None:
     """
-    The textarea value should accept strings.
+    The textarea content should accept strings.
     """
-    TEXT_AREA.fields["value"].validate("Message content")
+    TEXT_AREA.fields["content"].validate("Message content")
 
 
-def test_textarea_value_allows_none() -> None:
+def test_textarea_content_allows_none() -> None:
     """
     An empty textarea should be allowed.
     """
-    TEXT_AREA.fields["value"].validate(None)
+    TEXT_AREA.fields["content"].validate(None)
 
 
-def test_textarea_value_rejects_non_strings() -> None:
+def test_textarea_content_rejects_non_strings() -> None:
     """
-    The textarea value should reject non-string values.
+    The textarea content should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        TEXT_AREA.fields["value"].validate(123)
+        TEXT_AREA.fields["content"].validate(123)
 
 def test_textarea_boolean_attributes_use_boolean_fields() -> None:
     """

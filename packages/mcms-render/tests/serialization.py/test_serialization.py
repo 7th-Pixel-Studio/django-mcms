@@ -6,6 +6,7 @@ from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
 from mcms_render.serialization import RenderTreeSerializer
 from mcms_render.exceptions import InvalidRenderTreeDataError
+from mcms_design import Style
 
 
 ROOT_ID = UUID("00000000-0000-0000-0000-000000000001")
@@ -21,9 +22,11 @@ def create_root_node() -> RenderNode:
         values={
             "id": str(ROOT_ID),
         },
-        style={
-            "display": "flex",
-        },
+        style=Style(
+            properties={
+                "display": "flex",
+            }
+        )
     )
 
 
@@ -46,9 +49,11 @@ def create_test_tree_with_children() -> RenderTree:
             "content": "Hello World",
             "level": 1,
         },
-        style={
+        style=Style(
+            properties={
             "font-size": "2rem",
-        },
+            }
+        ),
     )
 
     text = RenderNode(
@@ -58,9 +63,11 @@ def create_test_tree_with_children() -> RenderTree:
             "id": str(TEXT_ID),
             "content": "Some descriptive text.",
         },
-        style={
-            "margin-top": "1rem",
-        },
+        style=Style(
+            properties={
+                "margin-top": "1rem",
+            },
+        )
     )
 
     button = RenderNode(
@@ -71,9 +78,11 @@ def create_test_tree_with_children() -> RenderTree:
             "value": "Submit",
             "type": "submit",
         },
-        style={
-            "display": "inline-block",
-        },
+        style=Style(
+            properties={
+                "display": "inline-block",
+            },
+        )
     )
 
     tree = RenderTree(
@@ -103,7 +112,9 @@ def test_serialize_empty_tree():
                 "id": str(ROOT_ID),
             },
             "style": {
-                "display": "flex",
+                "properties": {
+                    "display": "flex",
+                }
             },
             "children": [],
         },
@@ -162,11 +173,15 @@ def test_serialize_preserves_style():
     data = serializer.serialize(tree)
 
     assert data["tree"]["style"] == {
-        "display": "flex",
+        "properties": {
+            "display": "flex",
+        },
     }
 
     assert data["tree"]["children"][0]["style"] == {
-        "font-size": "2rem",
+        "properties": {
+            "font-size": "2rem",
+        }
     }
 
 
@@ -195,7 +210,6 @@ def test_serialize_preserves_nested_children():
         values={
             "id": str(HEADING_ID),
         },
-        style={},
     )
 
     heading = RenderNode(
@@ -205,7 +219,6 @@ def test_serialize_preserves_nested_children():
             "id": str(TEXT_ID),
             "content": "Nested heading",
         },
-        style={},
     )
 
     tree = RenderTree(
@@ -237,7 +250,9 @@ def test_deserialize_empty_tree():
                 "id": str(ROOT_ID),
             },
             "style": {
-                "display": "flex",
+                "properties": {
+                    "display": "flex",
+                },
             },
             "children": [],
         },
@@ -250,9 +265,11 @@ def test_deserialize_empty_tree():
     assert tree.root.values == {
         "id": str(ROOT_ID),
     }
-    assert tree.root.style == {
-        "display": "flex",
-    }
+    assert tree.root.style == Style(
+        properties= {
+            "display": "flex",
+        }
+    )
     assert tree.get_children(tree.root.id) == []
 
 
@@ -337,8 +354,10 @@ def test_deserialize_preserves_style():
                 "id": str(ROOT_ID),
             },
             "style": {
-                "display": "grid",
-                "gap": "1rem",
+                "properties": {
+                    "display": "grid",
+                    "gap": "1rem",
+                },
             },
             "children": [],
         },
@@ -346,10 +365,12 @@ def test_deserialize_preserves_style():
 
     tree = serializer.deserialize(data)
 
-    assert tree.root.style == {
-        "display": "grid",
-        "gap": "1rem",
-    }
+    assert tree.root.style == Style(
+        properties={
+            "display": "grid",
+            "gap": "1rem",
+        }
+    )
 
 
 def test_deserialize_preserves_child_order():
@@ -515,9 +536,11 @@ def test_round_trip_preserves_nested_tree():
         values={
             "id": str(HEADING_ID),
         },
-        style={
-            "display": "flex",
-        },
+        style=Style(
+            properties={
+                "display": "flex",
+            },
+        )
     )
 
     heading = RenderNode(
@@ -527,7 +550,6 @@ def test_round_trip_preserves_nested_tree():
             "id": str(TEXT_ID),
             "content": "Hello",
         },
-        style={},
     )
 
     button = RenderNode(
@@ -537,7 +559,6 @@ def test_round_trip_preserves_nested_tree():
             "id": str(BUTTON_ID),
             "value": "Continue",
         },
-        style={},
     )
 
     tree = RenderTree(
@@ -913,11 +934,11 @@ def test_json_round_trip_preserves_child_order():
     restored = serializer.from_json(value)
 
     assert [
-        id
-        for id in restored.get_children(restored.root.id)
+        node.id
+        for node in restored.get_children(restored.root.id)
     ] == [
-        id
-        for id in tree.get_children(tree.root.id)
+        node.id
+        for node in tree.get_children(tree.root.id)
     ]
 
 def test_from_json_raises_for_invalid_json():

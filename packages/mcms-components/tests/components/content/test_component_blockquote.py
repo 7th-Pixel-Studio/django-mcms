@@ -29,43 +29,43 @@ def test_blockquote_uses_blockquote_html_tag() -> None:
     assert BLOCKQUOTE.html_tag == "blockquote"
 
 
-def test_blockquote_defines_value_field() -> None:
+def test_blockquote_defines_content_field() -> None:
     """
-    The Blockquote component should define a required value field.
+    The Blockquote component should define a required content field.
     """
-    assert "value" in BLOCKQUOTE.fields
+    assert "content" in BLOCKQUOTE.fields
 
-    field = BLOCKQUOTE.fields["value"]
+    field = BLOCKQUOTE.fields["content"]
 
-    assert field.name == "value"
+    assert field.name == "content"
     assert field.required is True
 
 
-def test_blockquote_uses_value_as_content_field() -> None:
+def test_blockquote_uses_content_as_content_field() -> None:
     """
-    The value field should provide the quotation's content.
+    The content field should provide the quotation's content.
     """
-    assert BLOCKQUOTE.content_field == "value"
+    assert BLOCKQUOTE.content_field == "content"
 
 
-def test_blockquote_value_accepts_strings() -> None:
+def test_blockquote_content_accepts_strings() -> None:
     """
-    The value field should accept string values.
+    The content field should accept string values.
     """
-    BLOCKQUOTE.fields["value"].validate("The quotation.")
+    BLOCKQUOTE.fields["content"].validate("The quotation.")
 
 
-def test_blockquote_value_rejects_non_strings() -> None:
+def test_blockquote_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        BLOCKQUOTE.fields["value"].validate(123)
+        BLOCKQUOTE.fields["content"].validate(123)
 
 
-def test_blockquote_value_rejects_missing_value() -> None:
+def test_blockquote_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        BLOCKQUOTE.fields["value"].validate(None)
+        BLOCKQUOTE.fields["content"].validate(None)

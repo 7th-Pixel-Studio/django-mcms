@@ -24,10 +24,10 @@ LIST_ITEM = Component(
     ),
     html_tag="li",
     fields={
-        "value": TextField(
-            name="value",
-            required=True,
+        "content": TextField(
+            name="content",
+            required=False,
         ),
     },
-    content_field="value",
+    content_field="content",
 )

@@ -5,7 +5,10 @@ from mcms_design.manager import DesignManager
 from mcms_design.serialization.registry import (
     ValueSerializationRegistry,
 )
-
+from mcms_design.serialization.importer import JSONImporter
+from mcms_design.serialization.exporter import JSONExporter
+from mcms_design.styles.resolver import StyleResolver
+from mcms_design.css.compiler import CSSCompiler
 
 class MCMSDesignConfig(AppConfig):
     """
@@ -35,8 +38,14 @@ class MCMSDesignConfig(AppConfig):
         self.value_serialization_registry = (
             ValueSerializationRegistry()
         )
+        self.resolver: StyleResolver = StyleResolver()
 
-        self.design_manager = DesignManager()
+        self.design_manager = DesignManager(
+            importer=JSONImporter(self.value_serialization_registry),
+            exporter=JSONExporter(self.value_serialization_registry),
+            compiler=CSSCompiler(self.resolver),
+            resolver=self.resolver
+        )
 
     def ready(self) -> None:
         """

@@ -29,11 +29,11 @@ def test_legend_uses_legend_html_tag() -> None:
     assert LEGEND.html_tag == "legend"
 
 
-def test_legend_uses_value_as_content_field() -> None:
+def test_legend_uses_content_as_content_field() -> None:
     """
-    The Legend value should be rendered as element content.
+    The Legend content should be rendered as element content.
     """
-    assert LEGEND.content_field == "value"
+    assert LEGEND.content_field == "content"
 
 
 def test_legend_defines_expected_fields() -> None:
@@ -43,7 +43,7 @@ def test_legend_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
-        "value",
+        "content",
     }
 
     assert set(LEGEND.fields) == expected_fields
@@ -60,31 +60,31 @@ def test_legend_maps_expected_attributes() -> None:
     assert LEGEND.attribute_fields == expected_attributes
 
 
-def test_legend_value_is_required() -> None:
+def test_legend_content_is_required() -> None:
     """
-    The Legend value should be required.
+    The Legend content should be required.
     """
-    assert LEGEND.fields["value"].required is True
+    assert LEGEND.fields["content"].required is True
 
 
-def test_legend_value_accepts_string() -> None:
+def test_legend_content_accepts_string() -> None:
     """
-    The Legend value should accept strings.
+    The Legend content should accept strings.
     """
-    LEGEND.fields["value"].validate("Personal Information")
+    LEGEND.fields["content"].validate("Personal Information")
 
 
-def test_legend_value_rejects_non_string() -> None:
+def test_legend_content_rejects_non_string() -> None:
     """
-    The Legend value should reject non-string values.
+    The Legend content should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        LEGEND.fields["value"].validate(123)
+        LEGEND.fields["content"].validate(123)
 
 
-def test_legend_value_rejects_none() -> None:
+def test_legend_content_rejects_none() -> None:
     """
-    The required Legend value should reject None.
+    The required Legend content should reject None.
     """
     with pytest.raises(FieldValidationError):
-        LEGEND.fields["value"].validate(None)
+        LEGEND.fields["content"].validate(None)

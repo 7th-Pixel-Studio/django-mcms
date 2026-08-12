@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from mcms_content.exceptions import FieldValidationError
 from mcms_components.exceptions import ComponentValidationError
 from mcms_content.fields.base import Field
 
@@ -267,14 +268,19 @@ class Component:
                 f"undefined value(s): {unknown}."
             )
 
-        for name, field_name in expected_fields.items():
+        for name, field in expected_fields.items():
             if name not in values:
-                if field_name.required:
-                    field_name.validate(None)
+                if field.required:
+                    try:
+                        field.validate(None)
+                    except FieldValidationError:
+                        raise ComponentValidationError(
+                            f"'{field.name} is required for Component '{self.name}'"
+                        )
 
                 continue
 
-            field_name.validate(values[name])
+            field.validate(values[name])
 
         for name, field_name in expected_attribute_fields.items():
             field = expected_fields[field_name]

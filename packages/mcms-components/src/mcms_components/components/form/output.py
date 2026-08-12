@@ -25,8 +25,8 @@ OUTPUT = Component(
     ),
     html_tag="output",
     fields={
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=True,
         ),
 
@@ -38,7 +38,7 @@ OUTPUT = Component(
             name="name",
         ),
     },
-    content_field="value",
+    content_field="content",
     attribute_fields={
         "for": "for",
         "name": "name",

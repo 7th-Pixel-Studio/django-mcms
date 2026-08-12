@@ -29,38 +29,38 @@ def test_small_uses_small_html_tag() -> None:
     assert SMALL.html_tag == "small"
 
 
-def test_small_defines_required_value_field() -> None:
+def test_small_defines_required_content_field() -> None:
     """
-    The Small component should define a required value field.
+    The Small component should define a required content field.
     """
-    assert SMALL.fields["value"].required is True
+    assert SMALL.fields["content"].required is True
 
 
-def test_small_uses_value_as_content_field() -> None:
+def test_small_uses_content_as_content_field() -> None:
     """
-    The value field should provide the component content.
+    The content field should provide the component content.
     """
-    assert SMALL.content_field == "value"
+    assert SMALL.content_field == "content"
 
 
-def test_small_value_accepts_strings() -> None:
+def test_small_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    SMALL.fields["value"].validate("Important")
+    SMALL.fields["content"].validate("Important")
 
 
-def test_small_value_rejects_non_strings() -> None:
+def test_small_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        SMALL.fields["value"].validate(123)
+        SMALL.fields["content"].validate(123)
 
 
-def test_small_value_rejects_missing_value() -> None:
+def test_small_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        SMALL.fields["value"].validate(None)
+        SMALL.fields["content"].validate(None)

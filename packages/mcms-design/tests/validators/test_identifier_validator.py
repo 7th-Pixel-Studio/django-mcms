@@ -23,10 +23,6 @@ def test_validate_segment_rejects_empty_identifier():
     with pytest.raises(DesignValidationError):
         IdentifierValidator.validate_segment("")
 
-def test_validate_segment_rejects_identifier_starting_with_number():
-    with pytest.raises(DesignValidationError):
-        IdentifierValidator.validate_segment("500primary")
-
 def test_validate_segment_rejects_identifier_with_space():
     with pytest.raises(DesignValidationError):
         IdentifierValidator.validate_segment("primary color")

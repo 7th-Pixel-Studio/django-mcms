@@ -1,7 +1,7 @@
 """
 Grid component.
 
-This module defines the built-in MCMS Container component.
+This module defines the built-in MCMS Grid component.
 
 The Grid component represents a generic HTML ``div`` intended to
 contain other components in the render tree. Its layout behaviour is

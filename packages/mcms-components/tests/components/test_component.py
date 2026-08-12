@@ -8,9 +8,9 @@ import pytest
 from mcms_components import Component, ComponentMetadata
 from mcms_content.fields.string.text import TextField
 from mcms_components.component import Component
-from mcms_components.exceptions import ComponentValidationError
 from mcms_components.metadata import ComponentMetadata
 from mcms_content.fields import IntegerField, TextField
+from mcms_components.exceptions import ComponentValidationError
 
 
 def create_text_component() -> Component:
@@ -196,5 +196,5 @@ def test_validate_values_raises_when_required_attribute_field_is_missing():
         },
     )
 
-    with pytest.raises(FieldValidationError):
+    with pytest.raises(ComponentValidationError):
         component.validate_values({})

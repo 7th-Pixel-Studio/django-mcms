@@ -1,7 +1,7 @@
 """
 Row component.
 
-This module defines the built-in MCMS Container component.
+This module defines the built-in MCMS Row component.
 
 The Row component represents a generic HTML ``div`` intended to
 contain other components in the render tree. Its layout behaviour is

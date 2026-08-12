@@ -21,10 +21,17 @@ ABBREVIATION = Component(
     ),
     html_tag="abbr",
     fields={
-        "value": TextField(
-            name="value",
+        "title": TextField(
+            name="content",
+            required=False,
+        ),
+        "content": TextField(
+            name="content",
             required=True,
         ),
     },
-    content_field="value",
+    attribute_fields={
+        "title": "title",
+    },
+    content_field="content",
 )

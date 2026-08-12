@@ -56,6 +56,15 @@ class CSSCompiler:
 
         return writer.render()
 
+    def compile_style(
+            self,
+            style: Style,
+            theme: Theme
+        ) -> str:
+            writer = CSSWriter()
+            writer.properties(style.properties)
+            return writer.render()
+
     def _compile_tokens(
         self,
         writer: CSSWriter,

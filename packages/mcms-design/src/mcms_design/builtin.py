@@ -22,15 +22,21 @@ from mcms_design.serialization.serializers.angle import (
 from mcms_design.serialization.serializers.length import (
     LengthValueSerializer,
 )
-# from mcms_design.serialization.serializers.number import (
-#     NumberSerializer,
-# )
+from mcms_design.serialization.serializers.string import (
+    StringValueSerializer,
+)
+from mcms_design.serialization.serializers.number import (
+    NumberValueSerializer,
+)
+from mcms_design.serialization.serializers.integer import (
+    IntegerValueSerializer,
+)
 # from mcms_design.serialization.serializers.percentage import (
 #     PercentageSerializer,
 # )
-# from mcms_design.serialization.serializers.shadow import (
-#     ShadowSerializer,
-# )
+from mcms_design.serialization.serializers.shadow import (
+    ShadowValueSerializer,
+)
 # from mcms_design.serialization.serializers.string import (
 #     StringSerializer,
 # )
@@ -53,12 +59,14 @@ def register_builtin_serializers(
         ColorValueSerializer(),
         DurationValueSerializer(),
         AngleValueSerializer(),
+        StringValueSerializer(),
+        LengthValueSerializer(),
+        NumberValueSerializer(),
+        IntegerValueSerializer(),
+        ShadowValueSerializer(),
         # FontFamilySerializer(),
         # FontWeightSerializer(),
-        LengthValueSerializer(),
-        # NumberSerializer(),
         # PercentageSerializer(),
-        # ShadowSerializer(),
         # StringSerializer(),
         # URLSerializer(),
     )

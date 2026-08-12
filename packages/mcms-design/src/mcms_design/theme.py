@@ -7,11 +7,11 @@ from mcms_design.styles.breakpoint import Breakpoint
 from mcms_design.styles.breakpoints.registry import BreakpointRegistry
 
 default_breakpoint_registry = BreakpointRegistry()
-default_breakpoint_registry.register(Breakpoint(identifier="sm",query="40rem"))
-default_breakpoint_registry.register(Breakpoint(identifier="md",query="48rem"))
-default_breakpoint_registry.register(Breakpoint(identifier="lg",query="64rem"))
-default_breakpoint_registry.register(Breakpoint(identifier="xl",query="80rem"))
-default_breakpoint_registry.register(Breakpoint(identifier="2xl",query="96rem"))
+default_breakpoint_registry.register(Breakpoint(identifier="sm",query="(min-width: 40rem)"))
+default_breakpoint_registry.register(Breakpoint(identifier="md",query="(min-width: 48rem)"))
+default_breakpoint_registry.register(Breakpoint(identifier="lg",query="(min-width: 64rem)"))
+default_breakpoint_registry.register(Breakpoint(identifier="xl",query="(min-width: 80rem)"))
+default_breakpoint_registry.register(Breakpoint(identifier="2xl",query="(min-width: 96rem)"))
 
 @dataclass(
     frozen=True,
@@ -47,3 +47,16 @@ class Theme:
     metadata: dict[str, str] = field(
         default_factory=dict,
     )
+
+    def __eq__(self, other: "Theme"):
+        return (
+            self.breakpoints == other.breakpoints and
+            self.tokens == other.tokens and
+            self.styles == other.styles and
+            self.metadata == other.metadata and
+            self.identifier == other.identifier and
+            self.name == other.name and
+            self.description == other.description and
+            self.version == other.version and
+            self.author == other.author
+        )

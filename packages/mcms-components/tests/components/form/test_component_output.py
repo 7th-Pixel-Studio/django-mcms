@@ -29,11 +29,11 @@ def test_output_uses_output_html_tag() -> None:
     assert OUTPUT.html_tag == "output"
 
 
-def test_output_uses_value_as_content_field() -> None:
+def test_output_uses_content_as_content_field() -> None:
     """
-    The Output value should be rendered as element content.
+    The Output content should be rendered as element content.
     """
-    assert OUTPUT.content_field == "value"
+    assert OUTPUT.content_field == "content"
 
 
 def test_output_defines_expected_fields() -> None:
@@ -43,7 +43,7 @@ def test_output_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
-        "value",
+        "content",
         "for",
         "name",
     }
@@ -64,34 +64,34 @@ def test_output_maps_expected_attributes() -> None:
     assert OUTPUT.attribute_fields == expected_attributes
 
 
-def test_output_value_is_required() -> None:
+def test_output_content_is_required() -> None:
     """
-    The Output value should be required.
+    The Output content should be required.
     """
-    assert OUTPUT.fields["value"].required is True
+    assert OUTPUT.fields["content"].required is True
 
 
-def test_output_value_accepts_string() -> None:
+def test_output_content_accepts_string() -> None:
     """
-    The Output value should accept strings.
+    The Output content should accept strings.
     """
-    OUTPUT.fields["value"].validate("125")
+    OUTPUT.fields["content"].validate("125")
 
 
-def test_output_value_rejects_non_string() -> None:
+def test_output_content_rejects_non_string() -> None:
     """
-    The Output value should reject non-string values.
+    The Output content should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        OUTPUT.fields["value"].validate(125)
+        OUTPUT.fields["content"].validate(125)
 
 
-def test_output_value_rejects_none() -> None:
+def test_output_content_rejects_none() -> None:
     """
-    The required Output value should reject None.
+    The required Output content should reject None.
     """
     with pytest.raises(FieldValidationError):
-        OUTPUT.fields["value"].validate(None)
+        OUTPUT.fields["content"].validate(None)
 
 
 def test_output_for_is_optional() -> None:

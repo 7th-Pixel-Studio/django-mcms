@@ -140,6 +140,23 @@ class RenderNode:
         self.values = dict(self.values)
 
         self._set_identity_value()
+        self._validate()
+
+    def _validate(self):
+        """
+        Confirms that the values of the dataclass are valid
+        """
+
+        if not self.style is None:
+            if not isinstance(self.style, Style):
+                raise RenderNodeValidationError(
+                    f"Style property must be {type(Style)} type. {type(self.style)} is not a valid type!"
+                )
+        
+        if not isinstance(self._id, UUID):
+            raise RenderNodeValidationError(
+                f"{type(self.style)} is not a valid type for style property.Only {type(Style)} is allowed!."
+            )
 
     def _set_identity_value(self) -> None:
         """

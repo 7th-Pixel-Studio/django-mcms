@@ -11,9 +11,12 @@ from mcms_design.serialization.registry import (
 )
 from mcms_design.styles.registry import StyleRegistry
 from mcms_design.styles.style import Style
-from mcms_design.theme import Theme
+from mcms_design.theme import Theme, default_breakpoint_registry
 from mcms_design.tokens.registry import TokenRegistry
 from mcms_design.tokens.token import Token
+
+from mcms_design.styles.breakpoint import Breakpoint
+from mcms_design.styles.breakpoints.registry import BreakpointRegistry
 
 
 class JSONImporter:
@@ -58,7 +61,7 @@ class JSONImporter:
 
         metadata = self._import_metadata(data)
 
-        cleaned_metadata = {k: v for k, v in metadata.items() if k not in ['identifier', 'name', 'description', 'version', 'author']}
+        cleaned_metadata = {k: v for k, v in metadata.items() if k not in ['identifier', 'name', 'description', 'version', 'author', 'breakpoints']}
 
         return Theme(
             identifier=metadata["identifier"],
@@ -74,6 +77,9 @@ class JSONImporter:
             styles=self._import_styles(
                 data.get("styles", {}),
             ),
+            breakpoints=self._import_breakpoints(
+                metadata.get("breakpoints", {})
+            )
             # effects=self._import_effects(
             #     data.get("effects", {}),
             # ),
@@ -81,6 +87,26 @@ class JSONImporter:
             #     data.get("animations", {}),
             # ),
         )
+
+    def _import_breakpoints(
+        self,
+        data: dict[str, Any] | None
+    ) -> BreakpointRegistry:
+        """
+        Import breakpoints
+        """
+        print("Breakpoint Data: ", data)
+
+        breakpoint_registry = BreakpointRegistry()
+
+        if data:
+            for id, value in data.items():
+                breakpoint_registry.register(Breakpoint(identifier=id,query=value))
+
+        print("Final Registry: ", breakpoint_registry)
+
+        return breakpoint_registry
+
 
     def _import_metadata(
         self,
@@ -104,6 +130,9 @@ class JSONImporter:
             "author": metadata.get(
                 "author",
             ),
+            "breakpoints": metadata.get(
+                "breakpoints"
+            )
         }
 
     def _import_tokens(
@@ -113,14 +142,13 @@ class JSONImporter:
         """
         Import theme tokens.
         """
-
         registry = TokenRegistry()
 
         for main_identifier, token_dict in data.items():
             for identifier, token_data in token_dict.items():
                 registry.register(
                     Token(
-                        identifier=main_identifier + "." + identifier,
+                        identifier=str(main_identifier) + "." + str(identifier),
                         value=self.value_serialization_registry.deserialize(
                             token_data,
                         ),

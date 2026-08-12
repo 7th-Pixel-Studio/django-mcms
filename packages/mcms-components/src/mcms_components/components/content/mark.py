@@ -21,10 +21,10 @@ MARK = Component(
     ),
     html_tag="mark",
     fields={
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=True,
         ),
     },
-    content_field="value",
+    content_field="content",
 )

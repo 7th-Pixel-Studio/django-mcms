@@ -49,10 +49,10 @@ HEADING = Component(
             ],
             default=2,
         ),
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=True,
         ),
     },
-    content_field="value",
+    content_field="content",
 )

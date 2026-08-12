@@ -27,21 +27,21 @@ def test_table_cell_uses_td_html_tag() -> None:
     assert TABLE_CELL.html_tag == "td"
 
 
-def test_table_cell_defines_value_field() -> None:
+def test_table_cell_defines_content_field() -> None:
     """
-    The Table Cell component should define a required value field.
+    The Table Cell component should define a required content field.
     """
-    assert "value" in TABLE_CELL.fields
+    assert "content" in TABLE_CELL.fields
 
-    field = TABLE_CELL.fields["value"]
+    field = TABLE_CELL.fields["content"]
 
-    assert field.name == "value"
+    assert field.name == "content"
     assert field.required is False
     assert field.default == ""
 
 
-def test_table_cell_has_value_content_field() -> None:
+def test_table_cell_has_content_content_field() -> None:
     """
     Table Cell content should be represented by child RenderNodes.
     """
-    assert TABLE_CELL.content_field == "value"
+    assert TABLE_CELL.content_field == "content"

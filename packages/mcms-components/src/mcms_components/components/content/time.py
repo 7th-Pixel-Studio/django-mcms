@@ -20,10 +20,17 @@ TIME = Component(
     ),
     html_tag="time",
     fields={
-        "value": TextField(
-            name="value",
+        "content": TextField(
+            name="content",
             required=True,
         ),
+        "datetime": TextField(
+            name="datetime",
+            required=False,
+        ),
     },
-    content_field="value",
+    content_field="content",
+    attribute_fields={
+        "datetime": "datetime"
+    }
 )

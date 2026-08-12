@@ -20,19 +20,19 @@ def test_superscript_uses_sup_html_tag() -> None:
     assert SUPERSCRIPT.html_tag == "sup"
 
 
-def test_superscript_uses_value_as_content_field() -> None:
-    assert SUPERSCRIPT.content_field == "value"
+def test_superscript_uses_content_as_content_field() -> None:
+    assert SUPERSCRIPT.content_field == "content"
 
 
-def test_superscript_value_accepts_strings() -> None:
-    SUPERSCRIPT.fields["value"].validate("2")
+def test_superscript_content_accepts_strings() -> None:
+    SUPERSCRIPT.fields["content"].validate("2")
 
 
-def test_superscript_value_rejects_non_strings() -> None:
+def test_superscript_content_rejects_non_strings() -> None:
     with pytest.raises(FieldValidationError):
-        SUPERSCRIPT.fields["value"].validate(2)
+        SUPERSCRIPT.fields["content"].validate(2)
 
 
-def test_superscript_value_rejects_missing_value() -> None:
+def test_superscript_content_rejects_missing_value() -> None:
     with pytest.raises(FieldValidationError):
-        SUPERSCRIPT.fields["value"].validate(None)
+        SUPERSCRIPT.fields["content"].validate(None)

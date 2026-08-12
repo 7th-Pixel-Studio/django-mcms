@@ -29,11 +29,11 @@ def test_button_uses_button_html_tag() -> None:
     assert BUTTON.html_tag == "button"
 
 
-def test_button_uses_value_as_content_field() -> None:
+def test_button_uses_content_as_content_field() -> None:
     """
-    The Button value should be rendered as element content.
+    The Button content should be rendered as element content.
     """
-    assert BUTTON.content_field == "value"
+    assert BUTTON.content_field == "content"
 
 def test_button_defines_expected_fields() -> None:
     """
@@ -42,7 +42,7 @@ def test_button_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
-        "value",
+        "content",
         "type",
         "disabled",
         "form",
@@ -73,34 +73,34 @@ def test_button_maps_expected_attributes() -> None:
 
     assert BUTTON.attribute_fields == expected_attributes
 
-def test_button_value_is_required() -> None:
+def test_button_content_is_required() -> None:
     """
-    The Button value should be required.
+    The Button content should be required.
     """
-    assert BUTTON.fields["value"].required is True
+    assert BUTTON.fields["content"].required is True
 
 
-def test_button_value_accepts_string() -> None:
+def test_button_content_accepts_string() -> None:
     """
-    The Button value should accept strings.
+    The Button content should accept strings.
     """
-    BUTTON.fields["value"].validate("Submit")
+    BUTTON.fields["content"].validate("Submit")
 
 
-def test_button_value_rejects_non_string() -> None:
+def test_button_content_rejects_non_string() -> None:
     """
-    The Button value should reject non-string values.
+    The Button content should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        BUTTON.fields["value"].validate(123)
+        BUTTON.fields["content"].validate(123)
 
 
-def test_button_value_rejects_none() -> None:
+def test_button_content_rejects_none() -> None:
     """
-    The required Button value should reject None.
+    The required Button content should reject None.
     """
     with pytest.raises(FieldValidationError):
-        BUTTON.fields["value"].validate(None)
+        BUTTON.fields["content"].validate(None)
 
 def test_button_accepts_supported_types() -> None:
     """

@@ -29,18 +29,18 @@ def test_label_uses_label_html_tag() -> None:
     assert LABEL.html_tag == "label"
 
 
-def test_label_defines_value_field() -> None:
+def test_label_defines_content_field() -> None:
     """
-    The Label component should define a value field.
+    The Label component should define a content field.
     """
-    assert "value" in LABEL.fields
+    assert "content" in LABEL.fields
 
 
-def test_label_value_is_required() -> None:
+def test_label_content_is_required() -> None:
     """
-    The Label value should be required.
+    The Label content should be required.
     """
-    assert LABEL.fields["value"].required is True
+    assert LABEL.fields["content"].required is True
 
 
 def test_label_defines_for_field() -> None:
@@ -59,11 +59,11 @@ def test_label_for_field_is_optional() -> None:
     assert LABEL.fields["for"].required is False
 
 
-def test_label_uses_value_as_content_field() -> None:
+def test_label_uses_content_as_content_field() -> None:
     """
-    The value field should provide the label's textual content.
+    The content field should provide the label's textual content.
     """
-    assert LABEL.content_field == "value"
+    assert LABEL.content_field == "content"
 
 
 def test_label_maps_for_field_to_html_attribute() -> None:
@@ -73,27 +73,27 @@ def test_label_maps_for_field_to_html_attribute() -> None:
     assert LABEL.attribute_fields["for"] == "for"
 
 
-def test_label_value_accepts_strings() -> None:
+def test_label_content_accepts_strings() -> None:
     """
-    The value field should accept strings.
+    The content field should accept strings.
     """
-    LABEL.fields["value"].validate("Email address")
+    LABEL.fields["content"].validate("Email address")
 
 
-def test_label_value_rejects_non_strings() -> None:
+def test_label_content_rejects_non_strings() -> None:
     """
-    The value field should reject non-string values.
+    The content field should reject non-string values.
     """
     with pytest.raises(FieldValidationError):
-        LABEL.fields["value"].validate(123)
+        LABEL.fields["content"].validate(123)
 
 
-def test_label_value_rejects_missing_value() -> None:
+def test_label_content_rejects_missing_value() -> None:
     """
-    The required value field should reject None.
+    The required content field should reject None.
     """
     with pytest.raises(FieldValidationError):
-        LABEL.fields["value"].validate(None)
+        LABEL.fields["content"].validate(None)
 
 
 def test_label_for_accepts_strings() -> None:

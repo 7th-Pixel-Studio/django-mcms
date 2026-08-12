@@ -7,6 +7,7 @@ from mcms_design.serialization.registry import (
 )
 from mcms_design.styles.style import Style
 from mcms_design.theme import Theme
+from mcms_design.styles.breakpoint import Breakpoint
 
 
 class JSONExporter:
@@ -66,13 +67,22 @@ class JSONExporter:
         Export theme metadata.
         """
 
-        return {
+        breakpoint_dict = {}
+        for key, breakpoint in theme.breakpoints.items():
+            breakpoint_dict[key] = breakpoint
+
+        metadata = {
             "identifier": theme.identifier,
             "name": theme.name,
             "description": theme.description,
             "version": theme.version,
-            "author": theme.author,
+            "author": theme.author
         }
+
+        if breakpoint_dict:
+            metadata["breakpoints"] = breakpoint_dict
+
+        return metadata
 
     def _export_tokens(
         self,
