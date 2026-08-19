@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+import copy
+
 
 @dataclass(
     frozen=True,
@@ -38,6 +40,15 @@ class Style:
     animations: tuple[str, ...] = ()
 
     extends: str | None = None
+
+    def clone(self) -> "Style":
+        return Style(
+            properties=copy.deepcopy(self.properties),
+            states=copy.deepcopy(self.states),
+            responsive=copy.deepcopy(self.responsive),
+            animations=copy.deepcopy(self.animations),
+            extends=self.extends,
+        )
 
     @property
     def is_empty(self) -> bool:

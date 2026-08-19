@@ -18,7 +18,7 @@ def create_basic_page(component_registry) -> RenderTree:
         component_id=heading.metadata.identifier,
         values={
             "level": 1,
-            "value": "Welcome to MCMS",
+            "content": "Welcome to MCMS",
         },
     )
 
@@ -26,21 +26,21 @@ def create_basic_page(component_registry) -> RenderTree:
         component_id=heading.metadata.identifier,
         values={
             "level": 4,
-            "value": "Description"
+            "content": "Description"
         },
     )
 
     text_node = RenderNode(
         component_id=text.metadata.identifier,
         values={
-            "value": "This is a Description"
+            "content": "This is a Description"
         }
     )
 
     span_node = RenderNode(
         component_id=span.metadata.identifier,
         values={
-            "value": (
+            "content": (
                 "This page is being rendered from an MCMS RenderTree."
             ),
         },
@@ -50,7 +50,7 @@ def create_basic_page(component_registry) -> RenderTree:
         component_id=button.metadata.identifier,
         values={
             "type": "button",
-            "value": "Get Started",
+            "content": "Get Started",
         },
     )
 

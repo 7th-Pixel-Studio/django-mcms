@@ -1091,3 +1091,261 @@ def test_validate_detects_cycle() -> None:
 
     with pytest.raises(RenderTreeValidationError):
         tree.validate()
+
+def test_render_tree_clone_creates_independent_tree() -> None:
+    """
+    Verify that cloning a RenderTree creates a completely independent
+    tree with new RenderNode identifiers while preserving its structure.
+    """
+    root = create_button()
+    child = create_button()
+    grandchild = create_button()
+
+    tree = RenderTree(root=root)
+
+    tree.add_child(
+        parent_id=root.id,
+        child=child,
+    )
+
+    tree.add_child(
+        parent_id=child.id,
+        child=grandchild,
+    )
+
+    cloned_tree = tree.clone()
+
+    # The cloned tree must be a different RenderTree instance.
+    assert cloned_tree is not tree
+
+    # The cloned root must have a different identifier.
+    assert cloned_tree.root.id != tree.root.id
+
+    # The root must still represent the same component.
+    assert cloned_tree.root.component_id == tree.root.component_id
+
+    # The cloned tree must contain the same number of nodes.
+    assert len(cloned_tree.nodes) == len(tree.nodes)
+
+def test_render_tree_clone_preserves_recursive_structure() -> None:
+    """
+    Verify that RenderTree.clone() recursively preserves all
+    parent-child relationships.
+    """
+    root = create_button()
+    child = create_button()
+    grandchild = create_button()
+
+    tree = RenderTree(root=root)
+
+    tree.add_child(
+        parent_id=root.id,
+        child=child,
+    )
+
+    tree.add_child(
+        parent_id=child.id,
+        child=grandchild,
+    )
+
+    cloned_tree = tree.clone()
+
+    cloned_root = cloned_tree.root
+
+    cloned_children = cloned_tree.get_children(cloned_root.id)
+
+    assert len(cloned_children) == 1
+
+    cloned_child = cloned_children[0]
+
+    assert cloned_child.id != child.id
+
+    cloned_grandchildren = cloned_tree.get_children(
+        cloned_child.id,
+    )
+
+    assert len(cloned_grandchildren) == 1
+
+    cloned_grandchild = cloned_grandchildren[0]
+
+    assert cloned_grandchild.id != grandchild.id
+
+def test_render_tree_clone_generates_unique_ids_for_all_nodes() -> None:
+    """
+    Verify that every node in a cloned tree receives a new identifier.
+    """
+    root = create_button()
+    child = create_button()
+    grandchild = create_button()
+
+    tree = RenderTree(root=root)
+
+    tree.add_child(
+        parent_id=root.id,
+        child=child,
+    )
+
+    tree.add_child(
+        parent_id=child.id,
+        child=grandchild,
+    )
+
+    cloned_tree = tree.clone()
+
+    original_ids = {
+        root.id,
+        child.id,
+        grandchild.id,
+    }
+
+    cloned_ids = {
+        cloned_tree.root.id,
+        *[ node.id for node in cloned_tree.get_children(cloned_tree.root.id)],
+    }
+
+    cloned_child_id = cloned_tree.get_children(
+        cloned_tree.root.id,
+    )[0].id
+
+    cloned_ids.update(
+        [ node.id for node in cloned_tree.get_children(cloned_child_id) ],
+    )
+
+    assert original_ids.isdisjoint(cloned_ids)
+
+def test_render_tree_insert_tree_inserts_root_under_parent() -> None:
+    """
+    Verify that the root of an inserted RenderTree becomes a direct
+    child of the specified parent.
+    """
+    main_root = create_button()
+    parent = create_button()
+
+    main_tree = RenderTree(root=main_root)
+
+    main_tree.add_child(
+        parent_id=main_root.id,
+        child=parent,
+    )
+
+    source_root = create_button()
+    source_child = create_button()
+
+    source_tree = RenderTree(root=source_root)
+
+    source_tree.add_child(
+        parent_id=source_root.id,
+        child=source_child,
+    )
+
+    inserted_root = main_tree.insert_tree(
+        parent_id=parent.id,
+        tree=source_tree,
+    )
+
+    assert inserted_root.id != source_root.id
+    assert inserted_root.id in [node.id for node in main_tree.get_children(parent.id)]
+
+def test_render_tree_insert_tree_preserves_recursive_structure() -> None:
+    """
+    Verify that inserting a RenderTree recursively inserts all of its
+    descendants beneath the destination parent.
+    """
+    main_root = create_button()
+    parent = create_button()
+
+    main_tree = RenderTree(root=main_root)
+
+    main_tree.add_child(
+        parent_id=main_root.id,
+        child=parent,
+    )
+
+    source_root = create_button()
+    source_child = create_button()
+    source_grandchild = create_button()
+
+    source_tree = RenderTree(root=source_root)
+
+    source_tree.add_child(
+        parent_id=source_root.id,
+        child=source_child,
+    )
+
+    source_tree.add_child(
+        parent_id=source_child.id,
+        child=source_grandchild,
+    )
+
+    inserted_root = main_tree.insert_tree(
+        parent_id=parent.id,
+        tree=source_tree,
+    )
+
+    inserted_children = main_tree.get_children(
+        inserted_root.id,
+    )
+
+    assert len(inserted_children) == 1
+
+    inserted_child = inserted_children[0]
+
+    inserted_grandchildren = main_tree.get_children(
+        inserted_child.id,
+    )
+
+    assert len(inserted_grandchildren) == 1
+
+def test_render_tree_insert_tree_does_not_modify_source_tree() -> None:
+    """
+    Verify that inserting a RenderTree does not alter the source tree.
+    """
+    main_root = create_button()
+
+    main_tree = RenderTree(root=main_root)
+
+    source_root = create_button()
+    source_child = create_button()
+
+    source_tree = RenderTree(root=source_root)
+
+    source_tree.add_child(
+        parent_id=source_root.id,
+        child=source_child,
+    )
+
+    original_root_id = source_root.id
+    original_child_id = source_child.id
+
+    main_tree.insert_tree(
+        parent_id=main_root.id,
+        tree=source_tree,
+    )
+
+    assert source_tree.root.id == original_root_id
+    assert source_tree.root.id != main_tree.get_children(
+        main_root.id,
+    )[0]
+
+    assert source_child.id == original_child_id
+
+def test_render_tree_insert_tree_does_not_share_nodes() -> None:
+    """
+    Verify that inserted nodes are clones rather than references to
+    nodes belonging to the source tree.
+    """
+    main_root = create_button()
+
+    main_tree = RenderTree(root=main_root)
+
+    source_root = create_button()
+
+    source_tree = RenderTree(root=source_root)
+
+    inserted_root = main_tree.insert_tree(
+        parent_id=main_root.id,
+        tree=source_tree,
+    )
+
+    assert inserted_root is not source_root
+    assert inserted_root.id != source_root.id

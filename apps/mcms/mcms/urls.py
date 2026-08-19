@@ -17,10 +17,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from mcms.views import home, demo
+from mcms.views import home, demo, retro, future, glass
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", home, name="home"),
     path("demo/", demo, name="demo"),
+    path("glass/", glass, name="glass"),
+    path("retro/", retro, name="retro"),
+    path("future/", future, name="future"),
 ]

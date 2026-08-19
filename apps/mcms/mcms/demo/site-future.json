@@ -1,0 +1,1612 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "00000000-0000-0000-0000-00000000009c",
+    "component_id": "empty",
+    "values": {
+      "id": "00000000-0000-0000-0000-00000000009c"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "component_id": "header",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000009"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000008",
+            "component_id": "container",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000008"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "component_id": "heading",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "level": 1,
+                  "content": "NEON//GRID"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "component_id": "paragraph",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000002",
+                  "content": "A live interface for the cities, systems, and synthetic worlds of tomorrow."
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000007",
+                "component_id": "navigation",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000007"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000003",
+                      "href": "#",
+                      "content": "Signal"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000004",
+                      "href": "#",
+                      "content": "Districts"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000005",
+                      "href": "#",
+                      "content": "Protocol"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000006",
+                      "href": "#",
+                      "content": "Connect"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000009b",
+        "component_id": "main",
+        "values": {
+          "id": "00000000-0000-0000-0000-00000000009b"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000013",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000013"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000012",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000012"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000011",
+                    "component_id": "container",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000011"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000a",
+                        "component_id": "span",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000a",
+                          "content": "NETWORK STATUS // ONLINE"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000b",
+                        "component_id": "heading",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000b",
+                          "level": 2,
+                          "content": "WELCOME TO 2094"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000c",
+                        "component_id": "paragraph",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000c",
+                          "content": "The physical city is only one layer. Beneath the streets runs NEON//GRID - a distributed culture of autonomous systems, augmented citizens, orbital infrastructure, and machine-made futures."
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000f",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000f"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000000d",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000000d",
+                              "type": "button",
+                              "content": "ENTER THE GRID"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000000e",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000000e",
+                              "type": "button",
+                              "content": "VIEW THE PROTOCOL"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000010",
+                        "component_id": "output",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000010",
+                          "content": "NODE 07 // LATENCY 12ms // SIGNAL STABLE"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000002d",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000002d"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000002c",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000002c"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000014",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000014",
+                      "level": 2,
+                      "content": "THE CITY IS A PLATFORM"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000015",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000015",
+                      "content": "Three environments where human life and machine infrastructure have become inseparable."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002b",
+                    "component_id": "grid",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002b"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000001c",
+                        "component_id": "article",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000001c"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000018",
+                            "component_id": "figure",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000018"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000016",
+                                "component_id": "image",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000016",
+                                  "src": "/static/mcms/demo/nova-city.jpg",
+                                  "alt": "Futuristic neon megacity at night"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000017",
+                                "component_id": "figcaption",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000017",
+                                  "content": "URBAN SYSTEMS"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000019",
+                            "component_id": "heading",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000019",
+                              "level": 3,
+                              "content": "NOVA CITY"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001a",
+                            "component_id": "paragraph",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001a",
+                              "content": "Vertical districts, autonomous transit, and towers threaded with public data streams."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001b",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001b",
+                              "type": "button",
+                              "content": "OPEN DISTRICT"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000023",
+                        "component_id": "article",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000023"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001f",
+                            "component_id": "figure",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001f"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-00000000001d",
+                                "component_id": "image",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000001d",
+                                  "src": "/static/mcms/demo/orbital-ring.jpg",
+                                  "alt": "Orbital habitat surrounding Earth"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000001e",
+                                "component_id": "figcaption",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000001e",
+                                  "content": "OFF-WORLD"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000020",
+                            "component_id": "heading",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000020",
+                              "level": 3,
+                              "content": "ORBITAL RING"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000021",
+                            "component_id": "paragraph",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000021",
+                              "content": "A commercial habitat circling Earth where logistics, research, and nightlife share the same station."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000022",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000022",
+                              "type": "button",
+                              "content": "OPEN DISTRICT"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000002a",
+                        "component_id": "article",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000002a"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000026",
+                            "component_id": "figure",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000026"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000024",
+                                "component_id": "image",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000024",
+                                  "src": "/static/mcms/demo/mirror-sea.jpg",
+                                  "alt": "Synthetic ocean simulation beneath a futuristic skyline"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000025",
+                                "component_id": "figcaption",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000025",
+                                  "content": "CLIMATE TECH"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000027",
+                            "component_id": "heading",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000027",
+                              "level": 3,
+                              "content": "MIRROR SEA"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000028",
+                            "component_id": "paragraph",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000028",
+                              "content": "A synthetic ocean used to model climate futures, train autonomous fleets, and host immersive worlds."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000029",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000029",
+                              "type": "button",
+                              "content": "OPEN DISTRICT"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000003d",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000003d"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000003c",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000003c"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002e",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002e",
+                      "level": 2,
+                      "content": "THE NEON PROTOCOL"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002f",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002f",
+                      "content": "The future is not a single invention. It is a stack of systems that must remain understandable, resilient, and human-directed."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000038",
+                    "component_id": "list",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000038",
+                      "type": "unordered"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000031",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000031"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000030",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000030",
+                              "content": "Open infrastructure: critical systems remain inspectable and interoperable."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000033",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000033"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000032",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000032",
+                              "content": "Human override: autonomous systems must expose a meaningful shutdown path."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000035",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000035"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000034",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000034",
+                              "content": "Synthetic identity: citizens control how their digital selves are represented."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000037",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000037"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000036",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000036",
+                              "content": "Clean energy: computation scales with the energy systems that sustain it."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000003b",
+                    "component_id": "container",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000003b"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000039",
+                        "component_id": "strong",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000039",
+                          "content": "PRIME DIRECTIVE:"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000003a",
+                        "component_id": "emphasis",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000003a",
+                          "content": "Technology should expand human agency, not quietly replace it."
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000051",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000051"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000050",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000050"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000003e",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000003e",
+                      "level": 2,
+                      "content": "FIELD NOTES // AFTER DARK"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000003f",
+                    "component_id": "blockquote",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000003f",
+                      "content": "The city does not sleep anymore. It changes state."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000040",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000040",
+                      "content": "At 03:17, delivery drones move between towers while maintenance swarms repair a solar facade two hundred metres above the street. Somewhere below, a teenager is designing a new synthetic district for a world that does not exist yet."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000041",
+                    "component_id": "small",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000041",
+                      "content": "TRANSMISSION RECORDED // NODE 7 // 2094-06-17"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000042",
+                    "component_id": "abbreviation",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000042",
+                      "title": "Neural Interface Protocol",
+                      "content": "NIP"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000043",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000043",
+                      "content": " sessions are now standard for "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000044",
+                    "component_id": "strong",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000044",
+                      "content": "licensed operators"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000045",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000045",
+                      "content": ". "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000046",
+                    "component_id": "emphasis",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000046",
+                      "content": "Unregistered neural links remain prohibited."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000047",
+                    "component_id": "code",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000047",
+                      "content": "grid.route(node='NOVA-07', priority='critical')"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000048",
+                    "component_id": "preformatted",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000048",
+                      "content": "03:17  SIGNAL LOCK\n03:18  DRONE SWARM DEPLOYED\n03:22  TOWER SKIN REPAIRED\n03:24  CITY STATE // STABLE"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000049",
+                    "component_id": "deleted",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000049",
+                      "content": "MANUAL CONTROL ONLY"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004a",
+                    "component_id": "inserted",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004a",
+                      "content": "HYBRID AUTONOMY ENABLED"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004b",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004b",
+                      "content": " // power tier "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004c",
+                    "component_id": "subscript",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004c",
+                      "content": "7"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004d",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004d",
+                      "content": " // revision "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004e",
+                    "component_id": "superscript",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004e",
+                      "content": "X"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004f",
+                    "component_id": "span",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004f",
+                      "content": "NEON//GRID ARCHIVE CLASS: PUBLIC"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000057",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000057"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000056",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000056"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000052",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000052",
+                      "level": 2,
+                      "content": "SIGNAL ARCHIVE"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000053",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000053",
+                      "content": "Listen to the city network and watch a reconstruction of the first autonomous district."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000054",
+                    "component_id": "audio",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000054",
+                      "src": "/static/mcms/demo/neon-signal.mp3",
+                      "controls": true
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000055",
+                    "component_id": "video",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000055",
+                      "src": "/static/mcms/demo/nova-city.mp4",
+                      "controls": true
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000007b",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000007b"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000007a",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000007a"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000058",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000058",
+                      "level": 2,
+                      "content": "SYSTEM TELEMETRY"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000006e",
+                    "component_id": "table",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000006e"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000005d",
+                        "component_id": "table_head",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000005d"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000005c",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000005c"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000059",
+                                "component_id": "table_header",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000059",
+                                  "content": "SYSTEM"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000005a",
+                                "component_id": "table_header",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000005a",
+                                  "content": "LOAD"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000005b",
+                                "component_id": "table_header",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000005b",
+                                  "content": "STATUS"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000006a",
+                        "component_id": "table_body",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000006a"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000061",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000061"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-00000000005e",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000005e",
+                                  "content": "Urban AI Mesh"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000005f",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000005f",
+                                  "content": "72%"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000060",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000060",
+                                  "content": "NOMINAL"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000065",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000065"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000062",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000062",
+                                  "content": "Orbital Logistics"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000063",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000063",
+                                  "content": "91%"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000064",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000064",
+                                  "content": "HIGH LOAD"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000069",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000069"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000066",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000066",
+                                  "content": "Climate Simulation"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000067",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000067",
+                                  "content": "43%"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000068",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000068",
+                                  "content": "STABLE"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000006d",
+                        "component_id": "table_foot",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000006d"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000006c",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000006c"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-00000000006b",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000006b",
+                                  "content": "TELEMETRY REFRESH // 00:04:12"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000078",
+                    "component_id": "data_list",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000078"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000071",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000071"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000006f",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000006f",
+                              "content": "Connected nodes"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000070",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000070",
+                              "content": "18,402"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000074",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000074"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000072",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000072",
+                              "content": "Active districts"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000073",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000073",
+                              "content": "64"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000077",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000077"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000075",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000075",
+                              "content": "Orbital relays"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000076",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000076",
+                              "content": "312"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000079",
+                    "component_id": "time",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000079",
+                      "datetime": "2094-06-17T03:24:00",
+                      "content": "03:24 // 17 JUN 2094"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000095",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000095"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000094",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000094"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000007c",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000007c",
+                      "level": 2,
+                      "content": "CONNECT TO THE GRID"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000007d",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000007d",
+                      "content": "Register a citizen node to receive district briefings, system alerts, and invitations to experimental futures labs."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000093",
+                    "component_id": "form",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000093",
+                      "method": "post",
+                      "action": "#connect"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000092",
+                        "component_id": "field_set",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000092"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000007e",
+                            "component_id": "legend",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000007e",
+                              "content": "NODE REGISTRATION"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000007f",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000007f",
+                              "for": "00000000-0000-0000-0000-000000000080",
+                              "content": "Callsign"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000080",
+                            "component_id": "input",
+                            "values": {
+                              "type": "text",
+                              "name": "callsign",
+                              "placeholder": "NOVA_07",
+                              "id": "00000000-0000-0000-0000-000000000080"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000081",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000081",
+                              "for": "00000000-0000-0000-0000-000000000082",
+                              "content": "Signal address"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000082",
+                            "component_id": "input",
+                            "values": {
+                              "type": "email",
+                              "name": "email",
+                              "placeholder": "NODE@NEONGRID.NET",
+                              "id": "00000000-0000-0000-0000-000000000082"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000083",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000083",
+                              "for": "00000000-0000-0000-0000-000000000084",
+                              "content": "Preferred sync date"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000084",
+                            "component_id": "input",
+                            "values": {
+                              "type": "date",
+                              "name": "sync_date",
+                              "id": "00000000-0000-0000-0000-000000000084"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000085",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000085",
+                              "for": "00000000-0000-0000-0000-00000000008a",
+                              "content": "Primary sector"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008a",
+                            "component_id": "select",
+                            "values": {
+                              "name": "sector",
+                              "id": "00000000-0000-0000-0000-00000000008a"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000086",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000086",
+                                  "value": "urban",
+                                  "content": "Urban Systems"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000087",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000087",
+                                  "value": "orbital",
+                                  "content": "Orbital Infrastructure"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000088",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000088",
+                                  "value": "climate",
+                                  "content": "Climate Technology"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000089",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000089",
+                                  "value": "synthetic",
+                                  "content": "Synthetic Worlds"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008b",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008b",
+                              "for": "00000000-0000-0000-0000-00000000008c",
+                              "content": "Transmission"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008c",
+                            "component_id": "text_area",
+                            "values": {
+                              "name": "message",
+                              "placeholder": "Tell the network what future you want to build...",
+                              "id": "00000000-0000-0000-0000-00000000008c"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008d",
+                            "component_id": "meter",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008d",
+                              "min": 0,
+                              "max": 100,
+                              "value": 86
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008e",
+                            "component_id": "output",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008e",
+                              "content": "NODE PROFILE // 86% SYNCHRONIZED"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000091",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000091"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-00000000008f",
+                                "component_id": "button",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000008f",
+                                  "type": "submit",
+                                  "content": "INITIALIZE NODE"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000090",
+                                "component_id": "button",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000090",
+                                  "type": "reset",
+                                  "content": "CLEAR"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-00000000009a",
+        "component_id": "footer",
+        "values": {
+          "id": "00000000-0000-0000-0000-00000000009a"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000096",
+            "component_id": "paragraph",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000096",
+              "content": "NEON//GRID // THE FUTURE IS A SYSTEM WE BUILD TOGETHER."
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000097",
+            "component_id": "horizontal_rule",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000097"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000098",
+            "component_id": "paragraph",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000098",
+              "content": "\u00a9 2094 NEON//GRID ARCHIVE. SIGNALS SUBJECT TO CHANGE."
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000099",
+            "component_id": "small",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000099",
+              "content": "Built with MCMS // SYSTEM VERSION 7.0"
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

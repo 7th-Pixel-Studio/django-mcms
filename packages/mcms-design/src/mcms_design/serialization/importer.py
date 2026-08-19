@@ -95,15 +95,12 @@ class JSONImporter:
         """
         Import breakpoints
         """
-        print("Breakpoint Data: ", data)
 
         breakpoint_registry = BreakpointRegistry()
 
         if data:
             for id, value in data.items():
                 breakpoint_registry.register(Breakpoint(identifier=id,query=value))
-
-        print("Final Registry: ", breakpoint_registry)
 
         return breakpoint_registry
 

@@ -1,0 +1,1692 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "00000000-0000-0000-0000-0000000000a5",
+    "component_id": "empty",
+    "values": {
+      "id": "00000000-0000-0000-0000-0000000000a5"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "00000000-0000-0000-0000-000000000009",
+        "component_id": "header",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000009"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000008",
+            "component_id": "container",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000008"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000001",
+                "component_id": "heading",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000001",
+                  "level": 1,
+                  "content": "PIXEL//QUEST"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000002",
+                "component_id": "paragraph",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000002",
+                  "content": "A retro arcade archive for players who remember when 8-bit worlds felt infinite."
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000007",
+                "component_id": "navigation",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000007"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000003",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000003",
+                      "href": "#",
+                      "content": "Home"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000004",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000004",
+                      "href": "#",
+                      "content": "Arcade"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000005",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000005",
+                      "href": "#",
+                      "content": "High Scores"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000006",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000006",
+                      "href": "#",
+                      "content": "Join the Club"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-0000000000a4",
+        "component_id": "main",
+        "values": {
+          "id": "00000000-0000-0000-0000-0000000000a4"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-0000000000a3",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-0000000000a3"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000013",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000013"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000000c",
+                    "component_id": "figure",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000000c"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000a",
+                        "component_id": "image",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000a",
+                          "src": "/static/mcms/demo/pixel-quest-hero.png",
+                          "alt": "Retro arcade cabinet glowing in a dark game room"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000b",
+                        "component_id": "figcaption",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000b",
+                          "content": "INSERT COIN // PRESS START"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000000d",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000000d",
+                      "level": 2,
+                      "content": "THE GOLDEN AGE NEVER ENDED."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000000e",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000000e",
+                      "content": "Welcome to Pixel//Quest \u2014 a one-page tribute to arcade nights, cartridge adventures, secret levels, and the games that made us say, \u201cJust one more round.\u201d"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000011",
+                    "component_id": "row",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000011"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000000f",
+                        "component_id": "button",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000000f",
+                          "type": "button",
+                          "content": "ENTER THE ARCADE"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000010",
+                        "component_id": "button",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000010",
+                          "type": "button",
+                          "content": "VIEW HIGH SCORES"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000012",
+                    "component_id": "small",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000012",
+                      "content": "PLAYER 1 READY \u2022 EST. 1989 \u2022 1UP AVAILABLE"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000002e",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000002e"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000002d",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000002d"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002a",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002a",
+                      "level": 2,
+                      "content": "THE ARCADE"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002b",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002b",
+                      "content": "Three machines. Three genres. One rule: beat the high score."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002c",
+                    "component_id": "grid",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002c"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000001b",
+                        "component_id": "article",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000001b"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000015",
+                            "component_id": "image",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000015",
+                              "src": "/static/mcms/demo/pixel-game-01.png",
+                              "alt": "Pixel art artwork for STAR BLAZER"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000016",
+                            "component_id": "heading",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000016",
+                              "level": 3,
+                              "content": "STAR BLAZER"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000017",
+                            "component_id": "paragraph",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000017",
+                              "content": "Shoot through asteroid fields, dodge plasma fire, and survive wave 20."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000018",
+                            "component_id": "span",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000018",
+                              "content": "SHMUP"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000019",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000019",
+                              "content": "GAME 01"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001a",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001a",
+                              "type": "button",
+                              "content": "VIEW GAME"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000022",
+                        "component_id": "article",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000022"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001c",
+                            "component_id": "image",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001c",
+                              "src": "/static/mcms/demo/pixel-game-02.png",
+                              "alt": "Pixel art artwork for DUNGEON BYTE"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001d",
+                            "component_id": "heading",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001d",
+                              "level": 3,
+                              "content": "DUNGEON BYTE"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001e",
+                            "component_id": "paragraph",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001e",
+                              "content": "Explore a procedurally chaotic dungeon and find the legendary 8-bit crown."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000001f",
+                            "component_id": "span",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000001f",
+                              "content": "RPG"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000020",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000020",
+                              "content": "GAME 02"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000021",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000021",
+                              "type": "button",
+                              "content": "VIEW GAME"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000029",
+                        "component_id": "article",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000029"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000023",
+                            "component_id": "image",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000023",
+                              "src": "/static/mcms/demo/pixel-game-03.png",
+                              "alt": "Pixel art artwork for TURBO STREET"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000024",
+                            "component_id": "heading",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000024",
+                              "level": 3,
+                              "content": "TURBO STREET"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000025",
+                            "component_id": "paragraph",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000025",
+                              "content": "Burn rubber, drift around corners, and beat the clock before the music stops."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000026",
+                            "component_id": "span",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000026",
+                              "content": "RACING"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000027",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000027",
+                              "content": "GAME 03"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000028",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000028",
+                              "type": "button",
+                              "content": "VIEW GAME"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000003e",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000003e"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000003d",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000003d"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000002f",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000002f",
+                      "level": 2,
+                      "content": "KNOW YOUR ARCADE"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000030",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000030",
+                      "content": "New to the old-school scene? Here are a few terms every player should know."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000039",
+                    "component_id": "list",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000039",
+                      "type": "unordered"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000032",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000032"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000031",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000031",
+                              "content": "INSERT COIN \u2014 the universal invitation to begin."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000034",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000034"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000033",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000033",
+                              "content": "1UP \u2014 an extra life, or another chance to embarrass the final boss."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000036",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000036"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000035",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000035",
+                              "content": "CRT \u2014 the warm, glass-fronted display behind many classic memories."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000038",
+                        "component_id": "list_item",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000038"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000037",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000037",
+                              "content": "HIGH SCORE \u2014 proof that somebody stayed up later than everybody else."
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000003c",
+                    "component_id": "row",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000003c"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000003a",
+                        "component_id": "strong",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000003a",
+                          "content": "PRO TIP:"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000003b",
+                        "component_id": "emphasis",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000003b",
+                          "content": "Never trust a suspiciously easy bonus level."
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000004b",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000004b"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000004a",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000004a"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000003f",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000003f",
+                      "level": 2,
+                      "content": "THE PLAYER'S MANIFESTO"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000040",
+                    "component_id": "blockquote",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000040",
+                      "content": "Every great game gives you a simple choice: press start, or keep wondering what would have happened."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000041",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000041",
+                      "content": "We preserve the weirdness, difficulty, charm, and creativity of classic games \u2014 because the best memories were never about perfect graphics."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000042",
+                    "component_id": "abbreviation",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000042",
+                      "title": "Player versus player",
+                      "content": "PVP"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000043",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000043",
+                      "content": " battles were always better when the "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000044",
+                    "component_id": "strong",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000044",
+                      "content": "winner stayed humble"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000045",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000045",
+                      "content": " and the "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000046",
+                    "component_id": "emphasis",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000046",
+                      "content": "loser demanded a rematch"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000047",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000047",
+                      "content": "."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000048",
+                    "component_id": "small",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000048",
+                      "content": "Remember: save points were a luxury."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000049",
+                    "component_id": "span",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000049",
+                      "content": "PIXEL//QUEST COMMUNITY EDITION"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000051",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000051"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000050",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000050"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004c",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004c",
+                      "level": 2,
+                      "content": "ARCADE AFTER DARK"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004d",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004d",
+                      "content": "Turn up the volume and watch the cabinet come alive."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004e",
+                    "component_id": "audio",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004e",
+                      "src": "/static/mcms/demo/arcade-theme.mp3",
+                      "controls": true
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000004f",
+                    "component_id": "video",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000004f",
+                      "src": "/static/mcms/demo/arcade-trailer.mp4",
+                      "controls": true
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000061",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000061"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000060",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000060"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000052",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000052",
+                      "level": 2,
+                      "content": "SECRET ROOM"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000053",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000053",
+                      "content": "Every arcade has a back room. Ours contains the code fragments, abandoned ideas, and forbidden shortcuts."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000054",
+                    "component_id": "code",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000054",
+                      "content": "PLAYER.health = 100"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000055",
+                    "component_id": "preformatted",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000055",
+                      "content": "UP    UP    DOWN    DOWN\nLEFT  RIGHT LEFT    RIGHT\nB       A       START"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000056",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000056",
+                      "content": "The legendary "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000057",
+                    "component_id": "deleted",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000057",
+                      "content": "NORMAL MODE"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000058",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000058",
+                      "content": " "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000059",
+                    "component_id": "inserted",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000059",
+                      "content": "NIGHTMARE MODE"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000005a",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000005a",
+                      "content": " was added after the first playtest."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000005b",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000005b",
+                      "content": "Power level: 10"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000005c",
+                    "component_id": "subscript",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000005c",
+                      "content": "2"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000005d",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000005d",
+                      "content": " players "
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000005e",
+                    "component_id": "superscript",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000005e",
+                      "content": "TM"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000005f",
+                    "component_id": "text",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000005f",
+                      "content": " recommended."
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000085",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000085"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000084",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000084"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000062",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000062",
+                      "level": 2,
+                      "content": "HIGH SCORE HALL"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000078",
+                    "component_id": "table",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000078"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000067",
+                        "component_id": "table_head",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000067"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000066",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000066"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000063",
+                                "component_id": "table_header",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000063",
+                                  "content": "PLAYER"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000064",
+                                "component_id": "table_header",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000064",
+                                  "content": "GAME"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000065",
+                                "component_id": "table_header",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000065",
+                                  "content": "SCORE"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000074",
+                        "component_id": "table_body",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000074"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000006b",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000006b"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000068",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000068",
+                                  "content": "NOVA"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000069",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000069",
+                                  "content": "STAR BLAZER"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000006a",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000006a",
+                                  "content": "982,400"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000006f",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000006f"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-00000000006c",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000006c",
+                                  "content": "BYTEKING"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000006d",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000006d",
+                                  "content": "DUNGEON BYTE"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000006e",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000006e",
+                                  "content": "741,250"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000073",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000073"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000070",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000070",
+                                  "content": "PIXELFOX"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000071",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000071",
+                                  "content": "TURBO STREET"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000072",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000072",
+                                  "content": "618,900"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000077",
+                        "component_id": "table_foot",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000077"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000076",
+                            "component_id": "table_row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000076"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000075",
+                                "component_id": "table_cell",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000075",
+                                  "content": "SCORES RESET EVERY 30 DAYS"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000082",
+                    "component_id": "data_list",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000082"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000007b",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000007b"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000079",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000079",
+                              "content": "Arcade cabinets"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000007a",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000007a",
+                              "content": "24"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-00000000007e",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000007e"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000007c",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000007c",
+                              "content": "Players registered"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000007d",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000007d",
+                              "content": "8,642"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000081",
+                        "component_id": "container",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000081"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-00000000007f",
+                            "component_id": "text",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000007f",
+                              "content": "Records broken"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000080",
+                            "component_id": "strong",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000080",
+                              "content": "31,204"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000083",
+                    "component_id": "time",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000083",
+                      "datetime": "1989-06-01",
+                      "content": "SINCE 1989"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000009d",
+            "component_id": "section",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000009d"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-00000000009c",
+                "component_id": "container",
+                "values": {
+                  "id": "00000000-0000-0000-0000-00000000009c"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000086",
+                    "component_id": "heading",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000086",
+                      "level": 2,
+                      "content": "JOIN THE PLAYER'S CLUB"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000087",
+                    "component_id": "paragraph",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000087",
+                      "content": "Get monthly score challenges, new game discoveries, and invitations to late-night arcade sessions."
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-00000000009b",
+                    "component_id": "form",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-00000000009b",
+                      "method": "post",
+                      "action": "#join"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-00000000009a",
+                        "component_id": "field_set",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-00000000009a"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000088",
+                            "component_id": "legend",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000088",
+                              "content": "PLAYER REGISTRATION"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000089",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000089",
+                              "for": "player-name",
+                              "content": "Player name"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008a",
+                            "component_id": "input",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008a",
+                              "type": "text",
+                              "name": "name",
+                              "placeholder": "YOUR HANDLE"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008b",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008b",
+                              "for": "player-email",
+                              "content": "Email"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008c",
+                            "component_id": "input",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008c",
+                              "type": "email",
+                              "name": "email",
+                              "placeholder": "PLAYER@ARCADE.NET"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-00000000008d",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-00000000008d",
+                              "for": "favourite-game",
+                              "content": "Favourite genre"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000092",
+                            "component_id": "select",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000092",
+                              "name": "genre"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-00000000008e",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000008e",
+                                  "value": "shmup",
+                                  "content": "Shoot 'em up"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-00000000008f",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-00000000008f",
+                                  "value": "rpg",
+                                  "content": "RPG"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000090",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000090",
+                                  "value": "racing",
+                                  "content": "Racing"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000091",
+                                "component_id": "option",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000091",
+                                  "value": "platformer",
+                                  "content": "Platformer"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000093",
+                            "component_id": "label",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000093",
+                              "for": "message",
+                              "content": "Your arcade story"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000094",
+                            "component_id": "text_area",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000094",
+                              "name": "message",
+                              "placeholder": "Tell us about the game you could never stop playing..."
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000095",
+                            "component_id": "meter",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000095",
+                              "min": 0,
+                              "max": 100,
+                              "value": 88
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000096",
+                            "component_id": "output",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000096",
+                              "content": "PLAYER PROFILE 88% COMPLETE"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000099",
+                            "component_id": "row",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000099"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000097",
+                                "component_id": "button",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000097",
+                                  "type": "submit",
+                                  "content": "START MEMBERSHIP"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000098",
+                                "component_id": "button",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000098",
+                                  "type": "reset",
+                                  "content": "RESET"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-0000000000a2",
+        "component_id": "footer",
+        "values": {
+          "id": "00000000-0000-0000-0000-0000000000a2"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-00000000009e",
+            "component_id": "paragraph",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000009e",
+              "content": "PIXEL//QUEST \u2014 KEEP PLAYING. KEEP CREATING."
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-00000000009f",
+            "component_id": "horizontal_rule",
+            "values": {
+              "id": "00000000-0000-0000-0000-00000000009f"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a0",
+            "component_id": "paragraph",
+            "values": {
+              "id": "00000000-0000-0000-0000-0000000000a0",
+              "content": "\u00a9 2026 Pixel//Quest Arcade Archive."
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-0000000000a1",
+            "component_id": "small",
+            "values": {
+              "id": "00000000-0000-0000-0000-0000000000a1",
+              "content": "Built with MCMS \u2022 No quarters were harmed in the making of this site."
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

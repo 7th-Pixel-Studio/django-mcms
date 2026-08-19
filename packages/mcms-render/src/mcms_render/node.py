@@ -21,6 +21,8 @@ from uuid import UUID, uuid4
 from mcms_render.exceptions import RenderNodeValidationError
 from mcms_design import Style
 
+import copy
+
 
 @dataclass(init=False)
 class RenderNode:
@@ -106,6 +108,13 @@ class RenderNode:
 
         self.__post_init__()
 
+    def clone(self) -> "RenderNode":
+        return RenderNode(
+            component_id=self.component_id,
+            values={k: v for k, v in copy.deepcopy(self.values).items() if k != "id"},
+            style=self.style.clone() if self.style else None,
+        )
+
     @property
     def id(self) -> UUID:
         """
@@ -138,6 +147,9 @@ class RenderNode:
         value has been established.
         """
         self.values = dict(self.values)
+
+        if self.style and self.style.is_empty:
+            self.style = None
 
         self._set_identity_value()
         self._validate()

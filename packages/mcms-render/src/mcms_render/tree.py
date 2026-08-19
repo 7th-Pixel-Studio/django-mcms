@@ -108,6 +108,133 @@ class RenderTree:
 
         self.validate()
 
+    def clone(self) -> "RenderTree":
+        """
+        Create an independent recursive clone of this render tree.
+
+        Each RenderNode is cloned independently, producing a new identifier.
+        An identifier mapping is maintained between the original nodes and
+        their corresponding clones.
+
+        The cloned tree is then reconstructed recursively using the original
+        tree's child relationships. All nodes and relationships are added to
+        the cloned tree through ``add_child()``, which remains responsible
+        for maintaining the tree's internal registries and adjacency lists.
+
+        Returns:
+            A new RenderTree containing independent clones of every node in
+            this tree, with the same structure as the original tree.
+        """
+        # Clone every node first and create a mapping from each original
+        # identifier to the identifier generated for its clone.
+        cloned_nodes: dict[UUID, RenderNode] = {}
+
+        for original_id, original_node in self._nodes.items():
+            cloned_node = original_node.clone()
+            cloned_nodes[original_node.id] = cloned_node
+
+        # The root must be cloned first because it is required to construct
+        # the new RenderTree.
+        cloned_root = cloned_nodes[self.root.id]
+
+        cloned_tree = RenderTree(root=cloned_root)
+
+        def clone_children(original_parent_id: UUID) -> None:
+            """
+            Recursively clone and attach the children of a node.
+
+            Args:
+                original_parent_id:
+                    Identifier of the parent node in the original tree.
+            """
+            cloned_parent = cloned_nodes[original_parent_id]
+
+
+            for original_child_id in self._children.get(original_parent_id, []):
+                cloned_child = cloned_nodes[original_child_id]
+                print(f"Assigning {cloned_child.id} to {cloned_parent.id}")
+
+                cloned_tree.add_child(
+                    parent_id=cloned_parent.id,
+                    child=cloned_child,
+                )
+
+                clone_children(original_child_id)
+
+        clone_children(self.root.id)
+
+        return cloned_tree
+
+    def insert_tree(
+        self,
+        parent_id: str,
+        tree: "RenderTree",
+    ) -> None:
+        """
+        Insert a clone of another render tree beneath a node in this tree.
+
+        The root node of the supplied tree becomes a direct child of the
+        node identified by ``parent_id``. All descendants of the supplied
+        tree are recursively inserted beneath their corresponding cloned
+        parents.
+
+        The supplied tree is never modified. Every RenderNode inserted into
+        this tree is a clone with a newly generated identifier.
+
+        Args:
+            parent_id:
+                Identifier of the node in this tree that will become the
+                parent of the inserted tree's root.
+
+            tree:
+                RenderTree whose contents should be inserted.
+
+        Raises:
+            KeyError:
+                If ``parent_id`` does not exist in this tree.
+            ValueError:
+                If ``tree`` does not contain a root node.
+        """
+        # Validate that the destination parent exists before modifying
+        # either tree.
+        self.get_node(parent_id)
+
+        # Clone the source tree so that none of its RenderNodes are shared
+        # with the destination tree.
+        cloned_tree = tree.clone()
+
+        # The root of the cloned tree will become the direct child of the
+        # requested parent.
+        self.add_child(
+            parent_id=parent_id,
+            child=cloned_tree.root,
+        )
+
+        def insert_children(original_parent_id: str) -> None:
+            """
+            Recursively insert the descendants of a cloned tree node.
+
+            Args:
+                original_parent_id:
+                    Identifier of the current parent node in the cloned
+                    source tree.
+            """
+            parent_node = cloned_tree.get_node(original_parent_id)
+
+            for child_id in cloned_tree._children.get(original_parent_id, []):
+                child_node = cloned_tree.get_node(child_id)
+
+                self.add_child(
+                    parent_id=parent_node.id,
+                    child=child_node,
+                )
+
+                insert_children(child_id)
+
+        insert_children(cloned_tree.root.id)
+
+        return cloned_tree.root
+
     # ------------------------------------------------------------------
     # Basic access
     # ------------------------------------------------------------------
@@ -867,3 +994,18 @@ class RenderTree:
     @property
     def parent_mapping(self):
         return self._parent
+
+    def __eq__(self, value: "RenderTree") -> bool:
+        if not isinstance(value, RenderTree):
+            return RenderTreeValidationError(
+                f"Cannot compare a RenderTree to a {(type(value))} object"
+            )
+
+        return ( 
+            self.root.id == value.root.id and
+            self.root.component_id == value.root.component_id and
+            self.root.values == value.root.values and
+            self.root.style == value.root.style and
+            self.children_mapping == value.children_mapping and
+            self.parent_mapping == value.parent_mapping
+        )

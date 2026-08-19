@@ -21,6 +21,9 @@ All Documentation is provided in the docs/ folder
 In the root directory, run:
 `uv run pytest`
 
+For specific packages, run:
+`uv run pytest packages/[package-name]/tests`
+
 ## Migrations
 
 In the root directory, run:

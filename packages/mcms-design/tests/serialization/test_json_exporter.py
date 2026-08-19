@@ -287,7 +287,4 @@ def test_export_import_round_trip():
         exported,
     )
 
-    print(imported.breakpoints)
-    print(theme.breakpoints)
-
     assert imported == theme

@@ -764,8 +764,6 @@ def test_render_nested_children_recursively():
     tree.add_child(child.id, grandchild)
     result = renderer.render(tree)
 
-    print(result)
-
     assert result == (
         '<div '
         'id="00000000-0000-0000-0000-000000000001" '

@@ -1,0 +1,46 @@
+"""
+Template registry for MCMS.
+
+This module provides the registry used to store and retrieve
+``TemplateDefinition`` instances.
+
+The registry builds on the generic ``Registry`` implementation provided
+by ``mcms_core``. It therefore inherits the common registry behaviour
+such as lookup and duplicate-identifier handling instead of
+reimplementing those concerns here.
+"""
+
+from mcms_core import Registry
+
+from mcms_templates.definition import TemplateDefinition
+from mcms_templates.validator import validate_template
+
+
+class TemplateRegistry(Registry[TemplateDefinition]):
+    """
+    Registry containing MCMS template definitions.
+
+    ``TemplateRegistry`` specializes the generic MCMS registry for
+    ``TemplateDefinition`` objects. The template identifier is used as
+    the registry key.
+
+    Example:
+        >>> registry = TemplateRegistry()
+        >>> registry.register(template)
+        >>> registry.get("product-card")
+    """
+
+    def register(self, template: TemplateDefinition) -> None:
+        """
+        Register a template definition.
+
+        The template's ``id`` is used as the registry identifier. All
+        duplicate-registration and validation behaviour is delegated to
+        the base ``Registry`` implementation.
+
+        Args:
+            template:
+                The template definition to register.
+        """
+        validate_template(template)
+        super().register(template.identifier, template)

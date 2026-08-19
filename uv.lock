@@ -15,6 +15,7 @@ members = [
     "mcms-design",
     "mcms-dev",
     "mcms-render",
+    "mcms-templates",
 ]
 
 [[package]]
@@ -174,6 +175,7 @@ dependencies = [
     { name = "mcms-design" },
     { name = "mcms-dev" },
     { name = "mcms-render" },
+    { name = "mcms-templates" },
 ]
 
 [package.dev-dependencies]
@@ -195,6 +197,7 @@ requires-dist = [
     { name = "mcms-design", editable = "packages/mcms-design" },
     { name = "mcms-dev", editable = "apps/mcms" },
     { name = "mcms-render", editable = "packages/mcms-render" },
+    { name = "mcms-templates", editable = "packages/mcms-templates" },
 ]
 
 [package.metadata.requires-dev]
@@ -371,6 +374,27 @@ requires-dist = [
     { name = "mcms-content", editable = "packages/mcms-content" },
     { name = "mcms-core", editable = "packages/mcms-core" },
     { name = "mcms-design", editable = "packages/mcms-design" },
+]
+
+[[package]]
+name = "mcms-templates"
+version = "0.1.0"
+source = { editable = "packages/mcms-templates" }
+dependencies = [
+    { name = "mcms-components" },
+    { name = "mcms-content" },
+    { name = "mcms-core" },
+    { name = "mcms-design" },
+    { name = "mcms-render" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "mcms-components", editable = "packages/mcms-components" },
+    { name = "mcms-content", editable = "packages/mcms-content" },
+    { name = "mcms-core", editable = "packages/mcms-core" },
+    { name = "mcms-design", editable = "packages/mcms-design" },
+    { name = "mcms-render", editable = "packages/mcms-render" },
 ]
 
 [[package]]

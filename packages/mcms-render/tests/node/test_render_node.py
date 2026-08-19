@@ -10,6 +10,7 @@ from mcms_render.exceptions import (
     RenderNodeValidationError,
 )
 from mcms_render.node import RenderNode
+from mcms_design import Style
 
 
 def test_render_node_generates_persistent_uuid() -> None:
@@ -63,7 +64,9 @@ def test_render_none_rejects_invalid_style_and_id():
             values={
                 "id": "invalid-id",
             },
-            style={
-                "display": "flex"
-            }
+            style=Style(
+                properties={
+                    "display": "flex"
+                }
+            )
         )
