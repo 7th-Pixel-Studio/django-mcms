@@ -23,7 +23,7 @@ build-backend = "uv_build"
 
 
 [tool.uv.build-backend]
-package-data = ["src/mcms_core/py.typed"]
+package-data = ["src/mcms_components/py.typed"]
 
 [tool.ruff]
 

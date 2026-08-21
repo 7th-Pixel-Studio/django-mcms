@@ -38,17 +38,17 @@ def create_header_basic() -> TemplateDefinition:
 
     # Create the header root.
     header = RenderNode(
-        component=header_definition,
+        component_id=header_definition,
     )
 
     # Create the main header row.
     row = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create the site logo.
     logo = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -57,12 +57,12 @@ def create_header_basic() -> TemplateDefinition:
 
     # Create the navigation container.
     navigation = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create navigation actions.
     home = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Home",
@@ -70,7 +70,7 @@ def create_header_basic() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "About",
@@ -78,7 +78,7 @@ def create_header_basic() -> TemplateDefinition:
     )
 
     contact = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Contact",
@@ -120,10 +120,10 @@ def create_header_basic() -> TemplateDefinition:
     return TemplateDefinition(
         identifier="header-basic",
         name="Header — Basic",
-        kind=TemplateKind.HEADER,
+        kind=TemplateKind.SECTION,
         description=(
             "A basic site header containing a logo and a simple "
             "navigation area."
         ),
-        render_tree=tree,
+        tree=tree,
     )

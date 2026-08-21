@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "django>=6.0.7",
+    "python-dotenv>=1.2.3",
+    "psycopg[binary]>=3.3.4",
     "mcms-core",
     "mcms-dev",
     "mcms-content",
@@ -13,6 +15,8 @@ dependencies = [
     "mcms-components",
     "mcms-render",
     "mcms-templates",
+    "mcms-pages",
+    "mcms-files",
 ]
 
 [tool.uv.workspace]
@@ -24,6 +28,8 @@ members = [
     "packages/mcms-components",
     "packages/mcms-render",
     "packages/mcms-templates",
+    "packages/mcms-pages",
+    "packages/mcms-files",
 ]
 
 [tool.uv.sources]
@@ -34,6 +40,8 @@ mcms-design = {workspace = true }
 mcms-components = {workspace = true }
 mcms-render = {workspace = true }
 mcms-templates = {workspace = true }
+mcms-pages = {workspace = true }
+mcms-files = {workspace = true }
 
 [dependency-groups]
 dev = [

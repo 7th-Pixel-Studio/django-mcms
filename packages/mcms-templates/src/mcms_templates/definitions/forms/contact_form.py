@@ -42,12 +42,12 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the root column.
     column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the section heading.
     heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 2,
             "content": "Get in Touch",
@@ -56,7 +56,7 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the section introduction.
     introduction = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": (
                 "Have a question or want to work with us? "
@@ -67,7 +67,7 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the contact form.
     form = RenderNode(
-        component=form_definition,
+        component_id=form_definition,
         values={
             "action": "#",
             "method": "post",
@@ -76,7 +76,7 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the submit button.
     submit_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "submit",
             "content": "Send Message",
@@ -116,5 +116,5 @@ def create_contact_form() -> TemplateDefinition:
             "A contact section containing an introductory heading, "
             "supporting text, and a contact form."
         ),
-        render_tree=tree,
+        tree=tree,
     )

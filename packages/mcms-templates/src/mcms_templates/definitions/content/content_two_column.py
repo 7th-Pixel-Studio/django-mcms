@@ -44,22 +44,22 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the root row.
     row = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create the left content column.
     primary_column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the right content column.
     secondary_column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the primary heading.
     primary_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 2,
             "content": "Primary Heading",
@@ -68,7 +68,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the primary supporting text.
     primary_text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Primary content goes here.",
         },
@@ -76,7 +76,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the primary action.
     primary_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Learn More",
@@ -85,7 +85,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the secondary heading.
     secondary_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 2,
             "content": "Secondary Heading",
@@ -94,7 +94,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the secondary supporting text.
     secondary_text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Secondary content goes here.",
         },
@@ -149,5 +149,5 @@ def create_content_two_column() -> TemplateDefinition:
             "A two-column content section with a primary content area "
             "containing an action and a secondary supporting content area."
         ),
-        render_tree=tree,
+        tree=tree,
     )

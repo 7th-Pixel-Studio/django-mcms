@@ -42,17 +42,17 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the root row.
     row = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create the content column.
     column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the heading.
     heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 1,
             "content": "My Heading",
@@ -61,7 +61,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Supporting Text",
         },
@@ -69,7 +69,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the call-to-action button.
     button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Get Started",
@@ -78,7 +78,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the hero image.
     image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Hero Image",
@@ -123,5 +123,5 @@ def create_hero_split() -> TemplateDefinition:
             "A split hero section with textual content and a call to "
             "action alongside an image."
         ),
-        render_tree=tree,
+        tree=tree,
     )

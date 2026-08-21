@@ -52,7 +52,7 @@ def create_pricing() -> TemplateDefinition:
 
     # Create the root grid.
     grid = RenderNode(
-        component=grid_definition,
+        component_id=grid_definition,
     )
 
     # ------------------------------------------------------------------
@@ -60,11 +60,11 @@ def create_pricing() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     basic_plan = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     basic_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Basic",
@@ -72,21 +72,21 @@ def create_pricing() -> TemplateDefinition:
     )
 
     basic_price = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "KSh 5,000",
         },
     )
 
     basic_description = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Essential features for getting started.",
         },
     )
 
     basic_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Choose Basic",
@@ -98,11 +98,11 @@ def create_pricing() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     professional_plan = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     professional_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Professional",
@@ -110,21 +110,21 @@ def create_pricing() -> TemplateDefinition:
     )
 
     professional_price = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "KSh 10,000",
         },
     )
 
     professional_description = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Advanced features for growing businesses.",
         },
     )
 
     professional_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Choose Professional",
@@ -136,11 +136,11 @@ def create_pricing() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     premium_plan = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     premium_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Premium",
@@ -148,21 +148,21 @@ def create_pricing() -> TemplateDefinition:
     )
 
     premium_price = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "KSh 20,000",
         },
     )
 
     premium_description = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Complete features for established businesses.",
         },
     )
 
     premium_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Choose Premium",
@@ -259,5 +259,5 @@ def create_pricing() -> TemplateDefinition:
             "A three-column pricing section containing basic, "
             "professional, and premium plans."
         ),
-        render_tree=tree,
+        tree=tree,
     )

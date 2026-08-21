@@ -52,12 +52,12 @@ def create_testimonials() -> TemplateDefinition:
 
     # Create the root column.
     column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the section heading.
     heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 2,
             "content": "What Our Customers Say",
@@ -66,7 +66,7 @@ def create_testimonials() -> TemplateDefinition:
 
     # Create the section introduction.
     introduction = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Hear from people who have experienced our work.",
         },
@@ -74,7 +74,7 @@ def create_testimonials() -> TemplateDefinition:
 
     # Create the testimonials grid.
     grid = RenderNode(
-        component=grid_definition,
+        component_id=grid_definition,
     )
 
     # ------------------------------------------------------------------
@@ -82,11 +82,11 @@ def create_testimonials() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     first_testimonial = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     first_image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Jane Doe",
@@ -94,7 +94,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     first_quote = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": (
                 "The service was excellent and the entire experience "
@@ -104,7 +104,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     first_author = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Jane Doe",
         },
@@ -115,11 +115,11 @@ def create_testimonials() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     second_testimonial = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     second_image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "John Smith",
@@ -127,7 +127,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     second_quote = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": (
                 "A professional team that delivered exactly what "
@@ -137,7 +137,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     second_author = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "John Smith",
         },
@@ -148,11 +148,11 @@ def create_testimonials() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     third_testimonial = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     third_image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Mary Wanjiku",
@@ -160,7 +160,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     third_quote = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": (
                 "I would highly recommend their services to anyone "
@@ -170,7 +170,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     third_author = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Mary Wanjiku",
         },
@@ -267,5 +267,5 @@ def create_testimonials() -> TemplateDefinition:
             "A testimonial section containing an introduction and "
             "three customer testimonials."
         ),
-        render_tree=tree,
+        tree=tree,
     )

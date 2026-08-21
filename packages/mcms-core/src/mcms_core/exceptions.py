@@ -66,3 +66,7 @@ class RenderError(MCMSError):
 # Render Errors
 class TemplateError(MCMSError):
     """Raised when a renderer cannot be loaded or initialized."""
+
+# Page Errors
+class PageError(MCMSError):
+    """Raised when a renderer cannot be loaded or initialized."""

@@ -51,12 +51,12 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the root node of the template.
     column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the heading.
     heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 1,
             "content": "My Heading"
@@ -65,7 +65,7 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Supporting Text"
         }
@@ -73,12 +73,12 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the action container.
     actions = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create the primary and secondary actions.
     primary_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Read More"
@@ -86,7 +86,7 @@ def create_hero_centered() -> TemplateDefinition:
     )
 
     secondary_button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Call to Action"
@@ -95,7 +95,7 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the hero image.
     image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Hero Image"
@@ -146,5 +146,5 @@ def create_hero_centered() -> TemplateDefinition:
             "A centered hero section containing a heading, supporting "
             "text, primary and secondary actions, and an image."
         ),
-        render_tree=tree,
+        tree=tree,
     )

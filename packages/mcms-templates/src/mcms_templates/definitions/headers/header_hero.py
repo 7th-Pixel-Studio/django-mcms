@@ -32,17 +32,17 @@ def create_header_hero() -> TemplateDefinition:
 
     # Create the header root.
     header = RenderNode(
-        component=header_definition,
+        component_id=header_definition,
     )
 
     # Create the main header row.
     row = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create the site logo.
     logo = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -51,12 +51,12 @@ def create_header_hero() -> TemplateDefinition:
 
     # Create the navigation container.
     navigation = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create navigation items.
     home = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Home",
@@ -64,7 +64,7 @@ def create_header_hero() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "About",
@@ -72,7 +72,7 @@ def create_header_hero() -> TemplateDefinition:
     )
 
     services = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Services",
@@ -80,7 +80,7 @@ def create_header_hero() -> TemplateDefinition:
     )
 
     get_started = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Get Started",
@@ -127,10 +127,10 @@ def create_header_hero() -> TemplateDefinition:
     return TemplateDefinition(
         identifier="header-hero",
         name="Header — Hero",
-        kind=TemplateKind.HEADER,
+        kind=TemplateKind.SECTION,
         description=(
             "A prominent site header containing branding, navigation, "
             "and a primary call-to-action."
         ),
-        render_tree=tree,
+        tree=tree,
     )

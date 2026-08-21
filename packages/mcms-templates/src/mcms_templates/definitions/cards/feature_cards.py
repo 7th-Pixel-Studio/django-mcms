@@ -49,7 +49,7 @@ def create_feature_cards() -> TemplateDefinition:
 
     # Create the root grid.
     grid = RenderNode(
-        component=grid_definition,
+        component_id=grid_definition,
     )
 
     # ------------------------------------------------------------------
@@ -57,11 +57,11 @@ def create_feature_cards() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     first_card = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     first_image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Feature One",
@@ -69,7 +69,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     first_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Feature One",
@@ -77,7 +77,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     first_text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Description of the first feature.",
         },
@@ -88,11 +88,11 @@ def create_feature_cards() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     second_card = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     second_image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Feature Two",
@@ -100,7 +100,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     second_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Feature Two",
@@ -108,7 +108,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     second_text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Description of the second feature.",
         },
@@ -119,11 +119,11 @@ def create_feature_cards() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     third_card = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     third_image = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Feature Three",
@@ -131,7 +131,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     third_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Feature Three",
@@ -139,7 +139,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     third_text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Description of the third feature.",
         },
@@ -220,5 +220,5 @@ def create_feature_cards() -> TemplateDefinition:
             "A three-column feature section containing an image, "
             "heading, and supporting text for each feature."
         ),
-        render_tree=tree,
+        tree=tree,
     )

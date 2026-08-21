@@ -40,12 +40,12 @@ def create_footer_basic() -> TemplateDefinition:
 
     # Create the footer root.
     footer = RenderNode(
-        component=footer_definition,
+        component_id=footer_definition,
     )
 
     # Create the footer row.
     row = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # ------------------------------------------------------------------
@@ -53,11 +53,11 @@ def create_footer_basic() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     brand_column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     logo = RenderNode(
-        component=image_definition,
+        component_id=image_definition,
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -65,7 +65,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     brand_description = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "A short description about your organization.",
         },
@@ -76,11 +76,11 @@ def create_footer_basic() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     company_column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     company_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Company",
@@ -88,7 +88,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "About Us",
@@ -96,7 +96,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     services = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Services",
@@ -108,11 +108,11 @@ def create_footer_basic() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     contact_column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     contact_heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 3,
             "content": "Contact",
@@ -120,7 +120,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     contact = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Contact Us",
@@ -128,7 +128,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     privacy = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Privacy Policy",
@@ -205,10 +205,10 @@ def create_footer_basic() -> TemplateDefinition:
     return TemplateDefinition(
         identifier="footer-basic",
         name="Footer — Basic",
-        kind=TemplateKind.FOOTER,
+        kind=TemplateKind.SECTION,
         description=(
             "A basic site footer containing branding, company links, "
             "and contact links."
         ),
-        render_tree=tree,
+        tree=tree,
     )

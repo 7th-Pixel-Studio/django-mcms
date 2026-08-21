@@ -35,17 +35,17 @@ def create_cta_split() -> TemplateDefinition:
 
     # Create the root row.
     row = RenderNode(
-        component=row_definition,
+        component_id=row_definition,
     )
 
     # Create the content column.
     column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the CTA heading.
     heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 2,
             "content": "Ready to Get Started?",
@@ -54,7 +54,7 @@ def create_cta_split() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Take the next step and get started today.",
         },
@@ -62,7 +62,7 @@ def create_cta_split() -> TemplateDefinition:
 
     # Create the CTA button.
     button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Get Started",
@@ -102,5 +102,5 @@ def create_cta_split() -> TemplateDefinition:
             "A split call-to-action section with supporting content "
             "and an action positioned alongside it."
         ),
-        render_tree=tree,
+        tree=tree,
     )

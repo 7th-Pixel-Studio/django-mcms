@@ -39,12 +39,12 @@ def create_cta_centered() -> TemplateDefinition:
 
     # Create the root column.
     column = RenderNode(
-        component=column_definition,
+        component_id=column_definition,
     )
 
     # Create the CTA heading.
     heading = RenderNode(
-        component=heading_definition,
+        component_id=heading_definition,
         values={
             "level": 2,
             "content": "Ready to Get Started?",
@@ -53,7 +53,7 @@ def create_cta_centered() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component=text_definition,
+        component_id=text_definition,
         values={
             "content": "Take the next step and get started today.",
         },
@@ -61,7 +61,7 @@ def create_cta_centered() -> TemplateDefinition:
 
     # Create the CTA button.
     button = RenderNode(
-        component=button_definition,
+        component_id=button_definition,
         values={
             "type": "button",
             "content": "Get Started",
@@ -95,5 +95,5 @@ def create_cta_centered() -> TemplateDefinition:
             "A centered call-to-action section containing a heading, "
             "supporting text, and a primary action."
         ),
-        render_tree=tree,
+        tree=tree,
     )

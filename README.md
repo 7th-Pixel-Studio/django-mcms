@@ -27,7 +27,7 @@ For specific packages, run:
 ## Migrations
 
 In the root directory, run:
-`uv run python apps/mcms/manage.py makemigrations`
+`uv run python apps/mcms/manage.py makemigrations [package_name]`
 `uv run python apps/mcms/manage.py migrate`
 
 ## Checks
