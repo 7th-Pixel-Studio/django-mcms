@@ -108,6 +108,13 @@ class RenderTree:
 
         self.validate()
 
+    def __str__(self):
+        return str({
+            "parent": self._parent,
+            "children": self._children,
+            "root_id": self._root_id,
+        })
+
     def clone(self) -> "RenderTree":
         """
         Create an independent recursive clone of this render tree.
@@ -152,7 +159,6 @@ class RenderTree:
 
             for original_child_id in self._children.get(original_parent_id, []):
                 cloned_child = cloned_nodes[original_child_id]
-                print(f"Assigning {cloned_child.id} to {cloned_parent.id}")
 
                 cloned_tree.add_child(
                     parent_id=cloned_parent.id,

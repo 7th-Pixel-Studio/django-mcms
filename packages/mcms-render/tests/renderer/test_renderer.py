@@ -21,6 +21,16 @@ from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
 from mcms_render.renderer import Renderer
 
+from unittest.mock import Mock
+
+from mcms_data import (
+    DataContext,
+    DataContextResult,
+    RuntimeDataContext,
+    DataContextType
+)
+
+from mcms_components.registry import ComponentRegistry
 
 # ---------------------------------------------------------------------------
 # Test constants
@@ -224,7 +234,8 @@ def test_render_renders_simple_component():
     component = make_text_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -250,7 +261,8 @@ def test_render_uses_component_html_tag():
     component = make_text_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -277,7 +289,8 @@ def test_render_uses_content_field_as_element_content():
     component = make_button_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -307,7 +320,8 @@ def test_render_escapes_content():
     component = make_text_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -331,7 +345,8 @@ def test_render_omits_content_when_content_field_value_is_none():
     component = make_text_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -357,7 +372,8 @@ def test_render_resolves_dynamic_html_tag():
     component = make_heading_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -384,7 +400,8 @@ def test_render_supports_all_heading_levels():
     component = make_heading_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     for level in range(1, 7):
         node = make_node(
@@ -418,7 +435,8 @@ def test_render_renders_component_attributes():
     component = make_link_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -447,7 +465,8 @@ def test_render_escapes_attribute_values():
     component = make_link_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -472,7 +491,8 @@ def test_render_ignores_values_not_defined_as_attributes():
     component = make_link_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -499,7 +519,8 @@ def test_render_true_boolean_attribute():
     component = make_button_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -523,7 +544,8 @@ def test_render_false_boolean_attribute():
     component = make_button_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -546,7 +568,8 @@ def test_render_none_attribute():
     component = make_link_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -573,7 +596,8 @@ def test_render_void_element_without_closing_tag():
     component = make_image_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -608,7 +632,8 @@ def test_render_void_element_does_not_render_children():
         text,
     )
 
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     child = make_node(
         node_id=CHILD_ID,
@@ -652,7 +677,8 @@ def test_render_renders_children():
         text,
     )
 
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     child = make_node(
         node_id=CHILD_ID,
@@ -696,7 +722,8 @@ def test_render_preserves_child_order():
         text,
     )
 
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     first = make_node(
         node_id=CHILD_ID,
@@ -739,7 +766,8 @@ def test_render_nested_children_recursively():
         text,
     )
 
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     grandchild = make_node(
         node_id=GRANDCHILD_ID,
@@ -790,7 +818,8 @@ def test_render_resolves_component_using_component_id():
     component = make_text_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -810,7 +839,8 @@ def test_render_resolves_component_using_component_id():
 def test_render_raises_when_component_is_not_registered():
     registry = make_registry()
 
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -833,7 +863,8 @@ def test_render_validates_tree_before_rendering():
     component = make_text_component()
 
     registry = make_registry(component)
-    renderer = Renderer(registry)
+    executor = Mock()
+    renderer = Renderer(registry, executor)
 
     node = make_node(
         node_id=ROOT_ID,
@@ -851,3 +882,389 @@ def test_render_validates_tree_before_rendering():
 
     with pytest.raises(ValueError):
         renderer.render(tree)
+
+def test_render_node_inherits_runtime_data_context(
+    component_registry = ComponentRegistry(),
+):
+    component_registry.register(create_component("text"))
+    executor = Mock()
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    context = RuntimeDataContext(
+        values={
+            "post": "post",
+        },
+    )
+
+    node = RenderNode(
+        component_id="text",
+        values={
+            "content": "Hello",
+        },
+    )
+
+    tree = RenderTree(node)
+
+    renderer.render_node(
+        node,
+        tree,
+        data_context=context,
+    )
+
+    executor.execute.assert_not_called()
+
+def test_node_with_single_data_context_renders_once(
+    component_registry=ComponentRegistry(),
+):
+    component_registry.register(create_component("text"))
+    executor = Mock()
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    inherited_context = RuntimeDataContext(
+        values={
+            "page": "page",
+        },
+    )
+
+    resolved_context = RuntimeDataContext(
+        values={
+            "post": "post",
+        },
+    )
+
+    executor.execute.return_value = DataContextResult.single(
+        resolved_context,
+    )
+
+    data_context = DataContext(
+        type=DataContextType.INTERNAL,
+        source="posts",
+        context="post",
+    )
+
+    node = RenderNode(
+        component_id="text",
+        values={
+            "content": "Hello",
+        },
+        data_context=data_context,
+    )
+
+    tree = RenderTree(node)
+
+    renderer.render_node(
+        node,
+        tree,
+        data_context=inherited_context,
+    )
+
+    executor.execute.assert_called_once_with(
+        data_context,
+        inherited_context,
+    )
+
+def test_node_renders_once_per_resolved_context(
+    component_registry=ComponentRegistry(),
+):
+    component_registry.register(create_component("text"))
+    executor = Mock()
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    first_context = RuntimeDataContext(
+        values={
+            "post": "First",
+        },
+    )
+
+    second_context = RuntimeDataContext(
+        values={
+            "post": "Second",
+        },
+    )
+
+    executor.execute.return_value = DataContextResult.multiple(
+        (
+            first_context,
+            second_context,
+        ),
+    )
+
+    data_context = DataContext(
+        type=DataContextType.INTERNAL,
+        source="posts",
+        context="post",
+    )
+
+    node = RenderNode(
+        component_id="text",
+        values={
+            "content": "Post",
+        },
+        data_context=data_context,
+    )
+
+    tree = RenderTree(node)
+
+    result = renderer.render(
+        tree,
+        None,
+    )
+
+    assert result.count("Post") == 2
+
+    executor.execute.assert_called_once()
+
+def test_children_inherit_resolved_data_context(
+    component_registry=ComponentRegistry(),
+):
+    component_registry.register(create_component("container"))
+    component_registry.register(create_component("text"))
+    executor = Mock()
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    resolved_context = RuntimeDataContext(
+        values={
+            "post": "Hello from post",
+        },
+    )
+
+    executor.execute.return_value = DataContextResult.single(
+        resolved_context,
+    )
+
+    data_context = DataContext(
+        type=DataContextType.INTERNAL,
+        source="posts",
+        context="post",
+    )
+
+    parent = RenderNode(
+        component_id="container",
+        values={},
+        data_context=data_context,
+    )
+
+    child = RenderNode(
+        component_id="text",
+        values={
+            "content": "Child",
+        },
+    )
+
+    tree = RenderTree(parent)
+    tree.add_child(
+        parent.id,
+        child,
+    )
+
+    renderer.render_node(
+        parent,
+        tree,
+        data_context=RuntimeDataContext(),
+    )
+
+    # The child should not execute a DataContext of its own.
+    assert executor.execute.call_count == 1
+
+def test_child_receives_parent_runtime_context(
+    component_registry=ComponentRegistry(),
+):
+    component_registry.register(create_component("container"))
+    component_registry.register(create_component("text"))
+    executor = Mock()
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    resolved_context = RuntimeDataContext(
+        values={
+            "post": "Post",
+        },
+    )
+
+    executor.execute.return_value = DataContextResult.single(
+        resolved_context,
+    )
+
+    data_context = DataContext(
+        type=DataContextType.INTERNAL,
+        source="posts",
+        context="post",
+    )
+
+    parent = RenderNode(
+        component_id="container",
+        values={},
+        data_context=data_context,
+    )
+
+    child = RenderNode(
+        component_id="text",
+        values={
+            "content": "Child",
+        },
+    )
+
+    tree = RenderTree(parent)
+
+    tree.add_child(
+        parent.id,
+        child,
+    )
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    rendered_contexts = []
+
+    def capture_render_node(
+        node: RenderNode,
+        tree : RenderTree,
+        design_context=None,
+        data_context=None,
+    ):
+        rendered_contexts.append(
+            (node, data_context),
+        )
+
+        for node in tree.get_children(node.id):
+            renderer.render_node(node, tree, design_context, data_context)
+
+        return ""
+
+    renderer._render_node = capture_render_node
+
+    renderer.render_node(
+        parent,
+        tree,
+        None,
+        data_context=RuntimeDataContext(),
+    )
+
+    assert rendered_contexts == [
+        (parent, resolved_context),
+        (child, resolved_context),
+    ]
+
+
+def create_component(
+    identifier: str,
+) -> Component:
+    """
+    Create a minimal component with the supplied identifier.
+    """
+    return Component(
+        metadata=ComponentMetadata(
+            identifier=identifier,
+            label=identifier.capitalize(),
+        ),
+        fields={
+            "content": TextField(
+                name="content",
+                required=False
+            )
+        },
+        content_field="content"
+    )
+
+def test_nested_data_context_preserves_parent_context(
+    component_registry=ComponentRegistry(),
+):
+    component_registry.register(create_component("container"))
+    executor = Mock()
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    post_context = RuntimeDataContext(
+        values={
+            "post": "Post",
+        },
+    )
+
+    author_context = RuntimeDataContext(
+        values={
+            "post": "Post",
+            "author": "Author",
+        },
+    )
+
+    post_data_context = DataContext(
+        type=DataContextType.INTERNAL,
+        source="posts",
+        context="post",
+    )
+
+    author_data_context = DataContext(
+        type=DataContextType.CONTEXT,
+        source="post.authors",
+        context="author",
+    )
+
+    executor.execute.side_effect = [
+        DataContextResult.single(
+            post_context,
+        ),
+        DataContextResult.single(
+            author_context,
+        ),
+    ]
+
+    parent = RenderNode(
+        component_id="container",
+        values={},
+        data_context=post_data_context,
+    )
+
+    child = RenderNode(
+        component_id="container",
+        values={},
+        data_context=author_data_context,
+    )
+
+    tree = RenderTree(parent)
+    tree.add_child(
+        parent.id,
+        child,
+    )
+
+    renderer = Renderer(
+        component_registry=component_registry,
+        data_context_executor=executor,
+    )
+
+    renderer.render_node(
+        parent,
+        tree,
+    )
+
+    assert executor.execute.call_count == 2
+
+    first_call = executor.execute.call_args_list[0]
+    second_call = executor.execute.call_args_list[1]
+
+    assert first_call.args[0] == post_data_context
+
+    assert second_call.args[0] == author_data_context

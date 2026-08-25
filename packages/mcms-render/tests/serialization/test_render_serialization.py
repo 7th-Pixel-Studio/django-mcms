@@ -117,6 +117,7 @@ def test_serialize_empty_tree():
                 }
             },
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -255,6 +256,7 @@ def test_deserialize_empty_tree():
                 },
             },
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -286,6 +288,7 @@ def test_deserialize_preserves_node_id():
             },
             "style": {},
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -307,6 +310,7 @@ def test_deserialize_preserves_component_id():
             },
             "style": {},
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -330,6 +334,7 @@ def test_deserialize_preserves_values():
             },
             "style": {},
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -360,6 +365,7 @@ def test_deserialize_preserves_style():
                 },
             },
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -395,6 +401,7 @@ def test_deserialize_preserves_child_order():
                     },
                     "style": {},
                     "children": [],
+                    "data_context": {}
                 },
                 {
                     "id": str(TEXT_ID),
@@ -405,6 +412,7 @@ def test_deserialize_preserves_child_order():
                     },
                     "style": {},
                     "children": [],
+                    "data_context": {}
                 },
                 {
                     "id": str(BUTTON_ID),
@@ -415,8 +423,10 @@ def test_deserialize_preserves_child_order():
                     },
                     "style": {},
                     "children": [],
+                    "data_context": {}
                 },
             ],
+            "data_context": {}
         },
     }
 
@@ -459,10 +469,13 @@ def test_deserialize_preserves_nested_children():
                             },
                             "style": {},
                             "children": [],
+                            "data_context": {}
                         },
                     ],
+                    "data_context": {}
                 },
             ],
+            "data_context": {}
         },
     }
 
@@ -641,6 +654,7 @@ def test_deserialize_preserves_uuid_type():
             },
             "style": {},
             "children": [],
+            "data_context": {}
         },
     }
 
@@ -708,6 +722,7 @@ def test_deserialize_raises_when_node_id_is_missing():
                 "values": {},
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -724,6 +739,7 @@ def test_deserialize_raises_when_node_id_is_not_string():
                 "values": {},
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -740,6 +756,7 @@ def test_deserialize_raises_for_invalid_uuid():
                 "values": {},
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -755,6 +772,7 @@ def test_deserialize_raises_when_component_id_is_missing():
                 "values": {},
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -771,6 +789,7 @@ def test_deserialize_raises_when_component_id_is_not_string():
                 "values": {},
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -786,6 +805,7 @@ def test_deserialize_raises_when_values_are_missing():
                 "component_id": "button",
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -802,6 +822,7 @@ def test_deserialize_raises_when_values_are_not_mapping():
                 "values": [],
                 "style": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -817,6 +838,7 @@ def test_deserialize_raises_when_style_is_missing():
                 "component_id": "button",
                 "values": {},
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -833,6 +855,7 @@ def test_deserialize_raises_when_style_is_not_mapping():
                 "values": {},
                 "style": [],
                 "children": [],
+                "data_context": {}
             },
         })
 
@@ -849,6 +872,7 @@ def test_deserialize_raises_when_children_are_not_list():
                 "values": {},
                 "style": {},
                 "children": {},
+                "data_context": {}
             },
         })
 
@@ -867,6 +891,7 @@ def test_deserialize_raises_when_child_is_not_mapping():
                 "children": [
                     "invalid-child",
                 ],
+                "data_context": {}
             },
         })
 
@@ -886,6 +911,7 @@ def test_deserialize_preserves_explicit_uuid():
             },
             "style": {},
             "children": [],
+            "data_context": {}
         },
     }
 

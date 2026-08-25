@@ -2,15 +2,9 @@
 Tests for the MCMS ComponentRegistry.
 """
 
-import pytest
-
 from mcms_components.registry import ComponentRegistry
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
-from mcms_components.exceptions import (
-    ComponentAlreadyRegisteredError,
-    ComponentNotFoundError,
-)
 
 
 def create_component(

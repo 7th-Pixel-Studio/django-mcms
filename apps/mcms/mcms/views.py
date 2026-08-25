@@ -9,6 +9,11 @@ from mcms_render import (
     Renderer,
     RenderTreeSerializer
 )
+from uuid import UUID
+
+from mcms_data.registry import DataRegistry
+
+from .models.destination import Destination
 
 from .sandbox import create_basic_page
 
@@ -24,8 +29,12 @@ def home(request):
         component_registry,
     )
 
+    data_config = apps.get_app_config(
+        "mcms_data",
+    )
     renderer = Renderer(
         component_registry,
+        data_config.data_context_executor
     )
 
     html = renderer.render(tree)
@@ -46,138 +55,31 @@ DEMO_THEME_PATH = (
 
 
 def demo(request):
-    serializer = RenderTreeSerializer()
+    application = apps.get_app_config("mcms").runtime
 
-    components_config = apps.get_app_config(
-        "mcms_components",
-    )
-    design_config = apps.get_app_config(
-        "mcms_design"
-    )
+    # components_config = apps.get_app_config(
+    #     "mcms_components",
+    # )
+    # design_config = apps.get_app_config(
+    #     "mcms_design"
+    # )
 
-    design_manager = design_config.manager
-    design_context: DesignContext = design_manager.load_theme(DEMO_THEME_PATH)
+    # design_manager = design_config.manager
+    design_context: DesignContext = application.design_manager.load_theme(DEMO_THEME_PATH)
     style_css = design_context.compile()
-
     
-    component_registry = components_config.component_registry
+    # component_registry = components_config.component_registry
 
-    renderer = Renderer(component_registry)
+    # data_config = apps.get_app_config(
+    #     "mcms_data",
+    # )
+    # data_registry : DataRegistry = data_config.data_registry
+    # data_registry.register("destinations", Destination)
+    # renderer = Renderer(component_registry, data_config.data_context_executor)
 
-    tree = serializer.from_file(DEMO_TREE_PATH)
+    # serializer = RenderTreeSerializer()
+    tree = application.serializer.from_file(DEMO_TREE_PATH)
 
-    html = renderer.render(tree, design_context)
-
-    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
-
-RETRO_TREE_PATH = (
-    Path(__file__).resolve().parent
-    / "demo"
-    / "site-retro.json"
-)
-
-RETRO_THEME_PATH = (
-    Path(__file__).resolve().parent
-    / "demo"
-    / "theme-retro.json"
-)
-
-def retro(request):
-    serializer = RenderTreeSerializer()
-
-    components_config = apps.get_app_config(
-        "mcms_components",
-    )
-    design_config = apps.get_app_config(
-        "mcms_design"
-    )
-
-    design_manager = design_config.manager
-    design_context: DesignContext = design_manager.load_theme(RETRO_THEME_PATH)
-    style_css = design_context.compile()
-
-    
-    component_registry = components_config.component_registry
-
-    renderer = Renderer(component_registry)
-
-    tree = serializer.from_file(RETRO_TREE_PATH)
-
-    html = renderer.render(tree, design_context)
-
-    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
-
-
-FUTURE_TREE_PATH = (
-    Path(__file__).resolve().parent
-    / "demo"
-    / "site-future.json"
-)
-
-FUTURE_THEME_PATH = (
-    Path(__file__).resolve().parent
-    / "demo"
-    / "theme-future.json"
-)
-
-def future(request):
-    serializer = RenderTreeSerializer()
-
-    components_config = apps.get_app_config(
-        "mcms_components",
-    )
-    design_config = apps.get_app_config(
-        "mcms_design"
-    )
-
-    design_manager = design_config.manager
-    design_context: DesignContext = design_manager.load_theme(FUTURE_THEME_PATH)
-    style_css = design_context.compile()
-
-    
-    component_registry = components_config.component_registry
-
-    renderer = Renderer(component_registry)
-
-    tree = serializer.from_file(FUTURE_TREE_PATH)
-
-    html = renderer.render(tree, design_context)
-
-    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
-
-GLASS_TREE_PATH = (
-    Path(__file__).resolve().parent
-    / "demo"
-    / "site-glass.json"
-)
-
-GLASS_THEME_PATH = (
-    Path(__file__).resolve().parent
-    / "demo"
-    / "theme-glass.json"
-)
-
-def glass(request):
-    serializer = RenderTreeSerializer()
-
-    components_config = apps.get_app_config(
-        "mcms_components",
-    )
-    design_config = apps.get_app_config(
-        "mcms_design"
-    )
-
-    design_manager = design_config.manager
-    design_context: DesignContext = design_manager.load_theme(GLASS_THEME_PATH)
-    style_css = design_context.compile()
-
-    
-    component_registry = components_config.component_registry
-
-    renderer = Renderer(component_registry)
-
-    tree = serializer.from_file(GLASS_TREE_PATH)
-
-    html = renderer.render(tree, design_context)
+    html = application.renderer.render(tree, design_context)
 
     return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")

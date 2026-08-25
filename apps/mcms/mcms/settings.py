@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Main MCMS application
+    "mcms",
+
     # MCMS Apps
     "mcms_core.apps.MCMSCoreConfig",
     "mcms_content.apps.MCMSContentConfig",
@@ -51,6 +54,7 @@ INSTALLED_APPS = [
     "mcms_templates.apps.MCMSTemplatesConfig",
     "mcms_pages.apps.MCMSPagesConfig",
     "mcms_files.apps.MCMSFilesConfig",
+    "mcms_data.apps.MCMSDataConfig",
 ]
 
 MIDDLEWARE = [

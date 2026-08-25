@@ -12,6 +12,7 @@ members = [
     "mcms-components",
     "mcms-content",
     "mcms-core",
+    "mcms-data",
     "mcms-design",
     "mcms-dev",
     "mcms-files",
@@ -174,6 +175,7 @@ dependencies = [
     { name = "mcms-components" },
     { name = "mcms-content" },
     { name = "mcms-core" },
+    { name = "mcms-data" },
     { name = "mcms-design" },
     { name = "mcms-dev" },
     { name = "mcms-files" },
@@ -200,6 +202,7 @@ requires-dist = [
     { name = "mcms-components", editable = "packages/mcms-components" },
     { name = "mcms-content", editable = "packages/mcms-content" },
     { name = "mcms-core", editable = "packages/mcms-core" },
+    { name = "mcms-data", editable = "packages/mcms-data" },
     { name = "mcms-design", editable = "packages/mcms-design" },
     { name = "mcms-dev", editable = "apps/mcms" },
     { name = "mcms-files", editable = "packages/mcms-files" },
@@ -342,6 +345,17 @@ dependencies = [
 requires-dist = [{ name = "django", specifier = ">=6.0" }]
 
 [[package]]
+name = "mcms-data"
+version = "0.1.0"
+source = { editable = "packages/mcms-data" }
+dependencies = [
+    { name = "mcms-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mcms-core", editable = "packages/mcms-core" }]
+
+[[package]]
 name = "mcms-design"
 version = "0.1.0"
 source = { editable = "packages/mcms-design" }
@@ -409,6 +423,7 @@ dependencies = [
     { name = "mcms-components" },
     { name = "mcms-content" },
     { name = "mcms-core" },
+    { name = "mcms-data" },
     { name = "mcms-design" },
 ]
 
@@ -417,6 +432,7 @@ requires-dist = [
     { name = "mcms-components", editable = "packages/mcms-components" },
     { name = "mcms-content", editable = "packages/mcms-content" },
     { name = "mcms-core", editable = "packages/mcms-core" },
+    { name = "mcms-data", editable = "packages/mcms-data" },
     { name = "mcms-design", editable = "packages/mcms-design" },
 ]
 

@@ -12,6 +12,7 @@ dependencies = [
     "mcms-design",
     "mcms-components",
     "mcms-content",
+    "mcms-data",
 ]
 
 [tool.uv.sources]

@@ -1325,7 +1325,7 @@ def test_render_tree_insert_tree_does_not_modify_source_tree() -> None:
     assert source_tree.root.id == original_root_id
     assert source_tree.root.id != main_tree.get_children(
         main_root.id,
-    )[0]
+    )[0].id
 
     assert source_child.id == original_child_id
 

@@ -13,6 +13,8 @@ from mcms_content.fields.selection.multiple_choice import MultipleChoiceField
 
 from mcms_content.fields.boolean import BooleanField
 
+from mcms_content.fields.objects.dict import DictField
+
 from mcms_content.fields.numeric.integer import IntegerField
 from mcms_content.fields.numeric.decimal import DecimalField
 from mcms_content.fields.numeric.float import FloatField
@@ -33,6 +35,9 @@ __all__ = [
     "EmailField",
     "CodeField",
     "LongTextField",
+
+    # Object Fields
+    "DictField",
 
     # Choice fields
     "ChoiceField",

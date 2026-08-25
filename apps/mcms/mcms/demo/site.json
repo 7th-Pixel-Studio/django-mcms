@@ -201,20 +201,20 @@
                     "style": {},
                     "children": [
                       {
-                        "id": "00000000-0000-0000-0000-000000000021",
                         "component_id": "article",
-                        "values": {
-                          "id": "00000000-0000-0000-0000-000000000021"
-                        },
                         "style": {},
+                        "data_context": {
+                          "type": "Internal",
+                          "source": "destinations",
+                          "context": "post",
+                          "query": {}
+                        },
                         "children": [
                           {
-                            "id": "00000000-0000-0000-0000-000000000022",
                             "component_id": "image",
                             "values": {
-                              "id": "00000000-0000-0000-0000-000000000022",
-                              "src": "/static/mcms/demo/amboseli.jpg",
-                              "alt": "Mount Kilimanjaro rising above Amboseli National Park"
+                              "src": "--post.image--",
+                              "alt": "Image"
                             },
                             "style": {
                               "properties": {
@@ -224,114 +224,18 @@
                             "children": []
                           },
                           {
-                            "id": "00000000-0000-0000-0000-000000000023",
                             "component_id": "heading",
                             "values": {
-                              "id": "00000000-0000-0000-0000-000000000023",
                               "level": 3,
-                              "content": "Amboseli"
+                              "content": "--post.title--"
                             },
                             "style": {},
                             "children": []
                           },
                           {
-                            "id": "00000000-0000-0000-0000-000000000024",
                             "component_id": "paragraph",
                             "values": {
-                              "id": "00000000-0000-0000-0000-000000000024",
-                              "content": "Wide-open plains, enormous skies, and unforgettable views of Mount Kilimanjaro."
-                            },
-                            "style": {},
-                            "children": []
-                          }
-                        ]
-                      },
-                      {
-                        "id": "00000000-0000-0000-0000-000000000025",
-                        "component_id": "article",
-                        "values": {
-                          "id": "00000000-0000-0000-0000-000000000025"
-                        },
-                        "style": {},
-                        "children": [
-                          {
-                            "id": "00000000-0000-0000-0000-000000000026",
-                            "component_id": "image",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000026",
-                              "src": "/static/mcms/demo/naivasha.jpeg",
-                              "alt": "Lake Naivasha surrounded by green hills"
-                            },
-                            "style": {
-                              "properties": {
-                                "width": "100%"
-                              }
-                            },
-                            "children": []
-                          },
-                          {
-                            "id": "00000000-0000-0000-0000-000000000027",
-                            "component_id": "heading",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000027",
-                              "level": 3,
-                              "content": "Lake Naivasha"
-                            },
-                            "style": {},
-                            "children": []
-                          },
-                          {
-                            "id": "00000000-0000-0000-0000-000000000028",
-                            "component_id": "paragraph",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000028",
-                              "content": "A peaceful escape for boat rides, bird watching, and weekends beside the lake."
-                            },
-                            "style": {},
-                            "children": []
-                          }
-                        ]
-                      },
-                      {
-                        "id": "00000000-0000-0000-0000-000000000029",
-                        "component_id": "article",
-                        "values": {
-                          "id": "00000000-0000-0000-0000-000000000029"
-                        },
-                        "style": {},
-                        "children": [
-                          {
-                            "id": "00000000-0000-0000-0000-000000000030",
-                            "component_id": "image",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000030",
-                              "src": "/static/mcms/demo/tsavo.jpg",
-                              "alt": "Red earth and acacia trees in Tsavo"
-                            },
-                            "style": {
-                              "properties": {
-                                "width": "100%"
-                              }
-                            },
-                            "children": []
-                          },
-                          {
-                            "id": "00000000-0000-0000-0000-000000000031",
-                            "component_id": "heading",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000031",
-                              "level": 3,
-                              "content": "Tsavo"
-                            },
-                            "style": {},
-                            "children": []
-                          },
-                          {
-                            "id": "00000000-0000-0000-0000-000000000032",
-                            "component_id": "paragraph",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000032",
-                              "content": "A vast wilderness of red soil, open savannah, wildlife, and dramatic landscapes."
+                              "content": "--post.summary--"
                             },
                             "style": {},
                             "children": []

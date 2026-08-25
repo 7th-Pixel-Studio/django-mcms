@@ -334,7 +334,6 @@ class PageRepository:
         draft.save(
             update_fields=["status", "published_at"],
         )
-        print(draft.status)
 
         page = page_model_to_domain(
             page_model=page_model,
@@ -342,8 +341,6 @@ class PageRepository:
         )
 
         if not page:
-            print(page_model) 
-            print(page) 
             raise PageRepositoryError(
                 "Page failed to Publish."
             )

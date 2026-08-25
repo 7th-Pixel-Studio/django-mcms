@@ -15,6 +15,11 @@ from mcms_core.registry import Registry
 from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
 from mcms_design import Style, DesignContext
+from mcms_data import (
+    RuntimeDataContext,
+    DataContextExecutor,
+    DataValueResolver
+)
 
 class Renderer:
     """
@@ -51,12 +56,15 @@ class Renderer:
             "wbr",
         }
     )
+    data_value_resolver: DataValueResolver = DataValueResolver()
 
     def __init__(
         self,
         component_registry: Registry,
+        data_context_executor: DataContextExecutor
     ) -> None:
         self.component_registry = component_registry
+        self.data_context_executor = data_context_executor
 
     def render(
         self,
@@ -76,7 +84,35 @@ class Renderer:
         self,
         node: RenderNode,
         tree: RenderTree,
-        design_context: DesignContext | None = None
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
+    ) -> str:
+        """
+        Render a RenderNode and all of its descendants.
+        """
+
+        contexts = self._resolve_data_context(
+            node,
+            data_context,
+        )
+
+        merged =  "".join(
+            self._render_node(
+                node,
+                tree,
+                design_context,
+                context,
+            )
+            for context in contexts
+        )
+        return merged
+
+    def _render_node(
+        self,
+        node: RenderNode,
+        tree: RenderTree,
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
     ) -> str:
         """
         Render a RenderNode and all of its descendants.
@@ -88,21 +124,29 @@ class Renderer:
         )
 
         if tag is None:
-            content = self._render_content(component, node, tree, design_context)
+            content = self._render_content(
+                component,
+                node,
+                tree,
+                design_context,
+                data_context
+            )
             return content
 
         attributes = self._render_attributes(
             component,
             node.values,
             node.style,
-            design_context
+            design_context,
+            data_context
         )
 
         content = self._render_content(
             component,
             node,
             tree,
-            design_context
+            design_context,
+            data_context
         )
 
         if tag.lower() in self.VOID_ELEMENTS:
@@ -113,6 +157,27 @@ class Renderer:
             f"{content}"
             f"</{tag}>"
         )
+
+    def _resolve_data_context(
+        self,
+        node: RenderNode,
+        inherited_context: RuntimeDataContext | None,
+    ) -> tuple[RuntimeDataContext, ...]:
+        if node.data_context is None:
+            if inherited_context is None:
+                return (
+                    RuntimeDataContext(),
+                )
+
+            return (
+                inherited_context,
+            )
+
+        result = self.data_context_executor.execute(
+            node.data_context,
+            inherited_context or RuntimeDataContext(),
+        )
+        return result.contexts
 
     def _resolve_component(
         self,
@@ -127,7 +192,8 @@ class Renderer:
         component: Component,
         values: Mapping[str, Any],
         style: Style,
-        design_context: DesignContext | None = None 
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None
     ) -> str:
         rendered_attributes: list[str] = []
 
@@ -142,6 +208,7 @@ class Renderer:
             rendered = self._render_attribute(
                 attribute_name,
                 value,
+                data_context
             )
 
             if rendered:
@@ -165,6 +232,7 @@ class Renderer:
         self,
         name: str,
         value: Any,
+        data_context: RuntimeDataContext | None = None
     ) -> str:
         if value is None:
             return ""
@@ -176,7 +244,7 @@ class Renderer:
             return name
 
         return (
-            f'{name}="{escape(str(value), quote=True)}"'
+            f'{name}="{escape(self.data_value_resolver.resolve(str(value), data_context), quote=True)}"'
         )
 
     def _render_content(
@@ -184,7 +252,8 @@ class Renderer:
         component: Component,
         node: RenderNode,
         tree: RenderTree,
-        design_context: DesignContext | None = None
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
     ) -> str:
         if component.content_field is not None:
             value = node.values.get(
@@ -192,12 +261,15 @@ class Renderer:
             )
 
             if value is not None:
-                return escape(
-                    str(value),
+                return self.data_value_resolver.resolve(
+                    escape(
+                        str(value)
+                    ),
+                    data_context
                 )
 
         # try:
-        return self._render_children(node, tree, design_context)
+        return self._render_children(node, tree, design_context, data_context)
         # except:
         #     raise RenderTreeValidationError(
         #         f"Failed to render child '{node.component_id}'"
@@ -207,9 +279,10 @@ class Renderer:
         self,
         node: RenderNode,
         tree: RenderTree,
-        design_context: DesignContext | None = None
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
     ) -> str:
         return "".join(
-            self.render_node(child, tree, design_context)
+            self.render_node(child, tree, design_context, data_context)
             for child in tree.get_children(node.id)
         )

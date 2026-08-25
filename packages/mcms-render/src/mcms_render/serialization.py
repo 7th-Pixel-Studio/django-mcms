@@ -1,8 +1,8 @@
 # mcms_render/serialization/serializer.py
 
 from collections.abc import Mapping
-from typing import Any, List
-from uuid import UUID
+from typing import Any
+from uuid import UUID, uuid4
 from types import FunctionType
 import json
 from pathlib import Path
@@ -10,6 +10,8 @@ from pathlib import Path
 from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
 from mcms_design import Style
+
+from mcms_data import DataContext, DataContextType
 
 from mcms_render.exceptions import InvalidRenderTreeDataError
 
@@ -34,7 +36,7 @@ class RenderTreeSerializer:
         """
         return {
             "version": self.VERSION,
-            "tree": self._serialize_node(tree.root, tree.get_children),
+            "tree": self._serialize_node(tree.root, tree.get_children, tree.root.data_context != None),
         }
 
     def deserialize(
@@ -133,19 +135,41 @@ class RenderTreeSerializer:
         self,
         node: RenderNode,
         get_children: FunctionType,
+        has_context: bool = False
     ) -> dict[str, Any]:
         """
         Serialize a single RenderNode recursively.
         """
+        if not has_context:
+            has_context = node.data_context != None
+
         return {
-            "id": str(node.id),
+            "id": str(node.id) if not has_context else None,
             "component_id": node.component_id,
             "values": dict(node.values),
             "style": self._serialize_style(node.style),
+            "data_context": self._serialize_data_context(node.data_context),
             "children": [
-                self._serialize_node(child, get_children)
+                self._serialize_node(child, get_children, has_context)
                 for child in get_children(node.id)
             ],
+        }
+
+    def _serialize_data_context(
+        self,
+        data_context: DataContext,
+    ) ->  dict[str, str]:
+        """
+        Serialize a single DataContext
+        """
+        if not data_context:
+            return {}
+        
+        return {
+            "type": data_context.type.value if data_context.type else None,
+            "context": data_context.context,
+            "source": data_context.source,
+            "query": dict(data_context.query) if not data_context.query is None else None
         }
 
     def _serialize_style(
@@ -215,6 +239,11 @@ class RenderTreeSerializer:
             "style",
         )
 
+        data_context = self._get_mapping(
+            data,
+            "data_context",
+        )
+
         children = data.get("children", [])
 
         if not isinstance(children, list):
@@ -226,8 +255,24 @@ class RenderTreeSerializer:
             id=node_id,
             component_id=component_id,
             values=dict(values),
-            style=self._deserialize_style(style)
+            style=self._deserialize_style(style),
+            data_context=self._deserialize_data_context(data_context)
         )
+
+    def _deserialize_data_context(
+        self,
+        ctx_dict: Mapping[str, Any]
+    ) -> DataContext:
+        if ctx_dict == {}:
+            return None
+        
+        res = DataContext(
+            type=DataContextType(ctx_dict["type"]),
+            source=ctx_dict["source"],
+            context=ctx_dict["context"],
+            query=dict(ctx_dict["query"])
+        )
+        return res
 
     def _deserialize_style(
         self,
@@ -320,6 +365,9 @@ class RenderTreeSerializer:
     ) -> UUID:
         value = data.get("id")
 
+        if value is None:
+            return uuid4()
+
         if not isinstance(value, str):
             raise InvalidRenderTreeDataError(
                 "RenderNode 'id' must be a UUID string."
@@ -351,6 +399,10 @@ class RenderTreeSerializer:
         data: Mapping[str, Any],
         name: str,
     ) -> Mapping[str, Any]:
+
+        if not name in data:
+            return {}
+        
         value = data.get(name)
 
         if not isinstance(value, Mapping):

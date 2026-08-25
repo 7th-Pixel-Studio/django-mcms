@@ -1,0 +1,32 @@
+from django.db import models
+from mcms_content.fields import TextField
+import uuid
+
+class Destination(models.Model):
+    id: models.IntegerField = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title: models.TextField = models.TextField()
+    image: models.TextField = models.TextField(default="/static/mcms/demo/amboseli.jpg")
+    summary: models.TextField = models.TextField()
+
+    def __str__(self):
+        return self.title
+
+    class MCMS:
+        id: TextField = TextField(
+            name="id",
+            required=True,
+            unique=True,
+            default=uuid.uuid4()
+        )
+        title: TextField = TextField(
+            name="title",
+            required=True
+        )
+        image: TextField = TextField(
+            name="image",
+            required=True,
+        )
+        summary: TextField = TextField(
+            name="summary",
+            required=True
+        )

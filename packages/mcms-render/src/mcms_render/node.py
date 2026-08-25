@@ -20,6 +20,7 @@ from uuid import UUID, uuid4
 
 from mcms_render.exceptions import RenderNodeValidationError
 from mcms_design import Style
+from mcms_data import DataContext
 
 import copy
 
@@ -87,23 +88,36 @@ class RenderNode:
         default_factory=Style,
     )
 
+    data_context: DataContext | None = None
+
     _id: UUID = field(
         default_factory=uuid4,
         repr=False,
         init=False,
     )
 
+    def __eq__(self, other: "RenderNode") -> bool:
+        return (
+            self.component_id == other.component_id and
+            self.values == other.values and
+            self.data_context == other.data_context and
+            self.style == other.style and 
+            self._id == other._id
+        )
+
     def __init__(
         self,
         component_id: str,
         values: dict = {},
         style: Style | None = None,
+        data_context: DataContext | None = None,
         *,
         id: UUID | None = None,
     ) -> None:
         self.component_id = component_id
         self.values = values
         self.style = style
+        self.data_context = data_context
         self._id = id or uuid4()
 
         self.__post_init__()
