@@ -32,6 +32,10 @@ class MultipleChoiceField(
         description="Multiple selectable values.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "multiple_choice"
+
     def to_python(
         self,
         value: Any,

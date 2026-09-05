@@ -88,3 +88,7 @@ class BaseNumericField(Field):
                 f"'{self.name}' exceeds maximum value of "
                 f"{self.maximum}."
             )
+
+    @staticmethod
+    def datatype() -> str:
+        return "number"

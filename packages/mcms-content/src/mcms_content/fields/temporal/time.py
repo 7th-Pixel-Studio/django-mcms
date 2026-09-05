@@ -29,6 +29,10 @@ class TimeField(BaseTemporalField[time]):
         description="Time of day.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "time"
+
     def to_python(
         self,
         value: Any,

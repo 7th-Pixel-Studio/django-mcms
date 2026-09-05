@@ -25,6 +25,10 @@ class BooleanField(Field):
         description="Boolean value.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "boolean"
+
     def to_python(
         self,
         value: Any,

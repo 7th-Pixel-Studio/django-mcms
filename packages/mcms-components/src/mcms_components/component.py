@@ -110,6 +110,16 @@ class Component:
 
     content_field: str | None = None
 
+    def serialize(self) -> dict[str, Any]:    
+        return {
+            # "metadata": self.metadata.serialize(),
+            # "html_tag": self.html_tag.serialize() if type(self.html_tag) == HTMLTagMap else self.html_tag,
+            "fields": { key: val.identifier for key, val in self.fields.items()},
+            # "defaults": dict(self.defaults),
+            "attribute_fields": dict(self.attribute_fields),
+            "content_field": self.content_field
+        }
+
     def __post_init__(self) -> None:
         """
         Normalize mutable input collections.

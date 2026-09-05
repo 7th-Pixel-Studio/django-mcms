@@ -1,3 +1,4 @@
+from mcms_data.contexts.base import DataContext, DataContextType
 import pytest
 
 from uuid import UUID, uuid4
@@ -989,3 +990,34 @@ def test_to_json_supports_json_formatting_options():
     )
 
     assert "\n" in result
+
+# Test Serialization of RenderTree with Data Context does not retain id
+def test_serialize_with_data_context_does_not_retain_id():
+    root = create_root_node()
+
+    child_with_context = RenderNode(
+        id=HEADING_ID,
+        component_id="heading",
+        values={
+            "id": str(HEADING_ID),
+            "content": "Hello World",
+        },
+        data_context=DataContext(
+            type=DataContextType.INTERNAL,
+            source="destinations",
+            context="post",
+        ),
+        style=None
+    )
+
+    tree = RenderTree(
+        root=root,
+    )
+
+    tree.add_child(root.id, child_with_context)
+
+    serializer = RenderTreeSerializer()
+
+    data = serializer.serialize(tree)
+    assert data["tree"]["children"][0]["id"] is None
+    assert "id" not in data["tree"]["children"][0]["values"]

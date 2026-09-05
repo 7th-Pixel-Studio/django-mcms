@@ -24,6 +24,10 @@ class DictField(Field):
         description="Structured key-value data.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "dict"
+
     def _validate(
         self,
         value: Any,

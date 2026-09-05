@@ -20,6 +20,8 @@ def create_runtime(
         "mcms_design"
     )
 
+    from mcms_pages.repository import PageRepository
+
     return MCMSRuntime(
         component_registry=(
             components_config.component_registry
@@ -30,5 +32,6 @@ def create_runtime(
         data_context_executor=(
             data_config.data_context_executor
         ),
-        design_manager = design_config.manager
+        design_manager = design_config.manager,
+        page_repository = PageRepository()
     )

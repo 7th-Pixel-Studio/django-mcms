@@ -24,3 +24,7 @@ class RichTextField(BaseStringField):
         description="Rich formatted text.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "richtext"
+

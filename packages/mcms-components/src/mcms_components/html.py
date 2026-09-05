@@ -49,6 +49,12 @@ class HTMLTagMap:
     #: Mapping between field values and HTML tags.
     values: dict[Any, str]
 
+    def serialize(self) -> dict[str, Any]:
+        return {
+            "field": self.field,
+            "values": dict(self.values)
+        }
+
     def resolve(
         self,
         value: Any,

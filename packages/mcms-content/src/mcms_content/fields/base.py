@@ -60,6 +60,21 @@ class FieldDefinition:
     #: Description of the field.
     description: str = ""
 
+    def serialize(self) -> dict[str, Any]:
+        return {
+            "identifier": self.identifier,
+            "type_name": self.type_name,
+            "multiple": self.multiple,
+            "searchable": self.searchable,
+            "sortable": self.sortable,
+            "filterable": self.filterable,
+            "repeatable": self.repeatable,
+            "repeatable": self.repeatable,
+            "widget": self.widget,
+            "description": self.description,
+        }
+
+
 
 class Field(ABC):
     """
@@ -114,6 +129,16 @@ class Field(ABC):
         self.default = default
         self.unique = unique
         self.help_text = help_text
+
+    def serialize(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "label": self.label,
+            "required": self.required,
+            "default": self.default,
+            "unique": self.unique,
+            "help_text": self.help_text,
+        }
 
     @property
     def identifier(self) -> str:

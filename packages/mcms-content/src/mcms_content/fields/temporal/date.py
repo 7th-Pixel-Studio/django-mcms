@@ -29,6 +29,10 @@ class DateField(BaseTemporalField[date]):
         description="Calendar date.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "date"
+
     def to_python(
         self,
         value: Any,

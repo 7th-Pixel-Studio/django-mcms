@@ -30,6 +30,10 @@ class ChoiceField(
         description="Single selectable value.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "choice"
+
     def to_python(
         self,
         value: Any,

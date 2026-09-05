@@ -28,6 +28,10 @@ class EmailField(BaseStringField):
         description="Email address.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "email"
+
     def _validate(
         self,
         value: str,

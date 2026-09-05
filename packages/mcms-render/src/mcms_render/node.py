@@ -96,6 +96,23 @@ class RenderNode:
         init=False,
     )
 
+    def serialize(self) -> dict[str, Any]:
+        """
+        Serialize the RenderNode to a dictionary.
+
+        Returns
+        -------
+        dict[str, Any]
+            Serialized representation of the RenderNode.
+        """
+        return {
+            "component_id": self.component_id,
+            "values": self.values,
+            "style": self.style.serialize() if self.style else None,
+            "data_context": self.data_context.serialize() if self.data_context else None,
+            "id": str(self.id),
+        }
+
     def __eq__(self, other: "RenderNode") -> bool:
         return (
             self.component_id == other.component_id and

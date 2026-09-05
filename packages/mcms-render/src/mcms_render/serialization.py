@@ -143,10 +143,14 @@ class RenderTreeSerializer:
         if not has_context:
             has_context = node.data_context != None
 
+        node_values = dict(node.values)
+        if has_context and "id" in node_values:
+            del node_values["id"]
+
         return {
             "id": str(node.id) if not has_context else None,
             "component_id": node.component_id,
-            "values": dict(node.values),
+            "values": node_values,
             "style": self._serialize_style(node.style),
             "data_context": self._serialize_data_context(node.data_context),
             "children": [
@@ -209,6 +213,7 @@ class RenderTreeSerializer:
             tree=tree,
             parent=root,
             data=data,
+            has_context=root.data_context != None
         )
 
         tree.validate()
@@ -217,12 +222,19 @@ class RenderTreeSerializer:
 
     def _deserialize_node(
         self,
-        data: Mapping[str, Any]
+        data: Mapping[str, Any],
+        has_context: bool = False
     ) -> RenderNode:
         """
         Deserialize a RenderNode recursively.
         """
-        node_id = self._deserialize_uuid(data)
+        data_context = self._get_mapping(
+            data,
+            "data_context",
+            nullable=True
+        )
+
+        node_id = self._deserialize_uuid(data, has_context= has_context if has_context else data_context != {})
 
         component_id = self._get_required_string(
             data,
@@ -232,17 +244,14 @@ class RenderTreeSerializer:
         values = self._get_mapping(
             data,
             "values",
+            nullable=True
         )
 
         style = self._get_mapping(
             data,
             "style",
         )
-
-        data_context = self._get_mapping(
-            data,
-            "data_context",
-        )
+        
 
         children = data.get("children", [])
 
@@ -315,6 +324,7 @@ class RenderTreeSerializer:
         tree: RenderTree,
         parent: RenderNode,
         data: Mapping[str, Any],
+        has_context: bool = False
     ) -> None:
         """
         Restore the child relationships represented by serialized data.
@@ -333,7 +343,7 @@ class RenderTreeSerializer:
                     "Each RenderNode child must be a mapping."
                 )
 
-            child = self._deserialize_node(child_data)
+            child = self._deserialize_node(child_data, has_context=has_context)
 
             tree.add_child(
                 parent.id,
@@ -344,6 +354,7 @@ class RenderTreeSerializer:
                 tree=tree,
                 parent=child,
                 data=child_data,
+                has_context=child.data_context != None
             )
 
     @staticmethod
@@ -362,10 +373,11 @@ class RenderTreeSerializer:
     @staticmethod
     def _deserialize_uuid(
         data: Mapping[str, Any],
+        has_context: bool = False
     ) -> UUID:
         value = data.get("id")
 
-        if value is None:
+        if has_context and value is None:
             return uuid4()
 
         if not isinstance(value, str):
@@ -398,12 +410,12 @@ class RenderTreeSerializer:
     def _get_mapping(
         data: Mapping[str, Any],
         name: str,
-    ) -> Mapping[str, Any]:
-
-        if not name in data:
-            return {}
-        
+        nullable: bool = False,
+    ) -> Mapping[str, Any]:        
         value = data.get(name)
+
+        if nullable and value is None:
+            return {}
 
         if not isinstance(value, Mapping):
             raise InvalidRenderTreeDataError(

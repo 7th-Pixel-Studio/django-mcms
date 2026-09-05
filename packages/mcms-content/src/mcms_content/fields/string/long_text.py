@@ -23,3 +23,7 @@ class LongTextField(BaseStringField):
         widget="textarea",
         description="Multi-line textual content.",
     )
+
+    @staticmethod
+    def datatype() -> str:
+        return "longtext"

@@ -16,9 +16,31 @@ class DataContext:
     query: dict[str, Any] | None = None
 
     def __eq__(self, other: DataContextType) -> bool:
+        if other == None:
+            return False
+            
+        if not isinstance(other, DataContext):
+            return NotImplemented
+
         return (
             self.type == other.type and
             self.source == other.source and
             self.context == other.context and
             self.query == other.query
         )
+
+    def serialize(self) -> dict[str, Any]:
+        """
+        Serialize the DataContext to a dictionary.
+
+        Returns
+        -------
+        dict[str, Any]
+            Serialized representation of the DataContext.
+        """
+        return {
+            "type": self.type.value,
+            "source": self.source,
+            "context": self.context,
+            "query": self.query,
+        }

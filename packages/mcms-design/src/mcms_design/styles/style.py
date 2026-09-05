@@ -50,6 +50,24 @@ class Style:
             extends=self.extends,
         )
 
+    def serialize(self) -> dict[str, any]:
+        """
+        Serialize the Style to a dictionary.
+
+        Returns
+        -------
+        dict[str, any]
+            Serialized representation of the Style.
+        """
+        return {
+            "properties": self.properties,
+            "states": {state: style.serialize() for state, style in self.states.items()},
+            "responsive": {breakpoint: style.serialize() for breakpoint, style in self.responsive.items()},
+            "effects": self.effects,
+            "animations": self.animations,
+            "extends": self.extends,
+        }
+
     @property
     def is_empty(self) -> bool:
         return (

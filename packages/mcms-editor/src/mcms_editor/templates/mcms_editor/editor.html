@@ -1,0 +1,50 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>MCMS Editor</title>
+
+    <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
+  </head>
+
+  <body class="mcms-editor">
+    <header class="editor-header">
+      <div class="editor-brand">MCMS Editor</div>
+
+      <div class="editor-actions">
+        <button type="button">Preview</button>
+
+        <button type="button">Save</button>
+      </div>
+    </header>
+
+    <main class="editor-workspace">
+      <aside class="editor-sidebar editor-sidebar-left">
+        <h2>Components</h2>
+
+        <div class="component-list">
+          <!-- Components will go here -->
+        </div>
+      </aside>
+
+      <section class="editor-canvas">
+        <div class="canvas-page">{{ html|safe }}</div>
+      </section>
+
+      <aside class="editor-sidebar editor-sidebar-right">
+        <h2>Properties</h2>
+
+        <div class="properties-panel">
+          <!-- Selected node properties will go here -->
+        </div>
+      </aside>
+    </main>
+
+    {{ nodes|json_script:'mcms-editor-nodes' }}
+    {{ components|json_script:'mcms-editor-components' }}
+    <script src="{% static 'mcms_editor/editor.js' %}"></script>
+  </body>
+</html>

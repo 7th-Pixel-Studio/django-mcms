@@ -10,6 +10,7 @@ It does not define how a component renders.
 """
 
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass(
@@ -53,3 +54,13 @@ class ComponentMetadata:
     icon: str | None = None
 
     tags: tuple[str, ...] = ()
+
+    def serialize(self) -> dict[str, Any]:
+        return {
+            "identifier": self.identifier,
+            "label": self.label,
+            "description": self.description,
+            "category": self.category,
+            "icon": self.icon,
+            "tags": list(self.tags),
+        }

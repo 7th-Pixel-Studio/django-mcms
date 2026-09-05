@@ -11,7 +11,6 @@ from mcms_pages.exceptions import PageValidationError, PageSerializationError
 from mcms_pages.validation import validate_page
 from mcms_pages.serialization import PageSerializer
 
-
 __all__ = [
     "PageStatus",
     "Page",

@@ -28,6 +28,10 @@ class DateTimeField(BaseTemporalField[datetime]):
         description="Date and time.",
     )
 
+    @staticmethod
+    def datatype() -> str:
+        return "datetime"
+
     def to_python(
         self,
         value: Any,

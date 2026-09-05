@@ -9,13 +9,14 @@ from mcms_render import (
     Renderer,
     RenderTreeSerializer
 )
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from mcms_data.registry import DataRegistry
 
 from .models.destination import Destination
 
 from .sandbox import create_basic_page
+from mcms_pages import Page, PageStatus
 
 
 def home(request):
@@ -81,5 +82,17 @@ def demo(request):
     tree = application.serializer.from_file(DEMO_TREE_PATH)
 
     html = application.renderer.render(tree, design_context)
+
+    # page = Page(
+    #     identifier="demo",
+    #     title="Demo",
+    #     slug="demo",
+    #     path="/demo",
+    #     render_tree=tree,
+    #     status=PageStatus.DRAFT,
+    #     metadata={},
+    # )
+
+    # application.page_repository.create(page)
 
     return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")

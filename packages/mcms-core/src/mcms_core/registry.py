@@ -88,3 +88,9 @@ class Registry(Generic[T]):
             return NotImplemented
 
         return self._items == other._items
+
+    def serialize(self) -> dict[str, str]:
+        """
+        Serialize the registry to a dictionary.
+        """
+        return {name: item.serialize() for name, item in self._items.items()}

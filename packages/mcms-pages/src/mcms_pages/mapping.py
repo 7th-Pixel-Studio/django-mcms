@@ -36,10 +36,13 @@ def page_model_to_domain(
     """
     version = (
         page_model.versions
-        .filter(status=status.value)
         .order_by("-version_number")
-        .first()
     )
+
+    if status:
+        version.filter(status=status.value)
+
+    version = version.first()
 
     if version is None:
         return None

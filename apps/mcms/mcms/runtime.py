@@ -3,6 +3,7 @@
 from mcms_data.registry import DataRegistry
 from mcms_render import Renderer, RenderTreeSerializer
 from mcms_design import DesignManager
+from mcms_pages.repository import PageRepository
 
 
 class MCMSRuntime:
@@ -12,7 +13,8 @@ class MCMSRuntime:
         component_registry,
         data_registry: DataRegistry,
         data_context_executor,
-        design_manager: DesignManager
+        design_manager: DesignManager,
+        page_repository: PageRepository,
     ) -> None:
         self.component_registry = component_registry
         self.data_registry = data_registry
@@ -25,3 +27,4 @@ class MCMSRuntime:
 
         self.serializer = RenderTreeSerializer()
         self.design_manager = design_manager
+        self.page_repository = page_repository

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "mcms_pages.apps.MCMSPagesConfig",
     "mcms_files.apps.MCMSFilesConfig",
     "mcms_data.apps.MCMSDataConfig",
+    "mcms_editor.apps.MCMSEditorConfig",
 ]
 
 MIDDLEWARE = [

@@ -62,6 +62,10 @@ class BaseStringField(Field):
 
         return value
 
+    @staticmethod
+    def datatype() -> str:
+        return "string"
+
     def _validate(
         self,
         value: Any,
