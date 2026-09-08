@@ -1,9 +1,8 @@
 """
 Base implementation for selection fields.
 """
-from abc import ABC
 from dataclasses import dataclass
-from typing import Generic, Iterable, TypeVar
+from typing import Generic, Iterable, TypeVar, Any
 
 from mcms_content.exceptions import FieldValidationError
 
@@ -29,6 +28,11 @@ class Choice(Generic[T]):
     description: str = ""
 
     disabled: bool = False
+
+    def serialize(self) -> dict[str, Any]:
+        return {
+            self.value: self.label,
+        }
 
 
 class BaseSelectionField(
@@ -67,6 +71,12 @@ class BaseSelectionField(
         self._python_type = type(self.choices[0].value)
         self.minimum_items = minimum_items
         self.maximum_items = maximum_items
+
+    def defn_serialize(self) -> dict[str, Any]:
+        return {
+            **super().defn_serialize(),
+            "choices": {key: value for choice in self.choices for key, value in choice.serialize().items()}
+        }
 
     @property
     def python_type(self):

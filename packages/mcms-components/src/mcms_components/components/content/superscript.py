@@ -24,6 +24,7 @@ SUPERSCRIPT = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Superscript"
         ),
     },
     content_field="content",

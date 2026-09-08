@@ -20,13 +20,16 @@ class Destination(models.Model):
         )
         title: TextField = TextField(
             name="title",
-            required=True
+            required=True,
+            default="Title"
         )
         image: TextField = TextField(
             name="image",
             required=True,
+            default="image"
         )
         summary: TextField = TextField(
             name="summary",
-            required=True
+            required=True,
+            default="summary"
         )

@@ -28,6 +28,7 @@ OUTPUT = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="output"
         ),
 
         "for": TextField(

@@ -26,6 +26,7 @@ LEGEND = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Legend"
         ),
     },
     content_field="content",

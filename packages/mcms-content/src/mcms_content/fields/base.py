@@ -130,14 +130,9 @@ class Field(ABC):
         self.unique = unique
         self.help_text = help_text
 
-    def serialize(self) -> dict[str, Any]:
+    def defn_serialize(self) -> dict[str, Any]:
         return {
-            "name": self.name,
-            "label": self.label,
-            "required": self.required,
-            "default": self.default,
-            "unique": self.unique,
-            "help_text": self.help_text,
+            "type": self.identifier,
         }
 
     @property

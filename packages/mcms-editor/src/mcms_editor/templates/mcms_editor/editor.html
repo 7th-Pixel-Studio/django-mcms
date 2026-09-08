@@ -7,6 +7,8 @@
 
     <title>MCMS Editor</title>
 
+    <link rel="stylesheet" href="{% static 'admin/css/base.css' %}" />
+    <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
   </head>
 
@@ -22,29 +24,66 @@
     </header>
 
     <main class="editor-workspace">
-      <aside class="editor-sidebar editor-sidebar-left">
-        <h2>Components</h2>
-
-        <div class="component-list">
-          <!-- Components will go here -->
+      <aside class="editor-tree-panel editor-sidebar-left">
+        <div class="editer-panel-header">
+          <h2>Structure</h2>
+        </div>
+        <div class="render-tree">
+          <!-- Tree will be rendered here -->
         </div>
       </aside>
 
       <section class="editor-canvas">
-        <div class="canvas-page">{{ html|safe }}</div>
+        <div class="canvas-toolbar">
+          <button type="button" data-viewport="desktop">Desktop</button>
+
+          <button type="button" data-viewport="tablet">Tablet</button>
+
+          <button type="button" data-viewport="mobile">Mobile</button>
+        </div>
+        <div class="canvas-viewport">
+          <iframe id="mcms-editor-canvas" class="canvas-page"></iframe>
+        </div>
       </section>
 
       <aside class="editor-sidebar editor-sidebar-right">
+        <div class="editor-tabs">
+          <button type="button" class="editor-tab is-active" data-tab="properties">Properties</button>
+
+          <button type="button" class="editor-tab" data-tab="components">Components</button>
+        </div>
         <h2>Properties</h2>
 
-        <div class="properties-panel">
-          <!-- Selected node properties will go here -->
+        <div class="editor-tab-content">
+          <div class="editor-tab-panel" data-tab-panel="properties">
+            <div class="properties-panel">
+              <!-- Selected node properties will go here -->
+            </div>
+          </div>
+          <div class="editor-tab-panel" data-tab-panel="components" hidden>
+            <div class="component-list">
+              <!-- Components will go here -->
+            </div>
+          </div>
         </div>
       </aside>
     </main>
 
+    <form id="mcms-editor-csrf">
+      {% csrf_token %}
+    </form>
+    {{ page_id|json_script:'mcms-page-id' }}
     {{ nodes|json_script:'mcms-editor-nodes' }}
     {{ components|json_script:'mcms-editor-components' }}
+    {{ theme_css|json_script:'mcms-editor-theme' }}
+    {{ html|json_script:'mcms-editor-html' }}
+    {{ children_mapping|json_script:'mcms-editor-children-mapping' }}
+    {{ parent_mapping|json_script:'mcms-editor-parent-mapping' }}
+    {{ root_node|json_script:'mcms-editor-root-node' }}
+    {{ tree_operation_url|json_script:'mcms-editor-tree-operation' }}
     <script src="{% static 'mcms_editor/editor.js' %}"></script>
+    <script>
+      window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
+    </script>
   </body>
 </html>

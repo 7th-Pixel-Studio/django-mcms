@@ -1,5 +1,7 @@
 # mcms/runtime.py
 
+from pathlib import Path
+
 from mcms_data.registry import DataRegistry
 from mcms_render import Renderer, RenderTreeSerializer
 from mcms_design import DesignManager
@@ -28,3 +30,11 @@ class MCMSRuntime:
         self.serializer = RenderTreeSerializer()
         self.design_manager = design_manager
         self.page_repository = page_repository
+
+        DEMO_THEME_PATH = (
+            Path(__file__).resolve().parent
+            / "demo"
+            / "theme.json"
+        )
+
+        self.design_context = self.design_manager.load_theme(DEMO_THEME_PATH)

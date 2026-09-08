@@ -23,6 +23,7 @@ STRONG = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Strong"
         ),
     },
     content_field="content",

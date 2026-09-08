@@ -24,6 +24,7 @@ PREFORMATTED = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="PreFormatted"
         ),
     },
     content_field="content",

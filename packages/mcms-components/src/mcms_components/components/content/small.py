@@ -24,6 +24,7 @@ SMALL = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Small"
         ),
     },
     content_field="content",

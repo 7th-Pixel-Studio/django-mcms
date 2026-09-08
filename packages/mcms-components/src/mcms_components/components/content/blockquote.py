@@ -9,7 +9,7 @@ Its ``value`` field provides the textual content of the quotation.
 
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
-from mcms_content.fields import TextField
+from mcms_content.fields import LongTextField
 
 
 BLOCKQUOTE = Component(
@@ -21,9 +21,10 @@ BLOCKQUOTE = Component(
     ),
     html_tag="blockquote",
     fields={
-        "content": TextField(
+        "content": LongTextField(
             name="content",
             required=True,
+            default="Blockquote"
         ),
     },
     content_field="content",

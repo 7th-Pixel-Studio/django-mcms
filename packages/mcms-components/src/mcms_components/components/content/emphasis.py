@@ -24,6 +24,7 @@ EMPHASIS = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Emphasis"
         ),
     },
     content_field="content",

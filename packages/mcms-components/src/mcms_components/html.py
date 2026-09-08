@@ -51,8 +51,7 @@ class HTMLTagMap:
 
     def serialize(self) -> dict[str, Any]:
         return {
-            "field": self.field,
-            "values": dict(self.values)
+            self.field: dict(self.values)
         }
 
     def resolve(

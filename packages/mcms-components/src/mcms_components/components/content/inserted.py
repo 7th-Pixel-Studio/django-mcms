@@ -24,6 +24,7 @@ INSERTED = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Inserted"
         ),
     },
     content_field="content",

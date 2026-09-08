@@ -24,6 +24,7 @@ FIGCAPTION = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="FigCaption"
         ),
     },
     content_field="content",

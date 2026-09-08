@@ -31,6 +31,7 @@ METER = Component(
         "value": IntegerField(
             name="value",
             required=True,
+            default=0
         ),
 
         "min": IntegerField(

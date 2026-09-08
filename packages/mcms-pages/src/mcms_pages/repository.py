@@ -209,6 +209,57 @@ class PageRepository:
         return page
 
     @transaction.atomic
+    def update_version(
+        self,
+        page: Page
+    ) -> Page:
+        """
+        Persist current version of an existing page.
+
+        The supplied Page represents the complete content state that
+        should become the updated persisted version.
+
+        Args:
+            page:
+                Page domain object containing the new page state.
+
+        Returns:
+            The supplied Page after successful persistence.
+
+        Raises:
+            PageModel.DoesNotExist:
+                If the page does not exist.
+
+            PageRepositoryError:
+                If the page status cannot be persisted.
+        """
+        if page.status is not PageStatus.DRAFT:
+            self.save_version(page)
+
+        validate_page(page)
+
+        page_model = PageModel.objects.get(
+            id=page.id,
+        )
+
+        latest_version = (
+            PageVersionModel.objects
+            .filter(page=page_model)
+            .order_by("-version_number")
+            .first()
+        )
+
+        PageVersionModel.objects.filter(
+            id=latest_version.id
+        ).update(
+            render_tree=self.render_tree_serializer.to_json(
+                page.render_tree,
+            )
+        )
+        
+        return page
+
+    @transaction.atomic
     def save_version(
         self,
         page: Page,

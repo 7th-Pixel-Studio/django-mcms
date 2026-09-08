@@ -26,10 +26,12 @@ LABEL = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Label"
         ),
         "for": TextField(
             name="for",
             required=False,
+            default=""
         ),
     },
     content_field="content",

@@ -24,6 +24,7 @@ SUBSCRIPT = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Subscript"
         ),
     },
     content_field="content",

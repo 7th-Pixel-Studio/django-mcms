@@ -28,10 +28,12 @@ IMAGE = Component(
         "src": TextField(
             name="src",
             required=True,
+            default=""
         ),
         "alt": TextField(
             name="alt",
             required=True,
+            default=""
         ),
     },
     attribute_fields={

@@ -52,6 +52,7 @@ HEADING = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Heading"
         ),
     },
     content_field="content",

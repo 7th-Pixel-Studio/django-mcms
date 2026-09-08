@@ -24,6 +24,7 @@ SPAN = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Span"
         ),
     },
     content_field="content",

@@ -23,11 +23,12 @@ ABBREVIATION = Component(
     fields={
         "title": TextField(
             name="content",
-            required=False,
         ),
         "content": TextField(
             name="content",
             required=True,
+            default="Abbreviation"
+
         ),
     },
     attribute_fields={

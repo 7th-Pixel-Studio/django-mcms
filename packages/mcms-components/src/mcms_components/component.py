@@ -110,11 +110,13 @@ class Component:
 
     content_field: str | None = None
 
-    def serialize(self) -> dict[str, Any]:    
+    def serialize(self) -> dict[str, Any]:
+
+        fields = { key: val.defn_serialize() for key, val in self.fields.items()}
         return {
             # "metadata": self.metadata.serialize(),
-            # "html_tag": self.html_tag.serialize() if type(self.html_tag) == HTMLTagMap else self.html_tag,
-            "fields": { key: val.identifier for key, val in self.fields.items()},
+            "html_tag": self.html_tag.serialize() if type(self.html_tag) == HTMLTagMap else self.html_tag,
+            "fields": fields,
             # "defaults": dict(self.defaults),
             "attribute_fields": dict(self.attribute_fields),
             "content_field": self.content_field

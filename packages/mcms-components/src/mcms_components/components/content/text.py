@@ -26,6 +26,7 @@ TEXT = Component(
             name="content",
             required=True,
             allow_blank=True,
+            default="Text"
         ),
     },
     content_field="content",

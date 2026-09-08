@@ -37,6 +37,7 @@ BUTTON = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Button"
         ),
 
         # ------------------------------------------------------------------

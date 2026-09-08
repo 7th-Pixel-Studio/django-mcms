@@ -24,6 +24,7 @@ DELETED = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Deleted"
         ),
     },
     content_field="content",

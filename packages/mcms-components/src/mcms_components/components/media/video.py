@@ -25,6 +25,7 @@ VIDEO = Component(
         "src": TextField(
             name="src",
             required=True,
+            default=""
         ),
         "controls": BooleanField(
             name="controls",

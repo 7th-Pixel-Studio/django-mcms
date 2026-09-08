@@ -24,6 +24,7 @@ MARK = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="Mark"
         ),
     },
     content_field="content",

@@ -24,6 +24,7 @@ CAPTION = Component(
         "content": TextField(
             name="content",
             required=True,
+            default="caption"
         ),
     },
     content_field="content",

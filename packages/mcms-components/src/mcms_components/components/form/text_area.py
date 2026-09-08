@@ -19,6 +19,7 @@ from mcms_content.fields import (
     ChoiceField,
     IntegerField,
     TextField,
+    LongTextField
 )
 from mcms_content import Choice
 
@@ -36,7 +37,7 @@ TEXT_AREA = Component(
         # Content
         # ------------------------------------------------------------------
 
-        "content": TextField(
+        "content": LongTextField(
             name="content",
         ),
 
@@ -48,7 +49,7 @@ TEXT_AREA = Component(
             name="name",
         ),
 
-        "placeholder": TextField(
+        "placeholder": LongTextField(
             name="placeholder",
         ),
 
