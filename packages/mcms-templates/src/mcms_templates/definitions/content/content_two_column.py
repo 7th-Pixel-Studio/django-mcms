@@ -39,7 +39,7 @@ def create_content_two_column() -> TemplateDefinition:
     row_definition = component_registry.get("row")
     column_definition = component_registry.get("column")
     heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("text")
+    text_definition = component_registry.get("paragraph")
     button_definition = component_registry.get("button")
 
     # Create the root row.

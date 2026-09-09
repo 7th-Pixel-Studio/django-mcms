@@ -13,7 +13,7 @@ represented by child RenderNodes.
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
 
-
+#TODO Identify how to use data_list id's properly
 DATA_LIST = Component(
     metadata=ComponentMetadata(
         identifier="data_list",

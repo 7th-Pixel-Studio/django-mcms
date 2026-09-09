@@ -36,7 +36,7 @@ def create_hero_split() -> TemplateDefinition:
     row_definition = component_registry.get("row")
     column_definition = component_registry.get("column")
     heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("text")
+    paragraph_definition = component_registry.get("paragraph")
     button_definition = component_registry.get("button")
     image_definition = component_registry.get("image")
 
@@ -61,7 +61,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component_id=text_definition,
+        component_id=paragraph_definition,
         values={
             "content": "Supporting Text",
         },

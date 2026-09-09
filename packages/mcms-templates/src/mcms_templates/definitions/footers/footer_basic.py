@@ -35,7 +35,7 @@ def create_footer_basic() -> TemplateDefinition:
     column_definition = component_registry.get("column")
     image_definition = component_registry.get("image")
     heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("text")
+    text_definition = component_registry.get("paragraph")
     button_definition = component_registry.get("button")
 
     # Create the footer root.

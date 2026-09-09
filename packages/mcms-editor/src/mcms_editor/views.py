@@ -5,12 +5,15 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
 from uuid import UUID
+from django.db import models
 
 import json
 
 from django.contrib.auth.mixins import UserPassesTestMixin
 
 from mcms_render import RenderNode
+from mcms_pages.enums import PageStatus
+from mcms_data import DataContext, DataContextType
 
 @require_POST
 def perform_tree_operation(request, page_id):
@@ -30,10 +33,27 @@ def perform_tree_operation(request, page_id):
     apply_tree_operation(tree, operation, data)
 
     main_application.page_repository.update_version(page)
+    to_publish = False
 
-    return JsonResponse(serialize_editor_state(page))
+    if (operation == "publish"):
+        main_application.page_repository.publish(page_id)
 
-def serialize_editor_state(page):
+    return JsonResponse(serialize_editor_state(page, to_publish))
+
+def get_model_structure(model: type[models.Model]) -> dict[str, object]:
+    fields: dict[str, object] = {}
+
+    for field in model._meta.get_fields():
+        if not field.concrete:
+            continue
+
+        fields[field.name] = {
+            "type": field.get_internal_type(),
+        }
+
+    return fields
+
+def serialize_editor_state(page, to_publish = False):
     children_mapping = { str(parent): [str(id) for id in child] for parent, child in page.render_tree.children_mapping.items()}
     parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
 
@@ -42,7 +62,9 @@ def serialize_editor_state(page):
     html = main_application.renderer.render(
         page.render_tree,
         main_application.design_context,
-    )    
+    )
+
+    is_published = to_publish if to_publish else page.status.value == PageStatus.PUBLISHED
     
     return {
         "nodes": page.render_tree.nodes.serialize(),
@@ -50,6 +72,7 @@ def serialize_editor_state(page):
         "parent_mapping": parent_mapping,
         "html": html,
         "root_node": page.render_tree.root_id,
+        "published": is_published
     }
 
 def apply_tree_operation(tree, operation, data):
@@ -64,8 +87,11 @@ def apply_tree_operation(tree, operation, data):
         )
 
     elif operation == "update_node":
-        node = tree.get_node(data["nodeId"])
+        node = tree.get_node(UUID(data["nodeId"]))
         node.values = {**node.values, **data["nodeValues"]}
+        ctx = data["dataContext"]
+        if (ctx):
+            node.data_context = DataContext(type=DataContextType(ctx["type"]), source=ctx["source"], context=ctx["context"], query=ctx["query"])
 
     elif operation == "remove":
         tree.remove(
@@ -83,6 +109,9 @@ def apply_tree_operation(tree, operation, data):
             node_id=UUID(data["nodeId"]),
             index=data["index"],
         )
+
+    elif operation == "save" or operation == 'publish':
+        return
 
     else:
         raise ValueError(f"Unknown tree operation: {operation}")
@@ -103,6 +132,12 @@ class PageEditorView(UserPassesTestMixin, View):
             status=None,
         )
 
+        is_published = page.status == PageStatus.PUBLISHED
+
+        if is_published:
+            page.status = PageStatus.DRAFT
+            main_application.page_repository.save_version(page)
+
         html = main_application.renderer.render(
             page.render_tree,
             main_application.design_context,
@@ -112,6 +147,7 @@ class PageEditorView(UserPassesTestMixin, View):
         components = main_application.component_registry.serialize()
         children_mapping = { str(parent): [str(id) for id in child] for parent, child in page.render_tree.children_mapping.items()}
         parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
+        data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
 
         return render(
             request,
@@ -119,6 +155,7 @@ class PageEditorView(UserPassesTestMixin, View):
             {
                 "page": page,
                 "page_id": page.id,
+                "title": page.title,
                 "html": html,
                 "nodes": nodes,
                 "components": components,
@@ -127,5 +164,7 @@ class PageEditorView(UserPassesTestMixin, View):
                 "children_mapping": children_mapping,
                 "root_node": str(page.render_tree.root_id),
                 "tree_operation_url": "/admin/editor/tree/",
+                "published": is_published,
+                "data_mapping": data_mapping,
             },
         )

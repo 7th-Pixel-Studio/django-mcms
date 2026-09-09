@@ -134,8 +134,8 @@ body {
 }
 
 .component-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 4px;
 }
 
@@ -162,6 +162,23 @@ body {
 
 .component-item-name {
   pointer-events: none;
+}
+
+.component-category {
+  margin-bottom: 20px;
+}
+
+.component-category-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.component-category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .mcms-editor button {
@@ -296,7 +313,9 @@ body {
 }
 
 .editor-tab.is-active {
+  border-color: #ddd;
   border-bottom-color: var(--link-fg);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -310,6 +329,13 @@ body {
 
 .editor-tab-panel {
   padding: 4px;
+}
+
+.toolbar-btn.is-active {
+  border-color: #ddd;
+  border-bottom-color: var(--link-fg);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .properties-panel {
@@ -327,4 +353,41 @@ body {
 .properties-panel label {
   font-size: 12px;
   font-weight: 600;
+}
+
+.render-tree-node-row.is-dragging {
+  opacity: 0.5;
+}
+
+.render-tree-node-row.is-drop-before {
+  border-top: 2px solid var(--link-fg);
+}
+
+.render-tree-node-row.is-drop-after {
+  border-bottom: 2px solid var(--link-fg);
+}
+
+.render-tree-node-row.is-drop-inside {
+  background: var(--darkened-bg);
+  outline: 1px solid var(--link-fg);
+}
+
+.render-tree-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--body-fg);
+  cursor: pointer;
+}
+
+.render-tree-toggle:hover {
+  background: var(--darkened-bg);
+}
+
+.data-context-data-field {
+  width: 100%;
+}
+
+.data-context-data-field.inactive {
+  display: None;
 }

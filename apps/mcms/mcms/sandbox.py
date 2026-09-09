@@ -5,7 +5,7 @@ from mcms_render import RenderTree
 def create_basic_page(component_registry) -> RenderTree:
     container = component_registry.get("container")
     heading = component_registry.get("heading")
-    text = component_registry.get("text")
+    text = component_registry.get("paragraph")
     span = component_registry.get("span")
     button = component_registry.get("button")
     breakline = component_registry.get("break")

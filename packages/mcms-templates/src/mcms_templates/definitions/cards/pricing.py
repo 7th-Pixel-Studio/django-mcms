@@ -47,7 +47,7 @@ def create_pricing() -> TemplateDefinition:
     grid_definition = component_registry.get("grid")
     column_definition = component_registry.get("column")
     heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("text")
+    text_definition = component_registry.get("paragraph")
     button_definition = component_registry.get("button")
 
     # Create the root grid.

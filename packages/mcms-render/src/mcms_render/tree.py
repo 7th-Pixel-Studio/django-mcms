@@ -1007,7 +1007,7 @@ class RenderTree:
                 f"Cannot compare a RenderTree to a {(type(value))} object"
             )
 
-        return ( 
+        return (
             self.root.id == value.root.id and
             self.root.component_id == value.root.component_id and
             self.root.values == value.root.values and

@@ -82,7 +82,7 @@ def register_builtin_components(
     """
 
     # Content components
-    registry.register(TEXT)
+    # registry.register(TEXT) # Removing Text so that Empty is the only non-renderable component
     registry.register(LINK)
     registry.register(HEADING)
     registry.register(PARAGRAPH)

@@ -148,7 +148,7 @@ class RenderTreeSerializer:
             del node_values["id"]
 
         return {
-            "id": str(node.id) if not has_context else None,
+            "id": str(node.id),
             "component_id": node.component_id,
             "values": node_values,
             "style": self._serialize_style(node.style),
@@ -234,7 +234,7 @@ class RenderTreeSerializer:
             nullable=True
         )
 
-        node_id = self._deserialize_uuid(data, has_context= has_context if has_context else data_context != {})
+        node_id = self._deserialize_uuid(data, has_context=has_context if has_context else data_context != {})
 
         component_id = self._get_required_string(
             data,

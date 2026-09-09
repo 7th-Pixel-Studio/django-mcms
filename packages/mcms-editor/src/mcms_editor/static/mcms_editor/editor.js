@@ -1,12 +1,23 @@
 let selectedNode = null;
 let selectedNodeType = null;
 let activeTab = "properties";
+let draggedNodeId = null;
+let dropTarget = null;
+
+const updateTimers = new Map();
+
+const nonEditableComponents = ["empty"];
 
 const pageId = JSON.parse(document.getElementById("mcms-page-id").textContent);
 
 const nodes = JSON.parse(
   document.getElementById("mcms-editor-nodes").textContent,
 );
+
+const published = JSON.parse(
+  document.getElementById("mcms-editor-published").textContent,
+);
+
 const componentRegister = JSON.parse(
   document.getElementById("mcms-editor-components").textContent,
 );
@@ -27,6 +38,10 @@ const treeOperationUrl = JSON.parse(
   document.getElementById("mcms-editor-tree-operation").textContent,
 );
 
+const dataMapping = JSON.parse(
+  document.getElementById("mcms-editor-data-mapping").textContent,
+);
+
 const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
 
 window.MCMS_EDITOR = {
@@ -35,7 +50,9 @@ window.MCMS_EDITOR = {
   childrenMapping: childrenMapping,
   parentMapping: parentMapping,
   rootNode: rootNode,
+  published: published,
   treeOperationUrl: treeOperationUrl,
+  dataMapping: dataMapping,
 };
 
 const iframe = document.getElementById("mcms-editor-canvas");
@@ -56,6 +73,28 @@ viewportButtons.forEach((button) => {
   });
 });
 
+const saveButton = document.getElementById("action-save");
+const publishButton = document.getElementById("action-publish");
+publishButton.disabled = window.MCMS_EDITOR.published;
+
+saveButton.addEventListener("click", () => {
+  performTreeOperation({
+    operation: "save",
+    nodes: window.MCMS_EDITOR.nodes,
+    children: window.MCMS_EDITOR.childrenMapping,
+    parents: window.MCMS_EDITOR.parentMapping,
+  });
+});
+
+publishButton.addEventListener("click", () => {
+  performTreeOperation({
+    operation: "publish",
+    nodes: window.MCMS_EDITOR.nodes,
+    children: window.MCMS_EDITOR.childrenMapping,
+    parents: window.MCMS_EDITOR.parentMapping,
+  });
+});
+
 function setViewport(viewport) {
   const widths = {
     desktop: "100%",
@@ -72,7 +111,7 @@ function setViewport(viewport) {
   iframe.style.width = width;
 
   viewportButtons.forEach((button) => {
-    button.classList.toggle("active", button.dataset.viewport === viewport);
+    button.classList.toggle("is-active", button.dataset.viewport === viewport);
   });
 }
 
@@ -185,6 +224,9 @@ function findNode(nodes, nodeId) {
 }
 
 function selectNode(element, nodeId) {
+  if (!element) {
+    return;
+  }
   if (!canvasDocument) {
     return;
   }
@@ -209,6 +251,8 @@ function selectNode(element, nodeId) {
   displayNodeProperties(node);
 
   updateTreeSelection();
+  focusCanvasNode(nodeId);
+  focusTreeNode(nodeId);
 }
 
 function displayNodeProperties(node) {
@@ -231,6 +275,8 @@ function displayNodeProperties(node) {
   title.textContent = node.component_id;
 
   panel.appendChild(title);
+
+  renderDataContextEditor(panel, node);
 
   Object.entries(component.fields).forEach(([name, params]) => {
     const type = params.type;
@@ -388,7 +434,7 @@ function updateCanvasNode(node, fieldName) {
   if (component.content_field === fieldName) {
     element.textContent = node.values[fieldName] ?? "";
     node.values[component.content_field] = element.textContent;
-    updateNode(node.id, node.values);
+    updateNode(node.id, node.values, node.data_context);
   }
 }
 
@@ -410,7 +456,7 @@ function updateCanvasAttribute(element, attributeName, fieldType, value, node) {
 
   element.setAttribute(attributeName, String(value));
   node.values[attributeName] = value;
-  updateNode(node.id, node.values);
+  updateNode(node.id, node.values, node.data_context);
 }
 
 function updateCanvasTag(element, node) {
@@ -469,7 +515,6 @@ function initializeCanvas() {
 
       event.preventDefault();
       event.stopPropagation();
-
       selectNode(element, element.id);
     },
     true,
@@ -492,20 +537,47 @@ function renderComponentPanel() {
 
   panel.innerHTML = "";
 
+  const categories = {};
+
   Object.entries(window.MCMS_EDITOR.componentRegister).forEach(
     ([identifier, component]) => {
+      if (nonEditableComponents.includes(identifier)) {
+        return;
+      }
+
+      const category = component.metadata?.category ?? "Other";
+
+      if (!categories[category]) {
+        categories[category] = [];
+      }
+
+      categories[category].push({
+        identifier,
+        component,
+      });
+    },
+  );
+
+  Object.entries(categories).forEach(([category, components]) => {
+    const categoryElement = document.createElement("div");
+    categoryElement.className = "component-category";
+
+    const heading = document.createElement("h3");
+    heading.className = "component-category-title";
+    heading.textContent = category;
+
+    const grid = document.createElement("div");
+    grid.className = "component-category-grid";
+
+    components.forEach(({ identifier, component }) => {
       const item = document.createElement("button");
 
       item.type = "button";
       item.className = "component-item";
       item.dataset.componentId = identifier;
 
-      item.addEventListener("click", (event) => {
-        const element = event.target.closest("button");
-        if (!element) {
-          return;
-        }
-        addNode(selectedNode.id, element.dataset.componentId);
+      item.addEventListener("click", () => {
+        addNode(selectedNode.id, identifier);
       });
 
       const name = document.createElement("span");
@@ -514,10 +586,13 @@ function renderComponentPanel() {
         component.metadata?.label ?? component.metadata?.name ?? identifier;
 
       item.appendChild(name);
+      grid.appendChild(item);
+    });
 
-      panel.appendChild(item);
-    },
-  );
+    categoryElement.appendChild(heading);
+    categoryElement.appendChild(grid);
+    panel.appendChild(categoryElement);
+  });
 }
 
 function selectNodeById(nodeId) {
@@ -562,6 +637,17 @@ function renderTreeNode(nodeId, nodeIndex, childrenMax) {
   const row = document.createElement("div");
   row.className = "render-tree-node-row";
 
+  // Make row Draggable
+  if (nodeId !== window.MCMS_EDITOR.rootNode) {
+    row.draggable = true;
+    row.dataset.nodeId = nodeId;
+    row.addEventListener("dragstart", handleDragStart);
+    row.addEventListener("dragend", handleDragEnd);
+  }
+  row.addEventListener("dragover", handleDragOver);
+  row.addEventListener("drop", handleDrop);
+  row.addEventListener("dragleave", handleDragLeave);
+
   const label = document.createElement("button");
   label.type = "button";
   label.className = "render-tree-node-label";
@@ -580,6 +666,32 @@ function renderTreeNode(nodeId, nodeIndex, childrenMax) {
   const children = window.MCMS_EDITOR.childrenMapping[nodeId] ?? [];
 
   if (children.length) {
+    // Add dropdown Button
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "render-tree-toggle";
+    toggle.textContent = children.length ? "▾" : "";
+    toggle.disabled = !children.length;
+
+    toggle.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      const childrenContainer = wrapper.querySelector(
+        ":scope > .render-tree-children",
+      );
+
+      if (!childrenContainer) {
+        return;
+      }
+
+      const collapsed = childrenContainer.hidden;
+
+      childrenContainer.hidden = !collapsed;
+      toggle.textContent = collapsed ? "▾" : "▸";
+    });
+
+    row.prepend(toggle);
+
     const childrenContainer = document.createElement("div");
     childrenContainer.className = "render-tree-children";
     let index = 0;
@@ -595,6 +707,297 @@ function renderTreeNode(nodeId, nodeIndex, childrenMax) {
   }
 
   return wrapper;
+}
+
+function handleDragStart(event) {
+  draggedNodeId = event.currentTarget.dataset.nodeId;
+
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", draggedNodeId);
+
+  event.currentTarget.classList.add("is-dragging");
+}
+
+function handleDragOver(event) {
+  event.preventDefault();
+
+  if (!draggedNodeId) {
+    return;
+  }
+
+  const targetRow = event.currentTarget;
+  const targetNodeId = targetRow.dataset.nodeId;
+
+  if (!targetNodeId) {
+    return;
+  }
+
+  // Cannot drop onto itself.
+  if (targetNodeId === draggedNodeId) {
+    clearDropTarget();
+    event.dataTransfer.dropEffect = "none";
+    return;
+  }
+
+  // Cannot move a node into one of its descendants.
+  if (isDescendant(draggedNodeId, targetNodeId)) {
+    clearDropTarget();
+    event.dataTransfer.dropEffect = "none";
+    return;
+  }
+
+  const targetNode = window.MCMS_EDITOR.nodes[targetNodeId];
+
+  if (!targetNode) {
+    return;
+  }
+
+  let position = getDropPosition(event, targetRow);
+
+  // The root can only be a parent.
+  if (targetNodeId === window.MCMS_EDITOR.rootNode) {
+    position = "inside";
+  }
+
+  setDropTarget(targetRow, targetNodeId, position);
+
+  event.dataTransfer.dropEffect = "move";
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+
+  if (!draggedNodeId) {
+    return;
+  }
+
+  const targetRow = event.currentTarget;
+  const targetNodeId = targetRow.dataset.nodeId;
+
+  if (!targetNodeId) {
+    return;
+  }
+
+  if (targetNodeId === draggedNodeId) {
+    return;
+  }
+
+  if (isDescendant(draggedNodeId, targetNodeId)) {
+    return;
+  }
+
+  const position = getDropPosition(event, targetRow);
+
+  dropTarget = {
+    nodeId: targetNodeId,
+    position:
+      targetNodeId === window.MCMS_EDITOR.rootNode ? "inside" : position,
+  };
+
+  performDropOperation();
+}
+
+function handleDragLeave(event) {
+  const row = event.currentTarget;
+
+  // Ignore dragleave events caused by moving between
+  // children inside the row.
+  if (row.contains(event.relatedTarget)) {
+    return;
+  }
+
+  if (dropTarget?.nodeId === row.dataset.nodeId) {
+    clearDropTarget();
+  }
+}
+
+async function performDropOperation() {
+  if (!draggedNodeId || !dropTarget) {
+    return;
+  }
+
+  const sourceNodeId = draggedNodeId;
+  const targetNodeId = dropTarget.nodeId;
+  const position = dropTarget.position;
+
+  const sourceParentId = window.MCMS_EDITOR.parentMapping[sourceNodeId] ?? null;
+
+  const targetParentId = window.MCMS_EDITOR.parentMapping[targetNodeId] ?? null;
+
+  try {
+    if (position === "inside") {
+      await performTreeOperation({
+        operation: "move",
+        nodeId: sourceNodeId,
+        newParentId: targetNodeId,
+      });
+
+      return;
+    }
+
+    /*
+     * BEFORE / AFTER
+     *
+     * The target's parent becomes the new parent of the dragged node.
+     *
+     * If the source already has the same parent, we only need reorder().
+     */
+    if (sourceParentId === targetParentId) {
+      const siblings = window.MCMS_EDITOR.childrenMapping[targetParentId] ?? [];
+
+      const sourceIndex = siblings.indexOf(sourceNodeId);
+      const targetIndex = siblings.indexOf(targetNodeId);
+
+      if (sourceIndex === -1 || targetIndex === -1) {
+        return;
+      }
+
+      let newIndex;
+
+      if (position === "before") {
+        newIndex = targetIndex;
+
+        // Removing the source shifts the target one position left.
+        if (sourceIndex < targetIndex) {
+          newIndex -= 1;
+        }
+      } else {
+        // AFTER
+        newIndex = targetIndex + 1;
+
+        if (sourceIndex < targetIndex) {
+          newIndex -= 1;
+        }
+      }
+
+      await performTreeOperation({
+        operation: "reorder",
+        nodeId: sourceNodeId,
+        index: newIndex,
+      });
+
+      return;
+    }
+
+    /*
+     * Different parents.
+     *
+     * move() changes the parent first. After the server responds,
+     * the node is now part of the target parent's children.
+     *
+     * We can then reorder it into the desired position.
+     */
+    const result = await performTreeOperation({
+      operation: "move",
+      nodeId: sourceNodeId,
+      newParentId: targetParentId,
+    });
+
+    if (!result) {
+      return;
+    }
+
+    const siblings = window.MCMS_EDITOR.childrenMapping[targetParentId] ?? [];
+
+    const targetIndex = siblings.indexOf(targetNodeId);
+
+    if (targetIndex === -1) {
+      return;
+    }
+
+    let newIndex = position === "before" ? targetIndex : targetIndex + 1;
+
+    await performTreeOperation({
+      operation: "reorder",
+      nodeId: sourceNodeId,
+      index: newIndex,
+    });
+  } finally {
+    clearDragState();
+  }
+}
+
+function handleDragEnd(event) {
+  clearDragState();
+}
+
+function setDropTarget(element, nodeId, position) {
+  clearDropTarget();
+
+  dropTarget = {
+    nodeId,
+    position,
+  };
+
+  if (position === "before") {
+    element.classList.add("is-drop-before");
+  } else if (position === "after") {
+    element.classList.add("is-drop-after");
+  } else {
+    element.classList.add("is-drop-inside");
+  }
+}
+
+function clearDropTarget() {
+  document
+    .querySelectorAll(
+      ".render-tree-node-row.is-drop-before, " +
+        ".render-tree-node-row.is-drop-after, " +
+        ".render-tree-node-row.is-drop-inside",
+    )
+    .forEach((element) => {
+      element.classList.remove(
+        "is-drop-before",
+        "is-drop-after",
+        "is-drop-inside",
+      );
+    });
+
+  dropTarget = null;
+}
+
+function clearDragState() {
+  document
+    .querySelectorAll(".render-tree-node-row.is-dragging")
+    .forEach((element) => {
+      element.classList.remove("is-dragging");
+    });
+
+  clearDropTarget();
+
+  draggedNodeId = null;
+}
+
+function getDropPosition(event, element) {
+  const rect = element.getBoundingClientRect();
+  const y = event.clientY - rect.top;
+  const ratio = y / rect.height;
+
+  if (ratio < 0.25) {
+    return "before";
+  }
+
+  if (ratio > 0.75) {
+    return "after";
+  }
+
+  return "inside";
+}
+
+function isDescendant(draggedNodeId, targetNodeId) {
+  const children = window.MCMS_EDITOR.childrenMapping[draggedNodeId] ?? [];
+
+  for (const childId of children) {
+    if (childId === targetNodeId) {
+      return true;
+    }
+
+    if (isDescendant(childId, targetNodeId)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function getNodeLabel(node) {
@@ -749,14 +1152,8 @@ function addNode(nodeId, componentId) {
   });
 }
 
-function updateNode(nodeId, nodeValues) {
-  // TODO: Change updateNode to buffer changes for a specific amount of time before committing to the database
-  // This should use a queued update system that can be called when the components are being updated / added as well
-  performTreeOperation({
-    operation: "update_node",
-    nodeId,
-    nodeValues,
-  });
+function updateNode(nodeId, nodeValues, dataContext) {
+  scheduleNodeUpdate(nodeId, nodeValues, dataContext);
 }
 
 function updateEditorState(data) {
@@ -768,14 +1165,15 @@ function updateEditorState(data) {
   window.MCMS_EDITOR.childrenMapping = new_childrenMapping;
   window.MCMS_EDITOR.parentMapping = new_parentMapping;
   window.MCMS_EDITOR.rootNode = data.root_node;
+  window.MCMS_EDITOR.published = data.published;
 
   renderTree();
   renderCanvas(data.html);
 
-  if (selectedNode.id && new_nodes[selectedNode.id]) {
+  if (selectedNode && selectedNode.id && new_nodes[selectedNode.id]) {
     selectedNode = new_nodes[selectedNode.id];
 
-    const element = getCanvasNode();
+    const element = getCanvasNode(selectedNode.id);
 
     if (element) {
       selectNode(element, selectedNode.id);
@@ -804,7 +1202,297 @@ async function performTreeOperation(operation) {
     }
 
     updateEditorState(data);
+
+    return data;
   } catch (error) {
     console.error("Tree operation failed:", error);
   }
+}
+
+function scheduleNodeUpdate(nodeId, nodeValues, dataContext, wait_time = 2000) {
+  if (updateTimers.has(nodeId)) {
+    clearTimeout(updateTimers.get(nodeId));
+  }
+
+  const timer = setTimeout(() => {
+    updateTimers.delete(nodeId);
+
+    performTreeOperation({
+      operation: "update_node",
+      nodeId,
+      nodeValues,
+      dataContext,
+    });
+  }, wait_time);
+
+  updateTimers.set(nodeId, timer);
+}
+
+function focusCanvasNode(nodeId) {
+  const element = getCanvasNode(nodeId);
+
+  const iframe = document.querySelector(".canvas-page");
+
+  if (!element || !iframe) {
+    return;
+  }
+
+  const rect = element.getBoundingClientRect();
+  const iframeRect = iframe.getBoundingClientRect();
+  const isVisible =
+    rect.top >= iframeRect.top && rect.bottom <= iframeRect.bottom;
+
+  if (!isVisible) {
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+      inline: "center",
+    });
+  }
+}
+
+function focusTreeNode(nodeId) {
+  let parentId = window.MCMS_EDITOR.parentMapping[nodeId];
+
+  while (parentId) {
+    expandTreeNode(parentId);
+    parentId = window.MCMS_EDITOR.parentMapping[parentId];
+  }
+
+  const element = document.querySelector(
+    `.render-tree-node-row[data-node-id="${nodeId}"]`,
+  );
+
+  const panel = document.querySelector(".editor-tree-panel");
+
+  if (!element || !panel) {
+    return;
+  }
+
+  const elementRect = element.getBoundingClientRect();
+  const panelRect = panel.getBoundingClientRect();
+
+  const isVisible =
+    elementRect.top >= panelRect.top && elementRect.bottom <= panelRect.bottom;
+
+  if (!isVisible) {
+    element.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }
+}
+
+function expandTreeNode(nodeId) {
+  const row = document.querySelector(
+    `.render-tree-node-row[data-node-id="${nodeId}"]`,
+  );
+
+  if (!row) {
+    return;
+  }
+
+  const wrapper = row.parentElement;
+
+  if (!wrapper) {
+    return;
+  }
+
+  const childrenContainer = wrapper.querySelector(
+    ":scope > .render-tree-children",
+  );
+
+  if (!childrenContainer) {
+    return;
+  }
+
+  const toggle = row.querySelector(".render-tree-toggle");
+
+  childrenContainer.hidden = false;
+
+  if (toggle) {
+    toggle.textContent = "▾";
+  }
+}
+
+function renderDataContextEditor(panel, node) {
+  const section = document.createElement("div");
+  section.className = "property-section data-context-editor";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Data Context";
+
+  section.appendChild(heading);
+
+  console.log(node.data_context);
+
+  const dataContext = node.data_context;
+
+  // Type
+  const typeField = document.createElement("div");
+
+  const typeLabel = document.createElement("label");
+  typeLabel.textContent = "Type";
+
+  const typeInput = document.createElement("select");
+
+  const dataContextDiv = document.createElement("div");
+  dataContextDiv.className = "data-context-data-field";
+
+  if (!dataContext) {
+    dataContextDiv.classList.add("inactive");
+  }
+
+  [
+    ["None", "None"],
+    ["Internal", "Internal"],
+    ["Context", "Context"],
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = label;
+    if (dataContext) {
+      option.selected = dataContext.type === value;
+    } else {
+      option.selected = value === "None";
+    }
+
+    typeInput.appendChild(option);
+  });
+
+  typeInput.addEventListener("change", () => {
+    let currDataContext = node.data_context;
+
+    if (typeInput.value === "None") {
+      node.data_context = null;
+    }
+
+    if (currDataContext) {
+      node.data_context = {
+        type: typeInput.value,
+        source: currDataContext.source,
+        context: currDataContext.context,
+        query: currDataContext.query,
+      };
+    } else {
+      node.data_context = {
+        type: typeInput.value,
+        source: "",
+        context: "",
+        query: {},
+      };
+    }
+
+    if (typeInput.value === "None") {
+      node.data_context = null;
+      dataContextDiv.classList.add("inactive");
+    } else {
+      dataContextDiv.classList.remove("inactive");
+      node.data_context = {
+        type: typeInput.value,
+        source: "",
+        context: "",
+        query: {},
+      };
+    }
+
+    updateDataContext(node);
+  });
+
+  typeField.appendChild(typeLabel);
+  typeField.appendChild(typeInput);
+  section.appendChild(typeField);
+
+  // Source
+  const sourceField = document.createElement("div");
+
+  const sourceLabel = document.createElement("label");
+  sourceLabel.textContent = "Source";
+
+  const sourceInput = document.createElement("input");
+  sourceInput.type = "text";
+  sourceInput.value = dataContext?.source ?? "";
+  sourceInput.setAttribute("list", "mcms-data-sources");
+
+  sourceInput.addEventListener("input", () => {
+    dataContext.source = sourceInput.value;
+    updateDataContext(node);
+  });
+
+  sourceField.appendChild(sourceLabel);
+  sourceField.appendChild(sourceInput);
+  dataContextDiv.appendChild(sourceField);
+
+  // Context
+  const contextField = document.createElement("div");
+
+  const contextLabel = document.createElement("label");
+  contextLabel.textContent = "Context";
+
+  const contextInput = document.createElement("input");
+  contextInput.type = "text";
+  contextInput.value = dataContext?.context ?? "";
+
+  contextInput.addEventListener("input", () => {
+    dataContext.context = contextInput.value;
+    updateDataContext(node);
+  });
+
+  contextField.appendChild(contextLabel);
+  contextField.appendChild(contextInput);
+  dataContextDiv.appendChild(contextField);
+
+  // Query
+  const queryField = document.createElement("div");
+
+  const queryLabel = document.createElement("label");
+  queryLabel.textContent = "Query";
+
+  const queryInput = document.createElement("textarea");
+  queryInput.value = JSON.stringify(dataContext?.query ?? {}, null, 2);
+
+  queryInput.addEventListener("change", () => {
+    try {
+      dataContext.query = JSON.parse(queryInput.value);
+      queryInput.classList.remove("is-invalid");
+      updateDataContext(node);
+    } catch {
+      queryInput.classList.add("is-invalid");
+    }
+  });
+
+  queryField.appendChild(queryLabel);
+  queryField.appendChild(queryInput);
+  dataContextDiv.appendChild(queryField);
+
+  section.appendChild(dataContextDiv);
+
+  panel.appendChild(section);
+
+  renderDataSourceSuggestions();
+}
+
+function renderDataSourceSuggestions() {
+  let datalist = document.getElementById("mcms-data-sources");
+
+  if (!datalist) {
+    datalist = document.createElement("datalist");
+    datalist.id = "mcms-data-sources";
+    document.body.appendChild(datalist);
+  }
+
+  datalist.innerHTML = "";
+
+  Object.keys(window.MCMS_EDITOR.dataMapping).forEach((source) => {
+    const option = document.createElement("option");
+    option.value = source;
+
+    datalist.appendChild(option);
+  });
+}
+
+function updateDataContext(node) {
+  console.log(node);
+  scheduleNodeUpdate(node.id, node.values, node.data_context, 1000);
 }

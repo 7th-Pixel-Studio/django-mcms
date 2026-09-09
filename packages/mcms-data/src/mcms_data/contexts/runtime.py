@@ -28,6 +28,10 @@ class RuntimeDataContext:
             parent=self,
         )
 
+    @property
+    def values(self):
+        return self._values
+
     def __str__(self):
         return str({
             "values": self._values,

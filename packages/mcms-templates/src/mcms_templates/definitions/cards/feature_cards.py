@@ -45,7 +45,7 @@ def create_feature_cards() -> TemplateDefinition:
     column_definition = component_registry.get("column")
     image_definition = component_registry.get("image")
     heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("text")
+    text_definition = component_registry.get("paragraph")
 
     # Create the root grid.
     grid = RenderNode(

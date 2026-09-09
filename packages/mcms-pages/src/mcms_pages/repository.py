@@ -396,4 +396,11 @@ class PageRepository:
                 "Page failed to Publish."
             )
 
+        # Save a draft version of the published page
+        page.status = PageStatus.DRAFT
+        self.save_version(page)
+
+        # Return correct Page Status
+        page.status = PageStatus.PUBLISHED
+
         return page

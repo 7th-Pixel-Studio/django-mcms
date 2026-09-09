@@ -14,12 +14,13 @@
 
   <body class="mcms-editor">
     <header class="editor-header">
-      <div class="editor-brand">MCMS Editor</div>
+      <div class="editor-brand">
+        MCMS Editor <span>[ {{ title }} ]</span>
+      </div>
 
       <div class="editor-actions">
-        <button type="button">Preview</button>
-
-        <button type="button">Save</button>
+        <button type="button" id="action-publish">Publish</button>
+        <button type="button" id="action-save">Save</button>
       </div>
     </header>
 
@@ -35,11 +36,11 @@
 
       <section class="editor-canvas">
         <div class="canvas-toolbar">
-          <button type="button" data-viewport="desktop">Desktop</button>
+          <button type="button" data-viewport="desktop" class="toolbar-btn">Desktop</button>
 
-          <button type="button" data-viewport="tablet">Tablet</button>
+          <button type="button" data-viewport="tablet" class="toolbar-btn">Tablet</button>
 
-          <button type="button" data-viewport="mobile">Mobile</button>
+          <button type="button" data-viewport="mobile" class="toolbar-btn">Mobile</button>
         </div>
         <div class="canvas-viewport">
           <iframe id="mcms-editor-canvas" class="canvas-page"></iframe>
@@ -52,8 +53,6 @@
 
           <button type="button" class="editor-tab" data-tab="components">Components</button>
         </div>
-        <h2>Properties</h2>
-
         <div class="editor-tab-content">
           <div class="editor-tab-panel" data-tab-panel="properties">
             <div class="properties-panel">
@@ -81,6 +80,8 @@
     {{ parent_mapping|json_script:'mcms-editor-parent-mapping' }}
     {{ root_node|json_script:'mcms-editor-root-node' }}
     {{ tree_operation_url|json_script:'mcms-editor-tree-operation' }}
+    {{ published|json_script:'mcms-editor-published' }}
+    {{ data_mapping|json_script:'mcms-editor-data-mapping' }}
     <script src="{% static 'mcms_editor/editor.js' %}"></script>
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'

@@ -114,7 +114,7 @@ class Component:
 
         fields = { key: val.defn_serialize() for key, val in self.fields.items()}
         return {
-            # "metadata": self.metadata.serialize(),
+            "metadata": self.metadata.serialize(),
             "html_tag": self.html_tag.serialize() if type(self.html_tag) == HTMLTagMap else self.html_tag,
             "fields": fields,
             # "defaults": dict(self.defaults),

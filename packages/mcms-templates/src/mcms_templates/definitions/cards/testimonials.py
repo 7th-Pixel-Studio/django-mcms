@@ -46,7 +46,7 @@ def create_testimonials() -> TemplateDefinition:
     # Resolve the component definitions required by the template.
     column_definition = component_registry.get("column")
     heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("text")
+    text_definition = component_registry.get("paragraph")
     grid_definition = component_registry.get("grid")
     image_definition = component_registry.get("image")
 
