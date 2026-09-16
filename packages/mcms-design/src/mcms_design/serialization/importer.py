@@ -59,7 +59,7 @@ class JSONImporter:
         Import a theme from a dictionary.
         """
 
-        metadata = self._import_metadata(data)
+        metadata = self._import_metadata(data.get("metadata", {}))
 
         cleaned_metadata = {k: v for k, v in metadata.items() if k not in ['identifier', 'name', 'description', 'version', 'author', 'breakpoints']}
 
@@ -88,6 +88,55 @@ class JSONImporter:
             # ),
         )
 
+    def import_breakpoints(
+        self,
+        data: dict[str, Any]
+    ) -> BreakpointRegistry:
+        breakpoint_registry = BreakpointRegistry()
+        
+        if data:
+            for id, value in data.items():
+                breakpoint_registry.register(self.import_breakpoint(id, value))
+
+        return breakpoint_registry
+
+    def import_breakpoint(
+        self,
+        identifier: str,
+        value: Any
+    ) -> Breakpoint:
+        return Breakpoint(identifier=identifier,query=value)
+
+    def import_tokens(
+        self,
+        data: dict[str, Any]
+    ) -> TokenRegistry:
+        return self._import_tokens(data)
+
+    def import_styles(
+        self,
+        data: dict[str, Any]
+    ) -> TokenRegistry:
+        return self._import_styles(data)
+    
+    def import_metadata(
+        self,
+        data: dict[str, Any]
+    ) -> dict[str, str]:
+        return self._import_metadata(data)
+
+    # def import_effects(
+    #     self,
+    #     data: dict[str, Any]
+    # ) -> EffectsRegistry:
+    #     return self._import_effects(data)
+
+    # def import_animations(
+    #     self,
+    #     data: dict[str, Any]
+    # ) -> AnimationRegistry:
+    #     return self._import_animations(data)
+
     def _import_breakpoints(
         self,
         data: dict[str, Any] | None
@@ -107,13 +156,12 @@ class JSONImporter:
 
     def _import_metadata(
         self,
-        data: dict[str, Any],
+        metadata: dict[str, Any],
     ) -> dict[str, Any]:
         """
         Import theme metadata.
         """
 
-        metadata = data["metadata"]
         responsive = metadata.get("responsive", {})
 
         return {
@@ -143,17 +191,27 @@ class JSONImporter:
         registry = TokenRegistry()
 
         for main_identifier, token_dict in data.items():
+
             for identifier, token_data in token_dict.items():
                 registry.register(
-                    Token(
-                        identifier=str(main_identifier) + "." + str(identifier),
-                        value=self.value_serialization_registry.deserialize(
-                            token_data,
-                        ),
-                    ),
+                    self.import_token(
+                        str(main_identifier) + "." + str(identifier),
+                        token_data
+                    )
                 )
 
         return registry
+
+    def import_token(
+        self,
+        identifier: str, data: dict[str, Any]
+    ) -> Token:
+        return Token(
+            identifier=str(identifier),
+            value=self.value_serialization_registry.deserialize(
+                data,
+            ),
+        )
 
     def _import_styles(
         self,
@@ -168,12 +226,19 @@ class JSONImporter:
         for identifier, style_data in data.items():
             registry.register(
                 identifier,
-                self._create_style(
-                    style_data,
-                ),
+                self.import_style(style_data)
             )
 
         return registry
+
+    def import_style(
+        self,
+        data: dict[str, Any]
+    ) -> Style:
+        return self._create_style(
+            data
+        )
+        
 
     def _create_style(
         self,

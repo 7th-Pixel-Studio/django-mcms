@@ -1,7 +1,9 @@
 from mcms_core.registry import Registry
 
+from mcms_design.styles.breakpoint import Breakpoint
+
 class BreakpointRegistry(
-    Registry[str],
+    Registry[Breakpoint],
 ):
     """
     Registry of named styles within a theme.
@@ -13,14 +15,14 @@ class BreakpointRegistry(
 
     def register(
         self,
-        breakpoint: str,
+        breakpoint: Breakpoint,
     ) -> None:
         """
         Register a style.
         """
         super().register(
             breakpoint.identifier,
-            breakpoint.query,
+            breakpoint,
         )
 
     def unregister(self, name):

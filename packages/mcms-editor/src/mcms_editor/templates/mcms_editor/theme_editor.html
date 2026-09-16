@@ -19,7 +19,6 @@
       </div>
 
       <div class="editor-actions">
-        <button type="button" id="action-publish">Publish</button>
         <button type="button" id="action-save">Save</button>
       </div>
     </header>
@@ -27,10 +26,10 @@
     <main class="editor-workspace">
       <aside class="editor-tree-panel editor-sidebar-left">
         <div class="editer-panel-header">
-          <h2>Structure</h2>
+          <h2>Theme</h2>
         </div>
-        <div class="render-tree">
-          <!-- Tree will be rendered here -->
+        <div class="theme-tree">
+          <!-- Theme Navigation -->
         </div>
       </aside>
 
@@ -50,18 +49,11 @@
       <aside class="editor-sidebar editor-sidebar-right">
         <div class="editor-tabs">
           <button type="button" class="editor-tab is-active" data-tab="properties">Properties</button>
-
-          <button type="button" class="editor-tab" data-tab="components">Components</button>
         </div>
         <div class="editor-tab-content">
           <div class="editor-tab-panel" data-tab-panel="properties">
             <div class="properties-panel">
               <!-- Selected node properties will go here -->
-            </div>
-          </div>
-          <div class="editor-tab-panel" data-tab-panel="components" hidden>
-            <div class="component-list">
-              <!-- Components will go here -->
             </div>
           </div>
         </div>
@@ -71,20 +63,17 @@
     <form id="mcms-editor-csrf">
       {% csrf_token %}
     </form>
-    {{ page_id|json_script:'mcms-page-id' }}
-    {{ nodes|json_script:'mcms-editor-nodes' }}
-    {{ components|json_script:'mcms-editor-components' }}
     {{ theme_css|json_script:'mcms-editor-theme' }}
     {{ html|json_script:'mcms-editor-html' }}
-    {{ children_mapping|json_script:'mcms-editor-children-mapping' }}
-    {{ parent_mapping|json_script:'mcms-editor-parent-mapping' }}
-    {{ root_node|json_script:'mcms-editor-root-node' }}
-    {{ tree_operation_url|json_script:'mcms-editor-tree-operation' }}
-    {{ published|json_script:'mcms-editor-published' }}
-    {{ data_mapping|json_script:'mcms-editor-data-mapping' }}
-    <script src="{% static 'mcms_editor/editor.js' %}"></script>
+    {{ theme|json_script:'mcms-editor-theme' }}
+    {{ theme|json_script:'mcms-theme' }}
+    {{ theme_id|json_script:'mcms-theme-id' }}
+    {{ theme_update_link|json_script:'mcms-theme-preview' }}
+    <script src="{% static 'mcms_editor/theme_editor.js' %}"></script>
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
+
+    <div id="mcms-theme-modal-root" class="mcms-theme-modal-root"></div>
   </body>
 </html>

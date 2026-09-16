@@ -6,6 +6,7 @@ from mcms_data.registry import DataRegistry
 from mcms_render import Renderer, RenderTreeSerializer
 from mcms_design import DesignManager
 from mcms_pages.repository import PageRepository
+from mcms_design.repository import ThemeRepository
 
 
 class MCMSRuntime:
@@ -30,6 +31,7 @@ class MCMSRuntime:
         self.serializer = RenderTreeSerializer()
         self.design_manager = design_manager
         self.page_repository = page_repository
+        self.theme_repository = ThemeRepository(design_manager.importer, design_manager.exporter)
 
         DEMO_THEME_PATH = (
             Path(__file__).resolve().parent
@@ -38,3 +40,11 @@ class MCMSRuntime:
         )
 
         self.design_context = self.design_manager.load_theme(DEMO_THEME_PATH)
+
+        TEST_PAGE_PATH = (
+            Path(__file__).resolve().parent
+            / "demo"
+            / "site.json"
+        )
+
+        self.test_page = self.serializer.from_file(TEST_PAGE_PATH)

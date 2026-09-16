@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from uuid import UUID, uuid4
 
 from mcms_design.styles.registry import StyleRegistry
 from mcms_design.tokens.registry import TokenRegistry
@@ -32,6 +33,8 @@ class Theme:
     version: str
     author: str
 
+    id: UUID = field(default_factory=uuid4)
+    
     breakpoints: BreakpointRegistry = field(
         default_factory=BreakpointRegistry
     )
@@ -47,6 +50,7 @@ class Theme:
     metadata: dict[str, str] = field(
         default_factory=dict,
     )
+
 
     def __eq__(self, other: "Theme"):
         return (

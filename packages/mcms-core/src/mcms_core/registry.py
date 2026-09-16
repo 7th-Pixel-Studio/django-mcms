@@ -47,6 +47,12 @@ class Registry(Generic[T]):
     def clear(self) -> None:
         self._items.clear()
 
+    def update(self, name: str, value: T):
+        if not name in self._items.keys():
+            raise RegistryItemNotFoundError(
+                f"'{name}' is not registered."
+            )
+        self._items[name] = value
 
     def keys(self):
         return self._items.keys()

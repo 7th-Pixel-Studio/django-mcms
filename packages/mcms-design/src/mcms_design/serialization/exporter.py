@@ -7,7 +7,6 @@ from mcms_design.serialization.registry import (
 )
 from mcms_design.styles.style import Style
 from mcms_design.theme import Theme
-from mcms_design.styles.breakpoint import Breakpoint
 
 
 class JSONExporter:
@@ -52,12 +51,45 @@ class JSONExporter:
         """
 
         return {
+            "breakpoints": self._export_breakpoints(theme),
             "metadata": self._export_metadata(theme),
             "tokens": self._export_tokens(theme),
             "styles": self._export_styles(theme),
             # "effects": self._export_effects(theme),
             # "animations": self._export_animations(theme),
         }
+
+    def export_metadata(self, theme: Theme):
+        return self._export_metadata(theme)
+    
+    def export_tokens(self, theme: Theme):
+        return self._export_tokens(theme)
+    
+    def export_styles(self, theme: Theme):
+        return self._export_styles(theme)
+
+    def export_breakpoints(self, theme: Theme):
+        return self._export_breakpoints(theme)
+
+    #TODO: Implement effects
+    def export_effects(self, theme: Theme):
+        return {}
+        # return self._export_effects(theme)
+    
+    #TODO: Implement animations
+    def export_animations(self, theme: Theme):
+        return {}
+        # return self._export_animations(theme)
+
+    def _export_breakpoints(
+        self,
+        theme: Theme
+    ) -> dict[str, Any]:
+        breakpoint_dict = {}
+        for key, breakpoint in theme.breakpoints.items():
+            breakpoint_dict[key] = breakpoint.query
+
+        return breakpoint_dict
 
     def _export_metadata(
         self,
@@ -67,9 +99,7 @@ class JSONExporter:
         Export theme metadata.
         """
 
-        breakpoint_dict = {}
-        for key, breakpoint in theme.breakpoints.items():
-            breakpoint_dict[key] = breakpoint
+        breakpoint_dict = self._export_breakpoints(theme)
 
         metadata = {
             "identifier": theme.identifier,
@@ -160,6 +190,7 @@ class JSONExporter:
             new_style["extends"] = style.extends
 
         return new_style
+    
     def _remove_empty(
         self,
         data: dict[str, Any],

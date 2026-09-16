@@ -1324,8 +1324,6 @@ function renderDataContextEditor(panel, node) {
 
   section.appendChild(heading);
 
-  console.log(node.data_context);
-
   const dataContext = node.data_context;
 
   // Type
@@ -1493,6 +1491,5 @@ function renderDataSourceSuggestions() {
 }
 
 function updateDataContext(node) {
-  console.log(node);
   scheduleNodeUpdate(node.id, node.values, node.data_context, 1000);
 }

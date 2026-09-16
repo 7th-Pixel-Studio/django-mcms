@@ -391,3 +391,195 @@ body {
 .data-context-data-field.inactive {
   display: None;
 }
+
+.property-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.property-field input {
+  width: 100%;
+}
+
+.property-field label {
+  width: 100%;
+}
+
+.property-field textarea {
+  width: 100%;
+}
+
+.property-field-set {
+  width: 100%;
+  border-width: 2px;
+  margin-inline: 2px;
+  padding-inline: 0.2em;
+  color: var(--accent);
+}
+
+.property-field-set label {
+  color: var(--body-fg);
+}
+
+.property-field-set input {
+  color: var(--body-fg);
+}
+
+/* --------------------------------------------------------------------------
+   Theme editor modals
+   -------------------------------------------------------------------------- */
+
+.mcms-theme-modal-root {
+  position: relative;
+  z-index: 1000;
+}
+
+.mcms-theme-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.mcms-theme-modal[hidden] {
+  display: none;
+}
+
+.mcms-theme-modal-dialog {
+  width: min(480px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--body-bg, #fff);
+  color: var(--body-fg, #222);
+  border: 1px solid var(--hairline-color, #ddd);
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.2);
+}
+
+.mcms-theme-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--hairline-color, #ddd);
+}
+
+.mcms-theme-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.mcms-theme-modal-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mcms-theme-modal-body {
+  padding: 20px;
+}
+
+.mcms-theme-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--hairline-color, #ddd);
+}
+
+.mcms-theme-modal-field {
+  margin-bottom: 16px;
+}
+
+.mcms-theme-modal-field:last-child {
+  margin-bottom: 0;
+}
+
+.mcms-theme-modal-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.mcms-theme-modal-field input,
+.mcms-theme-modal-field select,
+.mcms-theme-modal-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.mcms-theme-modal-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.mcms-theme-modal-field-error {
+  margin-top: 5px;
+  color: var(--error-fg, #ba2121);
+  font-size: 12px;
+}
+
+.mcms-theme-modal-color-row {
+  display: flex;
+  gap: 8px;
+}
+
+.mcms-theme-modal-color-row input[type="color"] {
+  width: 42px;
+  min-width: 42px;
+  padding: 2px;
+}
+
+.mcms-theme-modal-color-row input[type="text"] {
+  flex: 1;
+}
+
+.mcms-theme-modal-unit-row {
+  display: flex;
+  gap: 8px;
+}
+
+.mcms-theme-modal-unit-row input {
+  flex: 1;
+}
+
+.mcms-theme-modal-unit-row select {
+  width: 100px;
+}
+
+.mcms-theme-modal-button {
+  padding: 7px 14px;
+  border: 1px solid var(--hairline-color, #ccc);
+  border-radius: 4px;
+  background: var(--button-bg, #fff);
+  color: inherit;
+  cursor: pointer;
+}
+
+.mcms-theme-modal-button:hover {
+  background: var(--button-hover-bg, #eee);
+}
+
+.mcms-theme-modal-button-primary {
+  background: var(--primary, #417690);
+  border-color: var(--primary, #417690);
+  color: #fff;
+}
+
+.mcms-theme-modal-button-primary:hover {
+  opacity: 0.9;
+}
+
+.add-token button {
+  background-color: var(--body-quiet-color);
+}

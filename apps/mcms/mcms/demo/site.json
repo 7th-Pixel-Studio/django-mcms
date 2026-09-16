@@ -299,61 +299,31 @@
                         "id": "00000000-0000-0000-0000-000000000038",
                         "component_id": "list_item",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000038"
+                          "id": "00000000-0000-0000-0000-000000000038",
+                          "content": "Game drive"
                         },
                         "style": {},
-                        "children": [
-                          {
-                            "id": "00000000-0000-0000-0000-000000000039",
-                            "component_id": "text",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000039",
-                              "content": "Game drive"
-                            },
-                            "style": {},
-                            "children": []
-                          }
-                        ]
+                        "children": []
                       },
                       {
                         "id": "00000000-0000-0000-0000-000000000040",
                         "component_id": "list_item",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000040"
+                          "id": "00000000-0000-0000-0000-000000000040",
+                          "content": "Conservation area"
                         },
                         "style": {},
-                        "children": [
-                          {
-                            "id": "00000000-0000-0000-0000-000000000041",
-                            "component_id": "text",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000041",
-                              "content": "Conservation area"
-                            },
-                            "style": {},
-                            "children": []
-                          }
-                        ]
+                        "children": []
                       },
                       {
                         "id": "00000000-0000-0000-0000-000000000042",
                         "component_id": "list_item",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000042"
+                          "id": "00000000-0000-0000-0000-000000000042",
+                          "content": "Campsite"
                         },
                         "style": {},
-                        "children": [
-                          {
-                            "id": "00000000-0000-0000-0000-000000000043",
-                            "component_id": "text",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000043",
-                              "content": "Campsite"
-                            },
-                            "style": {},
-                            "children": []
-                          }
-                        ]
+                        "children": []
                       }
                     ]
                   }
@@ -1105,7 +1075,7 @@
                         "children": [
                           {
                             "id": "00000000-0000-0000-0000-000000000113",
-                            "component_id": "text",
+                            "component_id": "paragraph",
                             "values": {
                               "id": "00000000-0000-0000-0000-000000000113",
                               "content": "Founded"
@@ -1136,7 +1106,7 @@
                         "children": [
                           {
                             "id": "00000000-0000-0000-0000-000000000116",
-                            "component_id": "text",
+                            "component_id": "paragraph",
                             "values": {
                               "id": "00000000-0000-0000-0000-000000000116",
                               "content": "Trips planned"

@@ -68,6 +68,8 @@ def demo(request):
     # design_manager = design_config.manager
     design_context: DesignContext = application.design_manager.load_theme(DEMO_THEME_PATH)
     style_css = design_context.compile()
+
+    # application.theme_repository.create(design_context.theme)
     
     # component_registry = components_config.component_registry
 

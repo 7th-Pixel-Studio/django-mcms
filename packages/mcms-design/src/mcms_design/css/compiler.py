@@ -150,10 +150,10 @@ class CSSCompiler:
     ) -> None:
         
         for breakpoint, responsive_style in style.responsive.items():
-            query = breakpoints.get(breakpoint)
+            breakpoint_data = breakpoints.get(breakpoint)
 
             with writer.rule(
-                f"@media {query}"
+                f"@media {breakpoint_data.query}"
             ):
                 self._compile_style(
                     writer,
