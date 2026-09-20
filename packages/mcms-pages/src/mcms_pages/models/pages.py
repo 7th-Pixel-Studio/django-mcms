@@ -72,6 +72,9 @@ class PageModel(models.Model):
         Metadata describing the PageModel database table.
         """
 
+        verbose_name = "Page"
+        verbose_name_plural = "Pages"
+
         db_table: Final[str] = "mcms_pages_page"
 
         ordering: Final[tuple[str, ...]] = (

@@ -43,4 +43,7 @@ class ThemeModel(models.Model):
         return self.identifier
 
     class Meta:
+        verbose_name = "Theme"
+        verbose_name_plural = "Themes"
+
         db_table: Final[str] = "mcms_design_theme"
