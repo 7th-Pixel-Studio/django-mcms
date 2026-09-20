@@ -148,19 +148,26 @@ class CSSCompiler:
         style: Style,
         breakpoints: BreakpointRegistry
     ) -> None:
-        
-        for breakpoint, responsive_style in style.responsive.items():
-            breakpoint_data = breakpoints.get(breakpoint)
 
-            with writer.rule(
-                f"@media {breakpoint_data.query}"
-            ):
-                self._compile_style(
-                    writer,
-                    selector,
-                    responsive_style,
-                    breakpoints,
-                )
+        responsive_order = ["sm", "md", "lg", "xl", "2xl"]
+
+        for breakpoint in responsive_order:
+            if breakpoint in style.responsive:
+                responsive_style = style.responsive.get(breakpoint)
+                breakpoint_data = breakpoints.get(breakpoint)
+        
+                # for breakpoint, responsive_style in style.responsive.items():
+                #     breakpoint_data = breakpoints.get(breakpoint)
+
+                with writer.rule(
+                    f"@media {breakpoint_data.query}"
+                ):
+                    self._compile_style(
+                        writer,
+                        selector,
+                        responsive_style,
+                        breakpoints,
+                    )
 
     # def _compile_effects(
     #     self,

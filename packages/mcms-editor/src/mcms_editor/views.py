@@ -22,7 +22,8 @@ def perform_theme_operation(request, theme_id):
     data = json.loads(request.body)
     main_application = apps.get_app_config("mcms").runtime
 
-    theme = main_application.theme_repository.get_by_id(theme_id=theme_id)
+    theme = main_application.design_manager.importer.import_dict(data.get("theme"))
+    # theme = main_application.theme_repository.get_by_id(theme_id=theme_id)
 
     apply_theme_operations(theme, data)
 
@@ -44,6 +45,7 @@ def apply_theme_operations(theme: Theme, data):
         
         breakpoint = main_application.design_manager.importer.import_breakpoint(identifier, data.get("breakpoint"))
         breakpoint_registry.update(identifier, breakpoint)
+        print(breakpoint_registry)
 
     elif section == "style":
         style_registry = theme.styles

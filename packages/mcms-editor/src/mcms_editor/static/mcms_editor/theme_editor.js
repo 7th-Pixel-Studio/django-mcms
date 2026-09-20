@@ -892,7 +892,7 @@ function replaceCanvasThemeCSS(css) {
   style.textContent = css;
 }
 
-function schedulePreviewCompilation(identifier, operation, waitTime = 1000) {
+function schedulePreviewCompilation(identifier, operation, waitTime = 500) {
   if (previewTimers) {
     clearTimeout(previewTimers.get(identifier));
   }
@@ -910,6 +910,8 @@ async function compileThemePreview(operation) {
     console.warn("MCMS theme preview URL is not configured.");
     return;
   }
+
+  operation["theme"] = window.MCMS_THEME_EDITOR.theme;
 
   try {
     const response = await fetch(
@@ -930,8 +932,9 @@ async function compileThemePreview(operation) {
       throw new Error(data.error || "Theme preview compilation failed.");
     }
 
-    replaceCanvasThemeCSS(data.css ?? "");
     window.MCMS_THEME_EDITOR.theme = data.theme;
+    console.log(window.MCMS_THEME_EDITOR.theme);
+    replaceCanvasThemeCSS(data.css ?? "");
   } catch (error) {
     console.error("Theme preview compilation failed:", error);
   }

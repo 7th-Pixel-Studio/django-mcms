@@ -17,7 +17,7 @@ from .models.destination import Destination
 
 from .sandbox import create_basic_page
 from mcms_pages import Page, PageStatus
-
+from mcms_design.theme import Theme
 
 def home(request):
     components_config = apps.get_app_config(
@@ -58,6 +58,9 @@ DEMO_THEME_PATH = (
 def demo(request):
     application = apps.get_app_config("mcms").runtime
 
+    page: Page = application.page_repository.get_by_path(path=request.path, status=PageStatus.PUBLISHED)
+    theme: Theme = application.theme_repository.get_active()
+
     # components_config = apps.get_app_config(
     #     "mcms_components",
     # )
@@ -66,7 +69,7 @@ def demo(request):
     # )
 
     # design_manager = design_config.manager
-    design_context: DesignContext = application.design_manager.load_theme(DEMO_THEME_PATH)
+    design_context: DesignContext = application.design_manager.create_context(theme)
     style_css = design_context.compile()
 
     # application.theme_repository.create(design_context.theme)
@@ -81,9 +84,9 @@ def demo(request):
     # renderer = Renderer(component_registry, data_config.data_context_executor)
 
     # serializer = RenderTreeSerializer()
-    tree = application.serializer.from_file(DEMO_TREE_PATH)
+    # tree = application.serializer.from_file(DEMO_TREE_PATH)
 
-    html = application.renderer.render(tree, design_context)
+    html = application.renderer.render(page.render_tree, design_context)
 
     # page = Page(
     #     identifier="demo",
@@ -95,6 +98,6 @@ def demo(request):
     #     metadata={},
     # )
 
-    # application.page_repository.create(page)
+    # application.page_repository.create(page) 
 
     return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")

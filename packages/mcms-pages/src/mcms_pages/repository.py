@@ -192,7 +192,7 @@ class PageRepository:
             identifier=page.identifier,
             title=page.title,
             slug=page.slug,
-            path=page.path,
+            path=page.path if page.path.endswith("/") else page.path + "/",
         )
 
         PageVersionModel.objects.create(
