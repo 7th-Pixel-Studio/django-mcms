@@ -149,3 +149,8 @@ STATICFILES_DIRS = [
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# MCMS Settings
+MCMS_FILES_STORAGE_ROOT = BASE_DIR / "static" / "media" / "mcms"
+
+MCMS_FILES_BASE_URL = "/static/media/mcms"

@@ -44,6 +44,16 @@ const dataMapping = JSON.parse(
 
 const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
 
+const imagePicker = new FilePicker({
+  url: "/admin/files/picker/",
+  category: "image",
+
+  onSelect(file) {
+    selectedNode.values["src"] = file.url;
+    updateCanvasNode(selectedNode, "src");
+  },
+});
+
 window.MCMS_EDITOR = {
   nodes: nodes,
   componentRegister: componentRegister,
@@ -300,6 +310,18 @@ function displayNodeProperties(node) {
     });
 
     field.appendChild(label);
+
+    if (node.component_id === "image" && name === "src") {
+      const imgBtn = document.createElement("button");
+      imgBtn.type = "button";
+      imgBtn.textContent = "Select Image";
+      imgBtn.id = "select-image";
+      imgBtn.addEventListener("click", () => {
+        imagePicker.open();
+      });
+      field.appendChild(imgBtn);
+    }
+
     field.appendChild(input);
 
     panel.appendChild(field);

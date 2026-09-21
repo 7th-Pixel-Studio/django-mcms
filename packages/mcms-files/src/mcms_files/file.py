@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from mcms_files.enums import FileStatus
+from mcms_files.enums import FileStatus, FileCategory
 from mcms_files.exceptions import InvalidFileInfoError
 
 @dataclass
@@ -58,7 +58,21 @@ class File:
         Return whether the file is an image based on its MIME type.
         """
 
-        return self.mime_type.startswith("image/")
+        return self.category is FileCategory.IMAGE
+
+    @property
+    def is_video(self) -> bool:
+        return self.category is FileCategory.VIDEO
+
+
+    @property
+    def is_audio(self) -> bool:
+        return self.category is FileCategory.AUDIO
+
+
+    @property
+    def is_document(self) -> bool:
+        return self.category is FileCategory.DOCUMENT
 
     def archive(self) -> None:
         """
@@ -73,3 +87,23 @@ class File:
         """
 
         self.status = FileStatus.ACTIVE
+
+    @property
+    def category(self) -> FileCategory:
+        """
+        Return the CMS category for this file based on its MIME type.
+
+        Images, videos, and audio files receive their corresponding
+        category. All other file types are treated as documents.
+        """
+
+        if self.mime_type.startswith("image/"):
+            return FileCategory.IMAGE
+
+        if self.mime_type.startswith("video/"):
+            return FileCategory.VIDEO
+
+        if self.mime_type.startswith("audio/"):
+            return FileCategory.AUDIO
+
+        return FileCategory.DOCUMENT

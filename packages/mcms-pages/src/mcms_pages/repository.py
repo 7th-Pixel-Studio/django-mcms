@@ -206,7 +206,7 @@ class PageRepository:
             ),
         )
 
-        return page
+        return page, page_model
 
     @transaction.atomic
     def update_version(

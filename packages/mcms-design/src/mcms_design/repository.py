@@ -75,7 +75,7 @@ class ThemeRepository:
         self,
         theme: Theme
     ) -> Theme:
-        ThemeModel.objects.create(
+        theme_model = ThemeModel.objects.create(
             id=theme.id,
             identifier=theme.identifier,
             name=theme.name,
@@ -90,7 +90,7 @@ class ThemeRepository:
             animations={},
         )
 
-        return theme
+        return theme, theme_model
 
     @transaction.atomic
     def update_theme(

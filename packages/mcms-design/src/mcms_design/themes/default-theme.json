@@ -32,11 +32,11 @@
         "ex"
       ],
       "breakpoints": {
-        "sm": "(min_width: 40rem)",
-        "md": "(min-width: 48rem)",
-        "lg": "(min-width: 64rem)",
-        "xl": "(min-width: 80rem)",
-        "2xl": "(min-width: 96rem)"
+        "sm": "(max-width: 640px)",
+        "md": "(min-width: 640px)",
+        "lg": "(min-width: 720px)",
+        "xl": "(min-width: 1024px)",
+        "2xl": "(min-width: 1280px)"
       }
     },
 
@@ -266,27 +266,27 @@
         "value": "1.125rem"
       },
 
-      "font.size.heading.1": {
+      "font.size.heading1": {
         "type": "length",
         "value": "3.5rem"
       },
-      "font.size.heading.2": {
+      "font.size.heading2": {
         "type": "length",
         "value": "3rem"
       },
-      "font.size.heading.3": {
+      "font.size.heading3": {
         "type": "length",
         "value": "2.25rem"
       },
-      "font.size.heading.4": {
+      "font.size.heading4": {
         "type": "length",
         "value": "1.875rem"
       },
-      "font.size.heading.5": {
+      "font.size.heading5": {
         "type": "length",
         "value": "1.5rem"
       },
-      "font.size.heading.6": {
+      "font.size.heading6": {
         "type": "length",
         "value": "1.25rem"
       },
@@ -339,6 +339,14 @@
       "page.padding.block": {
         "type": "length",
         "value": "2rem"
+      },
+      "block.gap": {
+        "type": "length",
+        "value": "0.5rem"
+      },
+      "block.padding.inline": {
+        "type": "length",
+        "value": "0.25rem"
       },
 
       "section.padding.inline": {
@@ -437,6 +445,10 @@
       "button.margin.inline": {
         "type": "length",
         "value": "1rem"
+      },
+      "button.margin.bottom": {
+        "type": "length",
+        "value": "0.2rem"
       },
       "button.padding.block": {
         "type": "length",
@@ -788,7 +800,22 @@
       "properties": {
         "max-width": "var(--layout-page-content-max-width)",
         "margin-inline": "auto",
-        "padding-inline": "var(--spacing-page-padding-inline)"
+        "padding-inline": "var(--spacing-page-padding-inline)",
+        "gap": "var(--spacing-block-gap)"
+      }
+    },
+    "row": {
+      "properties": {
+        "margin-inline": "auto",
+        "padding-inline": "var(--spacing-block-padding-inline)",
+        "gap": "var(--spacing-block-gap)"
+      }
+    },
+    "fieldset": {
+      "properties": {
+        "margin-inline": "auto",
+        "padding-inline": "var(--spacing-block-padding-inline)",
+        "gap": "var(--spacing-block-gap)"
       }
     },
 
@@ -809,6 +836,7 @@
         "gap": "var(--spacing-inline-gap)",
         "min-height": "var(--component-button-height)",
         "margin-inline": "var(--component-button-margin-inline)",
+        "margin-bottom": "var(--component-button-margin-bottom)",
         "padding-inline": "var(--component-button-padding-inline)",
         "padding-block": "var(--component-button-padding-block)",
         "font-family": "var(--typography-font-family-body)",

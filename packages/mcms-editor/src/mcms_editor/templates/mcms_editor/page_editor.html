@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="{% static 'admin/css/base.css' %}" />
     <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_files/picker.css' %}" />
+    <script src="{% static 'mcms_files/picker.js' %}"></script>
   </head>
 
   <body class="mcms-editor">
@@ -26,6 +28,7 @@
     </header>
 
     <main class="editor-workspace">
+      {% include 'mcms_files/picker.html' %}
       <aside class="editor-tree-panel editor-sidebar-left">
         <div class="editer-panel-header">
           <h2>Structure</h2>

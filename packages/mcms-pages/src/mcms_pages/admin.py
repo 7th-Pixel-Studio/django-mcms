@@ -4,6 +4,11 @@ from django.urls import reverse
 from mcms_pages.models.pages import PageModel
 from django.utils.html import format_html
 
+from mcms_pages.repository import PageRepository
+from mcms_pages.page import Page
+
+from mcms_render import RenderTree
+
 @admin.register(PageModel)
 class PageAdmin(admin.ModelAdmin):
     list_display = (
@@ -24,3 +29,23 @@ class PageAdmin(admin.ModelAdmin):
             '<a class="button" href="{}">Edit with MCMS</a>',
             url,
         )
+
+    def save_model(self, request, obj: PageModel, form, change):
+        if not change:
+            return self.init_page(obj)
+
+        return super().save_model(request, obj, form, change)
+
+    def init_page(self, obj: PageModel):
+        repository: PageRepository = PageRepository()
+
+        page: Page = Page(
+            identifier=obj.identifier,
+            title=obj.title,
+            slug=obj.slug,
+            path=obj.path,
+            render_tree=RenderTree()
+        )
+
+        page, page_model = repository.create(page=page)
+        return page_model

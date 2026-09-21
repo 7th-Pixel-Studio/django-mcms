@@ -23,6 +23,10 @@ urlpatterns = [
         "admin/editor/",
         include("mcms_editor.urls"),
     ),
+    path(
+        "admin/files/",
+        include("mcms_files.urls"),
+    ),
     path('admin/', admin.site.urls),
     path("", home, name="home"),
     path("demo/", demo, name="demo"),

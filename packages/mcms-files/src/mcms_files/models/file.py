@@ -1,4 +1,5 @@
 from django.db import models
+from mcms_files.enums import FileCategory
 
 
 class FileModel(models.Model):
@@ -19,6 +20,18 @@ class FileModel(models.Model):
 
     mime_type = models.CharField(
         max_length=255,
+    )
+
+    category = models.CharField(
+        max_length=20,
+        choices=(
+            (FileCategory.IMAGE, "image"),
+            (FileCategory.DOCUMENT, "document"),
+            (FileCategory.VIDEO, "video"),
+            (FileCategory.AUDIO, "audio"),
+            (FileCategory.OTHER, "file"),
+        ),
+        db_index=True,
     )
 
     size = models.PositiveBigIntegerField()
@@ -45,6 +58,8 @@ class FileModel(models.Model):
     )
 
     class Meta:
+        verbose_name = "File"
+        verbose_name_plural = "Files"
         db_table = "mcms_files"
 
     def __str__(self) -> str:

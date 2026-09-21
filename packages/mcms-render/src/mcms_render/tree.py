@@ -72,7 +72,7 @@ class RenderTree:
 
     def __init__(
         self,
-        root: RenderNode,
+        root: RenderNode = RenderNode("empty"),
     ) -> None:
         """
         Create a RenderTree with ``root`` as its root node.
