@@ -3,8 +3,6 @@ Built-in site structure templates.
 
 This module defines reusable header and footer templates for MCMS.
 """
-
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -29,26 +27,19 @@ def create_header_basic() -> TemplateDefinition:
         A fully initialized basic header template definition.
     """
 
-    component_registry = MCMSComponentsConfig.component_registry
-
-    header_definition = component_registry.get("header")
-    row_definition = component_registry.get("row")
-    image_definition = component_registry.get("image")
-    button_definition = component_registry.get("button")
-
     # Create the header root.
     header = RenderNode(
-        component_id=header_definition,
+        component_id="header",
     )
 
     # Create the main header row.
     row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create the site logo.
     logo = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -57,12 +48,12 @@ def create_header_basic() -> TemplateDefinition:
 
     # Create the navigation container.
     navigation = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create navigation actions.
     home = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Home",
@@ -70,7 +61,7 @@ def create_header_basic() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "About",
@@ -78,7 +69,7 @@ def create_header_basic() -> TemplateDefinition:
     )
 
     contact = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Contact",

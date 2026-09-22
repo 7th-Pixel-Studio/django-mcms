@@ -3,8 +3,6 @@ Built-in content templates.
 
 This module defines reusable content section templates for MCMS.
 """
-
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -32,34 +30,24 @@ def create_content_two_column() -> TemplateDefinition:
         A fully initialized two-column content template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    row_definition = component_registry.get("row")
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    button_definition = component_registry.get("button")
-
     # Create the root row.
     row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create the left content column.
     primary_column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # Create the right content column.
     secondary_column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # Create the primary heading.
     primary_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "Primary Heading",
@@ -68,7 +56,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the primary supporting text.
     primary_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Primary content goes here.",
         },
@@ -76,7 +64,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the primary action.
     primary_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Learn More",
@@ -85,7 +73,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the secondary heading.
     secondary_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "Secondary Heading",
@@ -94,7 +82,7 @@ def create_content_two_column() -> TemplateDefinition:
 
     # Create the secondary supporting text.
     secondary_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Secondary content goes here.",
         },

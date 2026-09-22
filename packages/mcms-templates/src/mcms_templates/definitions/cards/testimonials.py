@@ -4,7 +4,6 @@ Built-in testimonial templates.
 This module defines reusable testimonial section templates for MCMS.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -40,24 +39,14 @@ def create_testimonials() -> TemplateDefinition:
         A fully initialized testimonials template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    grid_definition = component_registry.get("grid")
-    image_definition = component_registry.get("image")
-
     # Create the root column.
     column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # Create the section heading.
     heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "What Our Customers Say",
@@ -66,7 +55,7 @@ def create_testimonials() -> TemplateDefinition:
 
     # Create the section introduction.
     introduction = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Hear from people who have experienced our work.",
         },
@@ -74,7 +63,7 @@ def create_testimonials() -> TemplateDefinition:
 
     # Create the testimonials grid.
     grid = RenderNode(
-        component_id=grid_definition,
+        component_id="grid",
     )
 
     # ------------------------------------------------------------------
@@ -82,11 +71,11 @@ def create_testimonials() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     first_testimonial = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     first_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Jane Doe",
@@ -94,7 +83,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     first_quote = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": (
                 "The service was excellent and the entire experience "
@@ -104,7 +93,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     first_author = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Jane Doe",
         },
@@ -115,11 +104,11 @@ def create_testimonials() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     second_testimonial = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     second_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "John Smith",
@@ -127,7 +116,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     second_quote = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": (
                 "A professional team that delivered exactly what "
@@ -137,7 +126,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     second_author = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "John Smith",
         },
@@ -148,11 +137,11 @@ def create_testimonials() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     third_testimonial = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     third_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Mary Wanjiku",
@@ -160,7 +149,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     third_quote = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": (
                 "I would highly recommend their services to anyone "
@@ -170,7 +159,7 @@ def create_testimonials() -> TemplateDefinition:
     )
 
     third_author = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Mary Wanjiku",
         },

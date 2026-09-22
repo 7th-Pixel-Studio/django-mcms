@@ -1,4 +1,3 @@
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -28,24 +27,14 @@ def create_footer_basic() -> TemplateDefinition:
         A fully initialized basic footer template definition.
     """
 
-    component_registry = MCMSComponentsConfig.component_registry
-
-    footer_definition = component_registry.get("footer")
-    row_definition = component_registry.get("row")
-    column_definition = component_registry.get("column")
-    image_definition = component_registry.get("image")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    button_definition = component_registry.get("button")
-
     # Create the footer root.
     footer = RenderNode(
-        component_id=footer_definition,
+        component_id="footer",
     )
 
     # Create the footer row.
     row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # ------------------------------------------------------------------
@@ -53,11 +42,11 @@ def create_footer_basic() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     brand_column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     logo = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -65,7 +54,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     brand_description = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "A short description about your organization.",
         },
@@ -76,11 +65,11 @@ def create_footer_basic() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     company_column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     company_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Company",
@@ -88,7 +77,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "About Us",
@@ -96,7 +85,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     services = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Services",
@@ -108,11 +97,11 @@ def create_footer_basic() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     contact_column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     contact_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Contact",
@@ -120,7 +109,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     contact = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Contact Us",
@@ -128,7 +117,7 @@ def create_footer_basic() -> TemplateDefinition:
     )
 
     privacy = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Privacy Policy",

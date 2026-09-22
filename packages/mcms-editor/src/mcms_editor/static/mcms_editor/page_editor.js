@@ -42,10 +42,15 @@ const dataMapping = JSON.parse(
   document.getElementById("mcms-editor-data-mapping").textContent,
 );
 
+const templates = JSON.parse(
+  document.getElementById("mcms-editor-templates").textContent,
+);
+
 const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
 
-const imagePicker = new FilePicker({
+const filePicker = new FilePicker({
   url: "/admin/files/picker/",
+  uploadUrl: "/admin/files/picker/upload/",
   category: "image",
 
   onSelect(file) {
@@ -57,6 +62,7 @@ const imagePicker = new FilePicker({
 window.MCMS_EDITOR = {
   nodes: nodes,
   componentRegister: componentRegister,
+  templates: templates,
   childrenMapping: childrenMapping,
   parentMapping: parentMapping,
   rootNode: rootNode,
@@ -234,18 +240,18 @@ function findNode(nodes, nodeId) {
 }
 
 function selectNode(element, nodeId) {
-  if (!element) {
-    return;
-  }
   if (!canvasDocument) {
     return;
   }
+  console.log(nodeId);
 
   canvasDocument.querySelectorAll(".mcms-editor-selected").forEach((node) => {
     node.classList.remove("mcms-editor-selected");
   });
 
-  element.classList.add("mcms-editor-selected");
+  if (element) {
+    element.classList.add("mcms-editor-selected");
+  }
 
   const node = findNode(window.MCMS_EDITOR.nodes, nodeId);
 
@@ -257,11 +263,15 @@ function selectNode(element, nodeId) {
   selectedNode = node;
   selectedNodeType = node.component_id;
 
-  activateTab("properties");
+  if (nodeId !== window.MCMS_EDITOR.rootNode) {
+    activateTab("properties");
+  }
   displayNodeProperties(node);
 
   updateTreeSelection();
-  focusCanvasNode(nodeId);
+  if (element) {
+    focusCanvasNode(nodeId);
+  }
   focusTreeNode(nodeId);
 }
 
@@ -311,13 +321,27 @@ function displayNodeProperties(node) {
 
     field.appendChild(label);
 
-    if (node.component_id === "image" && name === "src") {
+    if (
+      (node.component_id === "image" ||
+        node.component_id === "video" ||
+        node.component_id === "audio") &&
+      name === "src"
+    ) {
       const imgBtn = document.createElement("button");
       imgBtn.type = "button";
-      imgBtn.textContent = "Select Image";
+      imgBtn.textContent = "Select " + node.component_id;
       imgBtn.id = "select-image";
       imgBtn.addEventListener("click", () => {
-        imagePicker.open();
+        if (node.component_id === "image") {
+          filePicker.category = "image";
+          filePicker.open();
+        } else if (node.component_id === "video") {
+          filePicker.category = "video";
+          filePicker.open();
+        } else if (node.component_id === "audio") {
+          filePicker.category = "audio";
+          filePicker.open();
+        }
       });
       field.appendChild(imgBtn);
     }
@@ -615,6 +639,41 @@ function renderComponentPanel() {
     categoryElement.appendChild(grid);
     panel.appendChild(categoryElement);
   });
+
+  if (window.MCMS_EDITOR.templates) {
+    const categoryElement = document.createElement("div");
+    categoryElement.className = "component-category";
+
+    const heading = document.createElement("h3");
+    heading.className = "component-category-title";
+    heading.textContent = "Templates";
+
+    const grid = document.createElement("div");
+    grid.className = "component-category-grid";
+
+    window.MCMS_EDITOR.templates.forEach((template) => {
+      const item = document.createElement("button");
+
+      item.type = "button";
+      item.className = "component-item";
+      item.dataset.templateId = template;
+
+      item.addEventListener("click", () => {
+        addTemplate(selectedNode.id, template);
+      });
+
+      const name = document.createElement("span");
+      name.className = "component-item-name";
+      name.textContent = template;
+
+      item.appendChild(name);
+      grid.appendChild(item);
+    });
+
+    categoryElement.appendChild(heading);
+    categoryElement.appendChild(grid);
+    panel.appendChild(categoryElement);
+  }
 }
 
 function selectNodeById(nodeId) {
@@ -626,7 +685,7 @@ function selectNodeById(nodeId) {
 
   const element = getCanvasNode(nodeId);
 
-  if (!element) {
+  if (!element && nodeId !== window.MCMS_EDITOR.rootNode) {
     return;
   }
 
@@ -1164,6 +1223,7 @@ function deleteNode(nodeId) {
     operation: "remove",
     nodeId,
   });
+  selectNode(null, window.MCMS_EDITOR.rootNode);
 }
 
 function addNode(nodeId, componentId) {
@@ -1171,6 +1231,14 @@ function addNode(nodeId, componentId) {
     operation: "add_child",
     parentId: nodeId,
     componentId,
+  });
+}
+
+function addTemplate(nodeId, template) {
+  performTreeOperation({
+    operation: "add_template",
+    parentId: nodeId,
+    template,
   });
 }
 

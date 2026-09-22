@@ -45,7 +45,6 @@ def apply_theme_operations(theme: Theme, data):
         
         breakpoint = main_application.design_manager.importer.import_breakpoint(identifier, data.get("breakpoint"))
         breakpoint_registry.update(identifier, breakpoint)
-        print(breakpoint_registry)
 
     elif section == "style":
         style_registry = theme.styles
@@ -144,6 +143,14 @@ def apply_tree_operation(tree, operation, data):
         tree.add_child(
             parent_id=UUID(data["parentId"]),
             child=new_node,
+        )
+
+    elif operation == "add_template":
+        template_registry = apps.get_app_config("mcms_templates").template_registry
+        template = template_registry.get(data["template"])
+        tree.insert_tree(
+            parent_id=UUID(data["parentId"]),
+            tree=template.tree
         )
 
     elif operation == "update_node":
@@ -248,6 +255,8 @@ class PageEditorView(UserPassesTestMixin, View):
         parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
         data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
 
+        templates = apps.get_app_config("mcms_templates").template_registry
+
         return render(
             request,
             self.template_name,
@@ -265,5 +274,6 @@ class PageEditorView(UserPassesTestMixin, View):
                 "tree_operation_url": "/admin/editor/tree/",
                 "published": is_published,
                 "data_mapping": data_mapping,
+                "templates":[template for template, _ in templates.items()],
             },
         )

@@ -4,7 +4,6 @@ Built-in form templates.
 This module defines reusable form-oriented templates for MCMS.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -30,24 +29,14 @@ def create_contact_form() -> TemplateDefinition:
         A fully initialized contact form template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    form_definition = component_registry.get("form")
-    button_definition = component_registry.get("button")
-
     # Create the root column.
     column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # Create the section heading.
     heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "Get in Touch",
@@ -56,7 +45,7 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the section introduction.
     introduction = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": (
                 "Have a question or want to work with us? "
@@ -67,7 +56,7 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the contact form.
     form = RenderNode(
-        component_id=form_definition,
+        component_id="form",
         values={
             "action": "#",
             "method": "post",
@@ -76,7 +65,7 @@ def create_contact_form() -> TemplateDefinition:
 
     # Create the submit button.
     submit_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "submit",
             "content": "Send Message",

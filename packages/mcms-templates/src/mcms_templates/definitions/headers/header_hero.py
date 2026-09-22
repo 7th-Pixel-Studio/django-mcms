@@ -1,4 +1,3 @@
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -23,26 +22,19 @@ def create_header_hero() -> TemplateDefinition:
         A fully initialized hero header template definition.
     """
 
-    component_registry = MCMSComponentsConfig.component_registry
-
-    header_definition = component_registry.get("header")
-    row_definition = component_registry.get("row")
-    image_definition = component_registry.get("image")
-    button_definition = component_registry.get("button")
-
     # Create the header root.
     header = RenderNode(
-        component_id=header_definition,
+        component_id="header",
     )
 
     # Create the main header row.
     row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create the site logo.
     logo = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -51,12 +43,12 @@ def create_header_hero() -> TemplateDefinition:
 
     # Create the navigation container.
     navigation = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create navigation items.
     home = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Home",
@@ -64,7 +56,7 @@ def create_header_hero() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "About",
@@ -72,7 +64,7 @@ def create_header_hero() -> TemplateDefinition:
     )
 
     services = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Services",
@@ -80,7 +72,7 @@ def create_header_hero() -> TemplateDefinition:
     )
 
     get_started = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Get Started",

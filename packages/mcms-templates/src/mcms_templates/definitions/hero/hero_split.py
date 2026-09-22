@@ -4,7 +4,6 @@ Built-in hero templates.
 This module defines reusable hero section templates for MCMS.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -29,30 +28,19 @@ def create_hero_split() -> TemplateDefinition:
         A fully initialized split hero template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    row_definition = component_registry.get("row")
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    paragraph_definition = component_registry.get("paragraph")
-    button_definition = component_registry.get("button")
-    image_definition = component_registry.get("image")
-
     # Create the root row.
     row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create the content column.
     column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # Create the heading.
     heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 1,
             "content": "My Heading",
@@ -61,7 +49,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component_id=paragraph_definition,
+        component_id="paragraph",
         values={
             "content": "Supporting Text",
         },
@@ -69,7 +57,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the call-to-action button.
     button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Get Started",
@@ -78,7 +66,7 @@ def create_hero_split() -> TemplateDefinition:
 
     # Create the hero image.
     image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Hero Image",

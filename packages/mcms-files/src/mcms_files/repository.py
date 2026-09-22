@@ -36,6 +36,7 @@ def file_domain_to_model(
     model.storage_key = file.storage_key
     model.status = file.status.value
     model.metadata = file.metadata
+    model.category = file.category
 
     return model
 

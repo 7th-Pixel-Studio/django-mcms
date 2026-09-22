@@ -123,11 +123,6 @@ class FileAdmin(admin.ModelAdmin):
         if request.method == "POST":
             form = FileUploadForm(request.POST, request.FILES)
 
-            if not form.is_valid():
-                print("FORM ERRORS:", form.errors.as_data())
-                print("POST:", request.POST)
-                print("FILES:", request.FILES)
-
             if form.is_valid():
                 file_manager = self._get_file_manager()
 

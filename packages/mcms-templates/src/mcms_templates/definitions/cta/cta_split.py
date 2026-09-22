@@ -1,4 +1,3 @@
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -23,29 +22,19 @@ def create_cta_split() -> TemplateDefinition:
         A fully initialized split call-to-action template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    row_definition = component_registry.get("row")
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    button_definition = component_registry.get("button")
-
     # Create the root row.
     row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create the content column.
     column = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # Create the CTA heading.
     heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "Ready to Get Started?",
@@ -54,7 +43,7 @@ def create_cta_split() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Take the next step and get started today.",
         },
@@ -62,7 +51,7 @@ def create_cta_split() -> TemplateDefinition:
 
     # Create the CTA button.
     button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Get Started",

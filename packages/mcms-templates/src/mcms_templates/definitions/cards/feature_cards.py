@@ -4,7 +4,6 @@ Built-in feature card templates.
 This module defines reusable feature-oriented templates for MCMS.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -37,19 +36,9 @@ def create_feature_cards() -> TemplateDefinition:
         A fully initialized feature cards template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    grid_definition = component_registry.get("grid")
-    column_definition = component_registry.get("column")
-    image_definition = component_registry.get("image")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-
     # Create the root grid.
     grid = RenderNode(
-        component_id=grid_definition,
+        component_id="grid",
     )
 
     # ------------------------------------------------------------------
@@ -57,11 +46,11 @@ def create_feature_cards() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     first_card = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     first_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Feature One",
@@ -69,7 +58,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     first_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Feature One",
@@ -77,7 +66,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     first_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Description of the first feature.",
         },
@@ -88,11 +77,11 @@ def create_feature_cards() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     second_card = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     second_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Feature Two",
@@ -100,7 +89,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     second_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Feature Two",
@@ -108,7 +97,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     second_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Description of the second feature.",
         },
@@ -119,11 +108,11 @@ def create_feature_cards() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     third_card = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     third_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Feature Three",
@@ -131,7 +120,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     third_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Feature Three",
@@ -139,7 +128,7 @@ def create_feature_cards() -> TemplateDefinition:
     )
 
     third_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Description of the third feature.",
         },

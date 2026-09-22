@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.views import View
 
 from mcms_files.models import FileModel
+from mcms_files.factory import FileFactory
 
 
 class FilePickerView(View):
@@ -22,7 +23,7 @@ class FilePickerView(View):
         category = request.GET.get("category", "").strip()
 
         if search:
-            queryset = queryset.filter(file__icontains=search)
+            queryset = queryset.filter(name__icontains=search)
 
         if category:
             queryset = queryset.filter(category=category)
@@ -63,3 +64,33 @@ class FilePickerView(View):
             ),
             "category": file.category,
         }
+
+
+class FilePickerUploadView(View):
+    """Upload a file for use by the MCMS File Picker."""
+
+    from django.apps import apps
+    file_manager = apps.get_app_config("mcms_files").file_manager
+
+    def post(self, request):
+        uploaded_file = request.FILES.get("file")
+
+        if uploaded_file is None:
+            return JsonResponse(
+                {"error": "No file was provided."},
+                status=400,
+            )
+
+        factory = FileFactory()
+
+        file = factory.create(uploaded_file)
+        new_file = self.file_manager.create(file=file, content=uploaded_file.file)
+
+        return JsonResponse({
+            "file": {
+                "id": str(new_file.id),
+                "name": new_file.name.rsplit("/", 1)[-1],
+                "url": self.file_manager.get_url(new_file.storage_key),
+                "category": new_file.category,
+            },
+        })

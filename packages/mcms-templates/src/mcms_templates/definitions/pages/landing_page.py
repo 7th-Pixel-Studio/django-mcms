@@ -4,7 +4,6 @@ Built-in page templates.
 This module defines complete page-level templates for MCMS.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -61,26 +60,12 @@ def create_landing_page() -> TemplateDefinition:
         A fully initialized landing page template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    column_definition = component_registry.get("column")
-    row_definition = component_registry.get("row")
-    grid_definition = component_registry.get("grid")
-    header_definition = component_registry.get("header")
-    footer_definition = component_registry.get("footer")
-    image_definition = component_registry.get("image")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    button_definition = component_registry.get("button")
-
     # ------------------------------------------------------------------
     # Page root
     # ------------------------------------------------------------------
 
     page = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     # ------------------------------------------------------------------
@@ -88,15 +73,15 @@ def create_landing_page() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     header = RenderNode(
-        component_id=header_definition,
+        component_id="header",
     )
 
     header_row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     logo = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Site Logo",
@@ -104,11 +89,11 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     navigation = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     home = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Home",
@@ -116,7 +101,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     about = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "About",
@@ -124,7 +109,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     services = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Services",
@@ -132,7 +117,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     contact = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Contact",
@@ -144,15 +129,15 @@ def create_landing_page() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     hero = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     hero_content = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     hero_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 1,
             "content": "Build Something Amazing",
@@ -160,7 +145,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     hero_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": (
                 "Create meaningful digital experiences that help your "
@@ -170,7 +155,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     hero_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Get Started",
@@ -178,7 +163,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     hero_image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Hero Image",
@@ -190,11 +175,11 @@ def create_landing_page() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     features = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     features_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "Why Choose Us",
@@ -202,23 +187,23 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     features_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Everything you need to move your project forward.",
         },
     )
 
     features_grid = RenderNode(
-        component_id=grid_definition,
+        component_id="grid",
     )
 
     # Feature one.
     feature_one = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     feature_one_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Simple",
@@ -226,7 +211,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     feature_one_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "A straightforward experience designed for everyone.",
         },
@@ -234,11 +219,11 @@ def create_landing_page() -> TemplateDefinition:
 
     # Feature two.
     feature_two = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     feature_two_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Powerful",
@@ -246,7 +231,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     feature_two_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Powerful tools that help you accomplish more.",
         },
@@ -254,11 +239,11 @@ def create_landing_page() -> TemplateDefinition:
 
     # Feature three.
     feature_three = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     feature_three_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Reliable",
@@ -266,7 +251,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     feature_three_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "A dependable foundation for your digital presence.",
         },
@@ -277,15 +262,15 @@ def create_landing_page() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     cta = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     cta_content = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     cta_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 2,
             "content": "Ready to Get Started?",
@@ -293,14 +278,14 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     cta_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Let's build something great together.",
         },
     )
 
     cta_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Contact Us",
@@ -312,19 +297,19 @@ def create_landing_page() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     footer = RenderNode(
-        component_id=footer_definition,
+        component_id="footer",
     )
 
     footer_row = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     footer_brand = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     footer_brand_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Our Company",
@@ -332,18 +317,18 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     footer_brand_text = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Creating better digital experiences.",
         },
     )
 
     footer_company = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     footer_company_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Company",
@@ -351,7 +336,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     footer_about = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "About Us",
@@ -359,7 +344,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     footer_services = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Services",
@@ -367,11 +352,11 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     footer_contact = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     footer_contact_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Contact",
@@ -379,7 +364,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     footer_contact_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Contact Us",
@@ -387,7 +372,7 @@ def create_landing_page() -> TemplateDefinition:
     )
 
     footer_privacy = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Privacy Policy",

@@ -5,7 +5,6 @@ This module contains factory functions used to construct the built-in
 hero template definitions.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -21,7 +20,7 @@ def create_hero_centered() -> TemplateDefinition:
 
     The resulting template contains the following structure:
 
-        Column
+        Header
         ├── Heading
         ├── Text
         ├── Row
@@ -37,26 +36,14 @@ def create_hero_centered() -> TemplateDefinition:
             If one of the required components has not been registered.
     """
 
-    # The component registry is initialized by MCMSComponentsConfig
-    # before mcms_templates is initialized.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by this template.
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    paragraph_definition = component_registry.get("paragraph")
-    row_definition = component_registry.get("row")
-    button_definition = component_registry.get("button")
-    image_definition = component_registry.get("image")
-
     # Create the root node of the template.
     column = RenderNode(
-        component_id=column_definition,
+        component_id="header",
     )
 
     # Create the heading.
     heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 1,
             "content": "My Heading"
@@ -65,7 +52,7 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the supporting text.
     text = RenderNode(
-        component_id=paragraph_definition,
+        component_id="paragraph",
         values={
             "content": "Supporting Text"
         }
@@ -73,12 +60,12 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the action container.
     actions = RenderNode(
-        component_id=row_definition,
+        component_id="row",
     )
 
     # Create the primary and secondary actions.
     primary_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Read More"
@@ -86,7 +73,7 @@ def create_hero_centered() -> TemplateDefinition:
     )
 
     secondary_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Call to Action"
@@ -95,7 +82,7 @@ def create_hero_centered() -> TemplateDefinition:
 
     # Create the hero image.
     image = RenderNode(
-        component_id=image_definition,
+        component_id="image",
         values={
             "src": "#",
             "alt": "Hero Image"

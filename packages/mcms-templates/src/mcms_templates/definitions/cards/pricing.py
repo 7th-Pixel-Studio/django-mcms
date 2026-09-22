@@ -4,7 +4,6 @@ Built-in pricing templates.
 This module defines reusable pricing section templates for MCMS.
 """
 
-from mcms_components.apps import MCMSComponentsConfig
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -40,19 +39,9 @@ def create_pricing() -> TemplateDefinition:
         A fully initialized pricing template definition.
     """
 
-    # Resolve the globally available component registry.
-    component_registry = MCMSComponentsConfig.component_registry
-
-    # Resolve the component definitions required by the template.
-    grid_definition = component_registry.get("grid")
-    column_definition = component_registry.get("column")
-    heading_definition = component_registry.get("heading")
-    text_definition = component_registry.get("paragraph")
-    button_definition = component_registry.get("button")
-
     # Create the root grid.
     grid = RenderNode(
-        component_id=grid_definition,
+        component_id="grid",
     )
 
     # ------------------------------------------------------------------
@@ -60,11 +49,11 @@ def create_pricing() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     basic_plan = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     basic_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Basic",
@@ -72,21 +61,21 @@ def create_pricing() -> TemplateDefinition:
     )
 
     basic_price = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "KSh 5,000",
         },
     )
 
     basic_description = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Essential features for getting started.",
         },
     )
 
     basic_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Choose Basic",
@@ -98,11 +87,11 @@ def create_pricing() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     professional_plan = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     professional_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Professional",
@@ -110,21 +99,21 @@ def create_pricing() -> TemplateDefinition:
     )
 
     professional_price = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "KSh 10,000",
         },
     )
 
     professional_description = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Advanced features for growing businesses.",
         },
     )
 
     professional_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Choose Professional",
@@ -136,11 +125,11 @@ def create_pricing() -> TemplateDefinition:
     # ------------------------------------------------------------------
 
     premium_plan = RenderNode(
-        component_id=column_definition,
+        component_id="column",
     )
 
     premium_heading = RenderNode(
-        component_id=heading_definition,
+        component_id="heading",
         values={
             "level": 3,
             "content": "Premium",
@@ -148,21 +137,21 @@ def create_pricing() -> TemplateDefinition:
     )
 
     premium_price = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "KSh 20,000",
         },
     )
 
     premium_description = RenderNode(
-        component_id=text_definition,
+        component_id="paragraph",
         values={
             "content": "Complete features for established businesses.",
         },
     )
 
     premium_button = RenderNode(
-        component_id=button_definition,
+        component_id="button",
         values={
             "type": "button",
             "content": "Choose Premium",
