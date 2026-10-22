@@ -1287,6 +1287,10 @@ async function performTreeOperation(operation) {
 
     const data = await response.json();
 
+    if (data.events) {
+      window.MCMSEventConsole?.addEvents(data.events);
+    }
+
     if (!response.ok) {
       throw new Error(data.error || "Tree operation failed.");
     }
@@ -1418,6 +1422,7 @@ function renderDataContextEditor(panel, node) {
 
   // Type
   const typeField = document.createElement("div");
+  typeField.className = "property-field";
 
   const typeLabel = document.createElement("label");
   typeLabel.textContent = "Type";
@@ -1494,6 +1499,7 @@ function renderDataContextEditor(panel, node) {
 
   // Source
   const sourceField = document.createElement("div");
+  sourceField.className = "property-field";
 
   const sourceLabel = document.createElement("label");
   sourceLabel.textContent = "Source";
@@ -1514,6 +1520,7 @@ function renderDataContextEditor(panel, node) {
 
   // Context
   const contextField = document.createElement("div");
+  contextField.className = "property-field";
 
   const contextLabel = document.createElement("label");
   contextLabel.textContent = "Context";
@@ -1533,6 +1540,7 @@ function renderDataContextEditor(panel, node) {
 
   // Query
   const queryField = document.createElement("div");
+  queryField.className = "property-field";
 
   const queryLabel = document.createElement("label");
   queryLabel.textContent = "Query";
@@ -1553,6 +1561,80 @@ function renderDataContextEditor(panel, node) {
   queryField.appendChild(queryLabel);
   queryField.appendChild(queryInput);
   dataContextDiv.appendChild(queryField);
+
+  // Pagination
+  const paginationField = document.createElement("div");
+  paginationField.className = "property-field";
+
+  const paginationLabel = document.createElement("label");
+  paginationLabel.textContent = "Pagination";
+
+  const paginationInput = document.createElement("input");
+  paginationInput.type = "checkbox";
+  paginationInput.checked =
+    "pagination" in dataContext?.query && dataContext?.query?.pagination != {};
+
+  paginationInput.addEventListener("change", (e) => {
+    if (!e.target.checked) {
+      delete dataContext.query.pagination;
+      updateDataContext(node, (immediate = true));
+      return;
+    }
+
+    dataContext.query.pagination = {
+      key: "",
+      per_page: 10,
+    };
+    updateDataContext(node, (immediate = true));
+  });
+
+  paginationField.appendChild(paginationLabel);
+  paginationField.appendChild(paginationInput);
+  dataContextDiv.appendChild(paginationField);
+
+  if (paginationInput.checked) {
+    let key = dataContext.query.pagination?.key ?? "";
+    let per_page = dataContext.query.pagination?.per_page ?? 10;
+
+    const paginationKeyField = document.createElement("div");
+    paginationKeyField.className = "property-field";
+    const paginationKeyLabel = document.createElement("label");
+    paginationKeyLabel.textContent = "Key";
+
+    const paginationKeyInput = document.createElement("input");
+    paginationKeyInput.type = "text";
+    paginationKeyInput.value = key;
+
+    paginationKeyInput.addEventListener("input", () => {
+      dataContext.query.pagination.key = paginationKeyInput.value;
+      updateDataContext(node);
+    });
+
+    paginationKeyField.appendChild(paginationKeyLabel);
+    paginationKeyField.appendChild(paginationKeyInput);
+    dataContextDiv.appendChild(paginationKeyField);
+
+    const paginationPerPageField = document.createElement("div");
+    paginationPerPageField.className = "property-field";
+    const paginationPerPageLabel = document.createElement("label");
+    paginationPerPageLabel.textContent = "Per Page";
+
+    const paginationPerPageInput = document.createElement("input");
+    paginationPerPageInput.type = "number";
+    paginationPerPageInput.value = per_page;
+
+    paginationPerPageInput.addEventListener("input", () => {
+      dataContext.query.pagination.per_page = parseInt(
+        paginationPerPageInput.value,
+        10,
+      );
+      updateDataContext(node);
+    });
+
+    paginationPerPageField.appendChild(paginationPerPageLabel);
+    paginationPerPageField.appendChild(paginationPerPageInput);
+    dataContextDiv.appendChild(paginationPerPageField);
+  }
 
   section.appendChild(dataContextDiv);
 
@@ -1580,6 +1662,15 @@ function renderDataSourceSuggestions() {
   });
 }
 
-function updateDataContext(node) {
-  scheduleNodeUpdate(node.id, node.values, node.data_context, 1000);
+function updateDataContext(node, immediate = false) {
+  if (immediate) {
+    performTreeOperation({
+      operation: "update_node",
+      nodeId: node.id,
+      nodeValues: node.values,
+      dataContext: node.data_context,
+    });
+  } else {
+    scheduleNodeUpdate(node.id, node.values, node.data_context, 1000);
+  }
 }

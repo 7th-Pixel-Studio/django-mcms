@@ -17,17 +17,51 @@ from mcms_data import DataContext, DataContextType
 
 from mcms_design.theme import Theme
 
+from mcms_core.events import Severity, format_exception_traceback
+
 @require_POST
 def perform_theme_operation(request, theme_id):
     data = json.loads(request.body)
     main_application = apps.get_app_config("mcms").runtime
 
     theme = main_application.design_manager.importer.import_dict(data.get("theme"))
-    # theme = main_application.theme_repository.get_by_id(theme_id=theme_id)
+    events = main_application.theme_editor_event_collector
 
-    apply_theme_operations(theme, data)
+    try:
+        apply_theme_operations(theme, data)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="theme_operation_failed",
+            message=str(e),
+            operation=data.get("section"),
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
 
-    return JsonResponse(serialize_theme_state(theme))
+
+    events.emit(
+        severity=Severity.SUCCESS,
+        code="theme_operation_succeeded",
+        message="Theme validation completed successfully.",
+        operation=f"perform_theme_operation[{data.get("section")}]",
+    )
+
+    try:
+        serialized_theme_state = serialize_theme_state(theme)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="theme_serialization_failed",
+            message=str(e),
+            operation="serialize_theme_state",
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
+
+    serialized_theme_state['events'] = events.serialize(include_traceback=True)
+
+    return JsonResponse(serialized_theme_state, status=200)
 
 def apply_theme_operations(theme: Theme, data):
     section = data.get("section")
@@ -62,6 +96,11 @@ def apply_theme_operations(theme: Theme, data):
         token = main_application.design_manager.importer.import_token(identifier, data.get("token"))
         token_registry.register(token)
 
+    elif section == "style_add":
+        style_registry = theme.styles
+        style = main_application.design_manager.importer.import_style(data.get("style"))
+        style_registry.register(identifier, style)
+
 
 def serialize_theme_state(theme):
     main_application = apps.get_app_config("mcms").runtime
@@ -81,6 +120,7 @@ def perform_tree_operation(request, page_id):
     operation = data.get("operation")
 
     main_application = apps.get_app_config("mcms").runtime
+    events = main_application.page_editor_event_collector
     
     page = main_application.page_repository.get_by_id(
         page_id=page_id,
@@ -89,15 +129,57 @@ def perform_tree_operation(request, page_id):
 
     tree = page.render_tree
 
-    apply_tree_operation(tree, operation, data)
+    try:
 
-    main_application.page_repository.update_version(page)
-    to_publish = False
+        apply_tree_operation(tree, operation, data)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="tree_operation_failed",
+            message=str(e),
+            operation=operation,
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
 
-    if (operation == "publish"):
-        main_application.page_repository.publish(page_id)
+    try:
+        main_application.page_repository.update_version(page)
+        to_publish = False
 
-    return JsonResponse(serialize_editor_state(page, to_publish))
+        if (operation == "publish"):
+            main_application.page_repository.publish(page_id)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="page_save_failed",
+            message=str(e),
+            operation="save_page",
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
+
+    try:
+        serialized_state = serialize_editor_state(page, to_publish=to_publish)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="page_serialization_failed",
+            message=str(e),
+            operation="serialize_editor_state",
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
+
+    events.emit(
+        severity=Severity.SUCCESS,
+        code="tree_operation_succeeded",
+        message="Tree operation completed successfully.",
+        operation=f"perform_tree_operation[{data.get("operation")}]",
+    )
+
+    serialized_state['events'] = events.serialize(include_traceback=True)
+
+    return JsonResponse(serialized_state, status=200)
 
 def get_model_structure(model: type[models.Model]) -> dict[str, object]:
     fields: dict[str, object] = {}
@@ -204,10 +286,12 @@ class ThemeEditorView(UserPassesTestMixin, View):
 
         html = main_application.renderer.render(
             test_page,
-            main_application.design_context,
+            main_application.design_context,    
         )
 
         design_context = main_application.design_manager.create_context(theme)
+
+        main_application.theme_editor_event_collector.clear()
 
         return render(
             request,
@@ -218,7 +302,8 @@ class ThemeEditorView(UserPassesTestMixin, View):
                 "theme_css": design_context.compile(),
                 "theme_id": theme.id,
                 "theme": main_application.design_manager.exporter.export_dict(theme),
-                "theme_update_link": "/admin/editor/theme/"
+                "theme_update_link": "/admin/editor/theme/",
+                "events": main_application.theme_editor_event_collector.serialize(include_traceback=True)
             },
         )
 
@@ -257,6 +342,8 @@ class PageEditorView(UserPassesTestMixin, View):
 
         templates = apps.get_app_config("mcms_templates").template_registry
 
+        main_application.page_editor_event_collector.clear()
+
         return render(
             request,
             self.template_name,
@@ -275,5 +362,6 @@ class PageEditorView(UserPassesTestMixin, View):
                 "published": is_published,
                 "data_mapping": data_mapping,
                 "templates":[template for template, _ in templates.items()],
+                "events": main_application.page_editor_event_collector.serialize(include_traceback=True)
             },
         )

@@ -9,6 +9,8 @@ from collections.abc import Mapping
 from html import escape
 from typing import Any
 
+from django.http import HttpRequest
+
 from mcms_components.component import Component
 from mcms_core.registry import Registry
 
@@ -69,7 +71,8 @@ class Renderer:
     def render(
         self,
         tree: RenderTree,
-        design_context: DesignContext | None = None
+        design_context: DesignContext | None = None,
+        request: HttpRequest | None = None
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -78,7 +81,13 @@ class Renderer:
         """
         tree.validate(self.component_registry)
 
-        return self.render_node(tree.root, tree, design_context)
+        data_context = None
+
+        if request:
+            data_context = RuntimeDataContext()
+            data_context.request = request
+
+        return self.render_node(tree.root, tree, design_context, data_context)
 
     def render_node(
         self,

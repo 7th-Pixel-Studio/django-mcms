@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{% static 'admin/css/base.css' %}" />
     <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
   </head>
 
   <body class="mcms-editor">
@@ -28,6 +29,7 @@
       <aside class="editor-tree-panel editor-sidebar-left">
         <div class="editer-panel-header">
           <h2>Theme</h2>
+          <input type="text" placeholder="Search theme items..." class="search" id="theme-search" />
         </div>
         <div class="theme-tree">
           <!-- Theme Navigation -->
@@ -61,9 +63,13 @@
       </aside>
     </main>
 
+    <datalist id="theme-tokens"></datalist>
+
     <form id="mcms-editor-csrf">
       {% csrf_token %}
     </form>
+    {% include 'mcms_editor/partials/event_status_bar.html' %}
+
     {{ theme_css|json_script:'mcms-editor-theme' }}
     {{ html|json_script:'mcms-editor-html' }}
     {{ theme|json_script:'mcms-editor-theme' }}
@@ -74,6 +80,7 @@
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
+    <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
 
     <div id="mcms-theme-modal-root" class="mcms-theme-modal-root"></div>
   </body>

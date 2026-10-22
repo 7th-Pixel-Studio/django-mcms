@@ -30,4 +30,4 @@ class InternalDataSourceResolver(DataSourceResolver):
             context.source,
         )
 
-        return self._retriever.retrieve(source)
+        return self._retriever.retrieve(source, query=context.query, runtime_context=runtime_context)

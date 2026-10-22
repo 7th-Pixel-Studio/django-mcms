@@ -62,6 +62,8 @@ class DataExpression:
         try:
             value = context.get(parts[0])
         except:
+            value = "Failed to Load"
+            return value
             raise DataExpressionError(f"Invalid Attribute")
 
         for part in parts[1:]:

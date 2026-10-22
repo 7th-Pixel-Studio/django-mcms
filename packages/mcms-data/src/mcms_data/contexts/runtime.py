@@ -1,6 +1,10 @@
 from mcms_data.exceptions import RuntimeContextError
 
+from django.http import HttpRequest
+
 class RuntimeDataContext:
+    request: HttpRequest #TODO: Identify how django will pass request values to this variable
+    
     def __init__(
         self,
         values: dict[str, object] | None = None,
@@ -17,6 +21,25 @@ class RuntimeDataContext:
             return self._parent.get(name)
 
         raise RuntimeContextError(name)
+
+    def get_page(
+        self,
+        key: str,
+    ) -> int:
+        try:
+            value = self.request.GET.get(
+                f"{key}_page",
+                "1",
+            )
+        except AttributeError:
+            return 1
+
+        try:
+            page = int(value)
+        except ValueError:
+            return RuntimeContextError("Page Value must be a valid integer")
+
+        return max(page, 1)
 
     def child(
         self,

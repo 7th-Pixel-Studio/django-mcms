@@ -40,6 +40,7 @@ let activeThemeModal = null;
 
 const iframe = document.getElementById("mcms-editor-canvas");
 const saveButton = document.getElementById("action-save");
+const searchButton = document.getElementById("theme-search");
 const viewportButtons = document.querySelectorAll("[data-viewport]");
 
 const theme = JSON.parse(document.getElementById("mcms-theme").textContent);
@@ -91,6 +92,23 @@ if (saveButton) {
   saveButton.addEventListener("click", saveTheme);
 }
 
+if (searchButton) {
+  searchButton.addEventListener("input", (e) => {
+    const searchTerm = e.target.value.toLowerCase();
+    const items = document.querySelectorAll(".render-tree-node");
+    items.forEach((item) => {
+      if (
+        item.dataset.identifier &&
+        !item.dataset.identifier?.toLowerCase().includes(searchTerm)
+      ) {
+        item.style.display = "none";
+      } else {
+        item.style.display = "block";
+      }
+    });
+  });
+}
+
 /* --------------------------------------------------------------------------
  * Theme navigation
  * -------------------------------------------------------------------------- */
@@ -126,6 +144,21 @@ function renderThemeTree() {
     ),
   );
 
+  const themeTokenDatalist = document.getElementById("theme-tokens");
+  Object.keys(theme.tokens ?? {}).forEach((tokenIdentifier) => {
+    const token = getRegistryItem(theme.tokens, tokenIdentifier);
+    Object.entries(token).forEach(([key, valueType]) => {
+      const split_key = key.replaceAll(".", "-");
+      const full_identifier = `var(--${tokenIdentifier}-${split_key})`;
+      const option = document.createElement("option");
+      option.value = full_identifier;
+      themeTokenDatalist.appendChild(option);
+      console.log(
+        `Added token option: ${full_identifier} to datalist #theme-tokens`,
+      );
+    });
+  });
+
   const addTokenButton = document.createElement("button");
   addTokenButton.type = "button";
   addTokenButton.textContent = "Add Token";
@@ -137,12 +170,21 @@ function renderThemeTree() {
   root.appendChild(
     createThemeTreeBranch("Styles", "styles", Object.keys(theme.styles ?? {})),
   );
+
+  const addStyleButton = document.createElement("button");
+  addStyleButton.type = "button";
+  addStyleButton.textContent = "Add Style";
+  addStyleButton.className = "add-style";
+  addStyleButton.addEventListener("click", openCreateStyleModal);
+
+  root.appendChild(addStyleButton);
 }
 
 function createThemeTreeItem(label, type, identifier = null) {
   const wrapper = document.createElement("div");
   wrapper.className = "render-tree-node";
   wrapper.dataset.itemType = type;
+  wrapper.style.display = "block";
 
   if (identifier !== null) {
     wrapper.dataset.identifier = identifier;
@@ -172,6 +214,7 @@ function createThemeTreeBranch(
   identifiers,
   groupDottedIdentifiers = false,
 ) {
+  identifiers = identifiers.sort((a, b) => a.localeCompare(b));
   const branch = createThemeTreeItem(label, type);
 
   const children = document.createElement("div");
@@ -399,20 +442,25 @@ function renderBreakpointProperties(panel, identifier) {
     return;
   }
 
+  let query = breakpoint.replace("(", " ").replace(")", " ").trim();
+  let queryType = query.split(":")[0].trim();
+  let breakpointValue = query.split(":")[1].trim();
+
   renderTextProperty(
     panel,
-    "breakpoint",
+    "breakpoint [" + queryType + "]",
     identifier,
-    breakpoint,
+    breakpointValue,
     false,
     false,
     (updated) => {
-      theme.breakpoints[identifier] = updated;
+      let updated_value = `(${queryType}: ${updated})`;
+      theme.breakpoints[identifier] = updated_value;
       markThemeDirty();
       schedulePreviewCompilation(`breakpoint-${identifier}`, {
         section: "breakpoint",
         identifier: identifier,
-        breakpoint: updated,
+        breakpoint: updated_value,
       });
     },
   );
@@ -440,6 +488,7 @@ function renderTokenProperties(panel, identifier) {
    */
   Object.entries(token).forEach(([key, valueType]) => {
     const full_identifier = `${identifier}.${key}`;
+
     const fieldset = document.createElement("fieldset");
     fieldset.classList.add("property-field-set");
     const legend = document.createElement("legend");
@@ -708,6 +757,10 @@ function renderTextProperty(
 
   if (!longText) {
     input.type = "text";
+    input.setAttribute("list", "theme-tokens");
+    console.log(
+      `Setting input list for property ${propertyName} to #theme-tokens`,
+    );
   }
 
   input.value = value ?? "";
@@ -928,6 +981,10 @@ async function compileThemePreview(operation) {
 
     const data = await response.json();
 
+    if (data.events) {
+      window.MCMSEventConsole?.addEvents(data.events);
+    }
+
     if (!response.ok) {
       throw new Error(data.error || "Theme preview compilation failed.");
     }
@@ -971,6 +1028,10 @@ async function saveTheme() {
   );
 
   const data = await response.json();
+
+  if (data.events) {
+    window.MCMSEventConsole?.addEvents(data.events);
+  }
 
   if (!response.ok) {
     throw new Error(data.error || "Theme save failed.");
@@ -1446,6 +1507,83 @@ function openCreateTokenModal() {
           type: typeSelect.value,
           value: value.value,
         },
+      });
+
+      return true;
+    },
+  });
+
+  identifierInput.focus();
+}
+
+function openCreateStyleModal() {
+  const form = document.createElement("form");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+  });
+
+  const identifierInput = document.createElement("input");
+  identifierInput.type = "text";
+  identifierInput.id = "mcms-style-identifier";
+  identifierInput.placeholder = "color.primary";
+  identifierInput.autocomplete = "off";
+
+  const identifierField = createThemeModalField("Identifier", identifierInput);
+
+  // const typeSelect = document.createElement("select");
+  // typeSelect.id = "mcms-style-type";
+
+  // Object.entries(THEME_TOKEN_TYPES).forEach(([label, value]) => {
+  //   const option = document.createElement("option");
+  //   option.value = value;
+  //   option.textContent = formatPropertyName(label.toLowerCase());
+  //   typeSelect.appendChild(option);
+  // });
+
+  // const typeField = createThemeModalField("Type", typeSelect);
+
+  // const valueContainer = document.createElement("div");
+
+  form.append(identifierField);
+  // form.append(identifierField, typeField, valueContainer);
+
+  // let valueEditor = null;
+
+  // function renderValueEditor(type) {
+  //   valueContainer.innerHTML = "";
+  //   valueEditor = createThemeTokenValueEditor(type);
+  //   valueContainer.appendChild(valueEditor.field);
+  // }
+
+  // typeSelect.addEventListener("change", () => {
+  //   renderValueEditor(typeSelect.value);
+  // });
+
+  // renderValueEditor(typeSelect.value);
+
+  openThemeModal({
+    title: "Create Style",
+    content: form,
+    confirmLabel: "Create",
+    onConfirm: () => {
+      const identifier = identifierInput.value.trim();
+
+      if (!identifier) {
+        showThemeModalFieldError(identifierField, "Style class is required.");
+        identifierInput.focus();
+        return false;
+      }
+
+      theme.styles[identifier] = {};
+
+      markThemeDirty();
+      renderThemeTree();
+      selectThemeItem("styles", identifier);
+      schedulePreviewCompilation(identifier, {
+        section: "style_add",
+        identifier: identifier,
+        style: {},
       });
 
       return true;

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_files/picker.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
     <script src="{% static 'mcms_files/picker.js' %}"></script>
   </head>
 
@@ -75,6 +76,9 @@
     <form id="mcms-editor-csrf">
       {% csrf_token %}
     </form>
+
+    {% include 'mcms_editor/partials/event_status_bar.html' %}
+
     {{ page_id|json_script:'mcms-page-id' }}
     {{ nodes|json_script:'mcms-editor-nodes' }}
     {{ components|json_script:'mcms-editor-components' }}
@@ -91,5 +95,6 @@
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
+    <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
   </body>
 </html>

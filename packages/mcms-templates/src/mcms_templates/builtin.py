@@ -13,6 +13,7 @@ from mcms_templates.definitions.headers.header_basic import create_header_basic
 from mcms_templates.definitions.headers.header_hero import create_header_hero
 from mcms_templates.definitions.footers.footer_basic import create_footer_basic
 from mcms_templates.definitions.pages.landing_page import create_landing_page
+from mcms_templates.definitions.pagination.page_navigation import create_page_navigation
 
 def register_builtin_templates(template_registry: TemplateRegistry) -> None:
     template_registry.register(create_hero_centered())
@@ -28,3 +29,4 @@ def register_builtin_templates(template_registry: TemplateRegistry) -> None:
     template_registry.register(create_header_hero())
     template_registry.register(create_footer_basic())
     template_registry.register(create_landing_page())
+    template_registry.register(create_page_navigation())

@@ -23,6 +23,7 @@ class ContextDataSourceResolver(DataSourceResolver):
         )
 
         if expression is None:
+            return None
             raise ValueError(
                 "Context data source must contain "
                 "a valid data expression."

@@ -264,6 +264,15 @@ body {
   font-weight: 600;
 }
 
+.editor-panel-header .search {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--hairline-color);
+  border-radius: 4px;
+  background: var(--body-bg);
+  color: var(--body-fg);
+}
+
 .render-tree {
   padding: 8px;
 }
@@ -404,6 +413,7 @@ body {
 
 .property-field label {
   width: 100%;
+  color: var(--accent);
 }
 
 .property-field textarea {

@@ -45,4 +45,6 @@ class DataValueResolver:
         if expression is None:
             return value
 
-        return expression.resolve(context)
+        result = expression.resolve(context)
+
+        return result

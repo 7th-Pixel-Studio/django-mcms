@@ -29,6 +29,10 @@ from mcms_components.components.media import (
     VIDEO,
     AUDIO
 )
+from mcms_components.components.navigation import (
+    NAVIGATION_BUTTON,
+    CURRENT_PAGE,
+)
 from mcms_components.components.form import (
     BUTTON,
     FORM,
@@ -111,6 +115,10 @@ def register_builtin_components(
     registry.register(IMAGE)
     registry.register(VIDEO)
     registry.register(AUDIO)
+
+    # Navigation components
+    registry.register(NAVIGATION_BUTTON)
+    registry.register(CURRENT_PAGE)
 
     # Form components
     registry.register(BUTTON)
