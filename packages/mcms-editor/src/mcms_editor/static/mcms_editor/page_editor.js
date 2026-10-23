@@ -243,7 +243,6 @@ function selectNode(element, nodeId) {
   if (!canvasDocument) {
     return;
   }
-  console.log(nodeId);
 
   canvasDocument.querySelectorAll(".mcms-editor-selected").forEach((node) => {
     node.classList.remove("mcms-editor-selected");
@@ -292,7 +291,7 @@ function displayNodeProperties(node) {
   }
 
   const title = document.createElement("div");
-  title.textContent = node.component_id;
+  title.textContent = node.component_id.toUpperCase();
 
   panel.appendChild(title);
 
@@ -301,6 +300,7 @@ function displayNodeProperties(node) {
   Object.entries(component.fields).forEach(([name, params]) => {
     const type = params.type;
     const field = document.createElement("div");
+    field.className = "property-field";
 
     const label = document.createElement("label");
     label.textContent = name;
@@ -350,6 +350,25 @@ function displayNodeProperties(node) {
 
     panel.appendChild(field);
   });
+
+  const styleField = document.createElement("fieldset");
+  // styleField.className = "property-field";
+
+  const styleEditor = new ObjectEditor(styleField, "Style", {
+    value: node.style ?? {},
+
+    onChange: (updatedProperties, immediate = false) => {
+      // Keep your existing editor state synchronized.
+      node.style = updatedProperties;
+      updateCanvasNode(node, "style", immediate);
+    },
+
+    onError: (error) => {
+      console.error("Failed to update style properties.", error);
+    },
+  });
+
+  panel.appendChild(styleField);
 }
 
 function createFieldInput(component, name, type, value) {
@@ -441,7 +460,7 @@ function resolveHtmlTag(node) {
   return null;
 }
 
-function updateCanvasNode(node, fieldName) {
+function updateCanvasNode(node, fieldName, immediate = false) {
   const element = getCanvasNode(node.id);
 
   if (!element) {
@@ -480,7 +499,18 @@ function updateCanvasNode(node, fieldName) {
   if (component.content_field === fieldName) {
     element.textContent = node.values[fieldName] ?? "";
     node.values[component.content_field] = element.textContent;
-    updateNode(node.id, node.values, node.data_context);
+    updateNode(
+      node.id,
+      node.values,
+      node.data_context,
+      node.style ?? null,
+      immediate,
+    );
+  }
+
+  if (fieldName === "style") {
+    const styleObject = node.style ?? {};
+    updateNode(node.id, node.values, node.data_context, styleObject, immediate);
   }
 }
 
@@ -502,7 +532,7 @@ function updateCanvasAttribute(element, attributeName, fieldType, value, node) {
 
   element.setAttribute(attributeName, String(value));
   node.values[attributeName] = value;
-  updateNode(node.id, node.values, node.data_context);
+  updateNode(node.id, node.values, node.data_context, node.style ?? null);
 }
 
 function updateCanvasTag(element, node) {
@@ -1242,8 +1272,20 @@ function addTemplate(nodeId, template) {
   });
 }
 
-function updateNode(nodeId, nodeValues, dataContext) {
-  scheduleNodeUpdate(nodeId, nodeValues, dataContext);
+function updateNode(
+  nodeId,
+  nodeValues,
+  dataContext,
+  style = null,
+  immediate = false,
+) {
+  scheduleNodeUpdate(
+    nodeId,
+    nodeValues,
+    dataContext,
+    style,
+    immediate ? 0 : 2000,
+  );
 }
 
 function updateEditorState(data) {
@@ -1303,7 +1345,13 @@ async function performTreeOperation(operation) {
   }
 }
 
-function scheduleNodeUpdate(nodeId, nodeValues, dataContext, wait_time = 2000) {
+function scheduleNodeUpdate(
+  nodeId,
+  nodeValues,
+  dataContext,
+  style,
+  wait_time = 2000,
+) {
   if (updateTimers.has(nodeId)) {
     clearTimeout(updateTimers.get(nodeId));
   }
@@ -1316,6 +1364,7 @@ function scheduleNodeUpdate(nodeId, nodeValues, dataContext, wait_time = 2000) {
       nodeId,
       nodeValues,
       dataContext,
+      style,
     });
   }, wait_time);
 
@@ -1539,27 +1588,33 @@ function renderDataContextEditor(panel, node) {
   dataContextDiv.appendChild(contextField);
 
   // Query
-  const queryField = document.createElement("div");
-  queryField.className = "property-field";
+  let pagination = dataContext?.query?.pagination;
+  const queryField = document.createElement("fieldset");
 
-  const queryLabel = document.createElement("label");
-  queryLabel.textContent = "Query";
+  if (pagination) {
+    delete dataContext?.query["pagination"];
+  }
 
-  const queryInput = document.createElement("textarea");
-  queryInput.value = JSON.stringify(dataContext?.query ?? {}, null, 2);
+  const queryEditor = new ObjectEditor(queryField, "Query", {
+    value: dataContext?.query ?? {},
+    onChange: (updatedValue, immediate = false) => {
+      try {
+        dataContext.query = JSON.parse(updatedValue);
 
-  queryInput.addEventListener("change", () => {
-    try {
-      dataContext.query = JSON.parse(queryInput.value);
-      queryInput.classList.remove("is-invalid");
-      updateDataContext(node);
-    } catch {
-      queryInput.classList.add("is-invalid");
-    }
+        if (pagination) {
+          dataContext.query["pagination"] = pagination;
+        }
+
+        queryInput.classList.remove("is-invalid");
+        updateDataContext(node, immediate);
+      } catch {
+        queryInput.classList.add("is-invalid");
+      }
+    },
+    onError: (error) => {
+      console.error("Failed to update Query properties.", error);
+    },
   });
-
-  queryField.appendChild(queryLabel);
-  queryField.appendChild(queryInput);
   dataContextDiv.appendChild(queryField);
 
   // Pagination
@@ -1571,8 +1626,7 @@ function renderDataContextEditor(panel, node) {
 
   const paginationInput = document.createElement("input");
   paginationInput.type = "checkbox";
-  paginationInput.checked =
-    "pagination" in dataContext?.query && dataContext?.query?.pagination != {};
+  paginationInput.checked = pagination;
 
   paginationInput.addEventListener("change", (e) => {
     if (!e.target.checked) {
@@ -1582,7 +1636,7 @@ function renderDataContextEditor(panel, node) {
     }
 
     dataContext.query.pagination = {
-      key: "",
+      key: "page",
       per_page: 10,
     };
     updateDataContext(node, (immediate = true));
@@ -1593,8 +1647,8 @@ function renderDataContextEditor(panel, node) {
   dataContextDiv.appendChild(paginationField);
 
   if (paginationInput.checked) {
-    let key = dataContext.query.pagination?.key ?? "";
-    let per_page = dataContext.query.pagination?.per_page ?? 10;
+    let key = pagination?.key ?? "";
+    let per_page = pagination?.per_page ?? 10;
 
     const paginationKeyField = document.createElement("div");
     paginationKeyField.className = "property-field";
@@ -1606,7 +1660,8 @@ function renderDataContextEditor(panel, node) {
     paginationKeyInput.value = key;
 
     paginationKeyInput.addEventListener("input", () => {
-      dataContext.query.pagination.key = paginationKeyInput.value;
+      pagination.key = paginationKeyInput.value;
+      dataContext.query = pagination;
       updateDataContext(node);
     });
 
@@ -1624,10 +1679,8 @@ function renderDataContextEditor(panel, node) {
     paginationPerPageInput.value = per_page;
 
     paginationPerPageInput.addEventListener("input", () => {
-      dataContext.query.pagination.per_page = parseInt(
-        paginationPerPageInput.value,
-        10,
-      );
+      pagination.per_page = parseInt(paginationPerPageInput.value, 10);
+      dataContext.query = pagination;
       updateDataContext(node);
     });
 
@@ -1669,6 +1722,7 @@ function updateDataContext(node, immediate = false) {
       nodeId: node.id,
       nodeValues: node.values,
       dataContext: node.data_context,
+      style: node.style ?? null,
     });
   } else {
     scheduleNodeUpdate(node.id, node.values, node.data_context, 1000);

@@ -11,11 +11,12 @@ import json
 
 from django.contrib.auth.mixins import UserPassesTestMixin
 
-from mcms_render import RenderNode
+from mcms_render import RenderNode, node
 from mcms_pages.enums import PageStatus
 from mcms_data import DataContext, DataContextType
 
 from mcms_design.theme import Theme
+from mcms_design import Style
 
 from mcms_core.events import Severity, format_exception_traceback
 
@@ -26,6 +27,8 @@ def perform_theme_operation(request, theme_id):
 
     theme = main_application.design_manager.importer.import_dict(data.get("theme"))
     events = main_application.theme_editor_event_collector
+
+    event = None
 
     try:
         apply_theme_operations(theme, data)
@@ -39,14 +42,6 @@ def perform_theme_operation(request, theme_id):
             traceback=format_exception_traceback(e),
         )
 
-
-    events.emit(
-        severity=Severity.SUCCESS,
-        code="theme_operation_succeeded",
-        message="Theme validation completed successfully.",
-        operation=f"perform_theme_operation[{data.get("section")}]",
-    )
-
     try:
         serialized_theme_state = serialize_theme_state(theme)
     except Exception as e:
@@ -57,6 +52,14 @@ def perform_theme_operation(request, theme_id):
             operation="serialize_theme_state",
             details=str(data),
             traceback=format_exception_traceback(e),
+        )
+
+    if not event:    
+        events.emit(
+            severity=Severity.SUCCESS,
+            code="theme_operation_succeeded",
+            message="Theme validation completed successfully.",
+            operation=f"perform_theme_operation[{data.get("section")}]",
         )
 
     serialized_theme_state['events'] = events.serialize(include_traceback=True)
@@ -129,6 +132,8 @@ def perform_tree_operation(request, page_id):
 
     tree = page.render_tree
 
+    event = None
+
     try:
 
         apply_tree_operation(tree, operation, data)
@@ -158,6 +163,8 @@ def perform_tree_operation(request, page_id):
             traceback=format_exception_traceback(e),
         )
 
+    serialized_state = {}
+
     try:
         serialized_state = serialize_editor_state(page, to_publish=to_publish)
     except Exception as e:
@@ -170,12 +177,13 @@ def perform_tree_operation(request, page_id):
             traceback=format_exception_traceback(e),
         )
 
-    events.emit(
-        severity=Severity.SUCCESS,
-        code="tree_operation_succeeded",
-        message="Tree operation completed successfully.",
-        operation=f"perform_tree_operation[{data.get("operation")}]",
-    )
+    if not event:
+        events.emit(
+            severity=Severity.SUCCESS,
+            code="tree_operation_succeeded",
+            message="Tree operation completed successfully.",
+            operation=f"perform_tree_operation[{data.get("operation")}]",
+        )
 
     serialized_state['events'] = events.serialize(include_traceback=True)
 
@@ -238,6 +246,23 @@ def apply_tree_operation(tree, operation, data):
     elif operation == "update_node":
         node = tree.get_node(UUID(data["nodeId"]))
         node.values = {**node.values, **data["nodeValues"]}
+        new_style = data.get("style", node.style)
+
+        if new_style:
+            extends = new_style.get("extends", None)
+            updated_style = Style(
+                properties=new_style.get("properties", {}),
+                states=new_style.get("states", {}),
+                responsive=new_style.get("responsive", {}),
+                effects=new_style.get("effects", ()),
+                animations=new_style.get("animations", ()),
+                extends= extends if extends else None,
+            )
+
+            node.style = updated_style
+        else:
+            node.style = None
+
         ctx = data["dataContext"]
         if (ctx):
             node.data_context = DataContext(type=DataContextType(ctx["type"]), source=ctx["source"], context=ctx["context"], query=ctx["query"])

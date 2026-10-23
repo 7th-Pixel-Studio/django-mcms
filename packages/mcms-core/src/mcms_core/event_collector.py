@@ -6,10 +6,13 @@ Editor event collection and callback dispatch.
 from collections.abc import Callable
 from typing import Any
 
+import logging
+
 from mcms_core.events import MCMSEvent, Severity
 
 
 EventCallback = Callable[[MCMSEvent], None]
+logger = logging.getLogger(__name__)
 
 
 class MCMSEventCollector:
@@ -64,7 +67,34 @@ class MCMSEventCollector:
                 # Production code should also log this failure.
                 pass
 
+        if severity == Severity.ERROR:
+            self.report_editor_error(
+                message=message,
+                operation=operation,
+                traceback=traceback or "No traceback available.",
+            )
+
         return event
+
+    def report_editor_error(
+        self,
+        message: str,
+        operation: str,
+        traceback: str,
+    ) -> None:
+        """
+        Log an exception normally and record an editor-facing error event.
+
+        The exception is not re-raised by this helper. Callers should only
+        use this behavior when they have deliberately decided the failure
+        is recoverable.
+        """
+        logger.error(
+            "%s failed: %s\n%s",
+            operation,
+            message,
+            traceback
+        )
 
     @property
     def events(self) -> tuple[MCMSEvent, ...]:

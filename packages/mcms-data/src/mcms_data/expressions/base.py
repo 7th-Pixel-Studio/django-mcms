@@ -89,4 +89,4 @@ class DataExpression:
         try:
             return getattr(value, part)
         except:
-            raise DataExpressionError(f"Invalid Attribute")
+            raise DataExpressionError(f"Invalid Data Expression Attribute")

@@ -283,6 +283,15 @@ body {
   border-left: 1px solid var(--hairline-color);
 }
 
+.add-property {
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--body-quiet-color);
+  color: var(--body-fg);
+  width: 100%;
+  text-align: center;
+}
+
 .render-tree-controls {
   display: flex;
   align-items: center;
@@ -418,6 +427,8 @@ body {
 
 .property-field textarea {
   width: 100%;
+  resize: vertical;
+  min-height: 60px;
 }
 
 .property-field-set {

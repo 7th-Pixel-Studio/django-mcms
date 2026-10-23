@@ -293,7 +293,7 @@
   overflow: auto;
   padding: 10px;
   color: var(--mcms-event-text);
-  background: #f3f4f6;
+  background: var(--mcms-event-surface);
   border-radius: 4px;
   font-family: monospace;
   font-size: 12px;

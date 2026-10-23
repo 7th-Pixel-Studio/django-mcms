@@ -153,31 +153,36 @@ function renderThemeTree() {
       const option = document.createElement("option");
       option.value = full_identifier;
       themeTokenDatalist.appendChild(option);
-      console.log(
-        `Added token option: ${full_identifier} to datalist #theme-tokens`,
-      );
     });
   });
+
+  const tknBtnDiv = document.createElement("div");
+  tknBtnDiv.className = "render-tree-node-row";
 
   const addTokenButton = document.createElement("button");
   addTokenButton.type = "button";
   addTokenButton.textContent = "Add Token";
-  addTokenButton.className = "add-token";
+  addTokenButton.className = "add-property";
   addTokenButton.addEventListener("click", openCreateTokenModal);
 
-  root.appendChild(addTokenButton);
+  tknBtnDiv.appendChild(addTokenButton);
+  root.appendChild(tknBtnDiv);
 
   root.appendChild(
     createThemeTreeBranch("Styles", "styles", Object.keys(theme.styles ?? {})),
   );
 
+  const StyleBtnDiv = document.createElement("div");
+  StyleBtnDiv.className = "render-tree-node-row";
+
   const addStyleButton = document.createElement("button");
   addStyleButton.type = "button";
   addStyleButton.textContent = "Add Style";
-  addStyleButton.className = "add-style";
+  addStyleButton.className = "add-property";
   addStyleButton.addEventListener("click", openCreateStyleModal);
 
-  root.appendChild(addStyleButton);
+  StyleBtnDiv.appendChild(addStyleButton);
+  root.appendChild(StyleBtnDiv);
 }
 
 function createThemeTreeItem(label, type, identifier = null) {
@@ -758,9 +763,6 @@ function renderTextProperty(
   if (!longText) {
     input.type = "text";
     input.setAttribute("list", "theme-tokens");
-    console.log(
-      `Setting input list for property ${propertyName} to #theme-tokens`,
-    );
   }
 
   input.value = value ?? "";
@@ -990,7 +992,6 @@ async function compileThemePreview(operation) {
     }
 
     window.MCMS_THEME_EDITOR.theme = data.theme;
-    console.log(window.MCMS_THEME_EDITOR.theme);
     replaceCanvasThemeCSS(data.css ?? "");
   } catch (error) {
     console.error("Theme preview compilation failed:", error);
@@ -1285,6 +1286,30 @@ function openAddStylePropertyModal(styleIdentifier) {
 
   const propertyTypes = ["properties", "states", "responsive"];
 
+  const responsiveTypes = ["2xl", "lg", "md", "sm", "xl"];
+  const responsiveInput = document.createElement("select");
+  responsiveTypes.forEach((type) => {
+    const typeOption = document.createElement("option");
+    typeOption.value = type;
+    typeOption.textContent = type;
+    responsiveInput.appendChild(typeOption);
+  });
+  responsiveInput.value = responsiveTypes[0];
+  responsiveInput.style.display = "none";
+  responsiveInput.addEventListener("change", (event) => {});
+
+  const responsiveCategories = ["properties"];
+  const responsiveCategoryInput = document.createElement("select");
+  responsiveCategories.forEach((type) => {
+    const typeOption = document.createElement("option");
+    typeOption.value = type;
+    typeOption.textContent = type;
+    responsiveCategoryInput.appendChild(typeOption);
+  });
+  responsiveCategoryInput.value = responsiveCategories[0];
+  responsiveCategoryInput.style.display = "none";
+  responsiveCategoryInput.addEventListener("change", (event) => {});
+
   const typeInput = document.createElement("select");
   propertyTypes.forEach((type) => {
     const typeOption = document.createElement("option");
@@ -1293,8 +1318,19 @@ function openAddStylePropertyModal(styleIdentifier) {
     typeInput.appendChild(typeOption);
   });
   typeInput.value = propertyTypes[0];
-  typeInput.addEventListener("change", (event) => {});
+  typeInput.addEventListener("change", (event) => {
+    if (event.target.value == "responsive") {
+      responsiveInput.style.display = "block";
+      responsiveCategoryInput.style.display = "block";
+    } else {
+      responsiveInput.style.display = "none";
+      responsiveCategoryInput.style.display = "none";
+    }
+  });
+
   form.append(typeInput);
+  form.append(responsiveInput);
+  form.append(responsiveCategoryInput);
 
   const propertyInput = document.createElement("input");
   propertyInput.type = "text";
@@ -1322,10 +1358,32 @@ function openAddStylePropertyModal(styleIdentifier) {
       const propertyName = propertyInput.value.trim();
       const propertyValue = valueInput.value.trim();
 
+      const responsiveType = responsiveInput.value.trim();
+      const responsiveCategory = responsiveCategoryInput.value.trim();
+
       if (!propertyName) {
         showThemeModalFieldError(propertyField, "Property name is required.");
         propertyInput.focus();
         return false;
+      }
+
+      if (styleType === "responsive") {
+        if (!responsiveType) {
+          showThemeModalFieldError(
+            responsiveType,
+            "Responsive type is required.",
+          );
+          propertyInput.focus();
+          return false;
+        }
+        if (!responsiveCategory) {
+          showThemeModalFieldError(
+            responsiveCategory,
+            "Responsive type is required.",
+          );
+          propertyInput.focus();
+          return false;
+        }
       }
 
       if (!isValidThemePropertyIdentifier(propertyName)) {
@@ -1352,7 +1410,24 @@ function openAddStylePropertyModal(styleIdentifier) {
         return false;
       }
 
-      style[styleType][propertyName] = propertyValue;
+      if (styleType === "responsive") {
+        if (!style[styleType]) {
+          style[styleType] = {};
+        }
+        if (!style[styleType][responsiveType]) {
+          style[styleType][responsiveType] = {};
+        }
+        if (!style[styleType][responsiveType][responsiveCategory]) {
+          style[styleType][responsiveType][responsiveCategory] = {};
+        }
+        style[styleType][responsiveType][responsiveCategory][propertyName] =
+          propertyValue;
+      } else {
+        if (!style[styleType]) {
+          style[styleType] = {};
+        }
+        style[styleType][propertyName] = propertyValue;
+      }
 
       markThemeDirty();
       renderThemeTree();
