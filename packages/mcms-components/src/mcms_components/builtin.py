@@ -23,6 +23,7 @@ from mcms_components.components.content import (
     ABBREVIATION,
     SPAN,
     TIME,
+    TOOLTIP
 )
 from mcms_components.components.media import (
     IMAGE,
@@ -53,7 +54,16 @@ from mcms_components.components.layout import (
     GRID,
     ROW,
     COLUMN,
-    EMPTY
+    EMPTY,
+    CLUSTER,
+    STACK,
+    CONTENT,
+    PRIMARY
+)
+
+from mcms_components.components.feedback import (
+    ALERT,
+    TOAST,
 )
 
 from mcms_components.components.structure import (
@@ -71,7 +81,11 @@ from mcms_components.components.structure import (
     TABLE_ROW,
     TABLE_HEADER,
     TABLE_CELL,
-    CAPTION
+    CAPTION,
+    BADGE,
+    AVATAR,
+    DIALOG,
+    MODAL
 )
 
 
@@ -110,6 +124,7 @@ def register_builtin_components(
     registry.register(ABBREVIATION)
     registry.register(SPAN)
     registry.register(TIME)
+    registry.register(TOOLTIP)
 
     # Media components
     registry.register(IMAGE)
@@ -140,6 +155,10 @@ def register_builtin_components(
     registry.register(ROW)
     registry.register(COLUMN)
     registry.register(EMPTY)
+    registry.register(CLUSTER)
+    registry.register(STACK)
+    registry.register(CONTENT)
+    registry.register(PRIMARY)
 
     # Structure components
     registry.register(SECTION)
@@ -157,3 +176,12 @@ def register_builtin_components(
     registry.register(TABLE_HEADER)
     registry.register(TABLE_CELL)
     registry.register(CAPTION)
+    registry.register(BADGE)
+    registry.register(AVATAR)
+    registry.register(DIALOG)
+    registry.register(MODAL)
+
+    #Feedback components
+    registry.register(ALERT)
+    registry.register(TOAST)
+

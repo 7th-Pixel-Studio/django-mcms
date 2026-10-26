@@ -9,6 +9,7 @@ from mcms_pages.repository import PageRepository
 from mcms_design.repository import ThemeRepository
 from mcms_core.event_collector import MCMSEventCollector
 
+from mcms_design.theme import Theme
 
 class MCMSRuntime:
     def __init__(
@@ -51,3 +52,29 @@ class MCMSRuntime:
         )
 
         self.test_page = self.serializer.from_file(TEST_PAGE_PATH)
+
+        try:
+            self.theme_repository.get(identifier="default")
+        except:
+            self.theme_repository.create(self.design_context.theme)
+
+        try:
+            self.theme_repository.get_active()
+        except:
+            default_theme = self.theme_repository.get_default()
+            self.theme_repository.set_active(theme_id=default_theme.id)
+
+        try:
+            from mcms_pages import Page, PageStatus
+            page = Page(
+                identifier="demo",
+                title="Demo",
+                slug="demo",
+                path="/demo",
+                render_tree=self.test_page,
+                status=PageStatus.DRAFT,
+                metadata={},
+            )
+            self.page_repository.create(page=page)
+        except:
+            pass

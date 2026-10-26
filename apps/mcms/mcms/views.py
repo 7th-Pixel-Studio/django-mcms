@@ -103,6 +103,30 @@ def demo(request):
     return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
 
 
+def demotest(request):
+    application = apps.get_app_config("mcms").runtime
+
+    tree = application.serializer.from_file(DEMO_TREE_PATH)
+    page = Page(
+        identifier="demo",
+        title="Demo",
+        slug="demo",
+        path="/demo",
+        render_tree=tree,
+        status=PageStatus.PUBLISHED,
+        metadata={},
+    )
+
+
+    theme: Theme = application.theme_repository.get_active()
+
+    design_context: DesignContext = application.design_manager.create_context(theme)
+    style_css = design_context.compile()
+
+    html = application.renderer.render(page.render_tree, design_context, request)
+
+    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
+
 
 def test(request):
     application = apps.get_app_config("mcms").runtime

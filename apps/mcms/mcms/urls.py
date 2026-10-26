@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
-from mcms.views import home, demo, test
+from mcms.views import home, demo, test, demotest
 urlpatterns = [
     path(
         "admin/editor/",
@@ -30,5 +30,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", home, name="home"),
     path("demo/", demo, name="demo"),
+    path("demotest/", demotest, name="demotest"),
     path("test/", test, name="test"),
 ]

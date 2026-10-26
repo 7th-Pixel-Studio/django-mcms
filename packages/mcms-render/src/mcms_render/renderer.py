@@ -264,25 +264,21 @@ class Renderer:
         design_context: DesignContext | None = None,
         data_context: RuntimeDataContext | None = None,
     ) -> str:
+        main_value = ""
         if component.content_field is not None:
             value = node.values.get(
                 component.content_field,
             )
 
             if value is not None:
-                return self.data_value_resolver.resolve(
+                main_value += self.data_value_resolver.resolve(
                     escape(
                         str(value)
                     ),
                     data_context
                 )
 
-        # try:
-        return self._render_children(node, tree, design_context, data_context)
-        # except:
-        #     raise RenderTreeValidationError(
-        #         f"Failed to render child '{node.component_id}'"
-        #     )
+        return main_value + self._render_children(node, tree, design_context, data_context)
 
     def _render_children(
         self,

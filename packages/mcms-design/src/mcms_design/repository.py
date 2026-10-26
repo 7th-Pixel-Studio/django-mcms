@@ -40,6 +40,12 @@ class ThemeRepository:
 
         return theme
 
+    def get_default(
+        self,
+    ) -> Theme:
+        return self.get(identifier="default")
+        
+
     def get_by_id(
         self,
         *,

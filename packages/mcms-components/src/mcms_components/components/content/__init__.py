@@ -26,6 +26,7 @@ from mcms_components.components.content.inserted import INSERTED
 from mcms_components.components.content.abbreviation import ABBREVIATION
 from mcms_components.components.content.time import TIME
 from mcms_components.components.content.span import SPAN
+from mcms_components.components.content.tooltip import TOOLTIP
 
 __all__ = [
     "TEXT",
@@ -52,4 +53,5 @@ __all__ = [
     "ABBREVIATION",
     "TIME",
     "SPAN",
+    "TOOLTIP",
 ]

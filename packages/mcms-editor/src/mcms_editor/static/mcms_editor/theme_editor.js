@@ -1601,7 +1601,7 @@ function openCreateStyleModal() {
   const identifierInput = document.createElement("input");
   identifierInput.type = "text";
   identifierInput.id = "mcms-style-identifier";
-  identifierInput.placeholder = "color.primary";
+  identifierInput.placeholder = "article";
   identifierInput.autocomplete = "off";
 
   const identifierField = createThemeModalField("Identifier", identifierInput);

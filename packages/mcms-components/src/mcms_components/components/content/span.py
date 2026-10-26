@@ -9,7 +9,7 @@ for showing small portions of text
 
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
-from mcms_content.fields import TextField
+from mcms_content.fields import LongTextField
 
 
 SPAN = Component(
@@ -21,7 +21,7 @@ SPAN = Component(
     ),
     html_tag="span",
     fields={
-        "content": TextField(
+        "content": LongTextField(
             name="content",
             required=True,
             default="Span"
