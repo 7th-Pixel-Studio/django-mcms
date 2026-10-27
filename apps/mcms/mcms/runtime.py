@@ -1,6 +1,7 @@
 # mcms/runtime.py
 
 from pathlib import Path
+from django.templatetags.static import static
 
 from mcms_data.registry import DataRegistry
 from mcms_render import Renderer, RenderTreeSerializer
@@ -78,3 +79,30 @@ class MCMSRuntime:
             self.page_repository.create(page=page)
         except:
             pass
+
+    def configure_page(self, page_html: str, page_css: str | None = None):
+        """
+            Applies root div, layout, main theme style and all plugins including js files
+        """
+
+        plugins: str = "\n".join(
+            [
+                f"<script src={static("mcms/plugin/js/mcms_popup_runtime.js")} defer></script> "
+            ]
+        )
+
+        theme: Theme = self.theme_repository.get_active()
+
+        if not page_css:
+            design_context = self.design_manager.create_context(theme)
+            page_css = design_context.compile()
+
+        html: str = (
+            "<div class='root'>"
+            f"<style>{page_css}</style>"
+            f"{page_html}"
+            f"{plugins}"
+            "</div>"
+        )
+        
+        return html

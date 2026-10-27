@@ -41,6 +41,25 @@ BUTTON = Component(
         ),
 
         # ------------------------------------------------------------------
+        # Popup interaction
+        # ------------------------------------------------------------------
+
+        "data-mcms-popup-key": TextField(
+            name="data-mcms-popup-key",
+            required=False
+        ),
+
+        "data-mcms-popup-type": TextField(
+            name="data-mcms-popup-type",
+            required=False
+        ),
+
+        "data-mcms-popup-close-key": TextField(
+            name="data-mcms-popup-close-key",
+            required=False
+        ),
+
+        # ------------------------------------------------------------------
         # Button behaviour
         # ------------------------------------------------------------------
 
@@ -117,6 +136,11 @@ BUTTON = Component(
         # Button behaviour
         "type": "type",
         "disabled": "disabled",
+
+        # Interactive behabior
+        "data-mcms-popup-key": "data-mcms-popup-key",
+        "data-mcms-popup-type": "data-mcms-popup-type",
+        "data-mcms-popup-close-key": "data-mcms-popup-close-key",
 
         # Form association
         "form": "form",

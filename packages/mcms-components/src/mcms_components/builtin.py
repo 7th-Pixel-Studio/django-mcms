@@ -61,9 +61,11 @@ from mcms_components.components.layout import (
     PRIMARY
 )
 
-from mcms_components.components.feedback import (
+from mcms_components.components.popup import (
     ALERT,
     TOAST,
+    DIALOG,
+    MODAL
 )
 
 from mcms_components.components.structure import (
@@ -84,8 +86,6 @@ from mcms_components.components.structure import (
     CAPTION,
     BADGE,
     AVATAR,
-    DIALOG,
-    MODAL
 )
 
 
@@ -178,10 +178,10 @@ def register_builtin_components(
     registry.register(CAPTION)
     registry.register(BADGE)
     registry.register(AVATAR)
-    registry.register(DIALOG)
-    registry.register(MODAL)
 
-    #Feedback components
+    # Popup components
     registry.register(ALERT)
     registry.register(TOAST)
+    registry.register(DIALOG)
+    registry.register(MODAL)
 

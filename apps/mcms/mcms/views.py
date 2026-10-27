@@ -5,15 +5,7 @@ from pathlib import Path
 from mcms_render.renderer import Renderer
 from mcms_design import DesignContext
 
-from mcms_render import (
-    Renderer,
-    RenderTreeSerializer
-)
-from uuid import UUID, uuid4
-
-from mcms_data.registry import DataRegistry
-
-from .models.destination import Destination
+from mcms_render import Renderer
 
 from .sandbox import create_basic_page
 from mcms_pages import Page, PageStatus
@@ -40,7 +32,9 @@ def home(request):
 
     html = renderer.render(tree)
 
-    return HttpResponse(html)
+    application = apps.get_app_config("mcms").runtime
+
+    return application.configure_page(page_html=html, page_css=None)
 
 DEMO_TREE_PATH = (
     Path(__file__).resolve().parent
@@ -61,46 +55,12 @@ def demo(request):
     page: Page = application.page_repository.get_by_path(path=request.path, status=PageStatus.PUBLISHED)
     theme: Theme = application.theme_repository.get_active()
 
-    # components_config = apps.get_app_config(
-    #     "mcms_components",
-    # )
-    # design_config = apps.get_app_config(
-    #     "mcms_design"
-    # )
-
-    # design_manager = design_config.manager
     design_context: DesignContext = application.design_manager.create_context(theme)
     style_css = design_context.compile()
 
-    # application.theme_repository.create(design_context.theme)
-    
-    # component_registry = components_config.component_registry
-
-    # data_config = apps.get_app_config(
-    #     "mcms_data",
-    # )
-    # data_registry : DataRegistry = data_config.data_registry
-    # data_registry.register("destinations", Destination)
-    # renderer = Renderer(component_registry, data_config.data_context_executor)
-
-    # serializer = RenderTreeSerializer()
-    # tree = application.serializer.from_file(DEMO_TREE_PATH)
-
     html = application.renderer.render(page.render_tree, design_context, request)
 
-    # page = Page(
-    #     identifier="demo",
-    #     title="Demo",
-    #     slug="demo",
-    #     path="/demo",
-    #     render_tree=tree,
-    #     status=PageStatus.DRAFT,
-    #     metadata={},
-    # )
-
-    # application.page_repository.create(page) 
-
-    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
+    return HttpResponse(application.configure_page(page_html=html, page_css=style_css))
 
 
 def demotest(request):
@@ -117,15 +77,12 @@ def demotest(request):
         metadata={},
     )
 
-
-    theme: Theme = application.theme_repository.get_active()
-
-    design_context: DesignContext = application.design_manager.create_context(theme)
+    design_context = application.design_manager.load_theme(DEMO_THEME_PATH)
     style_css = design_context.compile()
 
     html = application.renderer.render(page.render_tree, design_context, request)
 
-    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
+    return HttpResponse(application.configure_page(page_html=html, page_css=style_css))
 
 
 def test(request):
@@ -139,4 +96,4 @@ def test(request):
 
     html = application.renderer.render(page.render_tree, design_context, request)
 
-    return HttpResponse(f"<div class='root'><style>{style_css}</style>" + html + "</div>")
+    return HttpResponse(application.configure_page(page_html=html, page_css=style_css))

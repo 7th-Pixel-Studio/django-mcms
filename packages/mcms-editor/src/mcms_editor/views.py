@@ -3,6 +3,7 @@ from django.views import View
 from django.apps import apps
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from django.templatetags.static import static
 
 from uuid import UUID
 from django.db import models
@@ -19,6 +20,17 @@ from mcms_design.theme import Theme
 from mcms_design import Style
 
 from mcms_core.events import Severity, format_exception_traceback
+
+def get_editor_plugins():
+        """
+            Applies root div, layout, main theme style and all plugins including js files
+        """
+
+        plugins =[
+            "mcms_editor/plugin/js/mcms_popup_editor.js",
+        ]
+
+        return plugins
 
 @require_POST
 def perform_theme_operation(request, theme_id):
@@ -387,6 +399,7 @@ class PageEditorView(UserPassesTestMixin, View):
                 "published": is_published,
                 "data_mapping": data_mapping,
                 "templates":[template for template, _ in templates.items()],
-                "events": main_application.page_editor_event_collector.serialize(include_traceback=True)
+                "events": main_application.page_editor_event_collector.serialize(include_traceback=True),
+                "editor_plugins": get_editor_plugins()
             },
         )

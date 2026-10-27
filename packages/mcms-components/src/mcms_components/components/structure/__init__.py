@@ -19,8 +19,7 @@ from mcms_components.components.structure.table_cell import TABLE_CELL
 from mcms_components.components.structure.caption import CAPTION
 from mcms_components.components.structure.badge import BADGE
 from mcms_components.components.structure.avatar import AVATAR
-from mcms_components.components.structure.dialog import DIALOG
-from mcms_components.components.structure.modal import MODAL
+
 
 __all__ = [
     "ARTICLE",
@@ -40,6 +39,4 @@ __all__ = [
     "CAPTION",
     "BADGE",
     "AVATAR",
-    "DIALOG",
-    "MODAL",
 ]

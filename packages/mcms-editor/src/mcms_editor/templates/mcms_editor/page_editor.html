@@ -98,5 +98,9 @@
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
     <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
+    {# Load plugin-specific editor integrations. #}
+    {% for plugin in editor_plugins %}
+      <script src="{% static plugin %}"></script>
+    {% endfor %}
   </body>
 </html>

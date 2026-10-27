@@ -1,6 +1,6 @@
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
-from mcms_content.fields import BooleanField
+from mcms_content.fields import TextField
 
 DIALOG = Component(
     metadata=ComponentMetadata(
@@ -9,5 +9,15 @@ DIALOG = Component(
         description="A native HTML dialog element.",
         category="overlay",
     ),
-    html_tag="dialog"
+    html_tag="dialog",
+    fields={
+        "data-key": TextField(
+            name="data-key",
+            required=True,
+            default="dialog"
+        ),
+    },
+    attribute_fields={
+        "data-key": "data-key",
+    }
 )

@@ -205,7 +205,9 @@
                         "values": {
                           "id": "00000000-0000-0000-0000-000000000015",
                           "type": "button",
-                          "content": "Explore Destinations"
+                          "content": "Explore Destinations",
+                          "data-mcms-popup-key": "modal",
+                          "data-mcms-popup-type": "modal"
                         },
                         "style": {},
                         "children": []
@@ -216,7 +218,9 @@
                         "values": {
                           "id": "00000000-0000-0000-0000-000000000016",
                           "type": "submit",
-                          "content": "Plan My Trip"
+                          "content": "Plan My Trip",
+                          "data-mcms-popup-key": "dialog",
+                          "data-mcms-popup-type": "dialog"
                         },
                         "style": {},
                         "children": []
@@ -1161,15 +1165,16 @@
                       },
                       {
                         "id": "00000000-0000-0000-0000-000000000111",
-                        "component_id": "data_list",
+                        "component_id": "list",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000111"
+                          "id": "00000000-0000-0000-0000-000000000111",
+                          "type": "unordered"
                         },
                         "style": {},
                         "children": [
                           {
                             "id": "00000000-0000-0000-0000-000000000112",
-                            "component_id": "container",
+                            "component_id": "list_item",
                             "values": {
                               "id": "00000000-0000-0000-0000-000000000112"
                             },
@@ -1180,27 +1185,28 @@
                                 "component_id": "paragraph",
                                 "values": {
                                   "id": "00000000-0000-0000-0000-000000000113",
-                                  "content": "Founded"
+                                  "content": "Founded "
                                 },
                                 "style": {},
-                                "children": []
-                              },
-                              {
-                                "id": "00000000-0000-0000-0000-000000000114",
-                                "component_id": "time",
-                                "values": {
-                                  "id": "00000000-0000-0000-0000-000000000114",
-                                  "datetime": "2024",
-                                  "content": "2024"
-                                },
-                                "style": {},
-                                "children": []
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000114",
+                                    "component_id": "time",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000114",
+                                      "datetime": "2024",
+                                      "content": "2024"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
                               }
                             ]
                           },
                           {
                             "id": "00000000-0000-0000-0000-000000000115",
-                            "component_id": "container",
+                            "component_id": "list_item",
                             "values": {
                               "id": "00000000-0000-0000-0000-000000000115"
                             },
@@ -1211,20 +1217,21 @@
                                 "component_id": "paragraph",
                                 "values": {
                                   "id": "00000000-0000-0000-0000-000000000116",
-                                  "content": "Trips planned"
+                                  "content": "Trips planned "
                                 },
                                 "style": {},
-                                "children": []
-                              },
-                              {
-                                "id": "00000000-0000-0000-0000-000000000117",
-                                "component_id": "strong",
-                                "values": {
-                                  "id": "00000000-0000-0000-0000-000000000117",
-                                  "content": "1,200+"
-                                },
-                                "style": {},
-                                "children": []
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000117",
+                                    "component_id": "strong",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000117",
+                                      "content": "1,200+"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
                               }
                             ]
                           }
@@ -1456,10 +1463,24 @@
                         "children": []
                       },
                       {
+                        "id": "00000000-0000-0000-0000-100000000002",
+                        "component_id": "button",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-100000000002",
+                          "type": "button",
+                          "content": "Check Updates Alert",
+                          "data-mcms-popup-key": "alert",
+                          "data-mcms-popup-type": "alert"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
                         "id": "00000000-0000-0000-0000-000000000160",
                         "component_id": "alert",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000160"
+                          "id": "00000000-0000-0000-0000-000000000160",
+                          "data-key": "alert"
                         },
                         "style": {},
                         "children": [
@@ -1482,6 +1503,18 @@
                             },
                             "style": {},
                             "children": []
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-100000000003",
+                            "component_id": "button",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-100000000003",
+                              "type": "button",
+                              "content": "Close",
+                              "data-mcms-popup-close-key": "alert"
+                            },
+                            "style": {},
+                            "children": []
                           }
                         ]
                       },
@@ -1489,7 +1522,8 @@
                         "id": "00000000-0000-0000-0000-000000000162",
                         "component_id": "toast",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000162"
+                          "id": "00000000-0000-0000-0000-000000000162",
+                          "data-key": "toast"
                         },
                         "style": {},
                         "children": [
@@ -1530,7 +1564,8 @@
                         "id": "00000000-0000-0000-0000-000000000168",
                         "component_id": "dialog",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000168"
+                          "id": "00000000-0000-0000-0000-000000000168",
+                          "data-key": "dialog"
                         },
                         "style": {},
                         "children": [
@@ -1561,7 +1596,8 @@
                             "values": {
                               "id": "00000000-0000-0000-0000-000000000167",
                               "type": "button",
-                              "content": "Close"
+                              "content": "Close",
+                              "data-mcms-popup-close-key": "dialog"
                             },
                             "style": {},
                             "children": []
@@ -1572,7 +1608,8 @@
                         "id": "00000000-0000-0000-0000-000000000172",
                         "component_id": "modal",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000172"
+                          "id": "00000000-0000-0000-0000-000000000172",
+                          "data-key": "modal"
                         },
                         "style": {},
                         "children": [
@@ -1603,7 +1640,10 @@
                             "values": {
                               "id": "00000000-0000-0000-0000-000000000171",
                               "type": "button",
-                              "content": "Review Trip Options"
+                              "content": "Review Trip Options",
+                              "data-mcms-popup-key": "toast",
+                              "data-mcms-popup-type": "toast",
+                              "data-mcms-popup-close-key": "modal"
                             },
                             "style": {},
                             "children": []
