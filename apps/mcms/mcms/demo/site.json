@@ -217,7 +217,7 @@
                         "component_id": "button",
                         "values": {
                           "id": "00000000-0000-0000-0000-000000000016",
-                          "type": "submit",
+                          "type": "button",
                           "content": "Plan My Trip",
                           "data-mcms-popup-key": "dialog",
                           "data-mcms-popup-type": "dialog"
@@ -950,7 +950,7 @@
                         "values": {
                           "id": "00000000-0000-0000-0000-000000000088",
                           "method": "post",
-                          "action": "#booking"
+                          "action": "/test-data/"
                         },
                         "style": {},
                         "children": [

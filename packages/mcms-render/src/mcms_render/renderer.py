@@ -10,6 +10,8 @@ from html import escape
 from typing import Any
 
 from django.http import HttpRequest
+from django.middleware.csrf import get_token
+from django.utils.html import format_html
 
 from mcms_components.component import Component
 from mcms_content.fields.base import Field
@@ -71,23 +73,27 @@ class Renderer:
     def __init__(
         self,
         component_registry: Registry,
-        data_context_executor: DataContextExecutor
+        data_context_executor: DataContextExecutor,
+        csrf_context: dict[str, object] | None = None
     ) -> None:
         self.component_registry = component_registry
         self.data_context_executor = data_context_executor
+        self.csrf_context = csrf_context
 
     def render(
         self,
         tree: RenderTree,
         design_context: DesignContext | None = None,
         request: HttpRequest | None = None,
-        event_collector: MCMSEventCollector | None = None 
+        event_collector: MCMSEventCollector | None = None,
+        csrf_context: dict[str, object] | None = None
     ) -> str:
         """
         Render an entire RenderTree into HTML.
 
         The tree is validated before rendering.
         """
+        self.csrf_context = csrf_context
         tree.validate(self.component_registry)
 
         data_context = None
@@ -128,6 +134,23 @@ class Renderer:
         )
         return merged
 
+    def render_csrf_input(self) -> str:
+        """Render the hidden CSRF input for a POST form."""
+        if not self.csrf_context:
+            return ""
+                    
+        token = self.csrf_context.get("csrf_token")
+
+        if not isinstance(token, str) or not token:
+            raise ValueError("A CSRF token is required for POST forms.")
+
+        return str(
+            format_html(
+                '<input type="hidden" name="csrfmiddlewaretoken" value="{}">',
+                token,
+            )
+        )
+
     def _render_node(
         self,
         node: RenderNode,
@@ -165,7 +188,12 @@ class Renderer:
             event_collector=event_collector
         )
 
-        content = self._render_content(
+        content = ""
+
+        if (tag == "form"):
+            content = self.render_csrf_input()
+
+        content += self._render_content(
             component,
             node,
             tree,
@@ -309,7 +337,6 @@ class Renderer:
             else:
                 result=f'{name}={'"' if as_string else ''}{render_value}{'"' if as_string else ''}'
         except Exception as e:
-            print("Failed Resolution: ", name, value, resolved_value, data_context)
             if event_collector:
                 event_collector.emit(
                     severity=Severity.WARNING,

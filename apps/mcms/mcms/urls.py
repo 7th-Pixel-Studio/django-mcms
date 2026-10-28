@@ -17,8 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
-from mcms.views import home, demo, test, demotest
+from mcms.views import home, demo, test, demotest, receive_test_data
 urlpatterns = [
+    ## =================================
+    # Do NOT REMOVE / EDIT these urls
     path(
         "admin/editor/",
         include("mcms_editor.urls"),
@@ -28,8 +30,15 @@ urlpatterns = [
         include("mcms_files.urls"),
     ),
     path('admin/', admin.site.urls),
-    path("", home, name="home"),
+    ## =================================
+
+    ## Editable/Removable URLs 
     path("demo/", demo, name="demo"),
     path("demotest/", demotest, name="demotest"),
     path("test/", test, name="test"),
+    path(
+        "test-data/",
+        receive_test_data,
+        name="receive_test_data",
+    ),
 ]
