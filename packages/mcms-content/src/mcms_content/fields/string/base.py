@@ -3,6 +3,7 @@ Text field implementation.
 """
 
 from typing import Any
+from html import escape
 
 from mcms_content.exceptions import FieldValidationError
 
@@ -61,6 +62,10 @@ class BaseStringField(Field):
             value = value.strip()
 
         return value
+
+    def to_js(self, value):
+        python_val = self.to_python(value)
+        return escape(python_val, quote=True)
 
     @staticmethod
     def datatype() -> str:

@@ -40,11 +40,19 @@ class DataValueResolver:
         if not isinstance(value, str):
             return value
 
-        expression = DataExpression.parse(value)
+        expressions = DataExpression.parse(value)
 
-        if expression is None:
+        if expressions is None:
             return value
+        
+        if (type(expressions) == list):
+            result = ""
+            if len(expressions) > 1:
+                for expression in expressions:
+                    if type(expression) == str:
+                        result += expression
+                    else:
+                        result += str(expression.resolve(context))
+            return result
 
-        result = expression.resolve(context)
-
-        return result
+        return expressions.resolve(context)

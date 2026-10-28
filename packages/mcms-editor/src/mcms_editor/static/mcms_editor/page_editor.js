@@ -14,6 +14,10 @@ const nodes = JSON.parse(
   document.getElementById("mcms-editor-nodes").textContent,
 );
 
+const dataContextTypes = JSON.parse(
+  document.getElementById("mcms-data-context-types").textContent,
+);
+
 const published = JSON.parse(
   document.getElementById("mcms-editor-published").textContent,
 );
@@ -1485,11 +1489,7 @@ function renderDataContextEditor(panel, node) {
     dataContextDiv.classList.add("inactive");
   }
 
-  [
-    ["None", "None"],
-    ["Internal", "Internal"],
-    ["Context", "Context"],
-  ].forEach(([value, label]) => {
+  dataContextTypes.forEach(([value, label]) => {
     const option = document.createElement("option");
 
     option.value = value;
@@ -1508,9 +1508,13 @@ function renderDataContextEditor(panel, node) {
 
     if (typeInput.value === "None") {
       node.data_context = null;
+      dataContextDiv.classList.add("inactive");
+      return updateDataContext(node, (immediate = true));
+    } else {
+      dataContextDiv.classList.remove("inactive");
     }
 
-    if (currDataContext) {
+    if (currDataContext !== null) {
       node.data_context = {
         type: typeInput.value,
         source: currDataContext.source,
@@ -1524,19 +1528,7 @@ function renderDataContextEditor(panel, node) {
         context: "",
         query: {},
       };
-    }
-
-    if (typeInput.value === "None") {
-      node.data_context = null;
-      dataContextDiv.classList.add("inactive");
-    } else {
-      dataContextDiv.classList.remove("inactive");
-      node.data_context = {
-        type: typeInput.value,
-        source: "",
-        context: "",
-        query: {},
-      };
+      return updateDataContext(node, (immediate = true));
     }
 
     updateDataContext(node);
@@ -1725,6 +1717,12 @@ function updateDataContext(node, immediate = false) {
       style: node.style ?? null,
     });
   } else {
-    scheduleNodeUpdate(node.id, node.values, node.data_context, 1000);
+    scheduleNodeUpdate(
+      (nodeId = node.id),
+      (nodeValues = node.values),
+      (dataContext = node.data_context),
+      (style = node.style),
+      (wait_time = 1000),
+    );
   }
 }

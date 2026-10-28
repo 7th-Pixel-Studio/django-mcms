@@ -6,6 +6,7 @@ from typing import Any
 class DataContextType(StrEnum):
     INTERNAL = "Internal"
     CONTEXT = "Context"
+    JSON = "Json"
 
 
 @dataclass(frozen=True, slots=True)

@@ -71,6 +71,9 @@ class BaseNumericField(Field):
         if value is None:
             return
 
+        if type(value) == str and value.startswith("--") and value.endswith("--"):
+            return
+
         value = self.to_python(value)
 
         if self.minimum is not None:

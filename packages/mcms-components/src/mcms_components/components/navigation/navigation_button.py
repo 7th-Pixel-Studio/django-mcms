@@ -4,6 +4,8 @@ from mcms_components.metadata import ComponentMetadata
 from mcms_content.fields import (
     ChoiceField,
     TextField,
+    BooleanField,
+    IntegerField
 )
 from mcms_content import Choice
 
@@ -25,15 +27,29 @@ NAVIGATION_BUTTON = Component(
         description="A link for navigating between pages of a paginated collection.",
         category="navigation",
     ),
-    html_tag="a",
+    html_tag="button",
     fields={
         "content": TextField(
             name="content",
             required=True,
             default="Next",
         ),
-
-        "direction": ChoiceField(
+        "disabled": BooleanField(
+            name="disabled",
+            required=True,
+            default=False,
+        ),
+        "data-key": TextField(
+            name="key",
+            required=True,
+            default="post",
+        ),
+        "data-total": IntegerField(
+            name="total",
+            required=True,
+            default=0,
+        ),
+        "data-direction": ChoiceField(
             name="direction",
             choices=[
                 Choice(
@@ -50,7 +66,10 @@ NAVIGATION_BUTTON = Component(
         ),
     },
     content_field="content",
-    # attribute_fields={
-    #     "href": "href",
-    # },
+    attribute_fields={
+        "data-direction": "data-direction",
+        "data-key": "data-key",
+        "data-total": "data-total",
+        "disabled": "disabled",
+    },
 )

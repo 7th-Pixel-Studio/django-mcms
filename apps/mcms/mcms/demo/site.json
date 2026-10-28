@@ -257,98 +257,131 @@
                         "children": []
                       },
                       {
-                        "id": "00000000-0000-0000-0000-000000000020",
-                        "component_id": "grid",
+                        "id": "00000000-0000-0000-0000-100000000020",
+                        "component_id": "container",
                         "values": {
-                          "id": "00000000-0000-0000-0000-000000000020"
+                          "id": "00000000-0000-0000-0000-100000000020"
+                        },
+                        "data_context": {
+                          "type": "Json",
+                          "source": "mcms/data/data.json",
+                          "context": "posts",
+                          "query": {
+                            "pagination": {
+                              "key": "destinations",
+                              "per_page": "3"
+                            }
+                          }
                         },
                         "style": {},
                         "children": [
                           {
-                            "component_id": "article",
+                            "id": "00000000-0000-0000-0000-100000000021",
+                            "component_id": "grid",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-100000000021"
+                            },
                             "style": {},
+                            "children": [
+                              {
+                                "component_id": "article",
+                                "style": {},
+                                "data_context": {
+                                  "type": "Context",
+                                  "source": "--posts.items--",
+                                  "context": "post",
+                                  "query": {}
+                                },
+                                "children": [
+                                  {
+                                    "component_id": "image",
+                                    "values": {
+                                      "src": "--post.image--",
+                                      "alt": "Image"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "component_id": "heading",
+                                    "values": {
+                                      "level": 3,
+                                      "content": "--post.title--"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "component_id": "paragraph",
+                                    "values": {
+                                      "content": "--post.summary--"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000156",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000156"
+                            },
                             "data_context": {
-                              "type": "Internal",
-                              "source": "destinations",
-                              "context": "post",
+                              "type": "Context",
+                              "source": "--posts.pagination--",
+                              "context": "page",
                               "query": {}
+                            },
+                            "style": {
+                              "properties": {
+                                "display": "flex",
+                                "justify-content": "center",
+                                "align-items": "center"
+                              }
                             },
                             "children": [
                               {
-                                "component_id": "image",
+                                "id": "00000000-0000-0000-0000-000000000153",
+                                "component_id": "navigation_button",
                                 "values": {
-                                  "src": "--post.image--",
-                                  "alt": "Image"
+                                  "id": "00000000-0000-0000-0000-000000000153",
+                                  "data-direction": "previous",
+                                  "content": "Previous",
+                                  "data-key": "destinations",
+                                  "data-total": "--page.pages--",
+                                  "disabled": "--!page.has_previous--"
                                 },
                                 "style": {},
                                 "children": []
                               },
                               {
-                                "component_id": "heading",
+                                "id": "00000000-0000-0000-0000-000000000154",
+                                "component_id": "current_page",
                                 "values": {
-                                  "level": 3,
-                                  "content": "--post.title--"
+                                  "id": "00000000-0000-0000-0000-000000000154",
+                                  "content": "Page --page.page-- of --page.pages--"
                                 },
                                 "style": {},
                                 "children": []
                               },
                               {
-                                "component_id": "paragraph",
+                                "id": "00000000-0000-0000-0000-000000000155",
+                                "component_id": "navigation_button",
                                 "values": {
-                                  "content": "--post.summary--"
+                                  "id": "00000000-0000-0000-0000-000000000155",
+                                  "data-direction": "next",
+                                  "content": "Next",
+                                  "data-key": "destinations",
+                                  "data-total": "--page.pages--",
+                                  "disabled": "--!page.has_next--"
                                 },
                                 "style": {},
                                 "children": []
                               }
                             ]
-                          }
-                        ]
-                      },
-                      {
-                        "id": "00000000-0000-0000-0000-000000000156",
-                        "component_id": "container",
-                        "values": {
-                          "id": "00000000-0000-0000-0000-000000000156"
-                        },
-                        "style": {
-                          "properties": {
-                            "display": "flex",
-                            "justify-content": "center",
-                            "align-items": "center"
-                          }
-                        },
-                        "children": [
-                          {
-                            "id": "00000000-0000-0000-0000-000000000153",
-                            "component_id": "navigation_button",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000153",
-                              "direction": "previous",
-                              "content": "Previous"
-                            },
-                            "style": {},
-                            "children": []
-                          },
-                          {
-                            "id": "00000000-0000-0000-0000-000000000154",
-                            "component_id": "current_page",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000154",
-                              "content": "Page 1 of 1"
-                            },
-                            "style": {},
-                            "children": []
-                          },
-                          {
-                            "id": "00000000-0000-0000-0000-000000000155",
-                            "component_id": "navigation_button",
-                            "values": {
-                              "id": "00000000-0000-0000-0000-000000000155",
-                              "direction": "next",
-                              "content": "Next"
-                            },
-                            "style": {},
-                            "children": []
                           }
                         ]
                       }

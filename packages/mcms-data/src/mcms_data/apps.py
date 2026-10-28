@@ -6,6 +6,7 @@ from mcms_data.contexts.base import DataContextType
 
 from mcms_data.resolvers.internal import InternalDataSourceResolver
 from mcms_data.resolvers.context import ContextDataSourceResolver
+from mcms_data.resolvers.json import JsonDataSourceResolver
 from mcms_data.registry import DataRegistry
 
 class MCMSDataConfig(AppConfig):
@@ -24,6 +25,7 @@ class MCMSDataConfig(AppConfig):
         return {
             DataContextType.INTERNAL: InternalDataSourceResolver(self._data_registry),
             DataContextType.CONTEXT: ContextDataSourceResolver(),
+            DataContextType.JSON: JsonDataSourceResolver(),
         }
 
     @property

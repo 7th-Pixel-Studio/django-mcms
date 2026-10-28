@@ -67,3 +67,6 @@ class BooleanField(Field):
         raise FieldValidationError(
             f"'{self.name}' could not be converted to a boolean."
         )
+
+    def to_js(self, value):
+        return self.to_python(value)

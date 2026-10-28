@@ -1533,6 +1533,13 @@
         "transition": "color var(--motion-transition-fast) var(--motion-easing-standard), background-color var(--motion-transition-fast) var(--motion-easing-standard), border-color var(--motion-transition-fast) var(--motion-easing-standard)"
       }
     },
+    "navigation_button:disabled": {
+      "properties": {
+        "color": "var(--color-text-link)",
+        "background-color": "var(--color-surface-disabled)",
+        "cursor": "var(--interaction-cursor-disabled)"
+      }
+    },
     "article": {
       "properties": {
         "display": "block",

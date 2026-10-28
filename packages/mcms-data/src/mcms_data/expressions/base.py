@@ -20,28 +20,31 @@ class DataExpression:
 
     path: str
 
-    PREFIX = "--"
-    SUFFIX = "--"
+    CLOSURE = "--"
+    NOT_MODIFER="!"
 
     @classmethod
     def parse(
         cls,
         value: str,
-    ) -> "DataExpression | None":
+    ) -> "DataExpression | list[DataExpression | str] | None":
         """
         Parse a string into a data expression.
 
         Returns None when the value is not a data expression.
         """
 
+        if value.count(cls.CLOSURE) > 2:
+            return [cls(expression) if "." in expression else expression for expression in value.split(cls.CLOSURE)]
+
         if not (
-            value.startswith(cls.PREFIX)
-            and value.endswith(cls.SUFFIX)
+            value.startswith(cls.CLOSURE)
+            and value.endswith(cls.CLOSURE)
         ):
             return None
 
         path = value[
-            len(cls.PREFIX):-len(cls.SUFFIX)
+            len(cls.CLOSURE):-len(cls.CLOSURE)
         ].strip()
 
         if not path:
@@ -56,13 +59,19 @@ class DataExpression:
         """
         Resolve the expression against a runtime context.
         """
+        not_modified = False
+        new_path = self.path
 
-        parts = self.path.split(".")
+        if self.path.startswith(self.NOT_MODIFER):
+            not_modified = True
+            new_path = self.path[len(self.NOT_MODIFER):]
+
+        parts = new_path.split(".")
 
         try:
             value = context.get(parts[0])
         except:
-            value = "Failed to Load"
+            value = "Failed to Load Data"
             return value
             raise DataExpressionError(f"Invalid Attribute")
 
@@ -71,6 +80,9 @@ class DataExpression:
                 value,
                 part,
             )
+
+        if not_modified:
+            value = not value
 
         return value
 

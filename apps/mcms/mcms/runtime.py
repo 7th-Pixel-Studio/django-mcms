@@ -87,7 +87,8 @@ class MCMSRuntime:
 
         plugins: str = "\n".join(
             [
-                f"<script src={static("mcms/plugin/js/mcms_popup_runtime.js")} defer></script> "
+                f"<script src={static("mcms/plugin/js/mcms_popup_runtime.js")} defer></script>",
+                f"<script src={static("mcms/plugin/js/mcms_navigation_runtime.js")} defer></script>"
             ]
         )
 

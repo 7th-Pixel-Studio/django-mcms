@@ -12,6 +12,7 @@ from typing import Any
 from django.http import HttpRequest
 
 from mcms_components.component import Component
+from mcms_content.fields.base import Field
 from mcms_core.registry import Registry
 
 from mcms_render.node import RenderNode
@@ -22,6 +23,13 @@ from mcms_data import (
     DataContextExecutor,
     DataValueResolver
 )
+
+from mcms_core.event_collector import MCMSEventCollector
+from mcms_core.events import Severity, format_exception_traceback
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 class Renderer:
     """
@@ -72,7 +80,8 @@ class Renderer:
         self,
         tree: RenderTree,
         design_context: DesignContext | None = None,
-        request: HttpRequest | None = None
+        request: HttpRequest | None = None,
+        event_collector: MCMSEventCollector | None = None 
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -87,7 +96,7 @@ class Renderer:
             data_context = RuntimeDataContext()
             data_context.request = request
 
-        return self.render_node(tree.root, tree, design_context, data_context)
+        return self.render_node(tree.root, tree, design_context, data_context, event_collector=event_collector)
 
     def render_node(
         self,
@@ -95,6 +104,7 @@ class Renderer:
         tree: RenderTree,
         design_context: DesignContext | None = None,
         data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None 
     ) -> str:
         """
         Render a RenderNode and all of its descendants.
@@ -103,6 +113,7 @@ class Renderer:
         contexts = self._resolve_data_context(
             node,
             data_context,
+            event_collector=event_collector
         )
 
         merged =  "".join(
@@ -111,6 +122,7 @@ class Renderer:
                 tree,
                 design_context,
                 context,
+                event_collector=event_collector
             )
             for context in contexts
         )
@@ -122,6 +134,7 @@ class Renderer:
         tree: RenderTree,
         design_context: DesignContext | None = None,
         data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None
     ) -> str:
         """
         Render a RenderNode and all of its descendants.
@@ -138,7 +151,8 @@ class Renderer:
                 node,
                 tree,
                 design_context,
-                data_context
+                data_context,
+                event_collector=event_collector
             )
             return content
 
@@ -147,7 +161,8 @@ class Renderer:
             node.values,
             node.style,
             design_context,
-            data_context
+            data_context,
+            event_collector=event_collector
         )
 
         content = self._render_content(
@@ -155,7 +170,8 @@ class Renderer:
             node,
             tree,
             design_context,
-            data_context
+            data_context,
+            event_collector=event_collector
         )
 
         if tag.lower() in self.VOID_ELEMENTS:
@@ -171,6 +187,7 @@ class Renderer:
         self,
         node: RenderNode,
         inherited_context: RuntimeDataContext | None,
+        event_collector: MCMSEventCollector | None = None
     ) -> tuple[RuntimeDataContext, ...]:
         if node.data_context is None:
             if inherited_context is None:
@@ -182,10 +199,30 @@ class Renderer:
                 inherited_context,
             )
 
-        result = self.data_context_executor.execute(
-            node.data_context,
-            inherited_context or RuntimeDataContext(),
-        )
+        try:
+            result = self.data_context_executor.execute(
+                node.data_context,
+                inherited_context or RuntimeDataContext(),
+            )
+        except Exception as e:
+            if event_collector:
+                event = event_collector.emit(
+                    severity=Severity.WARNING,
+                    code="render_operation_failed",
+                    message=str(e),
+                    operation="render",
+                    details="Data Context Executor Failed",
+                    traceback=format_exception_traceback(e),
+                )
+            else:
+                logger.error(
+                    "%s failed: %s\n%s",
+                    "render",
+                    str(e),
+                    format_exception_traceback(e)
+                )
+            return [inherited_context or RuntimeDataContext()]
+
         return result.contexts
 
     def _resolve_component(
@@ -202,7 +239,8 @@ class Renderer:
         values: Mapping[str, Any],
         style: Style,
         design_context: DesignContext | None = None,
-        data_context: RuntimeDataContext | None = None
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None
     ) -> str:
         rendered_attributes: list[str] = []
 
@@ -215,9 +253,11 @@ class Renderer:
             value = values[field_name]
 
             rendered = self._render_attribute(
+                component.fields[attribute_name],
                 attribute_name,
                 value,
-                data_context
+                data_context,
+                event_collector = event_collector
             )
 
             if rendered:
@@ -239,9 +279,11 @@ class Renderer:
 
     def _render_attribute(
         self,
+        component_field: Field,
         name: str,
         value: Any,
-        data_context: RuntimeDataContext | None = None
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None
     ) -> str:
         if value is None:
             return ""
@@ -252,8 +294,42 @@ class Renderer:
 
             return name
 
+        result = ""
+        resolved_value = None
+
+        try:
+            as_string=False
+            resolved_value = self.data_value_resolver.resolve(str(value), data_context)
+            render_value = component_field.to_js(resolved_value)
+            if component_field.metadata.python_type == str:
+                as_string = True
+            if component_field.metadata.python_type == bool:
+                if render_value:
+                    result = f'{name}'
+            else:
+                result=f'{name}={'"' if as_string else ''}{render_value}{'"' if as_string else ''}'
+        except Exception as e:
+            print("Failed Resolution: ", name, value, resolved_value, data_context)
+            if event_collector:
+                event_collector.emit(
+                    severity=Severity.WARNING,
+                    code="render_operation_failed",
+                    message=str(e),
+                    operation="render",
+                    details="Data Value Resolver Failed",
+                    traceback=format_exception_traceback(e),
+                )
+            else:
+                logger.error(
+                    "%s failed: %s\n%s",
+                    "render",
+                    str(e),
+                    format_exception_traceback(e)
+                )
+            result=f"Failed to Resolve Context Data"
+
         return (
-            f'{name}="{escape(self.data_value_resolver.resolve(str(value), data_context), quote=True)}"'
+            result
         )
 
     def _render_content(
@@ -263,6 +339,7 @@ class Renderer:
         tree: RenderTree,
         design_context: DesignContext | None = None,
         data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None
     ) -> str:
         main_value = ""
         if component.content_field is not None:
@@ -271,14 +348,33 @@ class Renderer:
             )
 
             if value is not None:
-                main_value += self.data_value_resolver.resolve(
-                    escape(
-                        str(value)
-                    ),
-                    data_context
-                )
+                try:
+                    main_value += self.data_value_resolver.resolve(
+                        escape(
+                            str(value)
+                        ),
+                        data_context
+                    )
+                except Exception as e:
+                    if event_collector:
+                        event_collector.emit(
+                            severity=Severity.WARNING,
+                            code="render_operation_failed",
+                            message=str(e),
+                            operation="render",
+                            details="Data Value Resolver Failed",
+                            traceback=format_exception_traceback(e),
+                        )
+                    else:
+                        logger.error(
+                            "%s failed: %s\n%s",
+                            "render",
+                            str(e),
+                            format_exception_traceback(e)
+                        )
+                    main_value += "Failed to Resolve Data"
 
-        return main_value + self._render_children(node, tree, design_context, data_context)
+        return main_value + self._render_children(node, tree, design_context, data_context, event_collector=event_collector)
 
     def _render_children(
         self,
@@ -286,8 +382,9 @@ class Renderer:
         tree: RenderTree,
         design_context: DesignContext | None = None,
         data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None
     ) -> str:
         return "".join(
-            self.render_node(child, tree, design_context, data_context)
+            self.render_node(child, tree, design_context, data_context, event_collector=event_collector)
             for child in tree.get_children(node.id)
         )

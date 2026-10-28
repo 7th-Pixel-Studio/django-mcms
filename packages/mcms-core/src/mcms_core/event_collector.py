@@ -22,6 +22,9 @@ class MCMSEventCollector:
         self._events: list[MCMSEvent] = []
         self._callbacks: list[EventCallback] = []
 
+    def count(self) -> int:
+        return len(self._events)
+
     def subscribe(self, callback: EventCallback) -> None:
         """Subscribe a callback to newly recorded events."""
         if callback not in self._callbacks:

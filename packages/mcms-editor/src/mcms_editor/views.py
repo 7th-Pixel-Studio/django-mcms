@@ -3,7 +3,6 @@ from django.views import View
 from django.apps import apps
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from django.templatetags.static import static
 
 from uuid import UUID
 from django.db import models
@@ -12,7 +11,7 @@ import json
 
 from django.contrib.auth.mixins import UserPassesTestMixin
 
-from mcms_render import RenderNode, node
+from mcms_render import RenderNode
 from mcms_pages.enums import PageStatus
 from mcms_data import DataContext, DataContextType
 
@@ -43,7 +42,7 @@ def perform_theme_operation(request, theme_id):
     event = None
 
     try:
-        apply_theme_operations(theme, data)
+        apply_theme_operations(theme, data, theme_id)
     except Exception as e:
         event = events.emit(
             severity=Severity.ERROR,
@@ -78,7 +77,7 @@ def perform_theme_operation(request, theme_id):
 
     return JsonResponse(serialized_theme_state, status=200)
 
-def apply_theme_operations(theme: Theme, data):
+def apply_theme_operations(theme: Theme, data, theme_id: str):
     section = data.get("section")
     identifier = data.get("identifier")
 
@@ -103,7 +102,7 @@ def apply_theme_operations(theme: Theme, data):
 
     elif section == 'save':
         new_theme = main_application.design_manager.importer.import_dict(data.get("theme"))
-        id = UUID(data.get("id"))
+        id = UUID(theme_id)
         main_application.theme_repository.update_theme(id, new_theme)
 
     elif section == "token_add":
@@ -136,6 +135,7 @@ def perform_tree_operation(request, page_id):
 
     main_application = apps.get_app_config("mcms").runtime
     events = main_application.page_editor_event_collector
+    prev_count = events.count()
     
     page = main_application.page_repository.get_by_id(
         page_id=page_id,
@@ -147,7 +147,6 @@ def perform_tree_operation(request, page_id):
     event = None
 
     try:
-
         apply_tree_operation(tree, operation, data)
     except Exception as e:
         event = events.emit(
@@ -189,7 +188,9 @@ def perform_tree_operation(request, page_id):
             traceback=format_exception_traceback(e),
         )
 
-    if not event:
+    post_count = events.count()
+
+    if not event and (post_count == prev_count):
         events.emit(
             severity=Severity.SUCCESS,
             code="tree_operation_succeeded",
@@ -223,6 +224,7 @@ def serialize_editor_state(page, to_publish = False):
     html = main_application.renderer.render(
         page.render_tree,
         main_application.design_context,
+        event_collector=main_application.page_editor_event_collector
     )
 
     is_published = to_publish if to_publish else page.status.value == PageStatus.PUBLISHED
@@ -278,6 +280,8 @@ def apply_tree_operation(tree, operation, data):
         ctx = data["dataContext"]
         if (ctx):
             node.data_context = DataContext(type=DataContextType(ctx["type"]), source=ctx["source"], context=ctx["context"], query=ctx["query"])
+        else:
+            node.data_context = None
 
     elif operation == "remove":
         tree.remove(
@@ -323,7 +327,8 @@ class ThemeEditorView(UserPassesTestMixin, View):
 
         html = main_application.renderer.render(
             test_page,
-            main_application.design_context,    
+            main_application.design_context,   
+            event_collector=main_application.theme_editor_event_collector 
         )
 
         design_context = main_application.design_manager.create_context(theme)
@@ -366,9 +371,12 @@ class PageEditorView(UserPassesTestMixin, View):
             page.status = PageStatus.DRAFT
             main_application.page_repository.save_version(page)
 
+        main_application.page_editor_event_collector.clear()
+
         html = main_application.renderer.render(
             page.render_tree,
             main_application.design_context,
+            event_collector=main_application.page_editor_event_collector
         )
 
         nodes = page.render_tree.nodes.serialize()
@@ -379,7 +387,11 @@ class PageEditorView(UserPassesTestMixin, View):
 
         templates = apps.get_app_config("mcms_templates").template_registry
 
-        main_application.page_editor_event_collector.clear()
+
+        data_context_types = [
+            ["None", "None"],
+            *[[context, context] for context in DataContextType]
+        ]
 
         return render(
             request,
@@ -400,6 +412,7 @@ class PageEditorView(UserPassesTestMixin, View):
                 "data_mapping": data_mapping,
                 "templates":[template for template, _ in templates.items()],
                 "events": main_application.page_editor_event_collector.serialize(include_traceback=True),
-                "editor_plugins": get_editor_plugins()
+                "editor_plugins": get_editor_plugins(),
+                "data_context_types": data_context_types
             },
         )

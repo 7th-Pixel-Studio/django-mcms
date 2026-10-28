@@ -202,6 +202,8 @@ class Field(ABC):
         if not isinstance(value, expected):
             if (not self.required) and value is None:
                 return
+            if type(value) == str and value.startswith("--") and value.endswith("--"):
+                return
             raise FieldValidationError(
                 f"'{self.name}' must be of type "
                 f"{expected}. Current Type is {type(value)}"
@@ -214,6 +216,14 @@ class Field(ABC):
         The default implementation returns the value unchanged.
         """
         return value
+
+    def to_js(self, value: Any) -> Any:
+        """
+        Convert a value into its Javascript representation.
+
+        The default implementation returns the value unchanged.
+        """
+        return self.to_python(value)
 
     def serialize(self, value: Any) -> Any:
         """

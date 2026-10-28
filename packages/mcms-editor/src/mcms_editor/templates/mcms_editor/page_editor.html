@@ -93,6 +93,7 @@
     {{ published|json_script:'mcms-editor-published' }}
     {{ data_mapping|json_script:'mcms-editor-data-mapping' }}
     {{ templates|json_script:'mcms-editor-templates' }}
+    {{ data_context_types|json_script:'mcms-data-context-types' }}
     <script src="{% static 'mcms_editor/page_editor.js' %}"></script>
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
