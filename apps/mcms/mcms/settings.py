@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "mcms_files.apps.MCMSFilesConfig",
     "mcms_data.apps.MCMSDataConfig",
     "mcms_editor.apps.MCMSEditorConfig",
+    "mcms_plugins.apps.MCMSPluginsConfig",
 ]
 
 MIDDLEWARE = [
@@ -140,6 +141,9 @@ BASE_DIR = Path(__file__).resolve().parent
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+STATIC_PLUGIN_URL = STATIC_URL + 'plugins/'
+STATIC_EDITOR_PLUGIN_URL = STATIC_URL + 'plugins/'
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",

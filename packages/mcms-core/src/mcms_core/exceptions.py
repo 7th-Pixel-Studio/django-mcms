@@ -23,6 +23,10 @@ class RegistryItemAlreadyRegisteredError(RegistryError):
 class RegistryItemNotFoundError(RegistryError):
     """Raised when attempting to access an item that is not registered."""
 
+# Plugin Errors
+class PluginError(MCMSError):
+    """Raised when an error occurss at plugin-level"""
+
 # Validation Errors
 class ValidationError(MCMSError):
     """Raised when framework-level validation fails."""

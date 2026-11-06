@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -18,6 +18,7 @@ members = [
     "mcms-editor",
     "mcms-files",
     "mcms-pages",
+    "mcms-plugins",
     "mcms-render",
     "mcms-templates",
 ]
@@ -182,6 +183,7 @@ dependencies = [
     { name = "mcms-editor" },
     { name = "mcms-files" },
     { name = "mcms-pages" },
+    { name = "mcms-plugins" },
     { name = "mcms-render" },
     { name = "mcms-templates" },
     { name = "psycopg", extra = ["binary"] },
@@ -210,6 +212,7 @@ requires-dist = [
     { name = "mcms-editor", editable = "packages/mcms-editor" },
     { name = "mcms-files", editable = "packages/mcms-files" },
     { name = "mcms-pages", editable = "packages/mcms-pages" },
+    { name = "mcms-plugins", editable = "packages/mcms-plugins" },
     { name = "mcms-render", editable = "packages/mcms-render" },
     { name = "mcms-templates", editable = "packages/mcms-templates" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.4" },
@@ -438,6 +441,17 @@ requires-dist = [
     { name = "mcms-design", editable = "packages/mcms-design" },
     { name = "mcms-render", editable = "packages/mcms-render" },
 ]
+
+[[package]]
+name = "mcms-plugins"
+version = "0.1.0"
+source = { editable = "packages/mcms-plugins" }
+dependencies = [
+    { name = "mcms-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mcms-core", editable = "packages/mcms-core" }]
 
 [[package]]
 name = "mcms-render"

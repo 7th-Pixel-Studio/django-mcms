@@ -24,9 +24,11 @@ def get_editor_plugins():
         """
             Applies root div, layout, main theme style and all plugins including js files
         """
+        main_app = apps.get_app_config("mcms").runtime
 
-        plugins =[
+        plugins = [
             "mcms_editor/plugin/js/mcms_popup_editor.js",
+            *[f"<script src={main_app.plugin_resolver.resolve_file(plugin, "editor_js", file)} defer></script>" for key, plugin in main_app.plugin_registry.items() for file in main_app.plugin_resolver.resolve_plugin(plugin, "editor_js")]
         ]
 
         return plugins

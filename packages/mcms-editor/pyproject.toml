@@ -16,14 +16,14 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-mcms-data = { workspace = true }
+mcms-editor = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.11.27,<0.12.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-package-data = ["src/mcms_design/py.typed"]
+package-data = ["src/mcms_editor/py.typed"]
 
 [tool.ruff]
 

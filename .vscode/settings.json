@@ -1,0 +1,23 @@
+{
+  "python.analysis.extraPaths": [
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/apps/mcms",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-core",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-content",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-design",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-components",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-render",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-templates",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-pages",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-files",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-data",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-editor",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-plugins"
+  ],
+  "python.analysis.packageIndexDepths": [
+    {
+      "name": "",
+      "depth": 3
+    }
+],
+"python-envs.defaultEnvManager": "ms-python.python:venv"
+}
