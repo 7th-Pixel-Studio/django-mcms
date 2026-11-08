@@ -38,5 +38,6 @@ def create_runtime(
         ),
         design_manager = design_config.manager,
         page_repository = PageRepository(),
-        plugin_registry = plugins_config.plugin_registry
+        plugin_registry = plugins_config.plugin_registry,
+        plugin_installer = plugins_config.plugin_installer
     )

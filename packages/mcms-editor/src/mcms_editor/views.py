@@ -3,13 +3,14 @@ from django.views import View
 from django.apps import apps
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
+from django.db import models
+from django.contrib.auth.mixins import UserPassesTestMixin
 
 from uuid import UUID
-from django.db import models
+from pathlib import Path
 
 import json
 
-from django.contrib.auth.mixins import UserPassesTestMixin
 
 from mcms_render import RenderNode
 from mcms_pages.enums import PageStatus
@@ -27,8 +28,12 @@ def get_editor_plugins():
         main_app = apps.get_app_config("mcms").runtime
 
         plugins = [
-            "mcms_editor/plugin/js/mcms_popup_editor.js",
-            *[f"<script src={main_app.plugin_resolver.resolve_file(plugin, "editor_js", file)} defer></script>" for key, plugin in main_app.plugin_registry.items() for file in main_app.plugin_resolver.resolve_plugin(plugin, "editor_js")]
+            *[f"<script src={file} defer></script>" for key, plugin in main_app.plugin_registry.items() for file in main_app.plugin_resolver.resolve_plugin(
+                plugin, 
+                "editor_js",
+                relative=True,
+                relative_to=Path(apps.get_app_config("mcms_editor").path) / "static"
+            )["editor_js"]]
         ]
 
         return plugins

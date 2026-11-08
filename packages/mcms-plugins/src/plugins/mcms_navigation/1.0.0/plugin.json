@@ -1,0 +1,15 @@
+{
+    "identifier": "mcms_navigation",
+    "name": "MCMS Navigation",
+    "version": "1.0.0",
+    "author": "7th Pixel Studio",
+    "description": "Handles interactivity of navigation buttons for paginated data",
+    "templates": [],
+    "js": [
+        "mcms_navigation_runtime.js"
+    ],
+    "css": [],
+    "editor_js": [],
+    "editor_css": [],
+    "dependencies": []
+}

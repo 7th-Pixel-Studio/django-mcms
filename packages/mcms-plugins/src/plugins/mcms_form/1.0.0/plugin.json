@@ -1,0 +1,15 @@
+{
+    "identifier": "mcms_form",
+    "name": "MCMS Form",
+    "version": "1.0.0",
+    "author": "7th Pixel Studio",
+    "description": "Handles all form interactions and generates event callbacks",
+    "templates": [],
+    "js": [
+        "mcms_form_runtime.js"
+    ],
+    "css": [],
+    "editor_js": [],
+    "editor_css": [],
+    "dependencies": []
+}

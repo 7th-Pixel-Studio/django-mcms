@@ -12,6 +12,7 @@ from mcms_pages.repository import PageRepository
 from mcms_design.repository import ThemeRepository
 from mcms_core.event_collector import MCMSEventCollector
 from mcms_plugins.registry import PluginRegistry
+from mcms_plugins.installer import PluginInstaller
 from mcms_plugins.resolver import PluginAssetResolver
 
 from mcms_design.theme import Theme
@@ -25,9 +26,11 @@ class MCMSRuntime:
         data_context_executor,
         design_manager: DesignManager,
         page_repository: PageRepository,
-        plugin_registry: PluginRegistry
+        plugin_registry: PluginRegistry,
+        plugin_installer: PluginInstaller,
     ) -> None:
         self.plugin_registry = plugin_registry
+        self.plugin_installer = plugin_installer
         self.component_registry = component_registry
         self.data_registry = data_registry
         self.data_context_executor = data_context_executor
@@ -43,7 +46,9 @@ class MCMSRuntime:
         self.theme_repository = ThemeRepository(design_manager.importer, design_manager.exporter)
         self.page_editor_event_collector = MCMSEventCollector()
         self.theme_editor_event_collector = MCMSEventCollector()
-        self.plugin_resolver = PluginAssetResolver(Path(apps.get_app_config("mcms").path) / "static", Path(apps.get_app_config("mcms_plugins").path) / "static",  )
+
+        self.plugin_resolver = PluginAssetResolver(self.plugin_installer.root, Path(apps.get_app_config("mcms").path) / "static", Path(apps.get_app_config("mcms_plugins").path) / "static")
+        self.plugin_resolver.initiate_plugins(self.plugin_registry)
 
         DEMO_THEME_PATH = (
             Path(__file__).resolve().parent
@@ -92,14 +97,14 @@ class MCMSRuntime:
             Applies root div, layout, main theme style and all plugins including js files
         """
 
-        self.plugin_resolver.initiate_plugins()
-
         plugins: str = "\n".join(
             [
-                f"<script src={static("mcms/plugin/js/mcms_popup_runtime.js")} defer></script>",
-                f"<script src={static("mcms/plugin/js/mcms_navigation_runtime.js")} defer></script>",
-                f"<script src={static("mcms/plugin/js/mcms_form_runtime.js")} defer></script>",
-                *[f"<script src={self.plugin_resolver.resolve_file(plugin, "js", file)} defer></script>" for key, plugin in self.plugin_registry.items() for file in self.plugin_resolver.resolve_plugin(plugin, "js")]
+                *[f"<script src={file} defer></script>" for key, plugin in self.plugin_registry.items() for file in self.plugin_resolver.resolve_plugin(
+                    plugin, 
+                    "js",
+                    relative=True,
+                    relative_to=Path(apps.get_app_config("mcms").path) / "static"
+                )["js"]]
             ]
         )
 

@@ -5,6 +5,7 @@ import stat
 from pathlib import Path, PurePosixPath
 
 from mcms_plugins.plugin import MCMSPlugin
+from mcms_plugins.registry import PluginRegistry
 from mcms_plugins.exceptions import PluginAssetResolverError
 
 
@@ -22,24 +23,25 @@ class PluginAssetResolver:
     APPLICATION_RESOURCES = ("js", "css")
     EDITOR_RESOURCES = ("editor_js", "editor_css")
 
-    def __init__(self, plugins_root: Path, editor_plugins_root: Path) -> None:
+    def __init__(self, plugins_root: Path, static_root: Path, editor_static_root: Path) -> None:
         """Initialize the resolver with the global plugins directory."""
 
         self.plugins_root = Path(plugins_root).resolve()
-        self.editor_plugins_root = Path(editor_plugins_root).resolve()
 
         if not self.plugins_root.is_dir():
             raise PluginAssetResolverError(
                 f"Plugin directory does not exist: {self.plugins_root}"
             )
 
-        self.static_root = self.plugins_root / "static"
-        self.editor_static_root = self.editor_plugins_root / "static"
+        self.static_root = static_root
+        self.editor_static_root = editor_static_root
 
     def resolve_plugin(
         self,
         plugin: MCMSPlugin,
         resource_type: str,
+        relative: bool = False,
+        relative_to: Path | None = None
     ) -> dict[str, list[Path]]:
         """Resolve all resources declared by a plugin."""
 
@@ -52,6 +54,8 @@ class PluginAssetResolver:
                 plugin=plugin,
                 resource_type=resource_type,
                 filename=filename,
+                relative=relative,
+                relative_to=relative_to
             )
             for filename in filenames
         ]
@@ -63,6 +67,8 @@ class PluginAssetResolver:
         plugin: MCMSPlugin,
         resource_type: str,
         filename: str,
+        relative: bool = False,
+        relative_to: Path | None = None
     ) -> Path:
         """Resolve one declared plugin resource to its absolute path."""
 
@@ -106,6 +112,15 @@ class PluginAssetResolver:
             plugin_directory,
             asset_path,
         )
+
+        if relative:
+            from django.templatetags.static import static
+
+            if relative_to:
+                self._validate_path(relative_to, asset_path)
+                asset_path = Path(static(str(asset_path).removeprefix(str(relative_to))))
+            else:
+                asset_path = Path(static(str(asset_path).split("static")[1]))
 
         return asset_path
 
@@ -190,11 +205,9 @@ class PluginAssetResolver:
 
     def initiate_plugins(
         self,
+        plugin_registry: PluginRegistry
     ) -> None:
         """Initialize static assets for all active plugins."""
-
-        from django.apps import apps
-        plugin_registry = apps.get_app_config("mcms").runtime.plugin_registry
 
         for name, plugin in plugin_registry.items():
             self._copy_resources(
