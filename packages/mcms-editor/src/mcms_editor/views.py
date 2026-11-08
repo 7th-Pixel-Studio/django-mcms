@@ -8,7 +8,6 @@ from django.contrib.auth.mixins import UserPassesTestMixin
 
 from uuid import UUID
 from pathlib import Path
-
 import json
 
 
@@ -28,13 +27,15 @@ def get_editor_plugins():
         main_app = apps.get_app_config("mcms").runtime
 
         plugins = [
-            *[f"<script src={file} defer></script>" for key, plugin in main_app.plugin_registry.items() for file in main_app.plugin_resolver.resolve_plugin(
+            *[f"{file}" for key, plugin in main_app.plugin_registry.items() for file in main_app.plugin_resolver.resolve_plugin(
                 plugin, 
                 "editor_js",
                 relative=True,
-                relative_to=Path(apps.get_app_config("mcms_editor").path) / "static" / "plugins"
+                relative_to=Path(apps.get_app_config("mcms_editor").path) / "static",
+                editor=True
             )["editor_js"]]
         ]
+        print(plugins)
 
         return plugins
 

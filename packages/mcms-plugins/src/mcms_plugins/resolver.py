@@ -41,7 +41,8 @@ class PluginAssetResolver:
         plugin: MCMSPlugin,
         resource_type: str,
         relative: bool = False,
-        relative_to: Path | None = None
+        relative_to: Path | None = None,
+        editor: bool = False
     ) -> dict[str, list[Path]]:
         """Resolve all resources declared by a plugin."""
 
@@ -55,7 +56,8 @@ class PluginAssetResolver:
                 resource_type=resource_type,
                 filename=filename,
                 relative=relative,
-                relative_to=relative_to
+                relative_to=relative_to,
+                editor=editor
             )
             for filename in filenames
         ]
@@ -68,7 +70,8 @@ class PluginAssetResolver:
         resource_type: str,
         filename: str,
         relative: bool = False,
-        relative_to: Path | None = None
+        relative_to: Path | None = None,
+        editor: bool = False
     ) -> Path:
         """Resolve one declared plugin resource to its absolute path."""
 
@@ -99,9 +102,8 @@ class PluginAssetResolver:
             )
 
         plugin_directory = (
-            self.static_root
-            / plugin.identifier
-            / plugin.version
+            self.editor_static_root / plugin.identifier / plugin.version if editor else 
+            self.static_root / plugin.identifier / plugin.version
         )
 
         resource_directory = self.RESOURCE_DIRECTORIES[resource_type]
@@ -114,13 +116,14 @@ class PluginAssetResolver:
         )
 
         if relative:
-            from django.templatetags.static import static
 
             if relative_to:
                 self._validate_path(relative_to, asset_path)
-                asset_path = Path(static(str(asset_path).removeprefix(str(relative_to))))
+                asset_path = Path((str(asset_path).removeprefix(str(relative_to))))
             else:
-                asset_path = Path(static(str(asset_path).split("static")[1]))
+                asset_path = Path((str(asset_path).split("static")[1]))
+
+        print(asset_path)
 
         return asset_path
 

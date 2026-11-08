@@ -15,6 +15,7 @@ from mcms_plugins.exceptions import (
     PluginInstallationError,
     PluginManifestError
 )
+
 from mcms_plugins.limits import (
     MAX_PLUGIN_FILES,
     MAX_PLUGIN_FILE_SIZE,
@@ -37,6 +38,10 @@ class PluginInstaller:
         self.root.mkdir(parents=True, exist_ok=True)
 
         self.manifest_loader = PluginManifestLoader()
+
+    def set_static_roots(self, static_root: Path, editor_static_root: Path):
+        self.static_root = static_root
+        self.editor_static_root = editor_static_root
 
     def install(self, source: Path) -> MCMSPlugin:
         """Validate and install a plugin package."""
@@ -95,6 +100,9 @@ class PluginInstaller:
                     plugin,
                 )
 
+                from mcms_plugins.repository import PluginRepository
+                PluginRepository().install(plugin)
+
                 return plugin
 
             except PluginInstallationError:
@@ -104,6 +112,51 @@ class PluginInstaller:
                 raise PluginInstallationError(
                     f"Plugin installation failed: {exc}"
                 ) from exc
+
+    def uninstall(
+        self,
+        identifier
+    ):
+        print(f"Uninstalling {identifier}")
+        static_path: Path = self.static_root / identifier
+        editor_static_path: Path = self.editor_static_root / identifier
+        plugin_path: Path = self.root / identifier
+
+        if static_path.is_dir():
+            for dirpath, subdirs, filenames in static_path.walk(top_down=False):
+                print("Deleting ", filenames)
+                for filename in filenames:
+                    full_file_location = dirpath / filename
+                    full_file_location.unlink()
+                for subdir in subdirs:
+                    full_subdir_location = dirpath / subdir
+                    full_subdir_location.rmdir()
+
+            static_path.rmdir()
+
+        if editor_static_path.is_dir():
+            for dirpath, subdirs, filenames in editor_static_path.walk(top_down=False):
+                for filename in filenames:
+                    full_file_location = dirpath / filename
+                    full_file_location.unlink()
+                for subdir in subdirs:
+                    full_subdir_location = dirpath / subdir
+                    full_subdir_location.rmdir()
+
+            editor_static_path.rmdir()
+
+        # if plugin_path.is_dir():
+        #     for dirpath, subdirs, filenames in plugin_path.walk():
+        #         for filename in filenames:
+        #             full_file_location = dirpath / filename
+        #             full_file_location.unlink()
+        #         for subdir in subdirs:
+        #             full_subdir_location = dirpath / subdir
+        #             full_subdir_location.rmdir()
+        #     plugin_path.rmdir()
+        
+        from mcms_plugins.repository import PluginRepository
+        PluginRepository().uninstall(identifier)
 
     def _copy_directory(
         self,

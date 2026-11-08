@@ -47,7 +47,11 @@ class MCMSRuntime:
         self.page_editor_event_collector = MCMSEventCollector()
         self.theme_editor_event_collector = MCMSEventCollector()
 
-        self.plugin_resolver = PluginAssetResolver(self.plugin_installer.root, Path(apps.get_app_config("mcms").path) / "static" / "plugins", Path(apps.get_app_config("mcms_plugins").path) / "static" / "plugins")
+        self.plugin_installer.set_static_roots(
+            Path(apps.get_app_config("mcms").path) / "static" / "plugins", 
+            Path(apps.get_app_config("mcms_editor").path) / "static" / "plugins"
+        )
+        self.plugin_resolver = PluginAssetResolver(self.plugin_installer.root, self.plugin_installer.static_root, self.plugin_installer.editor_static_root)
         self.plugin_resolver.initiate_plugins(self.plugin_registry)
 
         DEMO_THEME_PATH = (
@@ -99,7 +103,7 @@ class MCMSRuntime:
 
         plugins: str = "\n".join(
             [
-                *[f"<script src={file} defer></script>" for key, plugin in self.plugin_registry.items() for file in self.plugin_resolver.resolve_plugin(
+                *[f"<script src={static(str(file))} defer></script>" for key, plugin in self.plugin_registry.items() for file in self.plugin_resolver.resolve_plugin(
                     plugin, 
                     "js",
                     relative=True,

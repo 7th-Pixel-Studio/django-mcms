@@ -3,7 +3,7 @@ from mcms_content.fields import TextField
 import uuid
 
 class Destination(models.Model):
-    id: models.IntegerField = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id: models.UUIDField = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title: models.TextField = models.TextField()
     image: models.TextField = models.TextField(default="/static/mcms/demo/amboseli.jpg")
     summary: models.TextField = models.TextField()
@@ -16,7 +16,7 @@ class Destination(models.Model):
             name="id",
             required=True,
             unique=True,
-            default=uuid.uuid4()
+            default=str(uuid.uuid4())
         )
         title: TextField = TextField(
             name="title",
