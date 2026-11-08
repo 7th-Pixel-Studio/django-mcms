@@ -47,7 +47,7 @@ class MCMSRuntime:
         self.page_editor_event_collector = MCMSEventCollector()
         self.theme_editor_event_collector = MCMSEventCollector()
 
-        self.plugin_resolver = PluginAssetResolver(self.plugin_installer.root, Path(apps.get_app_config("mcms").path) / "static", Path(apps.get_app_config("mcms_plugins").path) / "static")
+        self.plugin_resolver = PluginAssetResolver(self.plugin_installer.root, Path(apps.get_app_config("mcms").path) / "static" / "plugins", Path(apps.get_app_config("mcms_plugins").path) / "static" / "plugins")
         self.plugin_resolver.initiate_plugins(self.plugin_registry)
 
         DEMO_THEME_PATH = (

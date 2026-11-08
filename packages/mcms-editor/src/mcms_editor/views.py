@@ -32,7 +32,7 @@ def get_editor_plugins():
                 plugin, 
                 "editor_js",
                 relative=True,
-                relative_to=Path(apps.get_app_config("mcms_editor").path) / "static"
+                relative_to=Path(apps.get_app_config("mcms_editor").path) / "static" / "plugins"
             )["editor_js"]]
         ]
 
