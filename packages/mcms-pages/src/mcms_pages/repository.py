@@ -161,7 +161,7 @@ class PageRepository:
     def create(
         self,
         page: Page,
-    ) -> Page:
+    ) -> tuple[Page, PageModel]:
         """
         Persist a new Page and its initial version.
 
@@ -249,13 +249,14 @@ class PageRepository:
             .first()
         )
 
-        PageVersionModel.objects.filter(
-            id=latest_version.id
-        ).update(
-            render_tree=self.render_tree_serializer.to_json(
-                page.render_tree,
+        if latest_version:
+            PageVersionModel.objects.filter(
+                id=latest_version.id
+            ).update(
+                render_tree=self.render_tree_serializer.to_json(
+                    page.render_tree,
+                )
             )
-        )
         
         return page
 

@@ -32,9 +32,10 @@ class PageAdmin(admin.ModelAdmin):
 
     def save_model(self, request, obj: PageModel, form, change):
         if not change:
-            return self.init_page(obj)
+            self.init_page(obj)
+            return
 
-        return super().save_model(request, obj, form, change)
+        super().save_model(request, obj, form, change)
 
     def init_page(self, obj: PageModel):
         repository: PageRepository = PageRepository()

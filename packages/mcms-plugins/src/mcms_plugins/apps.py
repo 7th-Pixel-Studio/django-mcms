@@ -14,8 +14,10 @@ class MCMSPluginsConfig(AppConfig):
     def __init__(self, app_name: str, app_module: Any | None) -> None:
         super().__init__(app_name, app_module)
 
-        self.plugin_registry: PluginRegistry = PluginRegistry()
-        self.plugin_installer: PluginInstaller = PluginInstaller(Path(__file__).resolve().parent.parent / "plugins")
-
     def ready(self) -> None:
-        register_builtin_plugins(self.plugin_registry, self.plugin_installer)
+        from mcms_plugins.manager import PluginManager
+        self.plugin_manager: PluginManager = PluginManager(
+            plugin_registry=PluginRegistry(),
+            plugin_installer=PluginInstaller(Path(__file__).resolve().parent.parent / "plugins")
+        )
+        register_builtin_plugins(self.plugin_manager)

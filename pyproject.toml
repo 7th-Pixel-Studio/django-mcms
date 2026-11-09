@@ -20,6 +20,7 @@ dependencies = [
     "mcms-data",
     "mcms-editor",
     "mcms-plugins",
+    "mcms-layouts",
 ]
 
 [tool.uv.workspace]
@@ -36,6 +37,7 @@ members = [
     "packages/mcms-data",
     "packages/mcms-editor",
     "packages/mcms-plugins",
+    "packages/mcms-layouts",
 ]
 
 [tool.uv.sources]
@@ -51,6 +53,7 @@ mcms-files = {workspace = true }
 mcms-data = {workspace = true }
 mcms-editor = {workspace = true }
 mcms-plugins = {workspace = true }
+mcms-layouts = {workspace = true }
 
 [dependency-groups]
 dev = [

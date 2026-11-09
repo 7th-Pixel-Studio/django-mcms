@@ -1,9 +1,6 @@
-from django.apps import apps
-
 from mcms_plugins.models.plugin import PluginModel
 from mcms_plugins.mapping import plugin_model_to_domain
 from mcms_plugins.plugin import MCMSPlugin
-from mcms_plugins.registry import PluginRegistry
 
 class PluginRepository:
     def get(
@@ -28,11 +25,6 @@ class PluginRepository:
         plugin_model = PluginModel.objects.get(identifier=identifier)
         plugin, active = plugin_model_to_domain(plugin_model)
 
-        plugin_registry: PluginRegistry = apps.get_app_config("mcms_plugins").plugin_registry
-
-        if not plugin.identifier in plugin_registry:
-            plugin_registry.register(plugin)
-
         return plugin
 
     def deactivate(
@@ -41,12 +33,7 @@ class PluginRepository:
     ) -> str:
         PluginModel.objects.filter(identifier=identifier).update(
             active=False
-        )
-
-        plugin_registry: PluginRegistry = apps.get_app_config("mcms_plugins").plugin_registry
-
-        if identifier in plugin_registry:
-            plugin_registry.unregister(identifier)
+        )       
 
         return identifier
 
@@ -62,7 +49,7 @@ class PluginRepository:
             description=plugin.description
         )
 
-        return plugin_model_to_domain(plugin_model)
+        return plugin, False
 
     def uninstall(
         self,
@@ -71,11 +58,3 @@ class PluginRepository:
         PluginModel.objects.filter(
             identifier=identifier
         ).delete()
-
-        plugin_registry: PluginRegistry = apps.get_app_config("mcms_plugins").plugin_registry
-
-        if identifier in plugin_registry:
-            plugin_registry.unregister(identifier)
-
-    
-    

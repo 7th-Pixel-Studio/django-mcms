@@ -123,8 +123,6 @@ class PluginAssetResolver:
             else:
                 asset_path = Path((str(asset_path).split("static")[1]))
 
-        print(asset_path)
-
         return asset_path
 
     @staticmethod

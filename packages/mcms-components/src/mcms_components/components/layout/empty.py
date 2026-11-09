@@ -13,6 +13,7 @@ multiple children but doesn't need a closing container
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
 
+from mcms_content.fields import BooleanField
 
 EMPTY = Component(
     metadata=ComponentMetadata(
@@ -21,5 +22,12 @@ EMPTY = Component(
         description="An Empty Component that has no rendering needs.",
         category="layout",
     ),
+    fields={
+        "layout-content": BooleanField(
+            name="layout-content",
+            required=False,
+            default=False
+        ),
+    },
     html_tag=None,
 )

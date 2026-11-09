@@ -11,7 +11,8 @@
     "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-files",
     "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-data",
     "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-editor",
-    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-plugins"
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-plugins",
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/packages/mcms-layouts"
   ],
   "python.analysis.packageIndexDepths": [
     {

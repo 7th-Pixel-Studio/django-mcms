@@ -17,6 +17,7 @@ members = [
     "mcms-dev",
     "mcms-editor",
     "mcms-files",
+    "mcms-layouts",
     "mcms-pages",
     "mcms-plugins",
     "mcms-render",
@@ -182,6 +183,7 @@ dependencies = [
     { name = "mcms-dev" },
     { name = "mcms-editor" },
     { name = "mcms-files" },
+    { name = "mcms-layouts" },
     { name = "mcms-pages" },
     { name = "mcms-plugins" },
     { name = "mcms-render" },
@@ -211,6 +213,7 @@ requires-dist = [
     { name = "mcms-dev", editable = "apps/mcms" },
     { name = "mcms-editor", editable = "packages/mcms-editor" },
     { name = "mcms-files", editable = "packages/mcms-files" },
+    { name = "mcms-layouts", editable = "packages/mcms-layouts" },
     { name = "mcms-pages", editable = "packages/mcms-pages" },
     { name = "mcms-plugins", editable = "packages/mcms-plugins" },
     { name = "mcms-render", editable = "packages/mcms-render" },
@@ -418,6 +421,21 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "mcms-core", editable = "packages/mcms-core" }]
+
+[[package]]
+name = "mcms-layouts"
+version = "0.1.0"
+source = { editable = "packages/mcms-layouts" }
+dependencies = [
+    { name = "mcms-core" },
+    { name = "mcms-render" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "mcms-core", editable = "packages/mcms-core" },
+    { name = "mcms-render", editable = "packages/mcms-render" },
+]
 
 [[package]]
 name = "mcms-pages"

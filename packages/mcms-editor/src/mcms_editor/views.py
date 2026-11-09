@@ -27,15 +27,13 @@ def get_editor_plugins():
         main_app = apps.get_app_config("mcms").runtime
 
         plugins = [
-            *[f"{file}" for key, plugin in main_app.plugin_registry.items() for file in main_app.plugin_resolver.resolve_plugin(
-                plugin, 
-                "editor_js",
-                relative=True,
+            *[file for file in main_app.plugin_manager.load_js_file_list(
+                is_editor=True,
+                is_static=False,
+                is_relative=True,
                 relative_to=Path(apps.get_app_config("mcms_editor").path) / "static",
-                editor=True
-            )["editor_js"]]
+            )]
         ]
-        print(plugins)
 
         return plugins
 
