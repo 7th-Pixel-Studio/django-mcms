@@ -193,6 +193,7 @@ class PageRepository:
             title=page.title,
             slug=page.slug,
             path=page.path if page.path.endswith("/") else page.path + "/",
+            layout=page.layout
         )
 
         PageVersionModel.objects.create(
@@ -240,6 +241,12 @@ class PageRepository:
 
         page_model = PageModel.objects.get(
             id=page.id,
+        )
+
+        PageModel.objects.filter(
+            id=page.id
+        ).update(
+            layout=page.layout
         )
 
         latest_version = (
@@ -295,6 +302,12 @@ class PageRepository:
 
         page_model = PageModel.objects.get(
             id=page.id,
+        )
+
+        PageModel.objects.filter(
+            id=page.id
+        ).update(
+            layout=page.layout
         )
 
         latest_version = (
@@ -358,6 +371,12 @@ class PageRepository:
 
         page_model = PageModel.objects.get(
             id=page_id,
+        )
+
+        PageModel.objects.filter(
+            id=page.id
+        ).update(
+            layout=page.layout
         )
 
         draft = (

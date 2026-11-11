@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "10000000-0000-0000-0000-000000000001",
+    "component_id": "empty",
+    "values": {
+      "id": "10000000-0000-0000-0000-000000000001"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "component_id": "header",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000002"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "component_id": "container",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000003"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000004",
+                "component_id": "heading",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000004",
+                  "level": 1,
+                  "content": "Wander Kenya"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "component_id": "paragraph",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000005",
+                  "content": "Discover beautiful places, memorable journeys, and the wild landscapes that make Kenya extraordinary."
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000006",
+                "component_id": "navigation",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000006"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000007",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000007",
+                      "href": "#",
+                      "content": "Destinations"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000008",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000008",
+                      "href": "#",
+                      "content": "Travel Guide"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000009",
+                    "component_id": "link",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000009",
+                      "href": "#",
+                      "content": "Plan a Trip"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000010",
+        "component_id": "main",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000010"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000148",
+            "component_id": "sidebar",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000148"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000144",
+                "component_id": "heading",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000144",
+                  "level": 3,
+                  "content": "Meet Your Travel Planner"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000145",
+                "component_id": "avatar",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000145",
+                  "src": "/static/media/mcms/d96c5bba-a3c0-4958-86aa-9feeb8736488.png",
+                  "alt": "Portrait of a Wander Kenya travel guide",
+                  "loading": "lazy"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000146",
+                "component_id": "paragraph",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000146",
+                  "content": "A local guide can help you discover community experiences and travel at a comfortable pace."
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000147",
+                "component_id": "button",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000147",
+                  "type": "button",
+                  "content": "Ask a Guide"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-100000000001",
+            "component_id": "primary",
+            "values": {
+              "id": "00000000-0000-0000-0000-100000000001"
+            },
+            "style": {},
+            "children": [
+                {
+                    "id": "00000000-0000-0000-0000-200000000001",
+                    "component_id": "empty",
+                    "values": {
+                        "id": "00000000-0000-0000-0000-200000000001",
+                        "layout-content": true
+                    },
+                    "style": {},
+                    "children": []
+                }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000118",
+        "component_id": "footer",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000118"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000119",
+            "component_id": "paragraph",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000119",
+              "content": "Wander Kenya - travel thoughtfully, explore boldly."
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000120",
+            "component_id": "horizontal_rule",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000120"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000121",
+            "component_id": "paragraph",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000121",
+              "content": "Copyright 2026 Wander Kenya. All rights reserved."
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

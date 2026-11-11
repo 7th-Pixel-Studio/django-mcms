@@ -23,6 +23,10 @@ def create_runtime(
     plugins_config = apps.get_app_config(
         "mcms_plugins"
     )
+
+    layouts_config = apps.get_app_config(
+        "mcms_layouts"
+    )
     
     from mcms_pages.repository import PageRepository
 
@@ -39,4 +43,5 @@ def create_runtime(
         design_manager = design_config.manager,
         page_repository = PageRepository(),
         plugin_manager= plugins_config.plugin_manager,
+        layout_manager=layouts_config.layout_manager
     )

@@ -132,7 +132,7 @@ class FileAdmin(admin.ModelAdmin):
                     file = factory.create(
                         uploaded_file,
                     )
-    
+                    
                     file_manager.create(
                         file=file,
                         content=uploaded_file.file

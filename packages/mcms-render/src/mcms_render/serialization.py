@@ -85,7 +85,7 @@ class RenderTreeSerializer:
         data = self.serialize(tree)
 
         with path.open("w") as file:
-            json.dump(data, file)
+            json.dump(data, file, indent=self._INDENT)
 
         return str(path)
         

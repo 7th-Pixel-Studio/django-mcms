@@ -57,6 +57,13 @@ class PageModel(models.Model):
         help_text="Absolute URL path used to address the page.",
     )
 
+    layout = models.TextField(
+        max_length=256,
+        null=True,
+        default=None,
+        help_text="Layout Identifier"
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         help_text="Timestamp at which the page was created.",

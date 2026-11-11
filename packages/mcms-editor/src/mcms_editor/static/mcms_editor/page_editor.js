@@ -50,6 +50,14 @@ const templates = JSON.parse(
   document.getElementById("mcms-editor-templates").textContent,
 );
 
+const layoutOptions = JSON.parse(
+  document.getElementById("mcms-layout-options").textContent,
+);
+
+const selectedLayout = JSON.parse(
+  document.getElementById("mcms-selected-layout").textContent,
+);
+
 const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
 
 const filePicker = new FilePicker({
@@ -73,7 +81,24 @@ window.MCMS_EDITOR = {
   published: published,
   treeOperationUrl: treeOperationUrl,
   dataMapping: dataMapping,
+  selectedLayout: selectedLayout,
 };
+
+const layoutSelector = document.getElementById("layout-selector");
+if (layoutSelector) {
+  layoutSelector.value = selectedLayout;
+  layoutOptions.forEach(layoutOption => {
+    let option = document.createElement("option");
+    option.value = layoutOption;
+    option.textContent = layoutOption;
+    layoutSelector.appendChild(option);
+  })
+
+
+  layoutSelector.addEventListener("change", (event) => {
+    window.MCMS_EDITOR.selectedLayout = event.target.value;
+  })
+}
 
 const iframe = document.getElementById("mcms-editor-canvas");
 let canvasDocument = null;
@@ -102,7 +127,7 @@ saveButton.addEventListener("click", () => {
     operation: "save",
     nodes: window.MCMS_EDITOR.nodes,
     children: window.MCMS_EDITOR.childrenMapping,
-    parents: window.MCMS_EDITOR.parentMapping,
+    parents: window.MCMS_EDITOR.parentMapping
   });
 });
 
@@ -1302,6 +1327,7 @@ function updateEditorState(data) {
   window.MCMS_EDITOR.parentMapping = new_parentMapping;
   window.MCMS_EDITOR.rootNode = data.root_node;
   window.MCMS_EDITOR.published = data.published;
+  window.MCMS_EDITOR.selectedNode = data.selected_layout;
 
   renderTree();
   renderCanvas(data.html);
@@ -1318,6 +1344,7 @@ function updateEditorState(data) {
 }
 
 async function performTreeOperation(operation) {
+  operation["layout"] = window.MCMS_EDITOR.selectedLayout;
   try {
     const response = await fetch(
       `${window.MCMS_EDITOR.treeOperationUrl}${pageId}/`,

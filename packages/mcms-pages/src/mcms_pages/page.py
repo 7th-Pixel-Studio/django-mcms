@@ -18,7 +18,6 @@ from mcms_pages.enums import PageStatus
 from mcms_render import RenderTree
 from mcms_pages.exceptions import InvalidPageStateTransition
 
-
 @dataclass(slots=True)
 class Page:
     """
@@ -66,6 +65,8 @@ class Page:
     status: PageStatus = PageStatus.DRAFT
     metadata: dict[str, object] = field(default_factory=dict)
     id: UUID = field(default_factory=uuid4)
+
+    layout: str | None = None
 
     def clone(self) -> Page:
         """

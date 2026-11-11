@@ -18,6 +18,10 @@ class PageAdmin(admin.ModelAdmin):
         "edit_with_mcms",
     )
 
+    readonly_fields = (
+        "layout",
+    )
+
     @admin.display(description="MCMS Editor")
     def edit_with_mcms(self, obj: PageModel) -> str:
         url = reverse(

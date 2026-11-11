@@ -447,6 +447,7 @@ dependencies = [
     { name = "mcms-content" },
     { name = "mcms-core" },
     { name = "mcms-design" },
+    { name = "mcms-layouts" },
     { name = "mcms-render" },
 ]
 
@@ -457,6 +458,7 @@ requires-dist = [
     { name = "mcms-content", editable = "packages/mcms-content" },
     { name = "mcms-core", editable = "packages/mcms-core" },
     { name = "mcms-design", editable = "packages/mcms-design" },
+    { name = "mcms-layouts", editable = "packages/mcms-layouts" },
     { name = "mcms-render", editable = "packages/mcms-render" },
 ]
 

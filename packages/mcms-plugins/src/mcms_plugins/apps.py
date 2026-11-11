@@ -10,6 +10,7 @@ from mcms_plugins.builtin import register_builtin_plugins
 class MCMSPluginsConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "mcms_plugins"
+    verbose_name = "MCMS Plugins"
 
     def __init__(self, app_name: str, app_module: Any | None) -> None:
         super().__init__(app_name, app_module)

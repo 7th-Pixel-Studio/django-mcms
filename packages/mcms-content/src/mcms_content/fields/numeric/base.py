@@ -56,7 +56,7 @@ class BaseNumericField(Field):
         try:
             value = self.converter(value)
         except:
-            raise FieldValidationError (f"{value} should be of type {self.converter}")
+                raise FieldValidationError (f"{value} should be of type {self.converter}")
 
         return value
 

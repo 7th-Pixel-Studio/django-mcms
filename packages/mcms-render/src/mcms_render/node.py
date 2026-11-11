@@ -139,11 +139,16 @@ class RenderNode:
 
         self.__post_init__()
 
-    def clone(self) -> "RenderNode":
+    def clone(self, deep_copy: bool = False) -> "RenderNode":
+        values = {k: v for k, v in copy.deepcopy(self.values).items() if k != "id"}
+        if deep_copy:
+            values["id"] = self.values["id"]
         return RenderNode(
             component_id=self.component_id,
-            values={k: v for k, v in copy.deepcopy(self.values).items() if k != "id"},
-            style=self.style.clone() if self.style else None,
+            values=values,
+            style=self.style.clone() if self.style else Style(),
+            data_context=self.data_context.clone() if self.data_context else None,
+            id=UUID(self.values["id"]) if deep_copy else uuid4(),
         )
 
     @property
@@ -198,7 +203,7 @@ class RenderNode:
         
         if not isinstance(self._id, UUID):
             raise RenderNodeValidationError(
-                f"{type(self.style)} is not a valid type for style property.Only {type(Style)} is allowed!."
+                f"{type(self._id)} is not a valid type for id property.Only {type(UUID)} is allowed!."
             )
 
     def _set_identity_value(self) -> None:

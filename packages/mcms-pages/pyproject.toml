@@ -14,6 +14,7 @@ dependencies = [
     "mcms-design",
     "mcms-components",
     "mcms-render",
+    "mcms-layouts",
 ]
 
 [tool.uv.sources]

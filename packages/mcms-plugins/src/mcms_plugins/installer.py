@@ -59,14 +59,14 @@ class PluginInstaller:
             )
 
         with tempfile.TemporaryDirectory(
-            prefix=".mcms-install-",
+            prefix="mcms-install-",
             dir=self.root,
         ) as temporary_directory:
 
             staging_root = Path(temporary_directory)
             staging_plugin = staging_root / "plugin"
 
-            staging_plugin.mkdir()
+            staging_plugin.mkdir(parents=True, exist_ok=True)
 
             try:
                 if source.is_dir():
@@ -115,16 +115,14 @@ class PluginInstaller:
 
     def uninstall(
         self,
-        identifier
+        identifier: str
     ):
-        print(f"Uninstalling {identifier}")
         static_path: Path = self.static_root / identifier
         editor_static_path: Path = self.editor_static_root / identifier
         plugin_path: Path = self.root / identifier
 
         if static_path.is_dir():
             for dirpath, subdirs, filenames in static_path.walk(top_down=False):
-                print("Deleting ", filenames)
                 for filename in filenames:
                     full_file_location = dirpath / filename
                     full_file_location.unlink()
@@ -142,18 +140,17 @@ class PluginInstaller:
                 for subdir in subdirs:
                     full_subdir_location = dirpath / subdir
                     full_subdir_location.rmdir()
-
             editor_static_path.rmdir()
 
-        # if plugin_path.is_dir():
-        #     for dirpath, subdirs, filenames in plugin_path.walk():
-        #         for filename in filenames:
-        #             full_file_location = dirpath / filename
-        #             full_file_location.unlink()
-        #         for subdir in subdirs:
-        #             full_subdir_location = dirpath / subdir
-        #             full_subdir_location.rmdir()
-        #     plugin_path.rmdir()
+        if plugin_path.is_dir():
+            for dirpath, subdirs, filenames in plugin_path.walk(top_down=False):
+                for filename in filenames:
+                    full_file_location = dirpath / filename
+                    full_file_location.unlink()
+                for subdir in subdirs:
+                    full_subdir_location = dirpath / subdir
+                    full_subdir_location.rmdir()
+            plugin_path.rmdir()
         
         from mcms_plugins.repository import PluginRepository
         PluginRepository().uninstall(identifier)

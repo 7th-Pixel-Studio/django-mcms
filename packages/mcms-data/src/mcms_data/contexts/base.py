@@ -16,7 +16,7 @@ class DataContext:
     context: str
     query: dict[str, Any] | None = None
 
-    def __eq__(self, other: DataContextType) -> bool:
+    def __eq__(self, other: "DataContext") -> bool:
         if other == None:
             return False
             
@@ -45,3 +45,11 @@ class DataContext:
             "context": self.context,
             "query": self.query,
         }
+
+    def clone(self):
+        return DataContext(
+            type = self.type,
+            source=self.source,
+            context=self.context,
+            query=self.query.copy() if self.query else None
+        )

@@ -12,4 +12,6 @@ def plugin_model_to_domain(
     plugin_installer = plugin_manager.plugin_installer
     manifest_loader = plugin_manager.manifest_loader
 
-    return (manifest_loader.load(Path(plugin_installer.root) / plugin_model.identifier), plugin_model.active )
+    plugin_path = Path(plugin_installer.root) / plugin_model.identifier / plugin_model.version
+
+    return manifest_loader.load(plugin_path), plugin_model.active

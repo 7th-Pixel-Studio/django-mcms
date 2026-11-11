@@ -115,11 +115,11 @@ class RenderTree:
             "root_id": self._root_id,
         })
 
-    def clone(self) -> "RenderTree":
+    def clone(self, deep_copy: bool = False) -> "RenderTree":
         """
         Create an independent recursive clone of this render tree.
 
-        Each RenderNode is cloned independently, producing a new identifier.
+        Each RenderNode is cloned independently, producing a new identifier (unless deep_copy is True).
         An identifier mapping is maintained between the original nodes and
         their corresponding clones.
 
@@ -127,6 +127,11 @@ class RenderTree:
         tree's child relationships. All nodes and relationships are added to
         the cloned tree through ``add_child()``, which remains responsible
         for maintaining the tree's internal registries and adjacency lists.
+        
+        Parameters
+        ----------
+        deep_copy:
+            Boolean that if true retains original identifiers.
 
         Returns:
             A new RenderTree containing independent clones of every node in
@@ -137,7 +142,7 @@ class RenderTree:
         cloned_nodes: dict[UUID, RenderNode] = {}
 
         for original_id, original_node in self._nodes.items():
-            cloned_node = original_node.clone()
+            cloned_node = original_node.clone(deep_copy)
             cloned_nodes[original_node.id] = cloned_node
 
         # The root must be cloned first because it is required to construct
@@ -173,9 +178,10 @@ class RenderTree:
 
     def insert_tree(
         self,
-        parent_id: str,
+        parent_id: UUID,
         tree: "RenderTree",
-    ) -> None:
+        deep_copy: bool = False
+    ) -> RenderNode:
         """
         Insert a clone of another render tree beneath a node in this tree.
 
@@ -195,6 +201,12 @@ class RenderTree:
             tree:
                 RenderTree whose contents should be inserted.
 
+            deep_copy:
+                MAintains original IDs if true
+
+        Returns:
+            Root Node of Tree
+
         Raises:
             KeyError:
                 If ``parent_id`` does not exist in this tree.
@@ -207,7 +219,7 @@ class RenderTree:
 
         # Clone the source tree so that none of its RenderNodes are shared
         # with the destination tree.
-        cloned_tree = tree.clone()
+        cloned_tree = tree.clone(deep_copy=deep_copy)
 
         # The root of the cloned tree will become the direct child of the
         # requested parent.
@@ -216,7 +228,7 @@ class RenderTree:
             child=cloned_tree.root,
         )
 
-        def insert_children(original_parent_id: str) -> None:
+        def insert_children(original_parent_id: UUID) -> None:
             """
             Recursively insert the descendants of a cloned tree node.
 

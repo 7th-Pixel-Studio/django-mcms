@@ -211,14 +211,21 @@ class PluginAssetResolver:
         """Initialize static assets for all active plugins."""
 
         for name, plugin in plugin_registry.items():
-            self._copy_resources(
-                plugin,
-                self.APPLICATION_RESOURCES,
-                Path(self.static_root),
-            )
+            self.initiate_plugin(plugin)
+            
 
-            self._copy_resources(
-                plugin,
-                self.EDITOR_RESOURCES,
-                Path(self.editor_static_root),
-            )
+    def initiate_plugin(
+        self,
+        plugin: MCMSPlugin
+    ):
+        self._copy_resources(
+            plugin,
+            self.APPLICATION_RESOURCES,
+            Path(self.static_root),
+        )
+
+        self._copy_resources(
+            plugin,
+            self.EDITOR_RESOURCES,
+            Path(self.editor_static_root),
+        )

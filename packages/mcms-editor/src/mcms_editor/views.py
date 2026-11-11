@@ -12,6 +12,7 @@ import json
 
 
 from mcms_render import RenderNode
+from mcms_render import RenderTree
 from mcms_pages.enums import PageStatus
 from mcms_data import DataContext, DataContextType
 
@@ -38,6 +39,78 @@ def get_editor_plugins():
         return plugins
 
 @require_POST
+def perform_layout_operation(request, layout_id):
+    data = json.loads(request.body)
+    
+    operation = data.get("operation")
+
+    main_application = apps.get_app_config("mcms").runtime
+    events = main_application.page_editor_event_collector
+    layout_repository = main_application.layout_manager.layout_repository
+    prev_count = events.count()
+    
+    layout = layout_repository.get(
+        identifier=layout_id
+    )
+
+    tree = layout.render_tree
+
+    event = None
+
+    try:
+        apply_tree_operation(tree, operation, data)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="tree_operation_failed",
+            message=str(e),
+            operation=operation,
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
+
+    to_publish = False
+    try:
+        main_application.layout_manager.update(layout)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="page_save_failed",
+            message=str(e),
+            operation="save_page",
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
+
+    serialized_state = {}
+
+    try:
+        serialized_state = serialize_editor_state(layout.render_tree, None, PageStatus.PUBLISHED.value, to_publish=to_publish)
+    except Exception as e:
+        event = events.emit(
+            severity=Severity.ERROR,
+            code="page_serialization_failed",
+            message=str(e),
+            operation="serialize_editor_state",
+            details=str(data),
+            traceback=format_exception_traceback(e),
+        )
+
+    post_count = events.count()
+
+    if not event and (post_count == prev_count):
+        events.emit(
+            severity=Severity.SUCCESS,
+            code="tree_operation_succeeded",
+            message="Tree operation completed successfully.",
+            operation=f"perform_tree_operation[{data.get("operation")}]",
+        )
+
+    serialized_state['events'] = events.serialize(include_traceback=True)
+
+    return JsonResponse(serialized_state, status=200)
+
+@require_POST
 def perform_theme_operation(request, theme_id):
     data = json.loads(request.body)
     main_application = apps.get_app_config("mcms").runtime
@@ -59,6 +132,7 @@ def perform_theme_operation(request, theme_id):
             traceback=format_exception_traceback(e),
         )
 
+    serialized_theme_state = {}
     try:
         serialized_theme_state = serialize_theme_state(theme)
     except Exception as e:
@@ -164,11 +238,14 @@ def perform_tree_operation(request, page_id):
             traceback=format_exception_traceback(e),
         )
 
+    to_publish = False
     try:
+        layout = data["layout"]
+        page.layout = layout
         main_application.page_repository.update_version(page)
-        to_publish = False
 
         if (operation == "publish"):
+            to_publish = True
             main_application.page_repository.publish(page_id)
     except Exception as e:
         event = events.emit(
@@ -183,7 +260,7 @@ def perform_tree_operation(request, page_id):
     serialized_state = {}
 
     try:
-        serialized_state = serialize_editor_state(page, to_publish=to_publish)
+        serialized_state = serialize_editor_state(page.render_tree, page.layout, page.status.value, to_publish=to_publish)
     except Exception as e:
         event = events.emit(
             severity=Severity.ERROR,
@@ -221,27 +298,28 @@ def get_model_structure(model: type[models.Model]) -> dict[str, object]:
 
     return fields
 
-def serialize_editor_state(page, to_publish = False):
-    children_mapping = { str(parent): [str(id) for id in child] for parent, child in page.render_tree.children_mapping.items()}
-    parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
+def serialize_editor_state(render_tree, layout, page_status, to_publish = False):
+    children_mapping = { str(parent): [str(id) for id in child] for parent, child in render_tree.children_mapping.items()}
+    parent_mapping = { str(child): str(parent) for child, parent in render_tree.parent_mapping.items()}
 
     main_application = apps.get_app_config("mcms").runtime
 
     html = main_application.renderer.render(
-        page.render_tree,
+        render_tree,
         main_application.design_context,
         event_collector=main_application.page_editor_event_collector
     )
 
-    is_published = to_publish if to_publish else page.status.value == PageStatus.PUBLISHED
+    is_published = to_publish if to_publish else page_status == PageStatus.PUBLISHED
     
     return {
-        "nodes": page.render_tree.nodes.serialize(),
+        "nodes": render_tree.nodes.serialize(),
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
         "html": html,
-        "root_node": page.render_tree.root_id,
-        "published": is_published
+        "root_node": render_tree.root_id,
+        "published": is_published,
+        "selected_layout": layout,
     }
 
 def apply_tree_operation(tree, operation, data):
@@ -378,26 +456,39 @@ class PageEditorView(UserPassesTestMixin, View):
             main_application.page_repository.save_version(page)
 
         main_application.page_editor_event_collector.clear()
+        layout_options = [identifier for identifier, layout in main_application.layout_manager.layout_registry.items()]
+        selected_layout = page.layout
 
-        html = main_application.renderer.render(
-            page.render_tree,
-            main_application.design_context,
-            event_collector=main_application.page_editor_event_collector
-        )
+        (
+            html,
+            nodes,
+            components,
+            children_mapping,
+            parent_mapping,
+            data_mapping,
+            templates,
+            data_context_types
+        ) = load_editor_context(main_application, page.render_tree)
 
-        nodes = page.render_tree.nodes.serialize()
-        components = main_application.component_registry.serialize()
-        children_mapping = { str(parent): [str(id) for id in child] for parent, child in page.render_tree.children_mapping.items()}
-        parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
-        data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
+        # html = main_application.renderer.render(
+        #     page.render_tree,
+        #     main_application.design_context,
+        #     event_collector=main_application.page_editor_event_collector
+        # )
 
-        templates = apps.get_app_config("mcms_templates").template_registry
+        # nodes = page.render_tree.nodes.serialize()
+        # components = main_application.component_registry.serialize()
+        # children_mapping = { str(parent): [str(id) for id in child] for parent, child in page.render_tree.children_mapping.items()}
+        # parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
+        # data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
+
+        # templates = apps.get_app_config("mcms_templates").template_registry
 
 
-        data_context_types = [
-            ["None", "None"],
-            *[[context, context] for context in DataContextType]
-        ]
+        # data_context_types = [
+        #     ["None", "None"],
+        #     *[[context, context] for context in DataContextType]
+        # ]
 
         return render(
             request,
@@ -405,6 +496,8 @@ class PageEditorView(UserPassesTestMixin, View):
             {
                 "page": page,
                 "page_id": page.id,
+                "return_page": "Pages",
+                "return_url": "admin:mcms_pages_pagemodel_changelist",
                 "title": page.title,
                 "html": html,
                 "nodes": nodes,
@@ -419,6 +512,88 @@ class PageEditorView(UserPassesTestMixin, View):
                 "templates":[template for template, _ in templates.items()],
                 "events": main_application.page_editor_event_collector.serialize(include_traceback=True),
                 "editor_plugins": get_editor_plugins(),
-                "data_context_types": data_context_types
+                "data_context_types": data_context_types,
+                "layout_options": layout_options,
+                "selected_layout": selected_layout
             },
         )
+
+class LayoutEditorView(UserPassesTestMixin, View):
+    template_name = "mcms_editor/page_editor.html"
+    login_url = "/admin/login/"
+
+    def test_func(self):
+        return self.request.user.is_staff
+
+    def get(self, request, layout_id: str):
+        main_application = apps.get_app_config("mcms").runtime
+
+        layout = main_application.layout_manager.layout_repository.get_by_id(
+            layout_id=layout_id,
+        )
+
+        is_published = True
+        layout_options = []
+        selected_layout = None
+
+        (
+            html,
+            nodes,
+            components,
+            children_mapping,
+            parent_mapping,
+            data_mapping,
+            templates,
+            data_context_types
+        ) = load_editor_context(main_application, layout.render_tree)
+
+        return render(
+            request,
+            self.template_name,
+            {
+                "page": layout,
+                "page_id": layout.identifier,
+                "return_page": "Layouts",
+                "title": layout.name,
+                "html": html,
+                "nodes": nodes,
+                "components": components,
+                "theme_css": main_application.design_context.compile(),
+                "parent_mapping": parent_mapping,
+                "children_mapping": children_mapping,
+                "root_node": str(layout.render_tree.root_id),
+                "tree_operation_url": "/admin/editor/layout/",
+                "published": is_published,
+                "data_mapping": data_mapping,
+                "templates":[template for template, _ in templates.items()],
+                "events": main_application.page_editor_event_collector.serialize(include_traceback=True),
+                "editor_plugins": get_editor_plugins(),
+                "data_context_types": data_context_types,
+                "layout_options": layout_options,
+                "selected_layout": selected_layout
+            },
+        )
+
+def load_editor_context(main_application, render_tree: RenderTree):
+    main_application.page_editor_event_collector.clear()
+
+    html = main_application.renderer.render(
+        render_tree,
+        main_application.design_context,
+        event_collector=main_application.page_editor_event_collector
+    )
+
+    nodes = render_tree.nodes.serialize()
+    components = main_application.component_registry.serialize()
+    children_mapping = { str(parent): [str(id) for id in child] for parent, child in render_tree.children_mapping.items()}
+    parent_mapping = { str(child): str(parent) for child, parent in render_tree.parent_mapping.items()}
+    data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
+
+    templates = apps.get_app_config("mcms_templates").template_registry
+
+    data_context_types = [
+        ["None", "None"],
+        *[[context, context] for context in DataContextType]
+    ]
+
+    return html, nodes, components, children_mapping, parent_mapping, data_mapping, templates, data_context_types

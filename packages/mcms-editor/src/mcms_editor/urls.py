@@ -2,7 +2,14 @@
 
 from django.urls import path
 
-from .views import PageEditorView, ThemeEditorView, perform_tree_operation, perform_theme_operation
+from .views import (
+    PageEditorView,
+    ThemeEditorView,
+    LayoutEditorView,
+    perform_tree_operation,
+    perform_theme_operation,
+    perform_layout_operation,
+)
 
 
 app_name = "mcms_editor"
@@ -20,6 +27,11 @@ urlpatterns = [
         name="theme_edit",
     ),
     path(
+        "layouts/<str:layout_id>/edit/",
+        LayoutEditorView.as_view(),
+        name="layout_edit",
+    ),
+    path(
         "tree/<str:page_id>/",
         perform_tree_operation,
         name="tree-operation",
@@ -28,5 +40,10 @@ urlpatterns = [
         "theme/<str:theme_id>/",
         perform_theme_operation,
         name="theme-operation",
+    ),
+    path(
+        "layout/<str:layout_id>/",
+        perform_layout_operation,
+        name="layout-operation",
     ),
 ]

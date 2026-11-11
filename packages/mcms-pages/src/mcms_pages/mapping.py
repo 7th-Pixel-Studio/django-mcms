@@ -58,4 +58,5 @@ def page_model_to_domain(
         render_tree=RenderTreeSerializer().from_json(
             version.render_tree,
         ),
+        layout=page_model.layout
     )

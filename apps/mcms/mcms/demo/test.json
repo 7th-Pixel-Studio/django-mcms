@@ -1,0 +1,1913 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "10000000-0000-0000-0000-000000000001",
+    "component_id": "empty",
+    "values": {
+      "id": "10000000-0000-0000-0000-000000000001"
+    },
+    "style": {},
+    "data_context": {},
+    "children": [
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "component_id": "header",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000002"
+        },
+        "style": {},
+        "data_context": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000003",
+            "component_id": "container",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000003"
+            },
+            "style": {},
+            "data_context": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000004",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "Wander Kenya",
+                  "id": "00000000-0000-0000-0000-000000000004"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000005",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Discover beautiful places, memorable journeys, and the wild landscapes that make Kenya extraordinary.",
+                  "id": "00000000-0000-0000-0000-000000000005"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000006",
+                "component_id": "navigation",
+                "values": {
+                  "id": "00000000-0000-0000-0000-000000000006"
+                },
+                "style": {},
+                "data_context": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000007",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#",
+                      "content": "Destinations",
+                      "id": "00000000-0000-0000-0000-000000000007"
+                    },
+                    "style": {},
+                    "data_context": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000008",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#",
+                      "content": "Travel Guide",
+                      "id": "00000000-0000-0000-0000-000000000008"
+                    },
+                    "style": {},
+                    "data_context": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-0000-0000-0000-000000000009",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#",
+                      "content": "Plan a Trip",
+                      "id": "00000000-0000-0000-0000-000000000009"
+                    },
+                    "style": {},
+                    "data_context": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000010",
+        "component_id": "main",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000010"
+        },
+        "style": {},
+        "data_context": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000148",
+            "component_id": "sidebar",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000148"
+            },
+            "style": {},
+            "data_context": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-000000000144",
+                "component_id": "heading",
+                "values": {
+                  "level": 3,
+                  "content": "Meet Your Travel Planner",
+                  "id": "00000000-0000-0000-0000-000000000144"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000145",
+                "component_id": "avatar",
+                "values": {
+                  "src": "/static/media/mcms/d96c5bba-a3c0-4958-86aa-9feeb8736488.png",
+                  "alt": "Portrait of a Wander Kenya travel guide",
+                  "loading": "lazy",
+                  "id": "00000000-0000-0000-0000-000000000145"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000146",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "A local guide can help you discover community experiences and travel at a comfortable pace.",
+                  "id": "00000000-0000-0000-0000-000000000146"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
+              },
+              {
+                "id": "00000000-0000-0000-0000-000000000147",
+                "component_id": "button",
+                "values": {
+                  "type": "button",
+                  "content": "Ask a Guide",
+                  "id": "00000000-0000-0000-0000-000000000147"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "00000000-0000-0000-0000-100000000001",
+            "component_id": "primary",
+            "values": {
+              "id": "00000000-0000-0000-0000-100000000001"
+            },
+            "style": {},
+            "data_context": {},
+            "children": [
+              {
+                "id": "00000000-0000-0000-0000-200000000001",
+                "component_id": "empty",
+                "values": {
+                  "layout-content": true,
+                  "id": "00000000-0000-0000-0000-200000000001"
+                },
+                "style": {},
+                "data_context": {},
+                "children": [
+                  {
+                    "id": "00000000-0000-0000-0000-000000000001",
+                    "component_id": "empty",
+                    "values": {
+                      "id": "00000000-0000-0000-0000-000000000001"
+                    },
+                    "style": {},
+                    "data_context": {},
+                    "children": [
+                      {
+                        "id": "00000000-0000-0000-0000-000000000011",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000011"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000012",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000012"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000013",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "Find Your Next Adventure",
+                                  "id": "00000000-0000-0000-0000-000000000013"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000014",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "From quiet lakeside camps to dramatic mountain landscapes, there is always somewhere new to explore.",
+                                  "id": "00000000-0000-0000-0000-000000000014"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000015",
+                                "component_id": "button",
+                                "values": {
+                                  "type": "button",
+                                  "content": "Explore Destinations",
+                                  "data-mcms-popup-key": "modal",
+                                  "data-mcms-popup-type": "modal",
+                                  "id": "00000000-0000-0000-0000-000000000015"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000016",
+                                "component_id": "button",
+                                "values": {
+                                  "type": "button",
+                                  "content": "Plan My Trip",
+                                  "data-mcms-popup-key": "dialog",
+                                  "data-mcms-popup-type": "dialog",
+                                  "id": "00000000-0000-0000-0000-000000000016"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000017",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000017"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000018",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000018"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000019",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "Popular Destinations",
+                                  "id": "00000000-0000-0000-0000-000000000019"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-100000000020",
+                                "component_id": "container",
+                                "values": {},
+                                "style": {},
+                                "data_context": {
+                                  "type": "Json",
+                                  "context": "posts",
+                                  "source": "mcms/data/data.json",
+                                  "query": {
+                                    "pagination": {
+                                      "key": "destinations",
+                                      "per_page": "3"
+                                    }
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-100000000021",
+                                    "component_id": "grid",
+                                    "values": {},
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "036f7569-8d7b-4fc2-bc0c-43b350246e9e",
+                                        "component_id": "article",
+                                        "values": {},
+                                        "style": {},
+                                        "data_context": {
+                                          "type": "Context",
+                                          "context": "post",
+                                          "source": "--posts.items--",
+                                          "query": null
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "21455d05-d268-446e-8f49-0252e91a09da",
+                                            "component_id": "image",
+                                            "values": {
+                                              "src": "--post.image--",
+                                              "alt": "Image"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "c63c556b-50ae-409a-9e54-bc7cf32a7cab",
+                                            "component_id": "heading",
+                                            "values": {
+                                              "level": 3,
+                                              "content": "--post.title--"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "503f32a7-1aee-49f6-820c-fe0f2d45e0ec",
+                                            "component_id": "paragraph",
+                                            "values": {
+                                              "content": "--post.summary--"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000156",
+                                    "component_id": "container",
+                                    "values": {},
+                                    "style": {
+                                      "properties": {
+                                        "display": "flex",
+                                        "justify-content": "center",
+                                        "align-items": "center"
+                                      }
+                                    },
+                                    "data_context": {
+                                      "type": "Context",
+                                      "context": "page",
+                                      "source": "--posts.pagination--",
+                                      "query": null
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000153",
+                                        "component_id": "navigation_button",
+                                        "values": {
+                                          "data-direction": "previous",
+                                          "content": "Previous",
+                                          "data-key": "destinations",
+                                          "data-total": "--page.pages--",
+                                          "disabled": "--!page.has_previous--"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000154",
+                                        "component_id": "current_page",
+                                        "values": {
+                                          "content": "Page --page.page-- of --page.pages--"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000155",
+                                        "component_id": "navigation_button",
+                                        "values": {
+                                          "data-direction": "next",
+                                          "content": "Next",
+                                          "data-key": "destinations",
+                                          "data-total": "--page.pages--",
+                                          "disabled": "--!page.has_next--"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000033",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000033"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000034",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000034"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000035",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "A Few Useful Terms",
+                                  "id": "00000000-0000-0000-0000-000000000035"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000036",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "If you are new to travelling around Kenya, these terms may help:",
+                                  "id": "00000000-0000-0000-0000-000000000036"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000037",
+                                "component_id": "list",
+                                "values": {
+                                  "type": "unordered",
+                                  "id": "00000000-0000-0000-0000-000000000037"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000038",
+                                    "component_id": "list_item",
+                                    "values": {
+                                      "content": "Game drive",
+                                      "id": "00000000-0000-0000-0000-000000000038"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000040",
+                                    "component_id": "list_item",
+                                    "values": {
+                                      "content": "Conservation area",
+                                      "id": "00000000-0000-0000-0000-000000000040"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000042",
+                                    "component_id": "list_item",
+                                    "values": {
+                                      "content": "Campsite",
+                                      "id": "00000000-0000-0000-0000-000000000042"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000044",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000044"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000045",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000045"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000046",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "Travel Notes",
+                                  "id": "00000000-0000-0000-0000-000000000046"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000047",
+                                "component_id": "blockquote",
+                                "values": {
+                                  "content": "The best journeys are not measured by the miles travelled, but by the places that stay with you.",
+                                  "id": "00000000-0000-0000-0000-000000000047"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000048",
+                                "component_id": "strong",
+                                "values": {
+                                  "content": "Travel responsibly.",
+                                  "id": "00000000-0000-0000-0000-000000000048"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000049",
+                                "component_id": "emphasis",
+                                "values": {
+                                  "content": "Leave every place better than you found it.",
+                                  "id": "00000000-0000-0000-0000-000000000049"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000050",
+                                "component_id": "small",
+                                "values": {
+                                  "content": "Always check local guidance before visiting protected areas.",
+                                  "id": "00000000-0000-0000-0000-000000000050"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000051",
+                                "component_id": "abbreviation",
+                                "values": {
+                                  "title": "Kenya Wildlife Service",
+                                  "content": "KWS",
+                                  "id": "00000000-0000-0000-0000-000000000051"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000052",
+                                "component_id": "code",
+                                "values": {
+                                  "content": "booking.confirmed = True",
+                                  "id": "00000000-0000-0000-0000-000000000052"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000053",
+                                "component_id": "preformatted",
+                                "values": {
+                                  "content": "Morning\n06:00  Sunrise\n07:00  Breakfast\n08:00  Game drive",
+                                  "id": "00000000-0000-0000-0000-000000000053"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000054",
+                                "component_id": "deleted",
+                                "values": {
+                                  "content": "Old campsite fee: KES 2,000",
+                                  "id": "00000000-0000-0000-0000-000000000054"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000055",
+                                "component_id": "inserted",
+                                "values": {
+                                  "content": "Current campsite fee: KES 2,500",
+                                  "id": "00000000-0000-0000-0000-000000000055"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000056",
+                                "component_id": "subscript",
+                                "values": {
+                                  "content": "2",
+                                  "id": "00000000-0000-0000-0000-000000000056"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000057",
+                                "component_id": "superscript",
+                                "values": {
+                                  "content": "st",
+                                  "id": "00000000-0000-0000-0000-000000000057"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000058",
+                                "component_id": "span",
+                                "values": {
+                                  "content": "Flexible travel dates can make your trip easier to plan.",
+                                  "id": "00000000-0000-0000-0000-000000000058"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "00000000-0000-0000-0000-000000000059",
+                            "component_id": "figure",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000059"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000060",
+                                "component_id": "image",
+                                "values": {
+                                  "src": "/static/media/mcms/efa60785-083c-4d46-b5e1-8407623b73c4.jpg",
+                                  "alt": "A safari vehicle overlooking the Kenyan savannah",
+                                  "id": "00000000-0000-0000-0000-000000000060"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000061",
+                                "component_id": "figcaption",
+                                "values": {
+                                  "content": "A quiet morning on the Kenyan savannah.",
+                                  "id": "00000000-0000-0000-0000-000000000061"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000122",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000122"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000123",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000123"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000062",
+                                "component_id": "audio",
+                                "values": {
+                                  "src": "/static/mcms/demo/birdsong.mp3",
+                                  "controls": true,
+                                  "id": "00000000-0000-0000-0000-000000000062"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000063",
+                                "component_id": "video",
+                                "values": {
+                                  "src": "/static/mcms/demo/safari.mp4",
+                                  "controls": true,
+                                  "id": "00000000-0000-0000-0000-000000000063"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000064",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000064"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000065",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000065"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000066",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "When Should You Visit?",
+                                  "id": "00000000-0000-0000-0000-000000000066"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000067",
+                                "component_id": "table",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000067"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000124",
+                                    "component_id": "caption",
+                                    "values": {
+                                      "content": "A quick guide to planning around Kenya's seasons",
+                                      "id": "00000000-0000-0000-0000-000000000124"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000068",
+                                    "component_id": "table_head",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000068"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000069",
+                                        "component_id": "table_row",
+                                        "values": {
+                                          "id": "00000000-0000-0000-0000-000000000069"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000070",
+                                            "component_id": "table_header",
+                                            "values": {
+                                              "content": "Season",
+                                              "id": "00000000-0000-0000-0000-000000000070"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000071",
+                                            "component_id": "table_header",
+                                            "values": {
+                                              "content": "Weather",
+                                              "id": "00000000-0000-0000-0000-000000000071"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000072",
+                                            "component_id": "table_header",
+                                            "values": {
+                                              "content": "Best For",
+                                              "id": "00000000-0000-0000-0000-000000000072"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000073",
+                                    "component_id": "table_body",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000073"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000074",
+                                        "component_id": "table_row",
+                                        "values": {
+                                          "id": "00000000-0000-0000-0000-000000000074"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000075",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Dry season",
+                                              "id": "00000000-0000-0000-0000-000000000075"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000076",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Warm and dry",
+                                              "id": "00000000-0000-0000-0000-000000000076"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000077",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Safari and hiking",
+                                              "id": "00000000-0000-0000-0000-000000000077"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000078",
+                                        "component_id": "table_row",
+                                        "values": {
+                                          "id": "00000000-0000-0000-0000-000000000078"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000079",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Green season",
+                                              "id": "00000000-0000-0000-0000-000000000079"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000080",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Cool and wet",
+                                              "id": "00000000-0000-0000-0000-000000000080"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000081",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Photography",
+                                              "id": "00000000-0000-0000-0000-000000000081"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000082",
+                                    "component_id": "table_foot",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000082"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000083",
+                                        "component_id": "table_row",
+                                        "values": {
+                                          "id": "00000000-0000-0000-0000-000000000083"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000084",
+                                            "component_id": "table_cell",
+                                            "values": {
+                                              "content": "Always check local conditions before travelling.",
+                                              "id": "00000000-0000-0000-0000-000000000084"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000085",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000085"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000086",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000086"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000087",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "Plan Your Trip",
+                                  "id": "00000000-0000-0000-0000-000000000087"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000088",
+                                "component_id": "form",
+                                "values": {
+                                  "method": "post",
+                                  "action": "/test-data/",
+                                  "id": "00000000-0000-0000-0000-000000000088"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000089",
+                                    "component_id": "field_set",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000089"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000090",
+                                        "component_id": "legend",
+                                        "values": {
+                                          "content": "Tell us about your trip",
+                                          "id": "00000000-0000-0000-0000-000000000090"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000091",
+                                        "component_id": "label",
+                                        "values": {
+                                          "for": "00000000-0000-0000-0000-000000000092",
+                                          "content": "Your name",
+                                          "id": "00000000-0000-0000-0000-000000000091"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000092",
+                                        "component_id": "input",
+                                        "values": {
+                                          "type": "text",
+                                          "name": "name",
+                                          "placeholder": "Jane Wanjiku",
+                                          "id": "00000000-0000-0000-0000-000000000092"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000093",
+                                        "component_id": "label",
+                                        "values": {
+                                          "for": "00000000-0000-0000-0000-000000000094",
+                                          "content": "Email address",
+                                          "id": "00000000-0000-0000-0000-000000000093"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000094",
+                                        "component_id": "input",
+                                        "values": {
+                                          "type": "email",
+                                          "name": "email",
+                                          "placeholder": "jane@example.com",
+                                          "id": "00000000-0000-0000-0000-000000000094"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000095",
+                                        "component_id": "label",
+                                        "values": {
+                                          "for": "00000000-0000-0000-0000-000000000096",
+                                          "content": "Preferred travel date",
+                                          "id": "00000000-0000-0000-0000-000000000095"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000096",
+                                        "component_id": "input",
+                                        "values": {
+                                          "type": "date",
+                                          "name": "date",
+                                          "id": "00000000-0000-0000-0000-000000000096"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000097",
+                                        "component_id": "label",
+                                        "values": {
+                                          "for": "00000000-0000-0000-0000-000000000097",
+                                          "content": "Favourite destination",
+                                          "id": "00000000-0000-0000-0000-000000000097"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000098",
+                                        "component_id": "select",
+                                        "values": {
+                                          "name": "destination",
+                                          "id": "00000000-0000-0000-0000-000000000098"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000099",
+                                            "component_id": "option",
+                                            "values": {
+                                              "value": "amboseli",
+                                              "content": "Amboseli",
+                                              "id": "00000000-0000-0000-0000-000000000099"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000100",
+                                            "component_id": "option",
+                                            "values": {
+                                              "value": "naivasha",
+                                              "content": "Lake Naivasha",
+                                              "id": "00000000-0000-0000-0000-000000000100"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000101",
+                                            "component_id": "option",
+                                            "values": {
+                                              "value": "tsavo",
+                                              "content": "Tsavo",
+                                              "id": "00000000-0000-0000-0000-000000000101"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000102",
+                                        "component_id": "label",
+                                        "values": {
+                                          "for": "00000000-0000-0000-0000-000000000103",
+                                          "content": "How would you describe your trip?",
+                                          "id": "00000000-0000-0000-0000-000000000102"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000103",
+                                        "component_id": "text_area",
+                                        "values": {
+                                          "name": "message",
+                                          "placeholder": "Tell us what you would like to experience...",
+                                          "id": "00000000-0000-0000-0000-000000000103"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000104",
+                                        "component_id": "meter",
+                                        "values": {
+                                          "min": 0,
+                                          "max": 100,
+                                          "value": 72,
+                                          "id": "00000000-0000-0000-0000-000000000104"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000105",
+                                        "component_id": "output",
+                                        "values": {
+                                          "content": "72% of your trip preferences have been completed.",
+                                          "id": "00000000-0000-0000-0000-000000000105"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000106",
+                                        "component_id": "button",
+                                        "values": {
+                                          "type": "submit",
+                                          "content": "Send Trip Request",
+                                          "id": "00000000-0000-0000-0000-000000000106"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000107",
+                                        "component_id": "button",
+                                        "values": {
+                                          "type": "reset",
+                                          "content": "Clear Form",
+                                          "id": "00000000-0000-0000-0000-000000000107"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000108",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000108"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000109",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000109"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000110",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "More About Wander Kenya",
+                                  "id": "00000000-0000-0000-0000-000000000110"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000111",
+                                "component_id": "list",
+                                "values": {
+                                  "type": "unordered",
+                                  "id": "00000000-0000-0000-0000-000000000111"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000112",
+                                    "component_id": "list_item",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000112"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000113",
+                                        "component_id": "paragraph",
+                                        "values": {
+                                          "content": "Founded ",
+                                          "id": "00000000-0000-0000-0000-000000000113"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000114",
+                                            "component_id": "time",
+                                            "values": {
+                                              "datetime": "2024",
+                                              "content": "2024",
+                                              "id": "00000000-0000-0000-0000-000000000114"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000115",
+                                    "component_id": "list_item",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000115"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000116",
+                                        "component_id": "paragraph",
+                                        "values": {
+                                          "content": "Trips planned ",
+                                          "id": "00000000-0000-0000-0000-000000000116"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000117",
+                                            "component_id": "strong",
+                                            "values": {
+                                              "content": "1,200+",
+                                              "id": "00000000-0000-0000-0000-000000000117"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "00000000-0000-0000-0000-000000000174",
+                        "component_id": "section",
+                        "values": {
+                          "id": "00000000-0000-0000-0000-000000000174"
+                        },
+                        "style": {},
+                        "data_context": {},
+                        "children": [
+                          {
+                            "id": "00000000-0000-0000-0000-000000000173",
+                            "component_id": "container",
+                            "values": {
+                              "id": "00000000-0000-0000-0000-000000000173"
+                            },
+                            "style": {},
+                            "data_context": {},
+                            "children": [
+                              {
+                                "id": "00000000-0000-0000-0000-000000000125",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 2,
+                                  "content": "More Ways to Explore",
+                                  "id": "00000000-0000-0000-0000-000000000125"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000126",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "A few more tools and details to help you plan a thoughtful, comfortable journey through Kenya.",
+                                  "id": "00000000-0000-0000-0000-000000000126"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000149",
+                                "component_id": "row",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000149"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000143",
+                                    "component_id": "column",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000143"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": [
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000127",
+                                        "component_id": "heading",
+                                        "values": {
+                                          "level": 3,
+                                          "content": "Travel Tips",
+                                          "id": "00000000-0000-0000-0000-000000000127"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000131",
+                                        "component_id": "cluster",
+                                        "values": {
+                                          "id": "00000000-0000-0000-0000-000000000131"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000128",
+                                            "component_id": "badge",
+                                            "values": {
+                                              "content": "Local favourite",
+                                              "id": "00000000-0000-0000-0000-000000000128"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000129",
+                                            "component_id": "badge",
+                                            "values": {
+                                              "content": "Eco-conscious",
+                                              "id": "00000000-0000-0000-0000-000000000129"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000130",
+                                            "component_id": "badge",
+                                            "values": {
+                                              "content": "Family friendly",
+                                              "id": "00000000-0000-0000-0000-000000000130"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "00000000-0000-0000-0000-000000000142",
+                                        "component_id": "stack",
+                                        "values": {
+                                          "id": "00000000-0000-0000-0000-000000000142"
+                                        },
+                                        "style": {},
+                                        "data_context": {},
+                                        "children": [
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000134",
+                                            "component_id": "content",
+                                            "values": {
+                                              "id": "00000000-0000-0000-0000-000000000134"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": [
+                                              {
+                                                "id": "00000000-0000-0000-0000-000000000132",
+                                                "component_id": "paragraph",
+                                                "values": {
+                                                  "content": "Pack for changing conditions, especially when visiting highland areas or travelling early in the morning.",
+                                                  "id": "00000000-0000-0000-0000-000000000132"
+                                                },
+                                                "style": {},
+                                                "data_context": {},
+                                                "children": []
+                                              },
+                                              {
+                                                "id": "00000000-0000-0000-0000-000000000133",
+                                                "component_id": "paragraph",
+                                                "values": {
+                                                  "content": "Keep a reusable water bottle handy and follow guidance from local guides in protected areas.",
+                                                  "id": "00000000-0000-0000-0000-000000000133"
+                                                },
+                                                "style": {},
+                                                "data_context": {},
+                                                "children": []
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000135",
+                                            "component_id": "paragraph",
+                                            "values": {
+                                              "content": "Need a quick explanation? Hover over the abbreviation for the park service below.",
+                                              "id": "00000000-0000-0000-0000-000000000135"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000137",
+                                            "component_id": "tooltip",
+                                            "values": {
+                                              "title": "Kenya Wildlife Service",
+                                              "content": "KWS",
+                                              "id": "00000000-0000-0000-0000-000000000137"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000139",
+                                            "component_id": "paragraph",
+                                            "values": {
+                                              "content": "A simple reminder: ",
+                                              "id": "00000000-0000-0000-0000-000000000139"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": [
+                                              {
+                                                "id": "00000000-0000-0000-0000-000000000138",
+                                                "component_id": "mark",
+                                                "values": {
+                                                  "content": "Respect wildlife and keep a safe distance.",
+                                                  "id": "00000000-0000-0000-0000-000000000138"
+                                                },
+                                                "style": {},
+                                                "data_context": {},
+                                                "children": []
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "id": "00000000-0000-0000-0000-000000000141",
+                                            "component_id": "paragraph",
+                                            "values": {
+                                              "content": "Small choices can make a big difference to the places we visit.",
+                                              "id": "00000000-0000-0000-0000-000000000141"
+                                            },
+                                            "style": {},
+                                            "data_context": {},
+                                            "children": []
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000150",
+                                "component_id": "horizontal_rule",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000150"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000157",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "Travel Updates",
+                                  "id": "00000000-0000-0000-0000-000000000157"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-100000000002",
+                                "component_id": "button",
+                                "values": {
+                                  "type": "button",
+                                  "content": "Check Updates Alert",
+                                  "data-mcms-popup-key": "alert",
+                                  "data-mcms-popup-type": "alert",
+                                  "id": "00000000-0000-0000-0000-100000000002"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000160",
+                                "component_id": "alert",
+                                "values": {
+                                  "data-key": "alert",
+                                  "id": "00000000-0000-0000-0000-000000000160"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000158",
+                                    "component_id": "strong",
+                                    "values": {
+                                      "content": "Travel note:",
+                                      "id": "00000000-0000-0000-0000-000000000158"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000159",
+                                    "component_id": "span",
+                                    "values": {
+                                      "content": " Check current park rules, weather, and road conditions before departure.",
+                                      "id": "00000000-0000-0000-0000-000000000159"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-100000000003",
+                                    "component_id": "button",
+                                    "values": {
+                                      "type": "button",
+                                      "content": "Close",
+                                      "data-mcms-popup-close-key": "alert",
+                                      "id": "00000000-0000-0000-0000-100000000003"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000162",
+                                "component_id": "toast",
+                                "values": {
+                                  "data-key": "toast",
+                                  "id": "00000000-0000-0000-0000-000000000162"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000161",
+                                    "component_id": "paragraph",
+                                    "values": {
+                                      "content": "Sample notification: Your trip checklist is ready to review.",
+                                      "id": "00000000-0000-0000-0000-000000000161"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000163",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "More Details",
+                                  "id": "00000000-0000-0000-0000-000000000163"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000164",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "Use the dialog and modal examples below to preview overlay-style content in the component library.",
+                                  "id": "00000000-0000-0000-0000-000000000164"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": []
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000168",
+                                "component_id": "dialog",
+                                "values": {
+                                  "data-key": "dialog",
+                                  "id": "00000000-0000-0000-0000-000000000168"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000165",
+                                    "component_id": "heading",
+                                    "values": {
+                                      "level": 3,
+                                      "content": "Trip Details",
+                                      "id": "00000000-0000-0000-0000-000000000165"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000166",
+                                    "component_id": "paragraph",
+                                    "values": {
+                                      "content": "This native dialog is included as a closed example. A runtime action can open it when needed.",
+                                      "id": "00000000-0000-0000-0000-000000000166"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000167",
+                                    "component_id": "button",
+                                    "values": {
+                                      "type": "button",
+                                      "content": "Close",
+                                      "data-mcms-popup-close-key": "dialog",
+                                      "id": "00000000-0000-0000-0000-000000000167"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "00000000-0000-0000-0000-000000000172",
+                                "component_id": "modal",
+                                "values": {
+                                  "data-key": "modal",
+                                  "id": "00000000-0000-0000-0000-000000000172"
+                                },
+                                "style": {},
+                                "data_context": {},
+                                "children": [
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000169",
+                                    "component_id": "heading",
+                                    "values": {
+                                      "level": 3,
+                                      "content": "Ready for Your Next Adventure?",
+                                      "id": "00000000-0000-0000-0000-000000000169"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000170",
+                                    "component_id": "paragraph",
+                                    "values": {
+                                      "content": "A modal container can hold a short prompt, supporting information, and actions when the page runtime opens it.",
+                                      "id": "00000000-0000-0000-0000-000000000170"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "id": "00000000-0000-0000-0000-000000000171",
+                                    "component_id": "button",
+                                    "values": {
+                                      "type": "button",
+                                      "content": "Review Trip Options",
+                                      "data-mcms-popup-key": "toast",
+                                      "data-mcms-popup-type": "toast",
+                                      "data-mcms-popup-close-key": "modal",
+                                      "id": "00000000-0000-0000-0000-000000000171"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000118",
+        "component_id": "footer",
+        "values": {
+          "id": "00000000-0000-0000-0000-000000000118"
+        },
+        "style": {},
+        "data_context": {},
+        "children": [
+          {
+            "id": "00000000-0000-0000-0000-000000000119",
+            "component_id": "paragraph",
+            "values": {
+              "content": "Wander Kenya - travel thoughtfully, explore boldly.",
+              "id": "00000000-0000-0000-0000-000000000119"
+            },
+            "style": {},
+            "data_context": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000120",
+            "component_id": "horizontal_rule",
+            "values": {
+              "id": "00000000-0000-0000-0000-000000000120"
+            },
+            "style": {},
+            "data_context": {},
+            "children": []
+          },
+          {
+            "id": "00000000-0000-0000-0000-000000000121",
+            "component_id": "paragraph",
+            "values": {
+              "content": "Copyright 2026 Wander Kenya. All rights reserved.",
+              "id": "00000000-0000-0000-0000-000000000121"
+            },
+            "style": {},
+            "data_context": {},
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+}

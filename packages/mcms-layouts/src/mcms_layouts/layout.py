@@ -9,7 +9,12 @@ class MCMSLayout:
         self.render_tree = render_tree
 
     @property
-    def content_node(self) -> UUID | None:
-        for id, node in self.render_tree.nodes.items():
-            if node.component_id == "empty" and node.values["layout-content"]:
-                return UUID(id)
+    def content_node(self) -> str | None:
+        return MCMSLayout.get_content_node(self.render_tree)
+
+    @staticmethod
+    def get_content_node(render_tree: RenderTree):
+        for id, node in render_tree.nodes.items():
+            if (node.component_id == "primary" or node.component_id == "empty") and "layout-content" in node.values:
+                if node.values["layout-content"]:
+                    return id
