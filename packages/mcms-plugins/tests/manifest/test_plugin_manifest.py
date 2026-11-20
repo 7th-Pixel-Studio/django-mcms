@@ -69,9 +69,7 @@ def test_reject_duplicate_json_keys(plugin_directory):
 
     path = plugin_directory / "plugin.json"
 
-    path.write_text(
-        '{"identifier": "example", "identifier": "another"}'
-    )
+    path.write_text('{"identifier": "example", "identifier": "another"}')
 
     with pytest.raises(
         PluginManifestError,
@@ -138,9 +136,7 @@ def test_reject_missing_resource(plugin_directory):
 
     path.write_text(json.dumps(data))
 
-    with pytest.raises(
-        PluginManifestError
-    ):
+    with pytest.raises(PluginManifestError):
         PluginManifestLoader().load(plugin_directory)
 
 
@@ -150,9 +146,7 @@ def test_reject_resource_symlink(plugin_directory, tmp_path):
     outside = tmp_path / "outside.json"
     outside.write_text("{}")
 
-    resource = (
-        plugin_directory / "templates" / "external.json"
-    )
+    resource = plugin_directory / "templates" / "external.json"
 
     resource.symlink_to(outside)
 
@@ -178,9 +172,7 @@ def test_reject_symlinked_resource_directory(
 
     templates = plugin_directory / "templates"
 
-    templates.rename(
-        plugin_directory / "templates_original"
-    )
+    templates.rename(plugin_directory / "templates_original")
 
     outside = tmp_path / "outside"
     outside.mkdir()

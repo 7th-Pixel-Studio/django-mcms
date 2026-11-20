@@ -148,8 +148,7 @@ def create_landing_page() -> TemplateDefinition:
         component_id="paragraph",
         values={
             "content": (
-                "Create meaningful digital experiences that help your "
-                "business grow."
+                "Create meaningful digital experiences that help your business grow."
             ),
         },
     )

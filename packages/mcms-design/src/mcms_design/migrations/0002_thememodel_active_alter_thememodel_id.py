@@ -5,20 +5,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('mcms_design', '0001_initial'),
+        ("mcms_design", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='thememodel',
-            name='active',
+            model_name="thememodel",
+            name="active",
             field=models.BooleanField(default=False),
         ),
         migrations.AlterField(
-            model_name='thememodel',
-            name='id',
-            field=models.UUIDField(default=uuid.UUID('a89995ab-ef77-4d88-b0c5-70fe5dee70a0'), editable=False, primary_key=True, serialize=False),
+            model_name="thememodel",
+            name="id",
+            field=models.UUIDField(
+                default=uuid.UUID("a89995ab-ef77-4d88-b0c5-70fe5dee70a0"),
+                editable=False,
+                primary_key=True,
+                serialize=False,
+            ),
         ),
     ]

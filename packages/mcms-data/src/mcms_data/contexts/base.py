@@ -17,17 +17,17 @@ class DataContext:
     query: dict[str, Any] | None = None
 
     def __eq__(self, other: "DataContext") -> bool:
-        if other == None:
+        if other is None:
             return False
-            
+
         if not isinstance(other, DataContext):
             return NotImplemented
 
         return (
-            self.type == other.type and
-            self.source == other.source and
-            self.context == other.context and
-            self.query == other.query
+            self.type == other.type
+            and self.source == other.source
+            and self.context == other.context
+            and self.query == other.query
         )
 
     def serialize(self) -> dict[str, Any]:
@@ -48,8 +48,8 @@ class DataContext:
 
     def clone(self):
         return DataContext(
-            type = self.type,
+            type=self.type,
             source=self.source,
             context=self.context,
-            query=self.query.copy() if self.query else None
+            query=self.query.copy() if self.query else None,
         )

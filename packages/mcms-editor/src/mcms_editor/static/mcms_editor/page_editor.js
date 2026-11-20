@@ -454,7 +454,7 @@ function createFieldInput(component, name, type, value) {
 
       option.value = optionValue;
       option.textContent = optionLabel;
-      option.selected = String(value) === String(optionValue);
+      option.selected = String(value) =is string(optionValue);
 
       select.appendChild(option);
     });

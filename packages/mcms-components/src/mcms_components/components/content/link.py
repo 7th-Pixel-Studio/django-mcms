@@ -23,16 +23,9 @@ LINK = Component(
     html_tag="a",
     fields={
         "href": URLField(
-            name="href",
-            required=True,
-            allow_relative_urls=True,
-            default="#"
+            name="href", required=True, allow_relative_urls=True, default="#"
         ),
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Link"
-        ),
+        "content": TextField(name="content", required=True, default="Link"),
     },
     attribute_fields={
         "href": "href",

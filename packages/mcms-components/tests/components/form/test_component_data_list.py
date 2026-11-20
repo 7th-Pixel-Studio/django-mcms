@@ -32,6 +32,7 @@ def test_datalist_has_no_content_field() -> None:
     """
     assert DATA_LIST.content_field is None
 
+
 def test_datalist_defines_expected_fields() -> None:
     """
     The Datalist component should define its global fields.
@@ -41,6 +42,7 @@ def test_datalist_defines_expected_fields() -> None:
     }
 
     assert set(DATA_LIST.fields) == expected_fields
+
 
 def test_datalist_maps_expected_attributes() -> None:
     """

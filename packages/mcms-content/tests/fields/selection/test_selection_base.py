@@ -11,7 +11,6 @@ from mcms_content.fields.selection.base import (
 
 
 class DummySelectionField(BaseSelectionField[str]):
-
     metadata: ClassVar[FieldDefinition] = FieldDefinition(
         identifier="dummy",
         type_name="Dummy",
@@ -20,7 +19,8 @@ class DummySelectionField(BaseSelectionField[str]):
 
     def to_python(self, value):
         return value
-    
+
+
 def test_initialization():
     field = DummySelectionField(
         name="status",
@@ -33,6 +33,7 @@ def test_initialization():
     assert field.name == "status"
 
     assert len(field.choices) == 2
+
 
 def test_values():
     field = DummySelectionField(
@@ -48,6 +49,7 @@ def test_values():
         "published",
     )
 
+
 def test_labels():
     field = DummySelectionField(
         name="status",
@@ -62,6 +64,7 @@ def test_labels():
         "Published",
     )
 
+
 def test_get_label():
     field = DummySelectionField(
         name="status",
@@ -72,6 +75,7 @@ def test_get_label():
     )
 
     assert field.get_label("draft") == "Draft"
+
 
 def test_get_label_invalid():
     field = DummySelectionField(
@@ -84,6 +88,7 @@ def test_get_label_invalid():
     with pytest.raises(KeyError):
         field.get_label("invalid")
 
+
 def test_duplicate_choices_raise():
     with pytest.raises(ValueError):
         DummySelectionField(
@@ -94,6 +99,7 @@ def test_duplicate_choices_raise():
             ],
         )
 
+
 def test_validate_accepts_choice():
     field = DummySelectionField(
         name="status",
@@ -103,6 +109,7 @@ def test_validate_accepts_choice():
     )
 
     field.validate("draft")
+
 
 def test_validate_rejects_invalid_choice():
     field = DummySelectionField(

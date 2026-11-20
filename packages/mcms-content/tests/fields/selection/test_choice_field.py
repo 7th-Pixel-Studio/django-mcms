@@ -4,6 +4,7 @@ from mcms_content.exceptions import FieldValidationError
 from mcms_content.fields.selection.base import Choice
 from mcms_content.fields.selection.choice import ChoiceField
 
+
 def make_field() -> ChoiceField[str]:
     return ChoiceField(
         name="status",
@@ -73,4 +74,3 @@ def test_labels():
         "Draft",
         "Published",
     )
-

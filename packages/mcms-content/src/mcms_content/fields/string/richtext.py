@@ -8,6 +8,7 @@ from mcms_content.fields.base import FieldDefinition
 
 from mcms_content.fields.string.base import BaseStringField
 
+
 class RichTextField(BaseStringField):
     """
     Field representing textual content.
@@ -27,4 +28,3 @@ class RichTextField(BaseStringField):
     @staticmethod
     def datatype() -> str:
         return "richtext"
-

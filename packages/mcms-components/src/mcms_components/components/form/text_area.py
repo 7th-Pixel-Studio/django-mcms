@@ -19,7 +19,7 @@ from mcms_content.fields import (
     ChoiceField,
     IntegerField,
     TextField,
-    LongTextField
+    LongTextField,
 )
 from mcms_content import Choice
 
@@ -36,67 +36,52 @@ TEXT_AREA = Component(
         # ------------------------------------------------------------------
         # Content
         # ------------------------------------------------------------------
-
         "content": LongTextField(
             name="content",
         ),
-
         # ------------------------------------------------------------------
         # Form control attributes
         # ------------------------------------------------------------------
-
         "name": TextField(
             name="name",
         ),
-
         "placeholder": LongTextField(
             name="placeholder",
         ),
-
         "autocomplete": TextField(
             name="autocomplete",
         ),
-
         "dirname": TextField(
             name="dirname",
         ),
-
         # ------------------------------------------------------------------
         # Validation and constraints
         # ------------------------------------------------------------------
-
         "required": BooleanField(
             name="required",
             default=False,
         ),
-
         "minlength": IntegerField(
             name="minlength",
         ),
-
         "maxlength": IntegerField(
             name="maxlength",
         ),
-
         # ------------------------------------------------------------------
         # Behaviour
         # ------------------------------------------------------------------
-
         "disabled": BooleanField(
             name="disabled",
             default=False,
         ),
-
         "readonly": BooleanField(
             name="readonly",
             default=False,
         ),
-
         "autofocus": BooleanField(
             name="autofocus",
             default=False,
         ),
-
         "wrap": ChoiceField(
             name="wrap",
             choices=[
@@ -114,23 +99,18 @@ TEXT_AREA = Component(
                 ),
             ],
         ),
-
         # ------------------------------------------------------------------
         # Display dimensions
         # ------------------------------------------------------------------
-
         "rows": IntegerField(
             name="rows",
         ),
-
         "cols": IntegerField(
             name="cols",
         ),
-
         # ------------------------------------------------------------------
         # Form association
         # ------------------------------------------------------------------
-
         "form": TextField(
             name="form",
         ),
@@ -142,22 +122,18 @@ TEXT_AREA = Component(
         "placeholder": "placeholder",
         "autocomplete": "autocomplete",
         "dirname": "dirname",
-
         # Validation
         "required": "required",
         "minlength": "minlength",
         "maxlength": "maxlength",
-
         # Behaviour
         "disabled": "disabled",
         "readonly": "readonly",
         "autofocus": "autofocus",
         "wrap": "wrap",
-
         # Dimensions
         "rows": "rows",
         "cols": "cols",
-
         # Form association
         "form": "form",
     },

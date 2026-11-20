@@ -23,7 +23,9 @@ class PluginAssetResolver:
     APPLICATION_RESOURCES = ("js", "css")
     EDITOR_RESOURCES = ("editor_js", "editor_css")
 
-    def __init__(self, plugins_root: Path, static_root: Path, editor_static_root: Path) -> None:
+    def __init__(
+        self, plugins_root: Path, static_root: Path, editor_static_root: Path
+    ) -> None:
         """Initialize the resolver with the global plugins directory."""
 
         self.plugins_root = Path(plugins_root).resolve()
@@ -42,7 +44,7 @@ class PluginAssetResolver:
         resource_type: str,
         relative: bool = False,
         relative_to: Path | None = None,
-        editor: bool = False
+        editor: bool = False,
     ) -> dict[str, list[Path]]:
         """Resolve all resources declared by a plugin."""
 
@@ -57,7 +59,7 @@ class PluginAssetResolver:
                 filename=filename,
                 relative=relative,
                 relative_to=relative_to,
-                editor=editor
+                editor=editor,
             )
             for filename in filenames
         ]
@@ -71,7 +73,7 @@ class PluginAssetResolver:
         filename: str,
         relative: bool = False,
         relative_to: Path | None = None,
-        editor: bool = False
+        editor: bool = False,
     ) -> Path:
         """Resolve one declared plugin resource to its absolute path."""
 
@@ -84,8 +86,7 @@ class PluginAssetResolver:
 
         if filename not in declared_files:
             raise PluginAssetResolverError(
-                f"Undeclared resource '{filename}' in "
-                f"plugin '{plugin.identifier}'."
+                f"Undeclared resource '{filename}' in plugin '{plugin.identifier}'."
             )
 
         relative_path = PurePosixPath(filename)
@@ -97,13 +98,12 @@ class PluginAssetResolver:
             or relative_path.is_absolute()
             or any(part in ("", ".", "..") for part in filename.split("/"))
         ):
-            raise PluginAssetResolverError(
-                f"Invalid plugin resource path: {filename}"
-            )
+            raise PluginAssetResolverError(f"Invalid plugin resource path: {filename}")
 
         plugin_directory = (
-            self.editor_static_root / plugin.identifier / plugin.version if editor else 
-            self.static_root / plugin.identifier / plugin.version
+            self.editor_static_root / plugin.identifier / plugin.version
+            if editor
+            else self.static_root / plugin.identifier / plugin.version
         )
 
         resource_directory = self.RESOURCE_DIRECTORIES[resource_type]
@@ -116,7 +116,6 @@ class PluginAssetResolver:
         )
 
         if relative:
-
             if relative_to:
                 self._validate_path(relative_to, asset_path)
                 asset_path = Path((str(asset_path).removeprefix(str(relative_to))))
@@ -149,14 +148,10 @@ class PluginAssetResolver:
             is_last = index == len(path.relative_to(root).parts) - 1
 
             if is_last and not stat.S_ISREG(entry.st_mode):
-                raise PluginAssetResolverError(
-                    f"Expected a regular file: {current}"
-                )
+                raise PluginAssetResolverError(f"Expected a regular file: {current}")
 
             if not is_last and not stat.S_ISDIR(entry.st_mode):
-                raise PluginAssetResolverError(
-                    f"Expected a directory: {current}"
-                )
+                raise PluginAssetResolverError(f"Expected a directory: {current}")
 
     def _copy_resources(
         self,
@@ -166,16 +161,10 @@ class PluginAssetResolver:
     ) -> None:
         """Copy selected plugin resources into a static directory."""
 
-        plugin_source = (
-            self.plugins_root
-            / plugin.identifier
-            / plugin.version
-        )
+        plugin_source = self.plugins_root / plugin.identifier / plugin.version
 
         for resource_type in resource_types:
-            source_directory = (
-                plugin_source / self.RESOURCE_DIRECTORIES[resource_type]
-            )
+            source_directory = plugin_source / self.RESOURCE_DIRECTORIES[resource_type]
 
             filenames = getattr(plugin, resource_type)
 
@@ -203,21 +192,13 @@ class PluginAssetResolver:
                 if not target_file.exists():
                     shutil.copy2(source, target_file)
 
-
-    def initiate_plugins(
-        self,
-        plugin_registry: PluginRegistry
-    ) -> None:
+    def initiate_plugins(self, plugin_registry: PluginRegistry) -> None:
         """Initialize static assets for all active plugins."""
 
         for name, plugin in plugin_registry.items():
             self.initiate_plugin(plugin)
-            
 
-    def initiate_plugin(
-        self,
-        plugin: MCMSPlugin
-    ):
+    def initiate_plugin(self, plugin: MCMSPlugin):
         self._copy_resources(
             plugin,
             self.APPLICATION_RESOURCES,

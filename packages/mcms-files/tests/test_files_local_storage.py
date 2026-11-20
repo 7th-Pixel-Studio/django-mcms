@@ -63,9 +63,12 @@ def test_save_creates_parent_directories(tmp_path):
 def test_url(tmp_path):
     storage = create_storage(tmp_path)
 
-    assert storage.url(
-        "images/hero.jpg",
-    ) == "/media/images/hero.jpg"
+    assert (
+        storage.url(
+            "images/hero.jpg",
+        )
+        == "/media/images/hero.jpg"
+    )
 
 
 def test_storage_key_cannot_escape_root(tmp_path):

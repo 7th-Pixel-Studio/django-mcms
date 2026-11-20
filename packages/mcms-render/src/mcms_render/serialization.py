@@ -36,7 +36,9 @@ class RenderTreeSerializer:
         """
         return {
             "version": self.VERSION,
-            "tree": self._serialize_node(tree.root, tree.get_children, tree.root.data_context != None),
+            "tree": self._serialize_node(
+                tree.root, tree.get_children, tree.root.data_context is not None
+            ),
         }
 
     def deserialize(
@@ -77,18 +79,13 @@ class RenderTreeSerializer:
 
         return json.dumps(data, indent=self._INDENT)
 
-    def to_file(
-        self,
-        tree: RenderNode,
-        path: Path
-    ) -> str:
+    def to_file(self, tree: RenderNode, path: Path) -> str:
         data = self.serialize(tree)
 
         with path.open("w") as file:
             json.dump(data, file, indent=self._INDENT)
 
         return str(path)
-        
 
     def from_json(
         self,
@@ -100,9 +97,7 @@ class RenderTreeSerializer:
         try:
             data = json.loads(value)
         except json.JSONDecodeError as exc:
-            raise InvalidRenderTreeDataError(
-                "Invalid JSON render tree data."
-            ) from exc
+            raise InvalidRenderTreeDataError("Invalid JSON render tree data.") from exc
 
         if not isinstance(data, Mapping):
             raise InvalidRenderTreeDataError(
@@ -111,37 +106,29 @@ class RenderTreeSerializer:
 
         return self.deserialize(data)
 
-    def from_file(
-            self,
-            path: Path
-        ) -> RenderTree:
+    def from_file(self, path: Path) -> RenderTree:
 
-            try:
-                with path.open("r") as file:
-                    data = json.load(file)
-            except json.JSONDecodeError as exc:
-                raise InvalidRenderTreeDataError(
-                    "Invalid JSON render tree data."
-                ) from exc
+        try:
+            with path.open("r") as file:
+                data = json.load(file)
+        except json.JSONDecodeError as exc:
+            raise InvalidRenderTreeDataError("Invalid JSON render tree data.") from exc
 
-            if not isinstance(data, Mapping):
-                raise InvalidRenderTreeDataError(
-                    "JSON render tree data must decode to an object."
-                )
-    
-            return self.deserialize(data)
+        if not isinstance(data, Mapping):
+            raise InvalidRenderTreeDataError(
+                "JSON render tree data must decode to an object."
+            )
+
+        return self.deserialize(data)
 
     def _serialize_node(
-        self,
-        node: RenderNode,
-        get_children: FunctionType,
-        has_context: bool = False
+        self, node: RenderNode, get_children: FunctionType, has_context: bool = False
     ) -> dict[str, Any]:
         """
         Serialize a single RenderNode recursively.
         """
         if not has_context:
-            has_context = node.data_context != None
+            has_context = node.data_context is not None
 
         node_values = dict(node.values)
         if has_context and "id" in node_values:
@@ -162,24 +149,23 @@ class RenderTreeSerializer:
     def _serialize_data_context(
         self,
         data_context: DataContext,
-    ) ->  dict[str, str]:
+    ) -> dict[str, str]:
         """
         Serialize a single DataContext
         """
         if not data_context:
             return {}
-        
+
         return {
             "type": data_context.type.value if data_context.type else None,
             "context": data_context.context,
             "source": data_context.source,
-            "query": dict(data_context.query) if not data_context.query is None else None
+            "query": dict(data_context.query)
+            if data_context.query is not None
+            else None,
         }
 
-    def _serialize_style(
-        self,
-        style: Style | None
-    ):
+    def _serialize_style(self, style: Style | None):
         if not style:
             return {}
 
@@ -210,10 +196,7 @@ class RenderTreeSerializer:
         tree = RenderTree(root=root)
 
         self._restore_children(
-            tree=tree,
-            parent=root,
-            data=data,
-            has_context=root.data_context != None
+            tree=tree, parent=root, data=data, has_context=root.data_context is not None
         )
 
         tree.validate()
@@ -221,75 +204,58 @@ class RenderTreeSerializer:
         return tree
 
     def _deserialize_node(
-        self,
-        data: Mapping[str, Any],
-        has_context: bool = False
+        self, data: Mapping[str, Any], has_context: bool = False
     ) -> RenderNode:
         """
         Deserialize a RenderNode recursively.
         """
-        data_context = self._get_mapping(
-            data,
-            "data_context",
-            nullable=True
-        )
+        data_context = self._get_mapping(data, "data_context", nullable=True)
 
-        node_id = self._deserialize_uuid(data, has_context=has_context if has_context else data_context != {})
+        node_id = self._deserialize_uuid(
+            data, has_context=has_context if has_context else data_context != {}
+        )
 
         component_id = self._get_required_string(
             data,
             "component_id",
         )
 
-        values = self._get_mapping(
-            data,
-            "values",
-            nullable=True
-        )
+        values = self._get_mapping(data, "values", nullable=True)
 
         style = self._get_mapping(
             data,
             "style",
         )
-        
 
         children = data.get("children", [])
 
         if not isinstance(children, list):
-            raise InvalidRenderTreeDataError(
-                "RenderNode 'children' must be a list."
-            )
+            raise InvalidRenderTreeDataError("RenderNode 'children' must be a list.")
 
         return RenderNode(
             id=node_id,
             component_id=component_id,
             values=dict(values),
             style=self._deserialize_style(style),
-            data_context=self._deserialize_data_context(data_context)
+            data_context=self._deserialize_data_context(data_context),
         )
 
-    def _deserialize_data_context(
-        self,
-        ctx_dict: Mapping[str, Any]
-    ) -> DataContext:
+    def _deserialize_data_context(self, ctx_dict: Mapping[str, Any]) -> DataContext:
         if ctx_dict == {}:
             return None
-        
+
         res = DataContext(
             type=DataContextType(ctx_dict["type"]),
             source=ctx_dict["source"],
             context=ctx_dict["context"],
-            query=dict(ctx_dict["query"])
+            query=dict(ctx_dict["query"]),
         )
         return res
 
-    def _deserialize_style(
-        self,
-        style_dict: Mapping[str, Any]
-    ):
+    def _deserialize_style(self, style_dict: Mapping[str, Any]):
         style_dict = dict(style_dict)
         style_state = {}
-        if "states"in style_dict:
+        if "states" in style_dict:
             for key, value in dict(style_dict["states"]).items():
                 style_state[key] = self._deserialize_style_properties(value)
 
@@ -303,28 +269,26 @@ class RenderTreeSerializer:
             states=style_state,
             responsive=responsive_state,
             effects=tuple(style_state["effects"]) if "effects" in style_state else (),
-            animations=tuple(style_state["animations"]) if "animations" in style_state else (),
-            extends=str(style_state["extends"]) if "extends" in style_state else None
+            animations=tuple(style_state["animations"])
+            if "animations" in style_state
+            else (),
+            extends=str(style_state["extends"]) if "extends" in style_state else None,
         )
 
-    def _deserialize_style_properties(
-        self,
-        style_dict: Mapping[str, str]
-    ):
+    def _deserialize_style_properties(self, style_dict: Mapping[str, str]):
         if style_dict:
             style_dict = dict(style_dict)
             if "properties" in style_dict:
                 return dict(style_dict["properties"])
 
         return {}
-        
 
     def _restore_children(
         self,
         tree: RenderTree,
         parent: RenderNode,
         data: Mapping[str, Any],
-        has_context: bool = False
+        has_context: bool = False,
     ) -> None:
         """
         Restore the child relationships represented by serialized data.
@@ -333,9 +297,7 @@ class RenderTreeSerializer:
         children = data.get("children", [])
 
         if not isinstance(children, list):
-            raise InvalidRenderTreeDataError(
-                "RenderNode 'children' must be a list."
-            )
+            raise InvalidRenderTreeDataError("RenderNode 'children' must be a list.")
 
         for child_data in children:
             if not isinstance(child_data, Mapping):
@@ -354,7 +316,7 @@ class RenderTreeSerializer:
                 tree=tree,
                 parent=child,
                 data=child_data,
-                has_context=child.data_context != None
+                has_context=child.data_context is not None,
             )
 
     @staticmethod
@@ -371,19 +333,14 @@ class RenderTreeSerializer:
         return version
 
     @staticmethod
-    def _deserialize_uuid(
-        data: Mapping[str, Any],
-        has_context: bool = False
-    ) -> UUID:
+    def _deserialize_uuid(data: Mapping[str, Any], has_context: bool = False) -> UUID:
         value = data.get("id")
 
         if has_context and value is None:
             return uuid4()
 
         if not isinstance(value, str):
-            raise InvalidRenderTreeDataError(
-                "RenderNode 'id' must be a UUID string."
-            )
+            raise InvalidRenderTreeDataError("RenderNode 'id' must be a UUID string.")
 
         try:
             return UUID(value)
@@ -400,9 +357,7 @@ class RenderTreeSerializer:
         value = data.get(name)
 
         if not isinstance(value, str):
-            raise InvalidRenderTreeDataError(
-                f"RenderNode '{name}' must be a string."
-            )
+            raise InvalidRenderTreeDataError(f"RenderNode '{name}' must be a string.")
 
         return value
 
@@ -411,15 +366,13 @@ class RenderTreeSerializer:
         data: Mapping[str, Any],
         name: str,
         nullable: bool = False,
-    ) -> Mapping[str, Any]:        
+    ) -> Mapping[str, Any]:
         value = data.get(name)
 
         if nullable and value is None:
             return {}
 
         if not isinstance(value, Mapping):
-            raise InvalidRenderTreeDataError(
-                f"RenderNode '{name}' must be a mapping."
-            )
+            raise InvalidRenderTreeDataError(f"RenderNode '{name}' must be a mapping.")
 
         return value

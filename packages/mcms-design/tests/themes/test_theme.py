@@ -7,7 +7,7 @@ def test_construct_theme():
         name="Default Theme",
         description="",
         version="",
-        author=""
+        author="",
     )
 
     assert theme.identifier == "default"
@@ -16,16 +16,18 @@ def test_construct_theme():
     assert theme.tokens is not None
     assert theme.styles is not None
 
+
 def test_theme_metadata_defaults_to_empty():
     theme = Theme(
         identifier="default",
         name="Default Theme",
         description="",
         version="",
-        author=""
+        author="",
     )
 
     assert theme.metadata == {}
+
 
 def test_theme_has_empty_registries():
     theme = Theme(
@@ -33,7 +35,7 @@ def test_theme_has_empty_registries():
         name="Default Theme",
         description="",
         version="",
-        author=""
+        author="",
     )
 
     assert len(theme.tokens) == 0

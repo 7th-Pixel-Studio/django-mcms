@@ -5,7 +5,6 @@ Unit tests for the MCMS HTML renderer.
 from uuid import UUID
 
 import pytest
-import re
 
 from mcms_components.component import Component
 from mcms_components.html import HTMLTagMap
@@ -27,7 +26,7 @@ from mcms_data import (
     DataContext,
     DataContextResult,
     RuntimeDataContext,
-    DataContextType
+    DataContextType,
 )
 
 from mcms_components.registry import ComponentRegistry
@@ -197,10 +196,7 @@ def make_container_component():
 
 def make_registry(*components):
     return DummyComponentRegistry(
-        {
-            component.metadata.identifier: component
-            for component in components
-        }
+        {component.metadata.identifier: component for component in components}
     )
 
 
@@ -250,10 +246,7 @@ def test_render_renders_simple_component():
     result = renderer.render(tree)
 
     assert result == (
-        '<p id="00000000-0000-0000-0000-000000000001" '
-        'class="text">'
-        "Hello World"
-        "</p>"
+        '<p id="00000000-0000-0000-0000-000000000001" class="text">Hello World</p>'
     )
 
 
@@ -307,7 +300,7 @@ def test_render_uses_content_field_as_element_content():
     )
 
     assert result == (
-        '<button '
+        "<button "
         'id="00000000-0000-0000-0000-000000000001" '
         'type="submit" '
         'class="button">'
@@ -335,10 +328,7 @@ def test_render_escapes_content():
         make_tree(node),
     )
 
-    assert (
-        "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;"
-        in result
-    )
+    assert "&lt;script&gt;alert(&#x27;x&#x27;)&lt;/script&gt;" in result
 
 
 def test_render_omits_content_when_content_field_value_is_none():
@@ -389,10 +379,7 @@ def test_render_resolves_dynamic_html_tag():
     )
 
     assert result == (
-        '<h2 id="00000000-0000-0000-0000-000000000001" '
-        'class="heading">'
-        "Hello"
-        "</h2>"
+        '<h2 id="00000000-0000-0000-0000-000000000001" class="heading">Hello</h2>'
     )
 
 
@@ -452,7 +439,7 @@ def test_render_renders_component_attributes():
     )
 
     assert result == (
-        '<a '
+        "<a "
         'id="00000000-0000-0000-0000-000000000001" '
         'href="/about" '
         'class="link">'
@@ -481,10 +468,7 @@ def test_render_escapes_attribute_values():
         make_tree(node),
     )
 
-    assert (
-        'href="&quot; onclick=&quot;alert(1)'
-        in result
-    )
+    assert 'href="&quot; onclick=&quot;alert(1)' in result
 
 
 def test_render_ignores_values_not_defined_as_attributes():
@@ -613,7 +597,7 @@ def test_render_void_element_without_closing_tag():
     )
 
     assert result == (
-        '<img '
+        "<img "
         'id="00000000-0000-0000-0000-000000000001" '
         'src="/image.jpg" '
         'alt="An image" '
@@ -655,9 +639,7 @@ def test_render_void_element_does_not_render_children():
     tree = make_tree(node)
     tree.add_child(node.id, child)
 
-    result = renderer.render(
-        tree
-    )
+    result = renderer.render(tree)
 
     assert "Invalid child" not in result
     assert "</img>" not in result
@@ -696,15 +678,13 @@ def test_render_renders_children():
     tree = make_tree(root)
     tree.add_child(root.id, child)
 
-    result = renderer.render(
-        tree
-    )
+    result = renderer.render(tree)
 
     assert result == (
-        '<div '
+        "<div "
         'id="00000000-0000-0000-0000-000000000001" '
         'class="container">'
-        '<p '
+        "<p "
         'id="00000000-0000-0000-0000-000000000002" '
         'class="text">'
         "Hello"
@@ -750,9 +730,7 @@ def test_render_preserves_child_order():
     tree.add_child(root.id, first)
     tree.add_child(root.id, second)
 
-    result = renderer.render(
-        tree
-    )
+    result = renderer.render(tree)
 
     assert result.index("First") < result.index("Second")
 
@@ -793,13 +771,13 @@ def test_render_nested_children_recursively():
     result = renderer.render(tree)
 
     assert result == (
-        '<div '
+        "<div "
         'id="00000000-0000-0000-0000-000000000001" '
         'class="container">'
-        '<div '
+        "<div "
         'id="00000000-0000-0000-0000-000000000002" '
         'class="container">'
-        '<p '
+        "<p "
         'id="00000000-0000-0000-0000-000000000004" '
         'class="text">'
         "Deep content"
@@ -883,8 +861,9 @@ def test_render_validates_tree_before_rendering():
     with pytest.raises(ValueError):
         renderer.render(tree)
 
+
 def test_render_node_inherits_runtime_data_context(
-    component_registry = ComponentRegistry(),
+    component_registry=ComponentRegistry(),
 ):
     component_registry.register(create_component("text"))
     executor = Mock()
@@ -916,6 +895,7 @@ def test_render_node_inherits_runtime_data_context(
     )
 
     executor.execute.assert_not_called()
+
 
 def test_node_with_single_data_context_renders_once(
     component_registry=ComponentRegistry(),
@@ -970,6 +950,7 @@ def test_node_with_single_data_context_renders_once(
         data_context,
         inherited_context,
     )
+
 
 def test_node_renders_once_per_resolved_context(
     component_registry=ComponentRegistry(),
@@ -1026,6 +1007,7 @@ def test_node_renders_once_per_resolved_context(
 
     executor.execute.assert_called_once()
 
+
 def test_children_inherit_resolved_data_context(
     component_registry=ComponentRegistry(),
 ):
@@ -1081,6 +1063,7 @@ def test_children_inherit_resolved_data_context(
 
     # The child should not execute a DataContext of its own.
     assert executor.execute.call_count == 1
+
 
 def test_child_receives_parent_runtime_context(
     component_registry=ComponentRegistry(),
@@ -1139,16 +1122,19 @@ def test_child_receives_parent_runtime_context(
 
     def capture_render_node(
         node: RenderNode,
-        tree : RenderTree,
+        tree: RenderTree,
         design_context=None,
         data_context=None,
+        event_collector=None,
     ):
         rendered_contexts.append(
             (node, data_context),
         )
 
         for node in tree.get_children(node.id):
-            renderer.render_node(node, tree, design_context, data_context)
+            renderer.render_node(
+                node, tree, design_context, data_context, event_collector
+            )
 
         return ""
 
@@ -1178,14 +1164,10 @@ def create_component(
             identifier=identifier,
             label=identifier.capitalize(),
         ),
-        fields={
-            "content": TextField(
-                name="content",
-                required=False
-            )
-        },
-        content_field="content"
+        fields={"content": TextField(name="content", required=False)},
+        content_field="content",
     )
+
 
 def test_nested_data_context_preserves_parent_context(
     component_registry=ComponentRegistry(),

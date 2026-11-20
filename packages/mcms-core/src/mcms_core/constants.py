@@ -13,6 +13,7 @@ DEFAULT_TIMEZONE: str = "Africa/Nairobi"
 
 MCMS_PREFIX: Final[str] = "MCMS"
 
+
 # Check Codes
 class CheckIDs:
     # Error Codes

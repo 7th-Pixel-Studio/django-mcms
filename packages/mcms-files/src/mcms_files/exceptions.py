@@ -1,9 +1,11 @@
 from mcms_core.exceptions import MCMSError
 
+
 class FileError(MCMSError):
     """
     Base exception for mcms_files.
     """
+
 
 class InvalidFileInfoError(MCMSError):
     """

@@ -35,6 +35,7 @@ def test_option_uses_content_as_content_field() -> None:
     """
     assert OPTION.content_field == "content"
 
+
 def test_option_defines_expected_fields() -> None:
     """
     The Option component should define its expected fields.
@@ -49,6 +50,7 @@ def test_option_defines_expected_fields() -> None:
 
     assert set(OPTION.fields) == expected_fields
 
+
 def test_option_maps_expected_attributes() -> None:
     """
     Option fields should map to their corresponding HTML attributes.
@@ -61,6 +63,7 @@ def test_option_maps_expected_attributes() -> None:
     }
 
     assert OPTION.attribute_fields == expected_attributes
+
 
 def test_option_content_is_required() -> None:
     """
@@ -91,6 +94,7 @@ def test_option_content_rejects_none() -> None:
     with pytest.raises(FieldValidationError):
         OPTION.fields["content"].validate(None)
 
+
 def test_option_value_is_optional() -> None:
     """
     The value attribute is optional.
@@ -111,6 +115,7 @@ def test_option_value_rejects_non_string() -> None:
     """
     with pytest.raises(FieldValidationError):
         OPTION.fields["value"].validate(123)
+
 
 def test_option_boolean_attributes_use_boolean_fields() -> None:
     """

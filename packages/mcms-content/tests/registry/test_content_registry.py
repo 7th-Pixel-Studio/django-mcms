@@ -14,12 +14,14 @@ class DummyField(Field):
         python_type=str,
     )
 
+
 def test_register_field():
     registry = FieldRegistry()
 
     registry.register(DummyField)
 
     assert "dummy" in registry.keys()
+
 
 def test_invalid_class_register():
     registry = FieldRegistry()
@@ -29,6 +31,7 @@ def test_invalid_class_register():
 
     with pytest.raises(UnsupportedFieldError):
         registry.register(WeirdClass)
+
 
 def test_create_field():
     registry = FieldRegistry()
@@ -42,6 +45,7 @@ def test_create_field():
 
     assert isinstance(field, DummyField)
     assert field.name == "title"
+
 
 def test_create_passes_kwargs():
     registry = FieldRegistry()
@@ -58,6 +62,7 @@ def test_create_passes_kwargs():
     assert field.required is True
     assert field.help_text == "Some help"
 
+
 def test_unregister():
     registry = FieldRegistry()
 
@@ -65,7 +70,8 @@ def test_unregister():
 
     registry.unregister("dummy")
 
-    assert not "dummy" in registry.keys()
+    assert "dummy" not in registry.keys()
+
 
 def test_duplicate_registration():
     registry = FieldRegistry()

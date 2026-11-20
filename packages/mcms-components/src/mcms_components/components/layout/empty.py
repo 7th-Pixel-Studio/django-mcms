@@ -24,9 +24,7 @@ EMPTY = Component(
     ),
     fields={
         "layout-content": BooleanField(
-            name="layout-content",
-            required=False,
-            default=False
+            name="layout-content", required=False, default=False
         ),
     },
     html_tag=None,

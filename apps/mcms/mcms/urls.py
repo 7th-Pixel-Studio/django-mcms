@@ -14,10 +14,12 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path, include
 
-from mcms.views import home, demo, test, demotest, receive_test_data
+from mcms.views import demo, test, demotest, receive_test_data
+
 urlpatterns = [
     ## =================================
     # Do NOT REMOVE / EDIT these urls
@@ -29,10 +31,9 @@ urlpatterns = [
         "admin/files/",
         include("mcms_files.urls"),
     ),
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
     ## =================================
-
-    ## Editable/Removable URLs 
+    ## Editable/Removable URLs
     path("demo/", demo, name="demo"),
     path("demotest/", demotest, name="demotest"),
     path("test/", test, name="test"),

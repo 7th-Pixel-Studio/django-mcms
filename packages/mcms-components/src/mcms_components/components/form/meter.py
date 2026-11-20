@@ -27,37 +27,25 @@ METER = Component(
         # ------------------------------------------------------------------
         # Measurement
         # ------------------------------------------------------------------
-
-        "value": IntegerField(
-            name="value",
-            required=True,
-            default=0
-        ),
-
+        "value": IntegerField(name="value", required=True, default=0),
         "min": IntegerField(
             name="min",
         ),
-
         "max": IntegerField(
             name="max",
         ),
-
         "low": IntegerField(
             name="low",
         ),
-
         "high": IntegerField(
             name="high",
         ),
-
         "optimum": IntegerField(
             name="optimum",
         ),
-
         # ------------------------------------------------------------------
         # Fallback textual content
         # ------------------------------------------------------------------
-
         "label": TextField(
             name="label",
         ),

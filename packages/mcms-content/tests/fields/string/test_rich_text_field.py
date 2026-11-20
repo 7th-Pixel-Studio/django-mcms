@@ -5,6 +5,7 @@ from mcms_content.fields.string.richtext import RichTextField
 # Metadata
 # ============================================================================
 
+
 def test_text_metadata():
     field = RichTextField(name="title")
 

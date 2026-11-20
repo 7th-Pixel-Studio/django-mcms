@@ -1,5 +1,5 @@
 from mcms_content.fields import TextField
-from mcms_content.fields import DictField
+
 
 def get_global_fields():
     """
@@ -13,6 +13,7 @@ def get_global_fields():
             default="",
         )
     }
+
 
 def get_global_attribute_fields():
     """

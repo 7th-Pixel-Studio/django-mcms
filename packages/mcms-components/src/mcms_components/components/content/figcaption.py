@@ -21,11 +21,7 @@ FIGCAPTION = Component(
     ),
     html_tag="figcaption",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="FigCaption"
-        ),
+        "content": TextField(name="content", required=True, default="FigCaption"),
     },
     content_field="content",
 )

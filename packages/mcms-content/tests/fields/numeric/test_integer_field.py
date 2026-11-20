@@ -7,6 +7,7 @@ from mcms_content.fields.numeric.integer import IntegerField
 # Initialisation
 # ============================================================================
 
+
 def test_defaults():
     field = IntegerField(name="number")
 
@@ -46,6 +47,7 @@ def test_custom_values():
 # to_python
 # ============================================================================
 
+
 def test_to_python_returns_none():
     field = IntegerField(name="number")
 
@@ -61,6 +63,7 @@ def test_to_python_converts_to_number():
 # ============================================================================
 # Validation
 # ============================================================================
+
 
 def test_validate_accepts_valid_number():
     field = IntegerField(

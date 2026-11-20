@@ -20,11 +20,7 @@ STRONG = Component(
     ),
     html_tag="strong",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Strong"
-        ),
+        "content": TextField(name="content", required=True, default="Strong"),
     },
     content_field="content",
 )

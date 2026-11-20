@@ -10,11 +10,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from mcms_plugins.plugin import MCMSPlugin
-from mcms_plugins.exceptions import (
-    PluginAlreadyInstalledError,
-    PluginInstallationError,
-    PluginManifestError
-)
+from mcms_plugins.exceptions import PluginAlreadyInstalledError, PluginInstallationError
 
 from mcms_plugins.limits import (
     MAX_PLUGIN_FILES,
@@ -49,20 +45,15 @@ class PluginInstaller:
         source = Path(source)
 
         if source.is_symlink():
-            raise PluginInstallationError(
-                "Plugin source cannot be a symbolic link."
-            )
+            raise PluginInstallationError("Plugin source cannot be a symbolic link.")
 
         if not source.exists():
-            raise PluginInstallationError(
-                f"Plugin source does not exist: {source}"
-            )
+            raise PluginInstallationError(f"Plugin source does not exist: {source}")
 
         with tempfile.TemporaryDirectory(
             prefix="mcms-install-",
             dir=self.root,
         ) as temporary_directory:
-
             staging_root = Path(temporary_directory)
             staging_plugin = staging_root / "plugin"
 
@@ -91,9 +82,7 @@ class PluginInstaller:
                         "Plugin source must be a directory or ZIP file."
                     )
 
-                plugin = self.manifest_loader.load(
-                    staging_plugin
-                )
+                plugin = self.manifest_loader.load(staging_plugin)
 
                 self._publish(
                     staging_plugin,
@@ -101,6 +90,7 @@ class PluginInstaller:
                 )
 
                 from mcms_plugins.repository import PluginRepository
+
                 PluginRepository().install(plugin)
 
                 return plugin
@@ -113,10 +103,7 @@ class PluginInstaller:
                     f"Plugin installation failed: {exc}"
                 ) from exc
 
-    def uninstall(
-        self,
-        identifier: str
-    ):
+    def uninstall(self, identifier: str):
         static_path: Path = self.static_root / identifier
         editor_static_path: Path = self.editor_static_root / identifier
         plugin_path: Path = self.root / identifier
@@ -151,8 +138,9 @@ class PluginInstaller:
                     full_subdir_location = dirpath / subdir
                     full_subdir_location.rmdir()
             plugin_path.rmdir()
-        
+
         from mcms_plugins.repository import PluginRepository
+
         PluginRepository().uninstall(identifier)
 
     def _copy_directory(
@@ -165,9 +153,7 @@ class PluginInstaller:
         source = source.resolve(strict=True)
 
         if not source.is_dir():
-            raise PluginInstallationError(
-                "Plugin source must be a directory."
-            )
+            raise PluginInstallationError("Plugin source must be a directory.")
 
         file_count = 0
         total_size = 0
@@ -184,14 +170,10 @@ class PluginInstaller:
                 path = current / directory
 
                 if path.is_symlink():
-                    raise PluginInstallationError(
-                        f"Symbolic link not allowed: {path}"
-                    )
+                    raise PluginInstallationError(f"Symbolic link not allowed: {path}")
 
                 if not stat.S_ISDIR(path.lstat().st_mode):
-                    raise PluginInstallationError(
-                        f"Invalid directory entry: {path}"
-                    )
+                    raise PluginInstallationError(f"Invalid directory entry: {path}")
 
             relative = current.relative_to(source)
             target_directory = destination / relative
@@ -205,9 +187,7 @@ class PluginInstaller:
                 file_count += 1
 
                 if file_count > MAX_PLUGIN_FILES:
-                    raise PluginInstallationError(
-                        "Plugin contains too many files."
-                    )
+                    raise PluginInstallationError("Plugin contains too many files.")
 
                 source_file = current / filename
 
@@ -231,9 +211,7 @@ class PluginInstaller:
                 total_size += source_stat.st_size
 
                 if total_size > MAX_PLUGIN_TOTAL_SIZE:
-                    raise PluginInstallationError(
-                        "Plugin exceeds total size limit."
-                    )
+                    raise PluginInstallationError("Plugin exceeds total size limit.")
 
                 target_file = target_directory / filename
 
@@ -308,7 +286,6 @@ class PluginInstaller:
 
         try:
             with zipfile.ZipFile(archive_path) as archive:
-
                 if len(archive.infolist()) > MAX_PLUGIN_FILES:
                     raise PluginInstallationError(
                         "Plugin archive contains too many entries."
@@ -319,31 +296,21 @@ class PluginInstaller:
                     name = entry.filename
 
                     if not name or "\x00" in name or "\\" in name:
-                        raise PluginInstallationError(
-                            f"Invalid ZIP path: {name!r}"
-                        )
+                        raise PluginInstallationError(f"Invalid ZIP path: {name!r}")
 
                     path = PurePosixPath(name)
 
                     parts = name.rstrip("/").split("/")
 
-                    if (
-                        path.is_absolute()
-                        or any(
-                            part in ("", ".", "..")
-                            for part in parts
-                        )
+                    if path.is_absolute() or any(
+                        part in ("", ".", "..") for part in parts
                     ):
-                        raise PluginInstallationError(
-                            f"Unsafe ZIP path: {name}"
-                        )
+                        raise PluginInstallationError(f"Unsafe ZIP path: {name}")
 
                     normalized = "/".join(parts)
 
                     if normalized in entries:
-                        raise PluginInstallationError(
-                            f"Duplicate ZIP entry: {name}"
-                        )
+                        raise PluginInstallationError(f"Duplicate ZIP entry: {name}")
 
                     entries[normalized] = entry
 
@@ -367,9 +334,7 @@ class PluginInstaller:
                         )
 
                     if not is_directory and file_type == stat.S_IFDIR:
-                        raise PluginInstallationError(
-                            f"Invalid file entry: {name}"
-                        )
+                        raise PluginInstallationError(f"Invalid file entry: {name}")
 
                     if entry.flag_bits & 0x1:
                         raise PluginInstallationError(
@@ -408,9 +373,7 @@ class PluginInstaller:
                                 f"Invalid compression size: {name}"
                             )
 
-                        ratio = (
-                            entry.file_size / entry.compress_size
-                        )
+                        ratio = entry.file_size / entry.compress_size
 
                         if ratio > self.MAX_COMPRESSION_RATIO:
                             raise PluginInstallationError(
@@ -423,9 +386,7 @@ class PluginInstaller:
                 actual_total = 0
 
                 for name, entry in entries.items():
-                    target = destination.joinpath(
-                        *PurePosixPath(name).parts
-                    )
+                    target = destination.joinpath(*PurePosixPath(name).parts)
 
                     if entry.is_dir():
                         target.mkdir(
@@ -443,11 +404,8 @@ class PluginInstaller:
 
                     with archive.open(entry) as source_file:
                         with target.open("xb") as target_file:
-
                             while True:
-                                chunk = source_file.read(
-                                    self.CHUNK_SIZE
-                                )
+                                chunk = source_file.read(self.CHUNK_SIZE)
 
                                 if not chunk:
                                     break
@@ -456,10 +414,8 @@ class PluginInstaller:
                                 actual_total += len(chunk)
 
                                 if (
-                                    actual_file_size
-                                    > MAX_PLUGIN_FILE_SIZE
-                                    or actual_total
-                                    > MAX_PLUGIN_TOTAL_SIZE
+                                    actual_file_size > MAX_PLUGIN_FILE_SIZE
+                                    or actual_total > MAX_PLUGIN_TOTAL_SIZE
                                 ):
                                     raise PluginInstallationError(
                                         "Extracted archive exceeds size limits."
@@ -468,9 +424,7 @@ class PluginInstaller:
                                 target_file.write(chunk)
 
                     if actual_file_size != entry.file_size:
-                        raise PluginInstallationError(
-                            f"ZIP size mismatch: {name}"
-                        )
+                        raise PluginInstallationError(f"ZIP size mismatch: {name}")
 
         except PluginInstallationError:
             raise
@@ -491,11 +445,7 @@ class PluginInstaller:
     ) -> None:
         """Reject conflicting file and directory entries."""
 
-        files = {
-            name
-            for name, entry in entries.items()
-            if not entry.is_dir()
-        }
+        files = {name for name, entry in entries.items() if not entry.is_dir()}
 
         for name in entries:
             parts = PurePosixPath(name).parts
@@ -504,9 +454,7 @@ class PluginInstaller:
                 parent = "/".join(parts[:index])
 
                 if parent in files:
-                    raise PluginInstallationError(
-                        f"File/directory collision: {parent}"
-                    )
+                    raise PluginInstallationError(f"File/directory collision: {parent}")
 
     def _publish(
         self,
@@ -514,7 +462,6 @@ class PluginInstaller:
         plugin: MCMSPlugin,
     ) -> None:
         """Atomically publish a validated plugin version."""
-
 
         plugin_directory = self.root / plugin.identifier
 
@@ -527,11 +474,9 @@ class PluginInstaller:
             raise PluginInstallationError(
                 "Plugin installation directory cannot be a symbolic link."
             )
-        
+
         destination = plugin_directory / plugin.version
-        lock_path = plugin_directory / (
-            f".{plugin.version}.installing"
-        )
+        lock_path = plugin_directory / (f".{plugin.version}.installing")
 
         # Reserve this version to prevent concurrent installers
         # from publishing the same version simultaneously.
@@ -552,17 +497,14 @@ class PluginInstaller:
 
             if destination.exists() or destination.is_symlink():
                 raise PluginAlreadyInstalledError(
-                    f"{plugin.identifier} {plugin.version} "
-                    "is already installed."
+                    f"{plugin.identifier} {plugin.version} is already installed."
                 )
 
             # Both directories reside on the same filesystem.
             staging_plugin.rename(destination)
 
         except OSError as exc:
-            raise PluginInstallationError(
-                f"Could not publish plugin: {exc}"
-            ) from exc
+            raise PluginInstallationError(f"Could not publish plugin: {exc}") from exc
 
         finally:
             lock_path.unlink(missing_ok=True)

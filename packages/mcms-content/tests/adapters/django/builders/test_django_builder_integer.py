@@ -7,12 +7,7 @@ from mcms_content.fields.numeric.integer import IntegerField
 
 
 def test_build_integer_field() -> None:
-    field = IntegerField(
-        name="integer",
-        label="Integer",
-        required=True,
-        unique=True
-    )
+    field = IntegerField(name="integer", label="Integer", required=True, unique=True)
 
     django_field = IntegerModelBuilder().build(field)
 

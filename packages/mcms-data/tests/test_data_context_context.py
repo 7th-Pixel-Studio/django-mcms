@@ -5,6 +5,7 @@ from mcms_data.contexts.runtime import RuntimeDataContext
 from mcms_data.resolvers.resolver import DataResolver
 from mcms_data.resolvers.base import DataSourceResolver
 
+
 def test_data_resolver_dispatches_internal_source():
     internal_result = object()
 
@@ -12,9 +13,7 @@ def test_data_resolver_dispatches_internal_source():
         spec=DataSourceResolver,
     )
 
-    internal_resolver.resolve.return_value = (
-        internal_result
-    )
+    internal_resolver.resolve.return_value = internal_result
 
     resolver = DataResolver(
         {
@@ -42,6 +41,7 @@ def test_data_resolver_dispatches_internal_source():
         runtime_context,
     )
 
+
 def test_data_resolver_dispatches_context_source():
     context_result = object()
 
@@ -49,9 +49,7 @@ def test_data_resolver_dispatches_context_source():
         spec=DataSourceResolver,
     )
 
-    context_resolver.resolve.return_value = (
-        context_result
-    )
+    context_resolver.resolve.return_value = context_result
 
     resolver = DataResolver(
         {

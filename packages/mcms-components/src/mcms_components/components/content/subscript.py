@@ -21,11 +21,7 @@ SUBSCRIPT = Component(
     ),
     html_tag="sub",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Subscript"
-        ),
+        "content": TextField(name="content", required=True, default="Subscript"),
     },
     content_field="content",
 )

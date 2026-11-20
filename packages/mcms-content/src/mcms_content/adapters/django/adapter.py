@@ -1,6 +1,7 @@
 """
 Django model field adapter.
 """
+
 from django.db import models
 
 from mcms_content.adapters.base import FieldAdapter

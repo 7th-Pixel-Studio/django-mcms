@@ -21,11 +21,7 @@ PREFORMATTED = Component(
     ),
     html_tag="pre",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="PreFormatted"
-        ),
+        "content": TextField(name="content", required=True, default="PreFormatted"),
     },
     content_field="content",
 )

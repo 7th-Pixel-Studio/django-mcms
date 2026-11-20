@@ -5,8 +5,6 @@ from django.http import HttpRequest, HttpResponse
 from django.template.response import TemplateResponse
 from django.shortcuts import redirect
 from django.urls import URLPattern, reverse
-from django.db.models.query import QuerySet
-from django.db.models import Q
 
 from mcms_files.factory import FileFactory
 from mcms_files.models import FileModel
@@ -19,6 +17,7 @@ from django.http import Http404
 
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True, slots=True)
 class FileDetail:
     """
@@ -30,6 +29,7 @@ class FileDetail:
     is_image: bool
     file_type: str
     file_category: str
+
 
 @admin.register(FileModel)
 class FileAdmin(admin.ModelAdmin):
@@ -45,10 +45,7 @@ class FileAdmin(admin.ModelAdmin):
         "created_at",
     )
 
-    list_filter = (
-        "status",
-        "category"
-    )
+    list_filter = ("status", "category")
 
     search_fields = (
         "name",
@@ -68,7 +65,7 @@ class FileAdmin(admin.ModelAdmin):
     )
 
     change_list_template = "admin/mcms_files/filemodel/change_list.html"
-    
+
     list_per_page = 24
     ordering = ("-created_at",)
 
@@ -78,9 +75,7 @@ class FileAdmin(admin.ModelAdmin):
         "storage_key",
     )
 
-    change_form_template = (
-        "admin/mcms_files/filemodel/change_form.html"
-    )
+    change_form_template = "admin/mcms_files/filemodel/change_form.html"
 
     fields = (
         "preview",
@@ -93,12 +88,10 @@ class FileAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
-    
+
     class Media:
         css = {
-            "all": (
-                "mcms_files/admin/file_library.css",
-            ),
+            "all": ("mcms_files/admin/file_library.css",),
         }
 
     def get_urls(self) -> list[URLPattern]:
@@ -128,15 +121,12 @@ class FileAdmin(admin.ModelAdmin):
 
                 for uploaded_file in form.cleaned_data["upload"]:
                     factory = FileFactory()
-                    
+
                     file = factory.create(
                         uploaded_file,
                     )
-                    
-                    file_manager.create(
-                        file=file,
-                        content=uploaded_file.file
-                    )
+
+                    file_manager.create(file=file, content=uploaded_file.file)
 
                 self.message_user(
                     request,
@@ -184,7 +174,7 @@ class FileAdmin(admin.ModelAdmin):
                 return self._delete_selected(
                     request,
                 )
-            
+
         response = super().changelist_view(
             request,
             extra_context=extra_context,
@@ -270,7 +260,7 @@ class FileAdmin(admin.ModelAdmin):
             return redirect(
                 "admin:mcms_files_filemodel_changelist",
             )
-        
+
         selected_count = len(selected_ids)
 
         self._delete_files(selected_ids)
@@ -346,20 +336,18 @@ class FileAdmin(admin.ModelAdmin):
         return apps.get_app_config("mcms_files").file_manager
 
     def _get_file_repository(self) -> FileManager:
-            """
-            Construct the FileManager used by the Admin.
-    
-            Storage configuration is provided by Django settings.
-            """
-    
-            from django.apps import apps
-    
-            return apps.get_app_config("mcms_files").file_repository
+        """
+        Construct the FileManager used by the Admin.
+
+        Storage configuration is provided by Django settings.
+        """
+
+        from django.apps import apps
+
+        return apps.get_app_config("mcms_files").file_repository
 
     def _build_file_detail(
-        self,
-        file: FileModel,
-        file_manager: FileManager
+        self, file: FileModel, file_manager: FileManager
     ) -> FileDetail:
         """
         Build presentation data for a file.
@@ -369,9 +357,7 @@ class FileAdmin(admin.ModelAdmin):
 
         return FileDetail(
             file=file,
-            url=file_manager.get_url(
-                file.storage_key
-            ),
+            url=file_manager.get_url(file.storage_key),
             is_image=is_image,
             file_type=self._get_file_type(file.mime_type),
             file_category=file.category,
@@ -419,10 +405,7 @@ class FileAdmin(admin.ModelAdmin):
 
         manager.delete(obj.id)
 
-    def _delete_files(
-        self,
-        file_ids: list[str]
-    ) -> None:
+    def _delete_files(self, file_ids: list[str]) -> None:
         """
         Delete selected files through the MCMS file repository.
         """

@@ -10,7 +10,7 @@ class FilePickerView(View):
     """Provide files for the MCMS file picker."""
 
     from django.apps import apps
-    
+
     file_manager = apps.get_app_config("mcms_files").file_manager
 
     page_size = 24
@@ -39,10 +39,7 @@ class FilePickerView(View):
 
         return JsonResponse(
             {
-                "results": [
-                    self.serialize_file(file)
-                    for file in page.object_list
-                ],
+                "results": [self.serialize_file(file) for file in page.object_list],
                 "pagination": {
                     "page": page.number,
                     "pages": paginator.num_pages,
@@ -59,9 +56,7 @@ class FilePickerView(View):
         return {
             "id": str(file.pk),
             "name": file.name,
-            "url": FilePickerView.file_manager.get_url(
-                file.storage_key
-            ),
+            "url": FilePickerView.file_manager.get_url(file.storage_key),
             "category": file.category,
         }
 
@@ -70,6 +65,7 @@ class FilePickerUploadView(View):
     """Upload a file for use by the MCMS File Picker."""
 
     from django.apps import apps
+
     file_manager = apps.get_app_config("mcms_files").file_manager
 
     def post(self, request):
@@ -86,11 +82,13 @@ class FilePickerUploadView(View):
         file = factory.create(uploaded_file)
         new_file = self.file_manager.create(file=file, content=uploaded_file.file)
 
-        return JsonResponse({
-            "file": {
-                "id": str(new_file.id),
-                "name": new_file.name.rsplit("/", 1)[-1],
-                "url": self.file_manager.get_url(new_file.storage_key),
-                "category": new_file.category,
-            },
-        })
+        return JsonResponse(
+            {
+                "file": {
+                    "id": str(new_file.id),
+                    "name": new_file.name.rsplit("/", 1)[-1],
+                    "url": self.file_manager.get_url(new_file.storage_key),
+                    "category": new_file.category,
+                },
+            }
+        )

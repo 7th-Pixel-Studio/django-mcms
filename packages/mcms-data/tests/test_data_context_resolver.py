@@ -1,8 +1,7 @@
-import pytest
-
 from mcms_data.contexts.base import DataContext, DataContextType
 from mcms_data.contexts.runtime import RuntimeDataContext
 from mcms_data.resolvers.context import ContextDataSourceResolver
+
 
 def test_context_resolver_resolves_expression():
     authors = object()
@@ -32,7 +31,11 @@ def test_context_resolver_resolves_expression():
 
     assert result is authors
 
+
 def test_context_resolver_rejects_invalid_expression():
+    """
+    The data expression will return the source data
+    """
     resolver = ContextDataSourceResolver()
 
     context = DataContext(
@@ -43,8 +46,10 @@ def test_context_resolver_rejects_invalid_expression():
 
     runtime_context = RuntimeDataContext()
 
-    with pytest.raises(ValueError):
+    assert (
         resolver.resolve(
             context,
             runtime_context,
         )
+        == "post.authors"
+    )

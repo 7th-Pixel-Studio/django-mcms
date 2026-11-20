@@ -4,10 +4,8 @@ from django.urls import reverse
 from mcms_layouts.models.layout import LayoutModel
 from django.utils.html import format_html
 
-from mcms_layouts.layout import MCMSLayout
 from mcms_layouts.manager import LayoutManager
 
-from mcms_render import RenderTree
 
 @admin.register(LayoutModel)
 class LayoutAdmin(admin.ModelAdmin):
@@ -17,10 +15,7 @@ class LayoutAdmin(admin.ModelAdmin):
         "edit_with_mcms",
     )
 
-    fields = (
-        "name",
-        "identifier"
-    )
+    fields = ("name", "identifier")
 
     @admin.display(description="MCMS Editor")
     def edit_with_mcms(self, obj: LayoutModel) -> str:
@@ -43,5 +38,8 @@ class LayoutAdmin(admin.ModelAdmin):
 
     def init_layout(self, obj: LayoutModel):
         from django.apps import apps
+
         layout_manager: LayoutManager = apps.get_app_config("mcms").layout_manager
-        return layout_manager.create_new(name=obj.name, identifier=obj.identifier, render_tree=obj.render_tree)
+        return layout_manager.create_new(
+            name=obj.name, identifier=obj.identifier, render_tree=obj.render_tree
+        )

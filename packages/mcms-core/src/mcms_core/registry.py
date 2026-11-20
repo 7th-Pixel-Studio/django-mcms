@@ -20,9 +20,7 @@ class Registry(Generic[T]):
 
     def register(self, name: str, item: T) -> None:
         if name in self._items:
-            raise RegistryItemAlreadyRegisteredError(
-                f"'{name}' is already registered."
-            )
+            raise RegistryItemAlreadyRegisteredError(f"'{name}' is already registered.")
 
         self._items[name] = item
 
@@ -30,37 +28,29 @@ class Registry(Generic[T]):
         try:
             return self._items[name]
         except KeyError as exc:
-            raise RegistryItemNotFoundError(
-                f"'{name}' is not registered."
-            ) from exc
-        
+            raise RegistryItemNotFoundError(f"'{name}' is not registered.") from exc
+
     def unregister(self, name: str) -> None:
         try:
             deleted_item = self._items[name]
             del self._items[name]
             return deleted_item
         except KeyError as exc:
-            raise RegistryItemNotFoundError(
-                f"'{name}' is not registered."
-            ) from exc
+            raise RegistryItemNotFoundError(f"'{name}' is not registered.") from exc
 
     def clear(self) -> None:
         self._items.clear()
 
     def update(self, name: str, value: T):
-        if not name in self._items.keys():
-            raise RegistryItemNotFoundError(
-                f"'{name}' is not registered."
-            )
+        if name not in self._items.keys():
+            raise RegistryItemNotFoundError(f"'{name}' is not registered.")
         self._items[name] = value
 
     def keys(self):
         return self._items.keys()
 
-
     def values(self):
         return self._items.values()
-
 
     def items(self):
         return self._items.items()
@@ -71,14 +61,11 @@ class Registry(Generic[T]):
     def __contains__(self, name: object) -> bool:
         return name in self._items
 
-
     def __getitem__(self, name: str) -> T:
         return self.get(name)
 
-
     def __len__(self) -> int:
         return len(self._items)
-
 
     def __iter__(self) -> Iterator[str]:
         return iter(self._items)

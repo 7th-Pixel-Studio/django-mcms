@@ -14,11 +14,11 @@ from mcms_pages import (
 )
 
 
-from uuid import UUID
 from mcms_render import RenderNode, RenderTree
 from mcms_design import Style
 
 ROOT_ID = UUID("00000000-0000-0000-0000-000000000001")
+
 
 def create_root_node() -> RenderNode:
     return RenderNode(
@@ -31,7 +31,7 @@ def create_root_node() -> RenderNode:
             properties={
                 "display": "flex",
             }
-        )
+        ),
     )
 
 
@@ -133,15 +133,9 @@ def test_page_round_trip_preserves_render_tree(
 
     assert len(restored_nodes) == len(original_nodes)
 
-    original_components = [
-        node.component_id
-        for node in original_nodes.values()
-    ]
+    original_components = [node.component_id for node in original_nodes.values()]
 
-    restored_components = [
-        node.component_id
-        for node in restored_nodes.values()
-    ]
+    restored_components = [node.component_id for node in restored_nodes.values()]
 
     assert restored_components == original_components
 

@@ -4,11 +4,8 @@ from dataclasses import dataclass
 from typing import Any, Callable
 from types import MappingProxyType
 
-from mcms_core.validators import (
-    validate_bool,
-    validate_int,
-    validate_str
-)
+from mcms_core.validators import validate_bool, validate_int, validate_str
+
 
 @dataclass(frozen=True, slots=True)
 class SettingDefinition:
@@ -28,31 +25,31 @@ class SettingDefinition:
 
     check: bool = True
 
-SETTING_DEFINITIONS = MappingProxyType({
 
-    "SITE_NAME": SettingDefinition(
-        default="MCMS",
-        validator=validate_str,
-        description="Name of the website.",
-        since="0.1.0",
-        required=True,
-    ),
-
-    "ENABLE_CACHE": SettingDefinition(
-        default=True,
-        validator=validate_bool,
-        since="0.1.0",
-        description="Enable framework caching.",
-    ),
-
-    "JSON_INDENT": SettingDefinition(
-        default=4,
-        validator=lambda n, v: validate_int(
-            n,
-            v,
-            minimum=0,
+SETTING_DEFINITIONS = MappingProxyType(
+    {
+        "SITE_NAME": SettingDefinition(
+            default="MCMS",
+            validator=validate_str,
+            description="Name of the website.",
+            since="0.1.0",
+            required=True,
         ),
-        since="0.1.0",
-        description="Indentation used when exporting JSON.",
-    ),
-})
+        "ENABLE_CACHE": SettingDefinition(
+            default=True,
+            validator=validate_bool,
+            since="0.1.0",
+            description="Enable framework caching.",
+        ),
+        "JSON_INDENT": SettingDefinition(
+            default=4,
+            validator=lambda n, v: validate_int(
+                n,
+                v,
+                minimum=0,
+            ),
+            since="0.1.0",
+            description="Indentation used when exporting JSON.",
+        ),
+    }
+)

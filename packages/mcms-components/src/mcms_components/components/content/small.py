@@ -21,11 +21,7 @@ SMALL = Component(
     ),
     html_tag="small",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Small"
-        ),
+        "content": TextField(name="content", required=True, default="Small"),
     },
     content_field="content",
 )

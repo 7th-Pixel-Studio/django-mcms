@@ -10,6 +10,7 @@ from mcms_data.contexts.runtime import RuntimeDataContext
 
 from mcms_data.exceptions import RuntimeContextError
 
+
 class JsonModelDataRetriever(DataRetriever):
     """Retrieves data from JSON File."""
 
@@ -20,13 +21,12 @@ class JsonModelDataRetriever(DataRetriever):
         runtime_context: RuntimeDataContext,
     ) -> Any:
         try:
-            with open(finders.find(source) or source, 'r') as file:
-                queryset =  json.load(file)
-        except Exception as e:
+            with open(finders.find(source) or source, "r") as file:
+                queryset = json.load(file)
+        except Exception:
             raise RuntimeContextError(
                 f"JSON Data Retriever failed. File '{source}' not found!"
             )
-
 
         # Expected Pagination Query:
         # query={

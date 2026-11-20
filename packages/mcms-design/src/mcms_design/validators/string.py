@@ -13,6 +13,4 @@ class StringValidator(BaseValidator[str]):
         value: str,
     ) -> None:
         if not isinstance(value, str):
-            raise DesignValidationError(
-                "Value must be a string."
-            )
+            raise DesignValidationError("Value must be a string.")

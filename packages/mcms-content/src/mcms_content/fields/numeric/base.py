@@ -26,7 +26,7 @@ class BaseNumericField(Field):
         unique: bool = False,
         help_text: str = "",
         minimum: int | float | None = None,
-        maximum: int | float | None = None
+        maximum: int | float | None = None,
     ) -> None:
         """
         Initialise a numeric field.
@@ -55,8 +55,8 @@ class BaseNumericField(Field):
 
         try:
             value = self.converter(value)
-        except:
-                raise FieldValidationError (f"{value} should be of type {self.converter}")
+        except Exception:
+            raise FieldValidationError(f"{value} should be of type {self.converter}")
 
         return value
 
@@ -71,7 +71,7 @@ class BaseNumericField(Field):
         if value is None:
             return
 
-        if type(value) == str and value.startswith("--") and value.endswith("--"):
+        if type(value) is str and value.startswith("--") and value.endswith("--"):
             return
 
         value = self.to_python(value)
@@ -79,17 +79,12 @@ class BaseNumericField(Field):
         if self.minimum is not None:
             if value < self.minimum:
                 raise FieldValidationError(
-                    f"'{self.name}' must be greater or equal to "
-                    f"{self.minimum}"
+                    f"'{self.name}' must be greater or equal to {self.minimum}"
                 )
 
-        if (
-            self.maximum is not None
-            and value > self.maximum
-        ):
+        if self.maximum is not None and value > self.maximum:
             raise FieldValidationError(
-                f"'{self.name}' exceeds maximum value of "
-                f"{self.maximum}."
+                f"'{self.name}' exceeds maximum value of {self.maximum}."
             )
 
     @staticmethod

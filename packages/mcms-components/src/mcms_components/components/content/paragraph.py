@@ -21,11 +21,7 @@ PARAGRAPH = Component(
     ),
     html_tag="p",
     fields={
-        "content": LongTextField(
-            name="content",
-            required=True,
-            default="Paragraph"
-        ),
+        "content": LongTextField(name="content", required=True, default="Paragraph"),
     },
     content_field="content",
 )

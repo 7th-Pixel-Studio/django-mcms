@@ -1,7 +1,5 @@
 """Tests for MCMS plugin installation."""
 
-import json
-import os
 import stat
 import zipfile
 
@@ -36,6 +34,7 @@ def create_zip_from_directory(source, destination):
                 )
 
 
+@pytest.mark.django_db
 def test_install_directory(plugin_directory, tmp_path):
     """Install a plugin from a directory."""
 
@@ -45,11 +44,10 @@ def test_install_directory(plugin_directory, tmp_path):
 
     assert plugin.identifier == "example"
 
-    assert (
-        root / "example" / "1.0.0" / "plugin.json"
-    ).is_file()
+    assert (root / "example" / "1.0.0" / "plugin.json").is_file()
 
 
+@pytest.mark.django_db
 def test_install_zip(plugin_directory, tmp_path):
     """Install a plugin from a ZIP archive."""
 
@@ -66,12 +64,10 @@ def test_install_zip(plugin_directory, tmp_path):
 
     assert plugin.identifier == "example"
 
-    assert (
-        root / "example" / "1.0.0"
-        / "templates" / "example.json"
-    ).is_file()
+    assert (root / "example" / "1.0.0" / "templates" / "example.json").is_file()
 
 
+@pytest.mark.django_db
 def test_reject_duplicate_installation(
     plugin_directory,
     tmp_path,
@@ -116,9 +112,7 @@ def test_reject_zip_symlink(tmp_path):
         info = zipfile.ZipInfo("malicious")
 
         info.create_system = 3
-        info.external_attr = (
-            (stat.S_IFLNK | 0o777) << 16
-        )
+        info.external_attr = (stat.S_IFLNK | 0o777) << 16
 
         archive.writestr(
             info,
@@ -129,9 +123,7 @@ def test_reject_zip_symlink(tmp_path):
         PluginInstallationError,
         match="Unsupported ZIP entry type",
     ):
-        PluginInstaller(tmp_path / "installed").install(
-            archive_path
-        )
+        PluginInstaller(tmp_path / "installed").install(archive_path)
 
 
 def test_reject_file_directory_collision(tmp_path):
@@ -151,9 +143,7 @@ def test_reject_file_directory_collision(tmp_path):
         PluginInstallationError,
         match="collision",
     ):
-        PluginInstaller(tmp_path / "installed").install(
-            archive_path
-        )
+        PluginInstaller(tmp_path / "installed").install(archive_path)
 
 
 def test_reject_excessive_file_count(tmp_path):
@@ -169,9 +159,7 @@ def test_reject_excessive_file_count(tmp_path):
             )
 
     with pytest.raises(PluginInstallationError):
-        PluginInstaller(tmp_path / "installed").install(
-            archive_path
-        )
+        PluginInstaller(tmp_path / "installed").install(archive_path)
 
 
 def test_reject_oversized_archive(tmp_path):
@@ -190,9 +178,7 @@ def test_reject_oversized_archive(tmp_path):
         PluginInstallationError,
         match="size limit",
     ):
-        PluginInstaller(tmp_path / "installed").install(
-            archive_path
-        )
+        PluginInstaller(tmp_path / "installed").install(archive_path)
 
 
 def test_reject_malformed_plugin_archive(tmp_path):
@@ -206,9 +192,7 @@ def test_reject_malformed_plugin_archive(tmp_path):
     )
 
     with pytest.raises(PluginInstallationError):
-        PluginInstaller(tmp_path / "installed").install(
-            archive_path
-        )
+        PluginInstaller(tmp_path / "installed").install(archive_path)
 
 
 def test_failed_installation_leaves_no_plugin(
@@ -240,14 +224,10 @@ def test_reject_directory_symlink(
     outside = tmp_path / "outside.txt"
     outside.write_text("external")
 
-    (plugin_directory / "malicious.txt").symlink_to(
-        outside
-    )
+    (plugin_directory / "malicious.txt").symlink_to(outside)
 
     with pytest.raises(PluginInstallationError):
-        PluginInstaller(tmp_path / "installed").install(
-            plugin_directory
-        )
+        PluginInstaller(tmp_path / "installed").install(plugin_directory)
 
 
 def test_reject_non_zip_file(tmp_path):
@@ -257,9 +237,7 @@ def test_reject_non_zip_file(tmp_path):
     source.write_text("not a plugin")
 
     with pytest.raises(PluginInstallationError):
-        PluginInstaller(tmp_path / "installed").install(
-            source
-        )
+        PluginInstaller(tmp_path / "installed").install(source)
 
 
 def test_interrupted_publish_does_not_leave_version(
@@ -283,10 +261,6 @@ def test_interrupted_publish_does_not_leave_version(
     with pytest.raises(PluginInstallationError):
         installer.install(plugin_directory)
 
-    assert not (
-        installer.root / "example" / "1.0.0"
-    ).exists()
+    assert not (installer.root / "example" / "1.0.0").exists()
 
-    assert not list(
-        installer.root.glob("example/*.installing")
-    )
+    assert not list(installer.root.glob("example/*.installing"))

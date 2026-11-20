@@ -16,6 +16,7 @@ from typing import Any
 
 from mcms_content.exceptions import FieldValidationError
 
+
 @dataclass(
     frozen=True,
     slots=True,
@@ -69,11 +70,9 @@ class FieldDefinition:
             "sortable": self.sortable,
             "filterable": self.filterable,
             "repeatable": self.repeatable,
-            "repeatable": self.repeatable,
             "widget": self.widget,
             "description": self.description,
         }
-
 
 
 class Field(ABC):
@@ -169,7 +168,7 @@ class Field(ABC):
         self._validate_required(value)
         self._validate_type(value)
         self._validate(value)
-        
+
     def _validate(self, value: Any) -> None:
         "Validation Function that must be overridden by the subclass"
         pass
@@ -177,7 +176,7 @@ class Field(ABC):
     def _validate_required(self, value: Any) -> None:
         """
         Validates whether required values are present
-        
+
          Parameters
         ----------
         value:
@@ -189,10 +188,8 @@ class Field(ABC):
             If a required value is missing.
         """
         if self.required and value is None:
-            raise FieldValidationError(
-                f"'{self.name}' is required."
-            )
-        
+            raise FieldValidationError(f"'{self.name}' is required.")
+
     def _validate_type(
         self,
         value: Any,
@@ -202,7 +199,7 @@ class Field(ABC):
         if not isinstance(value, expected):
             if (not self.required) and value is None:
                 return
-            if type(value) == str and value.startswith("--") and value.endswith("--"):
+            if type(value) is str and value.startswith("--") and value.endswith("--"):
                 return
             raise FieldValidationError(
                 f"'{self.name}' must be of type "

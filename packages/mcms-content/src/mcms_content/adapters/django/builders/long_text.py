@@ -5,10 +5,7 @@ from mcms_content.adapters.django.builders.base import DjangoModelFieldBuilder
 from mcms_content.fields.string.long_text import LongTextField
 
 
-class LongTextModelBuilder(
-    DjangoAdapterMixin,
-    DjangoModelFieldBuilder
-):
+class LongTextModelBuilder(DjangoAdapterMixin, DjangoModelFieldBuilder):
     """
     Django model builder for LongTextField.
     """

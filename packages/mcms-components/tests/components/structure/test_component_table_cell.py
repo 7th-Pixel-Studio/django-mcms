@@ -3,7 +3,6 @@ Tests for the built-in Table Cell component.
 """
 
 from mcms_components.components.structure import TABLE_CELL
-from mcms_content.fields import TextField
 
 
 def test_table_cell_has_expected_identifier() -> None:

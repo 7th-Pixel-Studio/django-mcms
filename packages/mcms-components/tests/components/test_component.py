@@ -6,9 +6,6 @@ from mcms_content.exceptions import FieldValidationError
 import pytest
 
 from mcms_components import Component, ComponentMetadata
-from mcms_content.fields.string.text import TextField
-from mcms_components.component import Component
-from mcms_components.metadata import ComponentMetadata
 from mcms_content.fields import IntegerField, TextField
 from mcms_components.exceptions import ComponentValidationError
 
@@ -108,6 +105,7 @@ def test_component_is_immutable():
             label="Image",
         )
 
+
 def test_validate_values_validates_attribute_field_reference():
     """
     validate_values() should resolve an attribute field to the
@@ -155,7 +153,7 @@ def test_validate_values_raises_for_invalid_attribute_field_value():
         html_tag="div",
         fields={
             "id": IntegerField(
-                name= "ID",
+                name="ID",
                 required=False,
             ),
         },

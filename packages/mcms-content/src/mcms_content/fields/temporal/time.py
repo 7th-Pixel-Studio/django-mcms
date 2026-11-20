@@ -54,6 +54,4 @@ class TimeField(BaseTemporalField[time]):
                     f"'{self.name}' must be a valid ISO time."
                 ) from exc
 
-        raise FieldValidationError(
-            f"'{self.name}' must be a valid time."
-        )
+        raise FieldValidationError(f"'{self.name}' must be a valid time.")

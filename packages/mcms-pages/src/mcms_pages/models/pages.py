@@ -58,10 +58,7 @@ class PageModel(models.Model):
     )
 
     layout = models.TextField(
-        max_length=256,
-        null=True,
-        default=None,
-        help_text="Layout Identifier"
+        max_length=256, null=True, default=None, help_text="Layout Identifier"
     )
 
     created_at = models.DateTimeField(
@@ -84,9 +81,7 @@ class PageModel(models.Model):
 
         db_table: Final[str] = "mcms_pages_page"
 
-        ordering: Final[tuple[str, ...]] = (
-            "path",
-        )
+        ordering: Final[tuple[str, ...]] = ("path",)
 
     def __str__(self) -> str:
         """
@@ -126,10 +121,7 @@ class PageVersionModel(models.Model):
 
     status = models.CharField(
         max_length=32,
-        choices=[
-            (status.value, status.value)
-            for status in PageStatus
-        ],
+        choices=[(status.value, status.value) for status in PageStatus],
         help_text="Lifecycle status of this page version.",
     )
 
@@ -188,7 +180,4 @@ class PageVersionModel(models.Model):
         Return a human-readable representation of the version.
         """
 
-        return (
-            f"{self.page.identifier} "
-            f"v{self.version_number}"
-        )
+        return f"{self.page.identifier} v{self.version_number}"

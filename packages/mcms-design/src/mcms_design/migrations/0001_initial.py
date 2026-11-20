@@ -5,34 +5,60 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='ThemeModel',
+            name="ThemeModel",
             fields=[
-                ('id', models.UUIDField(default=uuid.UUID('da85f024-0be8-4bfd-a310-b36758e24656'), editable=False, primary_key=True, serialize=False)),
-                ('identifier', models.TextField(unique=True)),
-                ('name', models.TextField()),
-                ('description', models.TextField()),
-                ('version', models.TextField()),
-                ('author', models.TextField()),
-                ('breakpoints', models.JSONField()),
-                ('tokens', models.JSONField()),
-                ('styles', models.JSONField()),
-                ('effects', models.JSONField(null=True)),
-                ('animations', models.JSONField(null=True)),
-                ('metadata', models.JSONField()),
-                ('created_at', models.DateTimeField(auto_now_add=True, help_text='Timestamp at which the page was created.')),
-                ('updated_at', models.DateTimeField(auto_now=True, help_text='Timestamp at which the page was last modified.')),
-                ('deleted_at', models.DateTimeField(blank=True, default=None, help_text='Timestamp at which the page was last modified.', null=True)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.UUID("da85f024-0be8-4bfd-a310-b36758e24656"),
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("identifier", models.TextField(unique=True)),
+                ("name", models.TextField()),
+                ("description", models.TextField()),
+                ("version", models.TextField()),
+                ("author", models.TextField()),
+                ("breakpoints", models.JSONField()),
+                ("tokens", models.JSONField()),
+                ("styles", models.JSONField()),
+                ("effects", models.JSONField(null=True)),
+                ("animations", models.JSONField(null=True)),
+                ("metadata", models.JSONField()),
+                (
+                    "created_at",
+                    models.DateTimeField(
+                        auto_now_add=True,
+                        help_text="Timestamp at which the page was created.",
+                    ),
+                ),
+                (
+                    "updated_at",
+                    models.DateTimeField(
+                        auto_now=True,
+                        help_text="Timestamp at which the page was last modified.",
+                    ),
+                ),
+                (
+                    "deleted_at",
+                    models.DateTimeField(
+                        blank=True,
+                        default=None,
+                        help_text="Timestamp at which the page was last modified.",
+                        null=True,
+                    ),
+                ),
             ],
             options={
-                'db_table': 'mcms_design_theme',
+                "db_table": "mcms_design_theme",
             },
         ),
     ]

@@ -19,10 +19,7 @@ class AngleValueSerializer(
 
     value_type = AngleValue
 
-    def _serialize_value(
-        self,
-        value: AngleValue
-    ) -> str:
+    def _serialize_value(self, value: AngleValue) -> str:
 
         return str(value.value) + value.unit
 
@@ -34,10 +31,6 @@ class AngleValueSerializer(
             value,
             str,
         ):
-            raise SerializationError(
-                "Angle value must be a string."
-            )
+            raise SerializationError("Angle value must be a string.")
 
-        return AngleValue(
-            *self._split_units(value)
-        )
+        return AngleValue(*self._split_units(value))

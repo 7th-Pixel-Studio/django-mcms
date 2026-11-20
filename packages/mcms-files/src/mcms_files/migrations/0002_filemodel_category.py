@@ -5,16 +5,26 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('mcms_files', '0001_initial'),
+        ("mcms_files", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='filemodel',
-            name='category',
-            field=models.CharField(choices=[(mcms_files.enums.FileCategory['IMAGE'], 'Image'), (mcms_files.enums.FileCategory['DOCUMENT'], 'Document'), (mcms_files.enums.FileCategory['VIDEO'], 'Video'), (mcms_files.enums.FileCategory['AUDIO'], 'Audio'), (mcms_files.enums.FileCategory['OTHER'], 'File')], db_index=True, default='Image', max_length=20),
+            model_name="filemodel",
+            name="category",
+            field=models.CharField(
+                choices=[
+                    (mcms_files.enums.FileCategory["IMAGE"], "Image"),
+                    (mcms_files.enums.FileCategory["DOCUMENT"], "Document"),
+                    (mcms_files.enums.FileCategory["VIDEO"], "Video"),
+                    (mcms_files.enums.FileCategory["AUDIO"], "Audio"),
+                    (mcms_files.enums.FileCategory["OTHER"], "File"),
+                ],
+                db_index=True,
+                default="Image",
+                max_length=20,
+            ),
             preserve_default=False,
         ),
     ]

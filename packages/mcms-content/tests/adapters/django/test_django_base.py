@@ -1,6 +1,7 @@
 from mcms_content.adapters.django.base import DjangoAdapterMixin
 from mcms_content.fields.base import Field
 
+
 def test_adapter_mixin_common_kwargs():
     class DummyMixin(DjangoAdapterMixin):
         pass

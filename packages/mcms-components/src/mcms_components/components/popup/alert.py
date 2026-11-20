@@ -14,13 +14,9 @@ ALERT = Component(
     ),
     html_tag="div",
     fields={
-        "data-key": TextField(
-            name="data-key",
-            required=True,
-            default="alert"
-        ),
+        "data-key": TextField(name="data-key", required=True, default="alert"),
     },
     attribute_fields={
         "data-key": "data-key",
-    }
+    },
 )

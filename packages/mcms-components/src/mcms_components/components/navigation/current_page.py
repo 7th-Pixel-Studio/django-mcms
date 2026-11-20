@@ -20,5 +20,5 @@ CURRENT_PAGE = Component(
             default="Page",
         ),
     },
-    content_field="content"
+    content_field="content",
 )

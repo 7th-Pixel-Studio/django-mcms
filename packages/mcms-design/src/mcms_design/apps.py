@@ -10,6 +10,7 @@ from mcms_design.serialization.exporter import JSONExporter
 from mcms_design.styles.resolver import StyleResolver
 from mcms_design.css.compiler import CSSCompiler
 
+
 class MCMSDesignConfig(AppConfig):
     """
     Django application configuration for MCMS Design.
@@ -35,16 +36,14 @@ class MCMSDesignConfig(AppConfig):
             app_module,
         )
 
-        self.value_serialization_registry = (
-            ValueSerializationRegistry()
-        )
+        self.value_serialization_registry = ValueSerializationRegistry()
         self.resolver: StyleResolver = StyleResolver()
 
         self.design_manager = DesignManager(
             importer=JSONImporter(self.value_serialization_registry),
             exporter=JSONExporter(self.value_serialization_registry),
             compiler=CSSCompiler(self.resolver),
-            resolver=self.resolver
+            resolver=self.resolver,
         )
 
     def ready(self) -> None:
@@ -53,7 +52,7 @@ class MCMSDesignConfig(AppConfig):
         """
         if getattr(self, "_initialised", False):
             return
-    
+
         register_builtin_serializers(
             self.value_serialization_registry,
         )
@@ -63,7 +62,6 @@ class MCMSDesignConfig(AppConfig):
     @property
     def manager(self) -> DesignManager:
         return self.design_manager
-
 
     @property
     def serializers(self) -> ValueSerializationRegistry:

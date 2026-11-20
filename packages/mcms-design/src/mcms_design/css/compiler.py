@@ -56,14 +56,10 @@ class CSSCompiler:
 
         return writer.render()
 
-    def compile_style(
-            self,
-            style: Style,
-            theme: Theme
-        ) -> str:
-            writer = CSSWriter()
-            writer.properties(style.properties)
-            return writer.render()
+    def compile_style(self, style: Style, theme: Theme) -> str:
+        writer = CSSWriter()
+        writer.properties(style.properties)
+        return writer.render()
 
     def _compile_tokens(
         self,
@@ -97,7 +93,7 @@ class CSSCompiler:
                 writer,
                 selector=f".{identifier}",
                 style=resolved,
-                breakpoints=theme.breakpoints
+                breakpoints=theme.breakpoints,
             )
 
             writer.blank_line()
@@ -107,7 +103,7 @@ class CSSCompiler:
         writer: CSSWriter,
         selector: str,
         style: Style,
-        breakpoints: BreakpointRegistry
+        breakpoints: BreakpointRegistry,
     ) -> None:
         with writer.rule(selector):
             writer.properties(style.properties)
@@ -131,22 +127,17 @@ class CSSCompiler:
         writer: CSSWriter,
         selector: str,
         style: Style,
-        breakpoints: BreakpointRegistry
+        breakpoints: BreakpointRegistry,
     ) -> None:
         for state, state_style in style.states.items():
-            self._compile_style(
-                writer,
-                f"{selector}:{state}",
-                state_style,
-                breakpoints
-            )
+            self._compile_style(writer, f"{selector}:{state}", state_style, breakpoints)
 
     def _compile_responsive(
         self,
         writer: CSSWriter,
         selector: str,
         style: Style,
-        breakpoints: BreakpointRegistry
+        breakpoints: BreakpointRegistry,
     ) -> None:
 
         responsive_order = ["sm", "md", "lg", "xl", "2xl"]
@@ -156,9 +147,7 @@ class CSSCompiler:
                 responsive_style = style.responsive.get(breakpoint)
                 breakpoint_data = breakpoints.get(breakpoint)
 
-                with writer.rule(
-                    f"@media {breakpoint_data.query}"
-                ):
+                with writer.rule(f"@media {breakpoint_data.query}"):
                     self._compile_style(
                         writer,
                         selector,
@@ -201,10 +190,7 @@ class CSSCompiler:
         return f"--{identifier.replace('.', '-')}"
 
     @staticmethod
-    def _media_query(
-        identifier: str,
-        theme: Theme
-    ) -> str:
+    def _media_query(identifier: str, theme: Theme) -> str:
         mapping = {
             "mobile": "@media (max-width: 48rem)",
             "tablet": "@media (max-width: 64rem)",

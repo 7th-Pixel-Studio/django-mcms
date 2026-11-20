@@ -9,6 +9,7 @@ from mcms_data.resolvers.context import ContextDataSourceResolver
 from mcms_data.resolvers.json import JsonDataSourceResolver
 from mcms_data.registry import DataRegistry
 
+
 class MCMSDataConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "mcms_data"

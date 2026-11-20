@@ -17,11 +17,7 @@ class ColorValidator(
     ) -> None:
 
         if not isinstance(value, str):
-            raise DesignValidationError(
-                "Color value must be a string."
-            )
+            raise DesignValidationError("Color value must be a string.")
 
         if not value:
-            raise DesignValidationError(
-                "Color value cannot be empty."
-            )
+            raise DesignValidationError("Color value cannot be empty.")

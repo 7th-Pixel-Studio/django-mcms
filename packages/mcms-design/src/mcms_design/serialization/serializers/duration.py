@@ -33,10 +33,6 @@ class DurationValueSerializer(
             value,
             str,
         ):
-            raise SerializationError(
-                "Duration value must be a string."
-            )
+            raise SerializationError("Duration value must be a string.")
 
-        return DurationValue(
-            *self._split_units(value)
-        )
+        return DurationValue(*self._split_units(value))

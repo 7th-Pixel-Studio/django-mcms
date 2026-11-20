@@ -8,11 +8,7 @@ from mcms_content.fields.string.slug import SlugField
 
 def test_build_slug_field() -> None:
     field = SlugField(
-        name="slug",
-        label="Slug",
-        max_length=255,
-        required=True,
-        unique=True
+        name="slug", label="Slug", max_length=255, required=True, unique=True
     )
 
     django_field = SlugModelBuilder().build(field)

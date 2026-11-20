@@ -1,7 +1,6 @@
 from mcms_design.exceptions import DesignValidationError
 from mcms_design.styles.style import Style
 from mcms_design.styles.values.token_reference import TokenReference
-from mcms_design.styles.values.base import StyleValue
 from mcms_design.theme import Theme
 from mcms_core.exceptions import RegistryItemNotFoundError
 
@@ -65,10 +64,7 @@ class StyleResolver:
 
         if parent_identifier in visited:
             raise DesignValidationError(
-                (
-                    "Circular style inheritance detected for "
-                    f"'{parent_identifier}'."
-                )
+                (f"Circular style inheritance detected for '{parent_identifier}'.")
             )
 
         visited = {
@@ -225,17 +221,13 @@ class StyleResolver:
         """
         Validate a single style property.
         """
-    
+
         if not isinstance(
             value,
             str,
         ):
             raise DesignValidationError(
-                (
-                    f"Style property "
-                    f"'{property_name}' "
-                    "must be a valid Style Value"
-                )
+                (f"Style property '{property_name}' must be a valid Style Value")
             )
 
     def _validate_token_reference(
@@ -265,6 +257,7 @@ class StyleResolver:
                     f"'{token_reference}'."
                 )
             ) from exc
+
     @staticmethod
     def _format_expected_type(
         accepted_value_type,
@@ -278,8 +271,7 @@ class StyleResolver:
             tuple,
         ):
             return " or ".join(
-                value_type.__name__
-                for value_type in accepted_value_type
+                value_type.__name__ for value_type in accepted_value_type
             )
 
         return accepted_value_type.__name__

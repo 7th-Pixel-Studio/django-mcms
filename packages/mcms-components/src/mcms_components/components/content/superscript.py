@@ -21,11 +21,7 @@ SUPERSCRIPT = Component(
     ),
     html_tag="sup",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Superscript"
-        ),
+        "content": TextField(name="content", required=True, default="Superscript"),
     },
     content_field="content",
 )

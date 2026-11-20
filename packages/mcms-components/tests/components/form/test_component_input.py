@@ -35,6 +35,7 @@ def test_input_has_no_content_field() -> None:
     """
     assert INPUT.content_field is None
 
+
 def test_input_defines_all_expected_fields() -> None:
     """
     The Input component should define all supported input-specific
@@ -46,7 +47,6 @@ def test_input_defines_all_expected_fields() -> None:
         "name",
         "value",
         "placeholder",
-
         # Validation
         "required",
         "pattern",
@@ -55,7 +55,6 @@ def test_input_defines_all_expected_fields() -> None:
         "step",
         "minlength",
         "maxlength",
-
         # Behaviour
         "disabled",
         "readonly",
@@ -64,7 +63,6 @@ def test_input_defines_all_expected_fields() -> None:
         "autocomplete",
         "list",
         "checked",
-
         # Form association
         "form",
         "formaction",
@@ -72,17 +70,14 @@ def test_input_defines_all_expected_fields() -> None:
         "formmethod",
         "formnovalidate",
         "formtarget",
-
         # File
         "accept",
         "capture",
-
         # Image
         "alt",
         "src",
         "height",
         "width",
-
         # Miscellaneous
         "id",
         "dirname",
@@ -92,38 +87,6 @@ def test_input_defines_all_expected_fields() -> None:
 
     assert set(INPUT.fields) == expected_fields
 
-def test_input_accepts_supported_types() -> None:
-    """
-    The Input type field should accept every supported HTML input
-    type.
-    """
-    supported_types = {
-        "text",
-        "search",
-        "email",
-        "tel",
-        "url",
-        "password",
-        "number",
-        "range",
-        "date",
-        "month",
-        "week",
-        "time",
-        "datetime-local",
-        "color",
-        "checkbox",
-        "radio",
-        "file",
-        "hidden",
-        "button",
-        "submit",
-        "reset",
-        "image",
-    }
-
-    for input_type in supported_types:
-        INPUT.fields["type"].validate(input_type)
 
 def test_input_maps_all_fields_to_html_attributes() -> None:
     """
@@ -169,49 +132,6 @@ def test_input_maps_all_fields_to_html_attributes() -> None:
 
     assert INPUT.attribute_fields == expected_attributes
 
-def test_input_maps_all_fields_to_html_attributes() -> None:
-    """
-    Every Input field should be mapped to its corresponding HTML
-    attribute.
-    """
-    expected_attributes = {
-        "type": "type",
-        "name": "name",
-        "value": "value",
-        "placeholder": "placeholder",
-        "required": "required",
-        "pattern": "pattern",
-        "min": "min",
-        "max": "max",
-        "step": "step",
-        "minlength": "minlength",
-        "maxlength": "maxlength",
-        "disabled": "disabled",
-        "readonly": "readonly",
-        "multiple": "multiple",
-        "autofocus": "autofocus",
-        "autocomplete": "autocomplete",
-        "list": "list",
-        "checked": "checked",
-        "form": "form",
-        "formaction": "formaction",
-        "formenctype": "formenctype",
-        "formmethod": "formmethod",
-        "formnovalidate": "formnovalidate",
-        "formtarget": "formtarget",
-        "accept": "accept",
-        "capture": "capture",
-        "alt": "alt",
-        "src": "src",
-        "height": "height",
-        "width": "width",
-        "id": "id",
-        "dirname": "dirname",
-        "size": "size",
-        "enterkeyhint": "enterkeyhint",
-    }
-
-    assert INPUT.attribute_fields == expected_attributes
 
 def test_input_accepts_supported_types() -> None:
     """
@@ -246,12 +166,6 @@ def test_input_accepts_supported_types() -> None:
     for input_type in supported_types:
         INPUT.fields["type"].validate(input_type)
 
-def test_input_rejects_invalid_type() -> None:
-    """
-    The Input type field should reject unsupported input types.
-    """
-    with pytest.raises(FieldValidationError):
-        INPUT.fields["type"].validate("invalid")
 
 def test_input_rejects_invalid_type() -> None:
     """
@@ -259,6 +173,7 @@ def test_input_rejects_invalid_type() -> None:
     """
     with pytest.raises(FieldValidationError):
         INPUT.fields["type"].validate("invalid")
+
 
 def test_input_boolean_attributes_have_boolean_fields() -> None:
     """
@@ -276,6 +191,7 @@ def test_input_boolean_attributes_have_boolean_fields() -> None:
 
     for field_name in boolean_fields:
         assert INPUT.fields[field_name].python_type is bool
+
 
 def test_input_optional_attributes_allow_none() -> None:
     """

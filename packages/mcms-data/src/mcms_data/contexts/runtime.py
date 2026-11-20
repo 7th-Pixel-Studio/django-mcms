@@ -2,9 +2,10 @@ from mcms_data.exceptions import RuntimeContextError
 
 from django.http import HttpRequest
 
+
 class RuntimeDataContext:
-    request: HttpRequest #TODO: Identify how django will pass request values to this variable
-    
+    request: HttpRequest  # TODO: Identify how django will pass request values to this variable
+
     def __init__(
         self,
         values: dict[str, object] | None = None,
@@ -56,13 +57,7 @@ class RuntimeDataContext:
         return self._values
 
     def __str__(self):
-        return str({
-            "values": self._values,
-            "parent": self._parent
-        })
+        return str({"values": self._values, "parent": self._parent})
 
     def __repr__(self):
-            return str({
-                "values": self._values,
-                "parent": self._parent
-            })
+        return str({"values": self._values, "parent": self._parent})

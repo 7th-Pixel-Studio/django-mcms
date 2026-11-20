@@ -107,6 +107,7 @@ def test_resolver_returns_invalid_expression_unchanged():
 
     assert result == "--"
 
+
 def test_resolver_does_not_interpolate_expression():
     resolver = DataValueResolver()
 

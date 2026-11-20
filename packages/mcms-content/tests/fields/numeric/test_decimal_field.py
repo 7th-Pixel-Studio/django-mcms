@@ -18,6 +18,7 @@ def test_metadata():
     assert field.metadata.sortable is True
     assert field.metadata.filterable is True
 
+
 def test_decimal_field_configuration():
     field = DecimalField(
         name="price",
@@ -47,6 +48,7 @@ def test_to_python():
 
     assert field.to_python("3.14") == Decimal("3.14")
 
+
 def test_to_python_returns_decimal():
     field = DecimalField(name="price")
 
@@ -54,6 +56,7 @@ def test_to_python_returns_decimal():
 
     assert value == Decimal("12.34")
     assert isinstance(value, Decimal)
+
 
 def test_trailing_zeros_count_as_decimal_places():
     field = DecimalField(
@@ -65,6 +68,7 @@ def test_trailing_zeros_count_as_decimal_places():
     with pytest.raises(FieldValidationError):
         field.validate(Decimal("1.230"))
 
+
 def test_rejects_too_many_whole_digits():
     field = DecimalField(
         name="price",
@@ -74,6 +78,7 @@ def test_rejects_too_many_whole_digits():
 
     with pytest.raises(FieldValidationError):
         field.validate(Decimal("1234.5"))
+
 
 def test_accepts_value_within_limits():
     field = DecimalField(

@@ -5,30 +5,43 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('mcms_layouts', '0001_initial'),
+        ("mcms_layouts", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='layoutmodel',
-            name='id',
-            field=models.UUIDField(default=uuid.uuid4, editable=False, help_text='Unique id for this layout.', primary_key=True, serialize=False),
+            model_name="layoutmodel",
+            name="id",
+            field=models.UUIDField(
+                default=uuid.uuid4,
+                editable=False,
+                help_text="Unique id for this layout.",
+                primary_key=True,
+                serialize=False,
+            ),
         ),
         migrations.AlterField(
-            model_name='layoutmodel',
-            name='identifier',
-            field=models.CharField(help_text='Custom Unique identifier for this layout.', max_length=100, unique=True),
+            model_name="layoutmodel",
+            name="identifier",
+            field=models.CharField(
+                help_text="Custom Unique identifier for this layout.",
+                max_length=100,
+                unique=True,
+            ),
         ),
         migrations.AlterField(
-            model_name='layoutmodel',
-            name='name',
-            field=models.CharField(help_text='Display name for this layout.', max_length=255),
+            model_name="layoutmodel",
+            name="name",
+            field=models.CharField(
+                help_text="Display name for this layout.", max_length=255
+            ),
         ),
         migrations.AlterField(
-            model_name='layoutmodel',
-            name='render_tree',
-            field=models.JSONField(help_text='Serialized RenderTree representing this layout.'),
+            model_name="layoutmodel",
+            name="render_tree",
+            field=models.JSONField(
+                help_text="Serialized RenderTree representing this layout."
+            ),
         ),
     ]

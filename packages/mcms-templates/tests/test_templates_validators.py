@@ -13,6 +13,7 @@ from mcms_templates import (
 
 from mcms_render import RenderTree, RenderNode
 
+
 def generate_render_tree():
     heading_node = RenderNode(
         component_id="heading",
@@ -26,9 +27,7 @@ def generate_render_tree():
         component_id="container",
     )
 
-    tree = RenderTree(
-        root=root_node
-    )
+    tree = RenderTree(root=root_node)
 
     tree.add_child(root_node.id, heading_node)
     return tree

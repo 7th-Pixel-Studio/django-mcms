@@ -18,6 +18,7 @@ from mcms_pages.enums import PageStatus
 from mcms_render import RenderTree
 from mcms_pages.exceptions import InvalidPageStateTransition
 
+
 @dataclass(slots=True)
 class Page:
     """
@@ -111,12 +112,9 @@ class Page:
         """
 
         if self.status is not PageStatus.DRAFT:
-            raise InvalidPageStateTransition(
-                "Only draft pages can be published."
-            )
+            raise InvalidPageStateTransition("Only draft pages can be published.")
 
         self.status = PageStatus.PUBLISHED
-
 
     def unpublish(self) -> None:
         """
@@ -128,12 +126,9 @@ class Page:
         """
 
         if self.status is not PageStatus.PUBLISHED:
-            raise InvalidPageStateTransition(
-                "Only published pages can be unpublished."
-            )
+            raise InvalidPageStateTransition("Only published pages can be unpublished.")
 
         self.status = PageStatus.DRAFT
-
 
     def archive(self) -> None:
         """
@@ -145,12 +140,9 @@ class Page:
         """
 
         if self.status is not PageStatus.PUBLISHED:
-            raise InvalidPageStateTransition(
-                "Only published pages can be archived."
-            )
+            raise InvalidPageStateTransition("Only published pages can be archived.")
 
         self.status = PageStatus.ARCHIVED
-
 
     def restore(self) -> None:
         """
@@ -162,8 +154,6 @@ class Page:
         """
 
         if self.status is not PageStatus.ARCHIVED:
-            raise InvalidPageStateTransition(
-                "Only archived pages can be restored."
-            )
-        
+            raise InvalidPageStateTransition("Only archived pages can be restored.")
+
         self.status = PageStatus.DRAFT

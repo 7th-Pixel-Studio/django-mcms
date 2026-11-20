@@ -32,9 +32,7 @@ class StringValueSerializer(
             value,
             str,
         ):
-            raise SerializationError(
-                "String value must be a string."
-            )
+            raise SerializationError("String value must be a string.")
 
         return StringValue(
             value,

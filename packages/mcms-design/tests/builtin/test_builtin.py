@@ -1,11 +1,10 @@
-
-
 from mcms_design.builtin import register_builtin_serializers
 from mcms_design.serialization.registry import ValueSerializationRegistry
 
 from mcms_design.serialization.serializers.color import ColorValueSerializer
 from mcms_design.serialization.serializers.duration import DurationValueSerializer
 from mcms_design.serialization.serializers.angle import AngleValueSerializer
+
 # from mcms_design.serialization.serializers.font_family import FontFamilySerializer
 # from mcms_design.serialization.serializers.font_weight import FontWeightSerializer
 from mcms_design.serialization.serializers.length import LengthValueSerializer
@@ -14,6 +13,7 @@ from mcms_design.serialization.serializers.length import LengthValueSerializer
 # from mcms_design.serialization.serializers.shadow import ShadowSerializer
 # from mcms_design.serialization.serializers.string import StringSerializer
 # from mcms_design.serialization.serializers.url import URLSerializer
+
 
 def test_register_builtin_serializers():
     registry = ValueSerializationRegistry()

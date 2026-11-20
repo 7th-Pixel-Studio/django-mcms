@@ -21,37 +21,40 @@ from mcms_design import Style
 
 from mcms_core.events import Severity, format_exception_traceback
 
-def get_editor_plugins():
-        """
-            Applies root div, layout, main theme style and all plugins including js files
-        """
-        main_app = apps.get_app_config("mcms").runtime
 
-        plugins = [
-            *[file for file in main_app.plugin_manager.load_js_file_list(
+def get_editor_plugins():
+    """
+    Applies root div, layout, main theme style and all plugins including js files
+    """
+    main_app = apps.get_app_config("mcms").runtime
+
+    plugins = [
+        *[
+            file
+            for file in main_app.plugin_manager.load_js_file_list(
                 is_editor=True,
                 is_static=False,
                 is_relative=True,
                 relative_to=Path(apps.get_app_config("mcms_editor").path) / "static",
-            )]
+            )
         ]
+    ]
 
-        return plugins
+    return plugins
+
 
 @require_POST
 def perform_layout_operation(request, layout_id):
     data = json.loads(request.body)
-    
+
     operation = data.get("operation")
 
     main_application = apps.get_app_config("mcms").runtime
     events = main_application.page_editor_event_collector
     layout_repository = main_application.layout_manager.layout_repository
     prev_count = events.count()
-    
-    layout = layout_repository.get(
-        identifier=layout_id
-    )
+
+    layout = layout_repository.get(identifier=layout_id)
 
     tree = layout.render_tree
 
@@ -85,7 +88,9 @@ def perform_layout_operation(request, layout_id):
     serialized_state = {}
 
     try:
-        serialized_state = serialize_editor_state(layout.render_tree, None, PageStatus.PUBLISHED.value, to_publish=to_publish)
+        serialized_state = serialize_editor_state(
+            layout.render_tree, None, PageStatus.PUBLISHED.value, to_publish=to_publish
+        )
     except Exception as e:
         event = events.emit(
             severity=Severity.ERROR,
@@ -103,12 +108,13 @@ def perform_layout_operation(request, layout_id):
             severity=Severity.SUCCESS,
             code="tree_operation_succeeded",
             message="Tree operation completed successfully.",
-            operation=f"perform_tree_operation[{data.get("operation")}]",
+            operation=f"perform_tree_operation[{data.get('operation')}]",
         )
 
-    serialized_state['events'] = events.serialize(include_traceback=True)
+    serialized_state["events"] = events.serialize(include_traceback=True)
 
     return JsonResponse(serialized_state, status=200)
+
 
 @require_POST
 def perform_theme_operation(request, theme_id):
@@ -145,17 +151,18 @@ def perform_theme_operation(request, theme_id):
             traceback=format_exception_traceback(e),
         )
 
-    if not event:    
+    if not event:
         events.emit(
             severity=Severity.SUCCESS,
             code="theme_operation_succeeded",
             message="Theme validation completed successfully.",
-            operation=f"perform_theme_operation[{data.get("section")}]",
+            operation=f"perform_theme_operation[{data.get('section')}]",
         )
 
-    serialized_theme_state['events'] = events.serialize(include_traceback=True)
+    serialized_theme_state["events"] = events.serialize(include_traceback=True)
 
     return JsonResponse(serialized_theme_state, status=200)
+
 
 def apply_theme_operations(theme: Theme, data, theme_id: str):
     section = data.get("section")
@@ -165,29 +172,37 @@ def apply_theme_operations(theme: Theme, data, theme_id: str):
 
     if section == "token":
         token_registry = theme.tokens
-        token = main_application.design_manager.importer.import_token(identifier, data.get("token"))
+        token = main_application.design_manager.importer.import_token(
+            identifier, data.get("token")
+        )
         token_registry.update(identifier, token)
 
     elif section == "breakpoint":
         breakpoint_registry = theme.breakpoints
-        
-        breakpoint = main_application.design_manager.importer.import_breakpoint(identifier, data.get("breakpoint"))
+
+        breakpoint = main_application.design_manager.importer.import_breakpoint(
+            identifier, data.get("breakpoint")
+        )
         breakpoint_registry.update(identifier, breakpoint)
 
     elif section == "style":
         style_registry = theme.styles
-                
+
         style = main_application.design_manager.importer.import_style(data.get("style"))
         style_registry.update(identifier, style)
 
-    elif section == 'save':
-        new_theme = main_application.design_manager.importer.import_dict(data.get("theme"))
+    elif section == "save":
+        new_theme = main_application.design_manager.importer.import_dict(
+            data.get("theme")
+        )
         id = UUID(theme_id)
         main_application.theme_repository.update_theme(id, new_theme)
 
     elif section == "token_add":
         token_registry = theme.tokens
-        token = main_application.design_manager.importer.import_token(identifier, data.get("token"))
+        token = main_application.design_manager.importer.import_token(
+            identifier, data.get("token")
+        )
         token_registry.register(token)
 
     elif section == "style_add":
@@ -205,7 +220,7 @@ def serialize_theme_state(theme):
         "theme": main_application.design_manager.exporter.export_dict(theme),
         "css": design_context.compile(),
     }
-    
+
 
 @require_POST
 def perform_tree_operation(request, page_id):
@@ -216,7 +231,7 @@ def perform_tree_operation(request, page_id):
     main_application = apps.get_app_config("mcms").runtime
     events = main_application.page_editor_event_collector
     prev_count = events.count()
-    
+
     page = main_application.page_repository.get_by_id(
         page_id=page_id,
         status=None,
@@ -244,7 +259,7 @@ def perform_tree_operation(request, page_id):
         page.layout = layout
         main_application.page_repository.update_version(page)
 
-        if (operation == "publish"):
+        if operation == "publish":
             to_publish = True
             main_application.page_repository.publish(page_id)
     except Exception as e:
@@ -260,7 +275,9 @@ def perform_tree_operation(request, page_id):
     serialized_state = {}
 
     try:
-        serialized_state = serialize_editor_state(page.render_tree, page.layout, page.status.value, to_publish=to_publish)
+        serialized_state = serialize_editor_state(
+            page.render_tree, page.layout, page.status.value, to_publish=to_publish
+        )
     except Exception as e:
         event = events.emit(
             severity=Severity.ERROR,
@@ -278,12 +295,13 @@ def perform_tree_operation(request, page_id):
             severity=Severity.SUCCESS,
             code="tree_operation_succeeded",
             message="Tree operation completed successfully.",
-            operation=f"perform_tree_operation[{data.get("operation")}]",
+            operation=f"perform_tree_operation[{data.get('operation')}]",
         )
 
-    serialized_state['events'] = events.serialize(include_traceback=True)
+    serialized_state["events"] = events.serialize(include_traceback=True)
 
     return JsonResponse(serialized_state, status=200)
+
 
 def get_model_structure(model: type[models.Model]) -> dict[str, object]:
     fields: dict[str, object] = {}
@@ -298,20 +316,26 @@ def get_model_structure(model: type[models.Model]) -> dict[str, object]:
 
     return fields
 
-def serialize_editor_state(render_tree, layout, page_status, to_publish = False):
-    children_mapping = { str(parent): [str(id) for id in child] for parent, child in render_tree.children_mapping.items()}
-    parent_mapping = { str(child): str(parent) for child, parent in render_tree.parent_mapping.items()}
+
+def serialize_editor_state(render_tree, layout, page_status, to_publish=False):
+    children_mapping = {
+        str(parent): [str(id) for id in child]
+        for parent, child in render_tree.children_mapping.items()
+    }
+    parent_mapping = {
+        str(child): str(parent) for child, parent in render_tree.parent_mapping.items()
+    }
 
     main_application = apps.get_app_config("mcms").runtime
 
     html = main_application.renderer.render(
         render_tree,
         main_application.design_context,
-        event_collector=main_application.page_editor_event_collector
+        event_collector=main_application.page_editor_event_collector,
     )
 
     is_published = to_publish if to_publish else page_status == PageStatus.PUBLISHED
-    
+
     return {
         "nodes": render_tree.nodes.serialize(),
         "children_mapping": children_mapping,
@@ -322,11 +346,16 @@ def serialize_editor_state(render_tree, layout, page_status, to_publish = False)
         "selected_layout": layout,
     }
 
+
 def apply_tree_operation(tree, operation, data):
     if operation == "add_child":
         registry = apps.get_app_config("mcms").runtime.component_registry
         component = registry.get(data["componentId"])
-        default_values = {key: value.default for key, value in component.fields.items() if value.default != None and key != 'id' }
+        default_values = {
+            key: value.default
+            for key, value in component.fields.items()
+            if value.default is not None and key != "id"
+        }
         new_node = RenderNode(data["componentId"], values=default_values)
         tree.add_child(
             parent_id=UUID(data["parentId"]),
@@ -336,10 +365,7 @@ def apply_tree_operation(tree, operation, data):
     elif operation == "add_template":
         template_registry = apps.get_app_config("mcms_templates").template_registry
         template = template_registry.get(data["template"])
-        tree.insert_tree(
-            parent_id=UUID(data["parentId"]),
-            tree=template.tree
-        )
+        tree.insert_tree(parent_id=UUID(data["parentId"]), tree=template.tree)
 
     elif operation == "update_node":
         node = tree.get_node(UUID(data["nodeId"]))
@@ -354,7 +380,7 @@ def apply_tree_operation(tree, operation, data):
                 responsive=new_style.get("responsive", {}),
                 effects=new_style.get("effects", ()),
                 animations=new_style.get("animations", ()),
-                extends= extends if extends else None,
+                extends=extends if extends else None,
             )
 
             node.style = updated_style
@@ -362,8 +388,13 @@ def apply_tree_operation(tree, operation, data):
             node.style = None
 
         ctx = data["dataContext"]
-        if (ctx):
-            node.data_context = DataContext(type=DataContextType(ctx["type"]), source=ctx["source"], context=ctx["context"], query=ctx["query"])
+        if ctx:
+            node.data_context = DataContext(
+                type=DataContextType(ctx["type"]),
+                source=ctx["source"],
+                context=ctx["context"],
+                query=ctx["query"],
+            )
         else:
             node.data_context = None
 
@@ -384,7 +415,7 @@ def apply_tree_operation(tree, operation, data):
             index=data["index"],
         )
 
-    elif operation == "save" or operation == 'publish':
+    elif operation == "save" or operation == "publish":
         return
 
     else:
@@ -401,9 +432,7 @@ class ThemeEditorView(UserPassesTestMixin, View):
     def get(self, request, theme_id: str):
         main_application = apps.get_app_config("mcms").runtime
 
-        theme = main_application.theme_repository.get_by_id(
-            theme_id=theme_id
-        )
+        theme = main_application.theme_repository.get_by_id(theme_id=theme_id)
 
         title = theme.name
 
@@ -411,8 +440,8 @@ class ThemeEditorView(UserPassesTestMixin, View):
 
         html = main_application.renderer.render(
             test_page,
-            main_application.design_context,   
-            event_collector=main_application.theme_editor_event_collector 
+            main_application.design_context,
+            event_collector=main_application.theme_editor_event_collector,
         )
 
         design_context = main_application.design_manager.create_context(theme)
@@ -429,7 +458,9 @@ class ThemeEditorView(UserPassesTestMixin, View):
                 "theme_id": theme.id,
                 "theme": main_application.design_manager.exporter.export_dict(theme),
                 "theme_update_link": "/admin/editor/theme/",
-                "events": main_application.theme_editor_event_collector.serialize(include_traceback=True)
+                "events": main_application.theme_editor_event_collector.serialize(
+                    include_traceback=True
+                ),
             },
         )
 
@@ -456,7 +487,10 @@ class PageEditorView(UserPassesTestMixin, View):
             main_application.page_repository.save_version(page)
 
         main_application.page_editor_event_collector.clear()
-        layout_options = [identifier for identifier, layout in main_application.layout_manager.layout_registry.items()]
+        layout_options = [
+            identifier
+            for identifier, layout in main_application.layout_manager.layout_registry.items()
+        ]
         selected_layout = page.layout
 
         (
@@ -467,7 +501,7 @@ class PageEditorView(UserPassesTestMixin, View):
             parent_mapping,
             data_mapping,
             templates,
-            data_context_types
+            data_context_types,
         ) = load_editor_context(main_application, page.render_tree)
 
         # html = main_application.renderer.render(
@@ -483,7 +517,6 @@ class PageEditorView(UserPassesTestMixin, View):
         # data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
 
         # templates = apps.get_app_config("mcms_templates").template_registry
-
 
         # data_context_types = [
         #     ["None", "None"],
@@ -509,14 +542,17 @@ class PageEditorView(UserPassesTestMixin, View):
                 "tree_operation_url": "/admin/editor/tree/",
                 "published": is_published,
                 "data_mapping": data_mapping,
-                "templates":[template for template, _ in templates.items()],
-                "events": main_application.page_editor_event_collector.serialize(include_traceback=True),
+                "templates": [template for template, _ in templates.items()],
+                "events": main_application.page_editor_event_collector.serialize(
+                    include_traceback=True
+                ),
                 "editor_plugins": get_editor_plugins(),
                 "data_context_types": data_context_types,
                 "layout_options": layout_options,
-                "selected_layout": selected_layout
+                "selected_layout": selected_layout,
             },
         )
+
 
 class LayoutEditorView(UserPassesTestMixin, View):
     template_name = "mcms_editor/page_editor.html"
@@ -544,7 +580,7 @@ class LayoutEditorView(UserPassesTestMixin, View):
             parent_mapping,
             data_mapping,
             templates,
-            data_context_types
+            data_context_types,
         ) = load_editor_context(main_application, layout.render_tree)
 
         return render(
@@ -565,14 +601,17 @@ class LayoutEditorView(UserPassesTestMixin, View):
                 "tree_operation_url": "/admin/editor/layout/",
                 "published": is_published,
                 "data_mapping": data_mapping,
-                "templates":[template for template, _ in templates.items()],
-                "events": main_application.page_editor_event_collector.serialize(include_traceback=True),
+                "templates": [template for template, _ in templates.items()],
+                "events": main_application.page_editor_event_collector.serialize(
+                    include_traceback=True
+                ),
                 "editor_plugins": get_editor_plugins(),
                 "data_context_types": data_context_types,
                 "layout_options": layout_options,
-                "selected_layout": selected_layout
+                "selected_layout": selected_layout,
             },
         )
+
 
 def load_editor_context(main_application, render_tree: RenderTree):
     main_application.page_editor_event_collector.clear()
@@ -580,20 +619,37 @@ def load_editor_context(main_application, render_tree: RenderTree):
     html = main_application.renderer.render(
         render_tree,
         main_application.design_context,
-        event_collector=main_application.page_editor_event_collector
+        event_collector=main_application.page_editor_event_collector,
     )
 
     nodes = render_tree.nodes.serialize()
     components = main_application.component_registry.serialize()
-    children_mapping = { str(parent): [str(id) for id in child] for parent, child in render_tree.children_mapping.items()}
-    parent_mapping = { str(child): str(parent) for child, parent in render_tree.parent_mapping.items()}
-    data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
+    children_mapping = {
+        str(parent): [str(id) for id in child]
+        for parent, child in render_tree.children_mapping.items()
+    }
+    parent_mapping = {
+        str(child): str(parent) for child, parent in render_tree.parent_mapping.items()
+    }
+    data_mapping = {
+        key: get_model_structure(value)
+        for key, value in main_application.data_registry.items()
+    }
 
     templates = apps.get_app_config("mcms_templates").template_registry
 
     data_context_types = [
         ["None", "None"],
-        *[[context, context] for context in DataContextType]
+        *[[context, context] for context in DataContextType],
     ]
 
-    return html, nodes, components, children_mapping, parent_mapping, data_mapping, templates, data_context_types
+    return (
+        html,
+        nodes,
+        components,
+        children_mapping,
+        parent_mapping,
+        data_mapping,
+        templates,
+        data_context_types,
+    )

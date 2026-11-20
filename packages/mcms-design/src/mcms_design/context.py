@@ -60,20 +60,14 @@ class DesignContext:
             path,
         )
 
-    def compile_style(
-        self,
-        style: Style
-    ):
+    def compile_style(self, style: Style):
         """
         Resolve a style in reference to the current theme
         """
         if not style:
             return ""
-        
-        resolved_style = self.resolver.resolve(
-            style,
-            self.theme
-        )
+
+        resolved_style = self.resolver.resolve(style, self.theme)
         return self.compiler.compile_style(resolved_style, self.theme)
 
     def resolve_style(
@@ -123,21 +117,17 @@ class DesignContext:
     def tokens(self):
         return self.theme.tokens
 
-
     @property
     def styles(self):
         return self.theme.styles
-
 
     @property
     def breakpoints(self):
         return self.theme.breakpoints
 
-
     @property
     def effects(self):
         return self.theme.effects
-
 
     @property
     def animations(self):

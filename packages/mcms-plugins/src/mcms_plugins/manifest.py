@@ -40,11 +40,7 @@ class PluginManifestLoader:
         "editor_css": "editor/css",
     }
 
-    ALLOWED_FIELDS = (
-        REQUIRED_FIELDS
-        | set(RESOURCE_DIRECTORIES)
-        | {"dependencies"}
-    )
+    ALLOWED_FIELDS = REQUIRED_FIELDS | set(RESOURCE_DIRECTORIES) | {"dependencies"}
 
     METADATA_LIMITS = {
         "identifier": MAX_IDENTIFIER_LENGTH,
@@ -54,13 +50,9 @@ class PluginManifestLoader:
         "description": MAX_DESCRIPTION_LENGTH,
     }
 
-    IDENTIFIER_PATTERN = re.compile(
-        r"^[a-z][a-z0-9_]*$"
-    )
+    IDENTIFIER_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
-    VERSION_PATTERN = re.compile(
-        r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$"
-    )
+    VERSION_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 
     def load(self, directory: Path) -> MCMSPlugin:
         """Load and validate a plugin from its root directory."""
@@ -68,9 +60,7 @@ class PluginManifestLoader:
         directory = Path(directory).resolve(strict=True)
 
         if not directory.is_dir():
-            raise PluginManifestError(
-                "Plugin source must be a directory."
-            )
+            raise PluginManifestError("Plugin source must be a directory.")
 
         manifest_path = directory / self.MANIFEST_FILENAME
 
@@ -83,9 +73,7 @@ class PluginManifestLoader:
 
         try:
             with manifest_path.open("rb") as manifest_file:
-                raw_manifest = manifest_file.read(
-                    MAX_MANIFEST_SIZE + 1
-                )
+                raw_manifest = manifest_file.read(MAX_MANIFEST_SIZE + 1)
 
             if len(raw_manifest) > MAX_MANIFEST_SIZE:
                 raise PluginManifestError(
@@ -101,14 +89,10 @@ class PluginManifestLoader:
             raise
 
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-            raise PluginManifestError(
-                f"Cannot read plugin manifest: {exc}"
-            ) from exc
+            raise PluginManifestError(f"Cannot read plugin manifest: {exc}") from exc
 
         if not isinstance(data, dict):
-            raise PluginManifestError(
-                "Plugin manifest must be a JSON object."
-            )
+            raise PluginManifestError("Plugin manifest must be a JSON object.")
 
         self._validate_schema(data)
         self._validate_metadata(data)
@@ -116,14 +100,8 @@ class PluginManifestLoader:
         self._validate_resources(directory, data)
 
         return MCMSPlugin(
-            **{
-                field: data[field]
-                for field in self.REQUIRED_FIELDS
-            },
-            **{
-                field: data.get(field, [])
-                for field in self.RESOURCE_DIRECTORIES
-            },
+            **{field: data[field] for field in self.REQUIRED_FIELDS},
+            **{field: data.get(field, []) for field in self.RESOURCE_DIRECTORIES},
             dependencies=data.get("dependencies", []),
         )
 
@@ -137,9 +115,7 @@ class PluginManifestLoader:
 
         for key, value in pairs:
             if key in result:
-                raise PluginManifestError(
-                    f"Duplicate manifest key: {key}"
-                )
+                raise PluginManifestError(f"Duplicate manifest key: {key}")
 
             result[key] = value
 
@@ -157,9 +133,7 @@ class PluginManifestLoader:
             )
 
         if missing:
-            raise PluginManifestError(
-                f"Missing required fields: {sorted(missing)}"
-            )
+            raise PluginManifestError(f"Missing required fields: {sorted(missing)}")
 
     def _validate_metadata(self, data: dict[str, Any]) -> None:
         """Validate required metadata fields."""
@@ -168,14 +142,10 @@ class PluginManifestLoader:
             value = data[field]
 
             if not isinstance(value, str):
-                raise PluginManifestError(
-                    f"'{field}' must be a string."
-                )
+                raise PluginManifestError(f"'{field}' must be a string.")
 
             if not value.strip():
-                raise PluginManifestError(
-                    f"'{field}' cannot be empty."
-                )
+                raise PluginManifestError(f"'{field}' cannot be empty.")
 
             if value != value.strip():
                 raise PluginManifestError(
@@ -188,14 +158,10 @@ class PluginManifestLoader:
                 )
 
         if not self.IDENTIFIER_PATTERN.fullmatch(data["identifier"]):
-            raise PluginManifestError(
-                "Invalid plugin identifier."
-            )
+            raise PluginManifestError("Invalid plugin identifier.")
 
         if not self.VERSION_PATTERN.fullmatch(data["version"]):
-            raise PluginManifestError(
-                "Version must use MAJOR.MINOR.PATCH format."
-            )
+            raise PluginManifestError("Version must use MAJOR.MINOR.PATCH format.")
 
     def _validate_dependencies(
         self,
@@ -206,22 +172,16 @@ class PluginManifestLoader:
         dependencies = data.get("dependencies", [])
 
         if not isinstance(dependencies, list):
-            raise PluginManifestError(
-                "'dependencies' must be a list."
-            )
+            raise PluginManifestError("'dependencies' must be a list.")
 
         seen: set[str] = set()
 
         for dependency in dependencies:
             if not isinstance(dependency, str):
-                raise PluginManifestError(
-                    "Dependency identifiers must be strings."
-                )
+                raise PluginManifestError("Dependency identifiers must be strings.")
 
             if len(dependency) > MAX_IDENTIFIER_LENGTH:
-                raise PluginManifestError(
-                    "Dependency identifier is too long."
-                )
+                raise PluginManifestError("Dependency identifier is too long.")
 
             if not self.IDENTIFIER_PATTERN.fullmatch(dependency):
                 raise PluginManifestError(
@@ -229,14 +189,10 @@ class PluginManifestLoader:
                 )
 
             if dependency == data["identifier"]:
-                raise PluginManifestError(
-                    "A plugin cannot depend on itself."
-                )
+                raise PluginManifestError("A plugin cannot depend on itself.")
 
             if dependency in seen:
-                raise PluginManifestError(
-                    f"Duplicate dependency: {dependency}"
-                )
+                raise PluginManifestError(f"Duplicate dependency: {dependency}")
 
             seen.add(dependency)
 
@@ -247,51 +203,35 @@ class PluginManifestLoader:
     ) -> None:
         """Validate declared resource paths and their files."""
 
-        for field, resource_directory in (
-            self.RESOURCE_DIRECTORIES.items()
-        ):
+        for field, resource_directory in self.RESOURCE_DIRECTORIES.items():
             filenames = data.get(field, [])
 
             if not isinstance(filenames, list):
-                raise PluginManifestError(
-                    f"'{field}' must be a list."
-                )
+                raise PluginManifestError(f"'{field}' must be a list.")
 
             seen: set[str] = set()
             resource_root = directory / resource_directory
 
             for filename in filenames:
                 if not isinstance(filename, str):
-                    raise PluginManifestError(
-                        f"Invalid filename in '{field}'."
-                    )
+                    raise PluginManifestError(f"Invalid filename in '{field}'.")
 
                 if (
                     not filename
                     or len(filename) > MAX_RESOURCE_PATH_LENGTH
                     or "\\" in filename
                 ):
-                    raise PluginManifestError(
-                        f"Invalid resource path: {filename!r}"
-                    )
+                    raise PluginManifestError(f"Invalid resource path: {filename!r}")
 
                 path = PurePosixPath(filename)
 
-                if (
-                    path.is_absolute()
-                    or any(
-                        part in ("", ".", "..")
-                        for part in filename.split("/")
-                    )
+                if path.is_absolute() or any(
+                    part in ("", ".", "..") for part in filename.split("/")
                 ):
-                    raise PluginManifestError(
-                        f"Unsafe resource path: {filename}"
-                    )
+                    raise PluginManifestError(f"Unsafe resource path: {filename}")
 
                 if filename in seen:
-                    raise PluginManifestError(
-                        f"Duplicate resource: {filename}"
-                    )
+                    raise PluginManifestError(f"Duplicate resource: {filename}")
 
                 seen.add(filename)
 
@@ -312,9 +252,7 @@ class PluginManifestLoader:
         """Ensure a resource is a regular file inside its resource root."""
 
         if not resource_root.exists():
-            raise PluginManifestError(
-                f"Missing resource directory: {resource_root}"
-            )
+            raise PluginManifestError(f"Missing resource directory: {resource_root}")
 
         self._validate_regular_file(
             resource_root,
@@ -324,9 +262,7 @@ class PluginManifestLoader:
         current = resource_root
 
         if not resource_root.is_relative_to(plugin_root):
-            raise PluginManifestError(
-                "Resource directory escapes plugin root."
-            )
+            raise PluginManifestError("Resource directory escapes plugin root.")
 
         # Inspect every directory component without following symlinks.
         try:
@@ -341,9 +277,7 @@ class PluginManifestLoader:
             self._validate_regular_file(target)
 
         except FileNotFoundError as exc:
-            raise PluginManifestError(
-                f"Missing resource: {target}"
-            ) from exc
+            raise PluginManifestError(f"Missing resource: {target}") from exc
 
     @staticmethod
     def _validate_regular_file(
@@ -360,14 +294,10 @@ class PluginManifestLoader:
             raise
 
         if stat.S_ISLNK(mode):
-            raise PluginManifestError(
-                f"Symbolic links are not allowed: {path}"
-            )
+            raise PluginManifestError(f"Symbolic links are not allowed: {path}")
 
         if allow_directory and stat.S_ISDIR(mode):
             return
 
         if not stat.S_ISREG(mode):
-            raise PluginManifestError(
-                f"Expected a regular file: {path}"
-            )
+            raise PluginManifestError(f"Expected a regular file: {path}")

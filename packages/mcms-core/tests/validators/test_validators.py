@@ -1,7 +1,7 @@
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 
-from mcms_core.validators import validate_bool, validate_int, validate_str
+from mcms_core.validators import validate_bool, validate_int
 
 
 def test_validate_bool_accepts_true() -> None:
@@ -29,4 +29,3 @@ def test_validate_int_checks_minimum() -> None:
 def test_validate_int_checks_maximum() -> None:
     with pytest.raises(ImproperlyConfigured):
         validate_int("TEST", 11, maximum=10)
-

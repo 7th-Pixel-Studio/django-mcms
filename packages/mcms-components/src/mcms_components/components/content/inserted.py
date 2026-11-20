@@ -21,11 +21,7 @@ INSERTED = Component(
     ),
     html_tag="ins",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Inserted"
-        ),
+        "content": TextField(name="content", required=True, default="Inserted"),
     },
     content_field="content",
 )

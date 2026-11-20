@@ -109,11 +109,13 @@ class RenderTree:
         self.validate()
 
     def __str__(self):
-        return str({
-            "parent": self._parent,
-            "children": self._children,
-            "root_id": self._root_id,
-        })
+        return str(
+            {
+                "parent": self._parent,
+                "children": self._children,
+                "root_id": self._root_id,
+            }
+        )
 
     def clone(self, deep_copy: bool = False) -> "RenderTree":
         """
@@ -127,7 +129,7 @@ class RenderTree:
         tree's child relationships. All nodes and relationships are added to
         the cloned tree through ``add_child()``, which remains responsible
         for maintaining the tree's internal registries and adjacency lists.
-        
+
         Parameters
         ----------
         deep_copy:
@@ -161,7 +163,6 @@ class RenderTree:
             """
             cloned_parent = cloned_nodes[original_parent_id]
 
-
             for original_child_id in self._children.get(original_parent_id, []):
                 cloned_child = cloned_nodes[original_child_id]
 
@@ -177,10 +178,7 @@ class RenderTree:
         return cloned_tree
 
     def insert_tree(
-        self,
-        parent_id: UUID,
-        tree: "RenderTree",
-        deep_copy: bool = False
+        self, parent_id: UUID, tree: "RenderTree", deep_copy: bool = False
     ) -> RenderNode:
         """
         Insert a clone of another render tree beneath a node in this tree.
@@ -352,10 +350,7 @@ class RenderTree:
         """
         self._ensure_node_exists(node_id)
 
-        return [
-            self._nodes.get(child_id)
-            for child_id in self._children[node_id]
-        ]
+        return [self._nodes.get(child_id) for child_id in self._children[node_id]]
 
     def iter_children(
         self,
@@ -443,8 +438,7 @@ class RenderTree:
 
         if str(child.id) in self._nodes:
             raise RenderTreeValidationError(
-                f"RenderNode '{child.id}' already belongs "
-                "to this RenderTree."
+                f"RenderNode '{child.id}' already belongs to this RenderTree."
             )
 
         children = self._children[parent_id]
@@ -539,16 +533,12 @@ class RenderTree:
         self._ensure_node_exists(node_id)
 
         if node_id == self._root_id:
-            raise RenderTreeRootError(
-                "The root RenderNode cannot be removed."
-            )
+            raise RenderTreeRootError("The root RenderNode cannot be removed.")
 
         parent_id = self._parent[node_id]
 
         if parent_id is None:
-            raise RenderTreeValidationError(
-                f"Non-root node '{node_id}' has no parent."
-            )
+            raise RenderTreeValidationError(f"Non-root node '{node_id}' has no parent.")
 
         removed_ids = self._collect_subtree(node_id)
 
@@ -643,30 +633,23 @@ class RenderTree:
         self._ensure_node_exists(new_parent_id)
 
         if node_id == self._root_id:
-            raise RenderTreeRootError(
-                "The root RenderNode cannot be moved."
-            )
+            raise RenderTreeRootError("The root RenderNode cannot be moved.")
 
         if node_id == new_parent_id:
-            raise RenderTreeCycleError(
-                "A RenderNode cannot be moved under itself."
-            )
+            raise RenderTreeCycleError("A RenderNode cannot be moved under itself.")
 
         if self._is_descendant(
             ancestor_id=node_id,
             node_id=new_parent_id,
         ):
             raise RenderTreeCycleError(
-                "A RenderNode cannot be moved under one of "
-                "its own descendants."
+                "A RenderNode cannot be moved under one of its own descendants."
             )
 
         old_parent_id = self._parent[node_id]
 
         if old_parent_id is None:
-            raise RenderTreeValidationError(
-                f"Non-root node '{node_id}' has no parent."
-            )
+            raise RenderTreeValidationError(f"Non-root node '{node_id}' has no parent.")
 
         old_children = self._children[old_parent_id]
 
@@ -746,16 +729,12 @@ class RenderTree:
         self._ensure_node_exists(node_id)
 
         if node_id == self._root_id:
-            raise RenderTreeRootError(
-                "The root RenderNode cannot be reordered."
-            )
+            raise RenderTreeRootError("The root RenderNode cannot be reordered.")
 
         parent_id = self._parent[node_id]
 
         if parent_id is None:
-            raise RenderTreeValidationError(
-                f"Non-root node '{node_id}' has no parent."
-            )
+            raise RenderTreeValidationError(f"Non-root node '{node_id}' has no parent.")
 
         siblings = self._children[parent_id]
 
@@ -873,35 +852,26 @@ class RenderTree:
         RenderTreeValidationError
             If any structural invariant is violated.
         """
-        registered_ids = {
-            UUID(key)
-            for key in self._nodes.keys()
-        }
+        registered_ids = {UUID(key) for key in self._nodes.keys()}
 
         relationship_ids = set(self._parent)
         child_map_ids = set(self._children)
 
         if self._root_id not in registered_ids:
-            raise RenderTreeValidationError(
-                "The root node is not registered."
-            )
+            raise RenderTreeValidationError("The root node is not registered.")
 
         if relationship_ids != registered_ids:
             raise RenderTreeValidationError(
-                "Parent relationship index does not match "
-                "the registered nodes."
+                "Parent relationship index does not match the registered nodes."
             )
 
         if child_map_ids != registered_ids:
             raise RenderTreeValidationError(
-                "Child relationship index does not match "
-                "the registered nodes."
+                "Child relationship index does not match the registered nodes."
             )
 
         if self._parent[self._root_id] is not None:
-            raise RenderTreeValidationError(
-                "The root node must not have a parent."
-            )
+            raise RenderTreeValidationError("The root node must not have a parent.")
 
         for node_id in registered_ids:
             if node_id == self._root_id:
@@ -916,8 +886,7 @@ class RenderTree:
 
             if parent_id not in registered_ids:
                 raise RenderTreeValidationError(
-                    f"Node '{node_id}' references missing parent "
-                    f"'{parent_id}'."
+                    f"Node '{node_id}' references missing parent '{parent_id}'."
                 )
 
         for parent_id, child_ids in self._children.items():
@@ -929,8 +898,7 @@ class RenderTree:
             for child_id in child_ids:
                 if child_id not in registered_ids:
                     raise RenderTreeValidationError(
-                        f"Node '{parent_id}' references missing child "
-                        f"'{child_id}'."
+                        f"Node '{parent_id}' references missing child '{child_id}'."
                     )
 
                 if child_id == self._root_id:
@@ -999,10 +967,9 @@ class RenderTree:
         KeyError
             If the node is not registered.
         """
-        if not str(node_id) in self._nodes:
+        if str(node_id) not in self._nodes:
             raise RenderTreeValidationError(
-                f"RenderNode '{node_id}' does not exist "
-                "in this RenderTree."
+                f"RenderNode '{node_id}' does not exist in this RenderTree."
             )
 
     @property
@@ -1020,10 +987,10 @@ class RenderTree:
             )
 
         return (
-            self.root.id == value.root.id and
-            self.root.component_id == value.root.component_id and
-            self.root.values == value.root.values and
-            self.root.style == value.root.style and
-            self.children_mapping == value.children_mapping and
-            self.parent_mapping == value.parent_mapping
+            self.root.id == value.root.id
+            and self.root.component_id == value.root.component_id
+            and self.root.values == value.root.values
+            and self.root.style == value.root.style
+            and self.children_mapping == value.children_mapping
+            and self.parent_mapping == value.parent_mapping
         )

@@ -25,16 +25,8 @@ IMAGE = Component(
     ),
     html_tag="img",
     fields={
-        "src": TextField(
-            name="src",
-            required=True,
-            default=""
-        ),
-        "alt": TextField(
-            name="alt",
-            required=True,
-            default=""
-        ),
+        "src": TextField(name="src", required=True, default=""),
+        "alt": TextField(name="alt", required=True, default=""),
     },
     attribute_fields={
         "src": "src",

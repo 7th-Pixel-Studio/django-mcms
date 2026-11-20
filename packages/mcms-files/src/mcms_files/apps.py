@@ -4,6 +4,7 @@ from django.apps import AppConfig
 
 from mcms_files.storage import LocalFileStorage
 
+
 class MCMSFilesConfig(AppConfig):
     """
     Django application configuration for mcms_files.
@@ -30,10 +31,10 @@ class MCMSFilesConfig(AppConfig):
                 repository=self.file_repository,
                 storage=LocalFileStorage(
                     root=Path(
-                    settings.MCMS_FILES_STORAGE_ROOT,
+                        settings.MCMS_FILES_STORAGE_ROOT,
+                    ),
+                    base_url=settings.MCMS_FILES_BASE_URL,
                 ),
-                base_url=settings.MCMS_FILES_BASE_URL,
-                )
             )
         return self._file_manager
 

@@ -5,26 +5,32 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='LayoutModel',
+            name="LayoutModel",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('identifier', models.TextField(unique=True)),
-                ('name', models.TextField()),
-                ('render_tree', models.TextField()),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("identifier", models.TextField(unique=True)),
+                ("name", models.TextField()),
+                ("render_tree", models.TextField()),
             ],
             options={
-                'verbose_name': 'Layout',
-                'verbose_name_plural': 'Layouts',
-                'db_table': 'mcms_layouts_layout',
-                'ordering': ('identifier',),
+                "verbose_name": "Layout",
+                "verbose_name_plural": "Layouts",
+                "db_table": "mcms_layouts_layout",
+                "ordering": ("identifier",),
             },
         ),
     ]

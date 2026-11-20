@@ -5,6 +5,7 @@ from mcms_content.fields.string.text import TextField
 
 from django.db import models
 
+
 def test_django_adapter_field_conversion():
     registry = ModelBuilderRegistry()
 

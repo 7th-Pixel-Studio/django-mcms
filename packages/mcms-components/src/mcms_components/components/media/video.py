@@ -22,11 +22,7 @@ VIDEO = Component(
     ),
     html_tag="video",
     fields={
-        "src": TextField(
-            name="src",
-            required=True,
-            default=""
-        ),
+        "src": TextField(name="src", required=True, default=""),
         "controls": BooleanField(
             name="controls",
             default=True,

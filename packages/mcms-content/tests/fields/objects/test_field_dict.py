@@ -3,13 +3,16 @@ import pytest
 from mcms_content.fields.objects.dict import DictField
 from mcms_content.exceptions import FieldValidationError
 
+
 def test_dict_field_accepts_dict():
     field = DictField(name="data")
 
-    field.validate({
-        "name": "Michael",
-        "age": 30,
-    })
+    field.validate(
+        {
+            "name": "Michael",
+            "age": 30,
+        }
+    )
 
 
 def test_dict_field_rejects_non_dict():

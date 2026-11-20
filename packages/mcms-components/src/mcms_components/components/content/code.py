@@ -21,11 +21,7 @@ CODE = Component(
     ),
     html_tag="code",
     fields={
-        "content": CodeField(
-            name="content",
-            required=True,
-            default="Code"
-        ),
+        "content": CodeField(name="content", required=True, default="Code"),
     },
     content_field="content",
 )

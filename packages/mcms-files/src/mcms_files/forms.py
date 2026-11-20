@@ -25,10 +25,7 @@ class MultipleFileField(forms.FileField):
         single_file_clean = super().clean
 
         if isinstance(data, (list, tuple)):
-            return [
-                single_file_clean(file, initial)
-                for file in data
-            ]
+            return [single_file_clean(file, initial) for file in data]
 
         return [
             single_file_clean(data, initial),

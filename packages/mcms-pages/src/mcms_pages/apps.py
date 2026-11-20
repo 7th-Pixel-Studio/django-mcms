@@ -1,5 +1,6 @@
 from django.apps import AppConfig
 
+
 class MCMSPagesConfig(AppConfig):
     """
     Django application configuration for mcms_pages.

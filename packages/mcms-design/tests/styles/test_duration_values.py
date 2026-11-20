@@ -1,6 +1,7 @@
 from mcms_design.styles.values.primitives.duration import DurationValue
 from mcms_design.units.duration import DurationUnit
 
+
 def test_construct():
     value = DurationValue(
         value=16,

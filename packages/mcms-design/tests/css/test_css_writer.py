@@ -9,10 +9,7 @@ def test_begin_and_end_rule():
     writer.begin_rule(".button")
     writer.end_rule()
 
-    assert writer.render() == (
-        ".button {\n"
-        "}"
-    )
+    assert writer.render() == (".button {\n}")
 
 
 def test_property():
@@ -24,11 +21,7 @@ def test_property():
             "flex",
         )
 
-    assert writer.render() == (
-        ".button {\n"
-        "    display: flex;\n"
-        "}"
-    )
+    assert writer.render() == (".button {\n    display: flex;\n}")
 
 
 def test_properties():
@@ -44,11 +37,7 @@ def test_properties():
         )
 
     assert writer.render() == (
-        ".button {\n"
-        "    display: flex;\n"
-        "    padding: 1rem;\n"
-        "    margin: 0;\n"
-        "}"
+        ".button {\n    display: flex;\n    padding: 1rem;\n    margin: 0;\n}"
     )
 
 
@@ -57,9 +46,7 @@ def test_comment():
 
     writer.comment("Buttons")
 
-    assert writer.render() == (
-        "/* Buttons */"
-    )
+    assert writer.render() == ("/* Buttons */")
 
 
 def test_blank_line():
@@ -69,11 +56,7 @@ def test_blank_line():
     writer.blank_line()
     writer.comment("Two")
 
-    assert writer.render() == (
-        "/* One */\n"
-        "\n"
-        "/* Two */"
-    )
+    assert writer.render() == ("/* One */\n\n/* Two */")
 
 
 def test_blank_line_at_start_is_ignored():
@@ -92,11 +75,7 @@ def test_duplicate_blank_lines_are_ignored():
     writer.blank_line()
     writer.comment("Two")
 
-    assert writer.render() == (
-        "/* One */\n"
-        "\n"
-        "/* Two */"
-    )
+    assert writer.render() == ("/* One */\n\n/* Two */")
 
 
 def test_raw_single_line():
@@ -106,9 +85,7 @@ def test_raw_single_line():
         '@charset "UTF-8";',
     )
 
-    assert writer.render() == (
-        '@charset "UTF-8";'
-    )
+    assert writer.render() == ('@charset "UTF-8";')
 
 
 def test_raw_multi_line():
@@ -117,19 +94,13 @@ def test_raw_multi_line():
     writer.begin_rule("@media screen")
 
     writer.raw(
-        ".button {\n"
-        "display: none;\n"
-        "}",
+        ".button {\ndisplay: none;\n}",
     )
 
     writer.end_rule()
 
     assert writer.render() == (
-        "@media screen {\n"
-        "    .button {\n"
-        "    display: none;\n"
-        "    }\n"
-        "}"
+        "@media screen {\n    .button {\n    display: none;\n    }\n}"
     )
 
 
@@ -144,11 +115,7 @@ def test_nested_rules():
             )
 
     assert writer.render() == (
-        "@media (max-width: 48rem) {\n"
-        "    .button {\n"
-        "        display: none;\n"
-        "    }\n"
-        "}"
+        "@media (max-width: 48rem) {\n    .button {\n        display: none;\n    }\n}"
     )
 
 
@@ -192,13 +159,7 @@ def test_multiple_top_level_rules():
         )
 
     assert writer.render() == (
-        ".header {\n"
-        "    display: flex;\n"
-        "}\n"
-        "\n"
-        ".footer {\n"
-        "    display: grid;\n"
-        "}"
+        ".header {\n    display: flex;\n}\n\n.footer {\n    display: grid;\n}"
     )
 
 
@@ -270,10 +231,7 @@ def test_context_manager_restores_indentation_after_exception():
 
     assert writer.indentation == 0
 
-    assert writer.render() == (
-        ".button {\n"
-        "}"
-    )
+    assert writer.render() == (".button {\n}")
 
 
 def test_write_after_nested_rule():
@@ -307,13 +265,7 @@ def test_multiple_comments():
     writer.blank_line()
     writer.comment("Animations")
 
-    assert writer.render() == (
-        "/* Tokens */\n"
-        "\n"
-        "/* Components */\n"
-        "\n"
-        "/* Animations */"
-    )
+    assert writer.render() == ("/* Tokens */\n\n/* Components */\n\n/* Animations */")
 
 
 def test_property_order_is_preserved():

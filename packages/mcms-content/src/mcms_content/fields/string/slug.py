@@ -13,6 +13,7 @@ from mcms_content.exceptions import FieldValidationError
 
 from django.core.validators import validate_slug
 
+
 class SlugField(BaseStringField):
     """
     Field representing textual content.
@@ -38,7 +39,4 @@ class SlugField(BaseStringField):
                 return
             validate_slug(value)
         except ValidationError as exc:
-            raise FieldValidationError(
-                f"'{self.name}' must be a valid slug."
-            ) from exc
-
+            raise FieldValidationError(f"'{self.name}' must be a valid slug.") from exc

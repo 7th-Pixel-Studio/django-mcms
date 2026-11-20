@@ -12,12 +12,14 @@ def test_setting_definitions_are_mapping_proxy() -> None:
         MappingProxyType,
     )
 
+
 def test_every_setting_has_validator() -> None:
     """
     Every setting definition should define a validator.
     """
     for definition in SETTING_DEFINITIONS.values():
         assert callable(definition.validator)
+
 
 def test_every_setting_has_description() -> None:
     for definition in SETTING_DEFINITIONS.values():

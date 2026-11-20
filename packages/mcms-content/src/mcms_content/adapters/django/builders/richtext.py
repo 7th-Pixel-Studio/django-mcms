@@ -29,10 +29,6 @@ class RichTextModelBuilder(
 
         kwargs = self.common_kwargs(field)
 
-        kwargs["max_length"] = (
-            field.max_length
-            if field.max_length is not None
-            else 255
-        )
+        kwargs["max_length"] = field.max_length if field.max_length is not None else 255
 
         return models.CharField(**kwargs)

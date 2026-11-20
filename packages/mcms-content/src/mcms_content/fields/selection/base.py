@@ -1,6 +1,7 @@
 """
 Base implementation for selection fields.
 """
+
 from dataclasses import dataclass
 from typing import Generic, Iterable, TypeVar, Any
 
@@ -54,7 +55,7 @@ class BaseSelectionField(
         default: T | None = None,
         help_text: str = "",
         minimum_items: int | None = None,
-        maximum_items: int | None = None
+        maximum_items: int | None = None,
     ) -> None:
         super().__init__(
             name=name,
@@ -75,7 +76,11 @@ class BaseSelectionField(
     def defn_serialize(self) -> dict[str, Any]:
         return {
             **super().defn_serialize(),
-            "choices": {key: value for choice in self.choices for key, value in choice.serialize().items()}
+            "choices": {
+                key: value
+                for choice in self.choices
+                for key, value in choice.serialize().items()
+            },
         }
 
     @property
@@ -90,9 +95,7 @@ class BaseSelectionField(
         values = [choice.value for choice in self.choices]
 
         if len(values) != len(set(values)):
-            raise ValueError(
-                f"'{self.name}' contains duplicate choice values."
-            )
+            raise ValueError(f"'{self.name}' contains duplicate choice values.")
 
     @property
     def values(self) -> tuple[T, ...]:
@@ -100,10 +103,7 @@ class BaseSelectionField(
         Return all selectable values.
         """
 
-        return tuple(
-            choice.value
-            for choice in self.choices
-        )
+        return tuple(choice.value for choice in self.choices)
 
     @property
     def labels(self) -> tuple[str, ...]:
@@ -111,10 +111,7 @@ class BaseSelectionField(
         Return all labels.
         """
 
-        return tuple(
-            choice.label
-            for choice in self.choices
-        )
+        return tuple(choice.label for choice in self.choices)
 
     def get_choice(
         self,
@@ -140,7 +137,6 @@ class BaseSelectionField(
 
         return self.get_choice(value).label
 
-
     def _validate(
         self,
         value: T,
@@ -157,24 +153,20 @@ class BaseSelectionField(
             raise FieldValidationError(
                 "'minimum_items' cannot be greater than 'maximum_items'."
             )
-        
+
         if self.minimum_items is not None:
             if self.minimum_items <= 0:
-                raise FieldValidationError(
-                    f"'minimum_items' cannot be <= 0"
-                )
+                raise FieldValidationError("'minimum_items' cannot be <= 0")
 
             if len(self.choices) < self.minimum_items:
                 raise FieldValidationError(
                     f"Items should not be less than minimum_items value '{self.minimum_items}'"
                 )
-        
+
         if self.maximum_items is not None:
             if self.maximum_items <= 0:
-                raise FieldValidationError(
-                    f"'maximum_items' cannot be <= 0"
-                )
-            
+                raise FieldValidationError("'maximum_items' cannot be <= 0")
+
             if len(self.choices) < self.maximum_items:
                 raise FieldValidationError(
                     f"Items should not exceed maximum_items value '{self.maximum_items}"
@@ -182,13 +174,10 @@ class BaseSelectionField(
 
         if value is None:
             if self.required:
-                raise FieldValidationError(
-                    f"'{self.name}' is required."
-                )
+                raise FieldValidationError(f"'{self.name}' is required.")
             return
 
         if value not in self.values:
             raise FieldValidationError(
-                f"'{value}' is not a valid choice "
-                f"for '{self.name}'."
+                f"'{value}' is not a valid choice for '{self.name}'."
             )

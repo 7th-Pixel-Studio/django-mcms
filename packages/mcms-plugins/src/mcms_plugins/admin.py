@@ -2,18 +2,14 @@ from typing import Any
 
 from django.http import HttpRequest, HttpResponse
 from django.contrib import admin, messages
-from django.urls import reverse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 
 from mcms_plugins.models.plugin import PluginModel
-from django.utils.html import format_html
 
 from mcms_plugins.manager import PluginManager
-from mcms_plugins.plugin import MCMSPlugin
 from mcms_plugins.forms import FileUploadForm
 
-from mcms_render import RenderTree
 
 @admin.register(PluginModel)
 class PluginAdmin(admin.ModelAdmin):
@@ -25,13 +21,9 @@ class PluginAdmin(admin.ModelAdmin):
         "active",
     )
 
-    fields = (
-        "active",
-    )
+    fields = ("active",)
 
-    list_editable = (
-        "active",
-    )
+    list_editable = ("active",)
 
     def add_view(
         self,
@@ -49,7 +41,9 @@ class PluginAdmin(admin.ModelAdmin):
 
             if form.is_valid():
                 uploaded_file = form.cleaned_data["upload"]
-                apps.get_app_config("mcms").runtime.plugin_manager.install_upload(uploaded_file)
+                apps.get_app_config("mcms").runtime.plugin_manager.install_upload(
+                    uploaded_file
+                )
 
                 self.message_user(
                     request,
@@ -77,17 +71,21 @@ class PluginAdmin(admin.ModelAdmin):
             context,
         )
 
-    def save_model(self, request: HttpRequest, obj: Any, form: Any, change: Any) -> None:
+    def save_model(
+        self, request: HttpRequest, obj: Any, form: Any, change: Any
+    ) -> None:
         if change:
             from django.apps import apps
-            plugin_manager: PluginManager = apps.get_app_config("mcms").runtime.plugin_manager
+
+            plugin_manager: PluginManager = apps.get_app_config(
+                "mcms"
+            ).runtime.plugin_manager
             if obj.active:
                 plugin_manager.activate(obj.identifier)
             else:
                 plugin_manager.deactivate(obj.identifier)
 
-
     def delete_model(self, request: HttpRequest, obj: Any) -> None:
         from django.apps import apps
+
         apps.get_app_config("mcms").runtime.plugin_manager.uninstall(obj.identifier)
-        

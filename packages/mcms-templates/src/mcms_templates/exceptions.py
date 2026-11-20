@@ -6,7 +6,13 @@ distinguish template validation failures from errors originating in
 other MCMS packages.
 """
 
-from mcms_core.exceptions import TemplateError
+from mcms_core.exceptions import MCMSError
+
+
+# Render Errors
+class TemplateError(MCMSError):
+    """Raised when a renderer cannot be loaded or initialized."""
+
 
 class TemplateValidationError(TemplateError):
     """

@@ -10,6 +10,7 @@ from mcms_templates import (
 
 from mcms_render import RenderTree, RenderNode
 
+
 def generate_render_tree():
     heading_node = RenderNode(
         component_id="heading",
@@ -23,12 +24,11 @@ def generate_render_tree():
         component_id="container",
     )
 
-    tree = RenderTree(
-        root=root_node
-    )
+    tree = RenderTree(root=root_node)
 
     tree.add_child(root_node.id, heading_node)
     return tree
+
 
 def test_template_serializer_serializes_template() -> None:
     """Verify that a template can be serialized to JSON."""

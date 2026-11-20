@@ -29,8 +29,7 @@ class DataResolver:
             resolver = self._resolvers.get(context.type)
         except KeyError as exc:
             raise ValueError(
-                f"No resolver registered for "
-                f"data context type {context.type!r}."
+                f"No resolver registered for data context type {context.type!r}."
             ) from exc
 
         return resolver.resolve(

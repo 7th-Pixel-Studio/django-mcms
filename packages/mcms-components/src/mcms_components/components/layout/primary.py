@@ -1,4 +1,3 @@
-
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
 
@@ -13,9 +12,7 @@ PRIMARY = Component(
     ),
     fields={
         "layout-content": BooleanField(
-            name="layout-content",
-            required=False,
-            default=False
+            name="layout-content", required=False, default=False
         ),
     },
     html_tag="div",

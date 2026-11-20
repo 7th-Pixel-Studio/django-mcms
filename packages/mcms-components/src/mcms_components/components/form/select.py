@@ -29,51 +29,40 @@ SELECT = Component(
         # ------------------------------------------------------------------
         # Form control attributes
         # ------------------------------------------------------------------
-
         "name": TextField(
             name="name",
         ),
-
         "autocomplete": TextField(
             name="autocomplete",
         ),
-
         # ------------------------------------------------------------------
         # Behaviour
         # ------------------------------------------------------------------
-
         "multiple": BooleanField(
             name="multiple",
             default=False,
         ),
-
         "required": BooleanField(
             name="required",
             default=False,
         ),
-
         "disabled": BooleanField(
             name="disabled",
             default=False,
         ),
-
         "autofocus": BooleanField(
             name="autofocus",
             default=False,
         ),
-
         # ------------------------------------------------------------------
         # Display
         # ------------------------------------------------------------------
-
         "size": IntegerField(
             name="size",
         ),
-
         # ------------------------------------------------------------------
         # Form association
         # ------------------------------------------------------------------
-
         "form": TextField(
             name="form",
         ),

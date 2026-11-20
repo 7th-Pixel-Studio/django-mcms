@@ -3,6 +3,7 @@ import pytest
 from mcms_files import File, FileStatus
 from mcms_files.exceptions import InvalidFileInfoError
 
+
 def create_file() -> File:
     return File(
         name="hero-image.jpg",

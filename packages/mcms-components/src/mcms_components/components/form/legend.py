@@ -23,11 +23,7 @@ LEGEND = Component(
     ),
     html_tag="legend",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Legend"
-        ),
+        "content": TextField(name="content", required=True, default="Legend"),
     },
     content_field="content",
 )

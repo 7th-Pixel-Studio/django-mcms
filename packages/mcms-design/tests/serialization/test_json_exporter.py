@@ -31,6 +31,7 @@ from mcms_design.styles.values.primitives.length import (
 from mcms_design.styles.breakpoint import Breakpoint
 from mcms_design.serialization.importer import JSONImporter
 
+
 def create_registry() -> ValueSerializationRegistry:
     registry = ValueSerializationRegistry()
 
@@ -57,6 +58,7 @@ def create_exporter() -> JSONExporter:
     return JSONExporter(
         create_registry(),
     )
+
 
 def create_theme() -> Theme:
     tokens = TokenRegistry()
@@ -88,7 +90,9 @@ def create_theme() -> Theme:
     )
 
     breakpoint_registry = BreakpointRegistry()
-    breakpoint_registry.register(Breakpoint(identifier="tiny", query="(min-width: 40px)"))
+    breakpoint_registry.register(
+        Breakpoint(identifier="tiny", query="(min-width: 40px)")
+    )
 
     return Theme(
         identifier="default",
@@ -98,8 +102,9 @@ def create_theme() -> Theme:
         author="MCMS",
         tokens=tokens,
         styles=styles,
-        breakpoints=breakpoint_registry
+        breakpoints=breakpoint_registry,
     )
+
 
 def test_export_metadata():
     exporter = create_exporter()
@@ -116,10 +121,9 @@ def test_export_metadata():
         "description": "Testing",
         "version": "1.0.0",
         "author": "MCMS",
-        "responsive": {
-            "breakpoints": {'tiny': '(min-width: 40px)'}
-        }
+        "responsive": {"breakpoints": {"tiny": "(min-width: 40px)"}},
     }
+
 
 def test_export_tokens():
     exporter = create_exporter()
@@ -129,19 +133,20 @@ def test_export_tokens():
     )
 
     assert data["tokens"] == {
-        "color" : {
+        "color": {
             "text.color": {
                 "type": "color",
                 "value": "#000000",
             },
         },
-        "typography" : {
+        "typography": {
             "spacing.md": {
                 "type": "length",
                 "value": "1rem",
             },
-        }
+        },
     }
+
 
 def test_export_styles():
     exporter = create_exporter()
@@ -158,6 +163,7 @@ def test_export_styles():
             },
         },
     }
+
 
 def test_export_nested_states():
     theme = create_theme()
@@ -189,6 +195,7 @@ def test_export_nested_states():
         },
     }
 
+
 def test_export_nested_responsive():
     theme = create_theme()
 
@@ -219,6 +226,7 @@ def test_export_nested_responsive():
         },
     }
 
+
 def test_export_extends():
     theme = create_theme()
 
@@ -235,20 +243,15 @@ def test_export_extends():
         theme,
     )
 
-    assert (
-        data["styles"]["header"]["extends"]
-        == "root"
-    )
+    assert data["styles"]["header"]["extends"] == "root"
+
 
 def test_export_file(
     tmp_path,
 ):
     exporter = create_exporter()
 
-    path = (
-        tmp_path
-        / "theme.json"
-    )
+    path = tmp_path / "theme.json"
 
     exporter.export_file(
         create_theme(),
@@ -260,15 +263,10 @@ def test_export_file(
     ) as file:
         data = json.load(file)
 
-    assert (
-        data["metadata"]["identifier"]
-        == "default"
-    )
+    assert data["metadata"]["identifier"] == "default"
 
-    assert (
-        data["metadata"]["name"]
-        == "Default Theme"
-    )
+    assert data["metadata"]["name"] == "Default Theme"
+
 
 def test_export_import_round_trip():
     exporter = create_exporter()

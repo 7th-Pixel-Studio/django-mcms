@@ -3,6 +3,7 @@ Built-in site structure templates.
 
 This module defines reusable header and footer templates for MCMS.
 """
+
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition
@@ -113,8 +114,7 @@ def create_header_basic() -> TemplateDefinition:
         name="Header — Basic",
         kind=TemplateKind.SECTION,
         description=(
-            "A basic site header containing a logo and a simple "
-            "navigation area."
+            "A basic site header containing a logo and a simple navigation area."
         ),
         tree=tree,
     )

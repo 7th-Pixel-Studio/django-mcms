@@ -109,17 +109,19 @@ class RenderNode:
             "component_id": self.component_id,
             "values": self.values,
             "style": self.style.serialize() if self.style else None,
-            "data_context": self.data_context.serialize() if self.data_context else None,
+            "data_context": self.data_context.serialize()
+            if self.data_context
+            else None,
             "id": str(self.id),
         }
 
     def __eq__(self, other: "RenderNode") -> bool:
         return (
-            self.component_id == other.component_id and
-            self.values == other.values and
-            self.data_context == other.data_context and
-            self.style == other.style and 
-            self._id == other._id
+            self.component_id == other.component_id
+            and self.values == other.values
+            and self.data_context == other.data_context
+            and self.style == other.style
+            and self._id == other._id
         )
 
     def __init__(
@@ -195,12 +197,12 @@ class RenderNode:
         Confirms that the values of the dataclass are valid
         """
 
-        if not self.style is None:
+        if self.style is not None:
             if not isinstance(self.style, Style):
                 raise RenderNodeValidationError(
                     f"Style property must be {type(Style)} type. {type(self.style)} is not a valid type!"
                 )
-        
+
         if not isinstance(self._id, UUID):
             raise RenderNodeValidationError(
                 f"{type(self._id)} is not a valid type for id property.Only {type(UUID)} is allowed!."

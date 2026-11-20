@@ -88,9 +88,7 @@ class PageSerializer:
             metadata = data.get("metadata", {})
 
             if not isinstance(metadata, dict):
-                raise PageSerializationError(
-                    "Page metadata must be a dictionary."
-                )
+                raise PageSerializationError("Page metadata must be a dictionary.")
 
             return Page(
                 id=page_id,
@@ -107,6 +105,4 @@ class PageSerializer:
             raise
 
         except (KeyError, TypeError, ValueError) as exc:
-            raise PageSerializationError(
-                "Invalid serialized page data."
-            ) from exc
+            raise PageSerializationError("Invalid serialized page data.") from exc

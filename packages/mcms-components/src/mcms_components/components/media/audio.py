@@ -22,11 +22,7 @@ AUDIO = Component(
     ),
     html_tag="audio",
     fields={
-        "src": TextField(
-            name="src",
-            required=True,
-            default=""
-        ),
+        "src": TextField(name="src", required=True, default=""),
         "controls": BooleanField(
             name="controls",
             default=True,

@@ -2,7 +2,12 @@
 Exceptions raised by django-mcms rendering operations.
 """
 
-from mcms_core.exceptions import RenderError
+from mcms_core.exceptions import MCMSError
+
+
+# Render Errors
+class RenderError(MCMSError):
+    """Raised when a renderer cannot be loaded or initialized."""
 
 
 class RenderNodeError(RenderError):
@@ -34,14 +39,10 @@ class InvalidRenderTreeDataError(RenderTreeError):
     Raised when an invalid parent/child relationship is created.
     """
 
+
 class InvalidParentError(RenderTreeError):
     """
     Raised when an invalid parent/child relationship is created.
-    """
-
-class RenderTreeError(RenderError):
-    """
-    Base exception for RenderTree errors.
     """
 
 

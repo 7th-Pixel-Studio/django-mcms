@@ -21,11 +21,7 @@ DELETED = Component(
     ),
     html_tag="del",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Deleted"
-        ),
+        "content": TextField(name="content", required=True, default="Deleted"),
     },
     content_field="content",
 )

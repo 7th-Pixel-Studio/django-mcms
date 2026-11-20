@@ -13,8 +13,7 @@ from mcms_render.serialization import RenderTreeSerializer
 
 
 def page_model_to_domain(
-    page_model: PageModel,
-    status: PageStatus = PageStatus.DRAFT
+    page_model: PageModel, status: PageStatus = PageStatus.DRAFT
 ) -> Page | None:
     """
     Reconstruct a Page domain object from a persisted page.
@@ -34,10 +33,7 @@ def page_model_to_domain(
             If the page does not have either a draft or published
             version.
     """
-    version = (
-        page_model.versions
-        .order_by("-version_number")
-    )
+    version = page_model.versions.order_by("-version_number")
 
     if status:
         version.filter(status=status.value)
@@ -58,5 +54,5 @@ def page_model_to_domain(
         render_tree=RenderTreeSerializer().from_json(
             version.render_tree,
         ),
-        layout=page_model.layout
+        layout=page_model.layout,
     )

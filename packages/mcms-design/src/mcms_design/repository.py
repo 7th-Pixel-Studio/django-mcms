@@ -13,6 +13,7 @@ from mcms_design.exceptions import ThemeRepositoryError
 
 from django.utils import timezone
 
+
 class ThemeRepository:
     """
     Repository responsible for persisting and retrieving MCMS themes
@@ -22,14 +23,8 @@ class ThemeRepository:
         self.importer = importer
         self.exporter = exporter
 
-    def get(
-        self,
-        *,
-        identifier: str
-    ) -> Theme:
-        theme_model = ThemeModel.objects.get(
-            identifier=identifier
-        )
+    def get(self, *, identifier: str) -> Theme:
+        theme_model = ThemeModel.objects.get(identifier=identifier)
 
         theme = theme_model_to_domain(theme_model, self.importer)
 
@@ -44,23 +39,14 @@ class ThemeRepository:
         self,
     ) -> Theme:
         return self.get(identifier="default")
-        
 
-    def get_by_id(
-        self,
-        *,
-        theme_id: UUID
-    ) -> Theme:
-        theme_model = ThemeModel.objects.get(
-            id=theme_id
-        )
+    def get_by_id(self, *, theme_id: UUID) -> Theme:
+        theme_model = ThemeModel.objects.get(id=theme_id)
 
         theme = theme_model_to_domain(theme_model, self.importer)
 
         if not theme:
-            raise ThemeRepositoryError(
-                f"ThemeModel with ID {theme_id} Does not Exist"
-            )
+            raise ThemeRepositoryError(f"ThemeModel with ID {theme_id} Does not Exist")
 
         return theme
 
@@ -70,17 +56,12 @@ class ThemeRepository:
         theme = theme_model_to_domain(theme_model, self.importer)
 
         if not theme:
-            raise ThemeRepositoryError(
-                f"There is no Active Theme"
-            )
+            raise ThemeRepositoryError("There is no Active Theme")
 
         return theme
 
     @transaction.atomic
-    def create(
-        self,
-        theme: Theme
-    ) -> Theme:
+    def create(self, theme: Theme) -> Theme:
         theme_model = ThemeModel.objects.create(
             id=theme.id,
             identifier=theme.identifier,
@@ -99,11 +80,7 @@ class ThemeRepository:
         return theme, theme_model
 
     @transaction.atomic
-    def update_theme(
-        self,
-        theme_id,
-        theme: Theme
-    ) -> Theme:
+    def update_theme(self, theme_id, theme: Theme) -> Theme:
         ThemeModel.objects.filter(id=theme_id).update(
             name=theme.name,
             description=theme.description,
@@ -118,27 +95,15 @@ class ThemeRepository:
         return theme
 
     @transaction.atomic
-    def set_active(
-        self,
-        theme_id: UUID
-    ) -> Theme:
-        ThemeModel.objects.filter(active=True).update(
-            active=False
-        )
+    def set_active(self, theme_id: UUID) -> Theme:
+        ThemeModel.objects.filter(active=True).update(active=False)
 
-        ThemeModel.objects.filter(id=theme_id).update(
-            active=True
-        )
+        ThemeModel.objects.filter(id=theme_id).update(active=True)
 
         return self.get_active()
-    
+
     @transaction.atomic
-    def delete_theme(
-        self,
-        theme: Theme
-    ) -> Theme:
-        ThemeModel.objects.filter(id=theme.id).update(
-            deleted_at=timezone.now()
-        )
+    def delete_theme(self, theme: Theme) -> Theme:
+        ThemeModel.objects.filter(id=theme.id).update(deleted_at=timezone.now())
 
         return theme

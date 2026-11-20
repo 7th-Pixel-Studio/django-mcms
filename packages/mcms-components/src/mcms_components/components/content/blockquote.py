@@ -21,11 +21,7 @@ BLOCKQUOTE = Component(
     ),
     html_tag="blockquote",
     fields={
-        "content": LongTextField(
-            name="content",
-            required=True,
-            default="Blockquote"
-        ),
+        "content": LongTextField(name="content", required=True, default="Blockquote"),
     },
     content_field="content",
 )

@@ -7,6 +7,7 @@ from mcms_design.styles.values.primitives.number import (
 )
 from numbers import Real
 
+
 class NumberValueSerializer(
     BaseValueSerializer,
 ):
@@ -33,9 +34,7 @@ class NumberValueSerializer(
             value,
             Real,
         ):
-            raise SerializationError(
-                "Number value must be a number."
-            )
+            raise SerializationError("Number value must be a number.")
 
         return NumberValue(
             value,

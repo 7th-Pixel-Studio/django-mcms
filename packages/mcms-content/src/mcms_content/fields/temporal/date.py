@@ -54,6 +54,4 @@ class DateField(BaseTemporalField[date]):
                     f"'{self.name}' must be a valid ISO date."
                 ) from exc
 
-        raise FieldValidationError(
-            f"'{self.name}' must be a valid date."
-        )
+        raise FieldValidationError(f"'{self.name}' must be a valid date.")

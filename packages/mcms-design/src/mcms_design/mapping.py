@@ -2,10 +2,8 @@ from mcms_design.theme import Theme
 from mcms_design.models.theme import ThemeModel
 from mcms_design.serialization.importer import JSONImporter
 
-def theme_model_to_domain(
-    theme_model: ThemeModel,
-    importer: JSONImporter
-) -> Theme:
+
+def theme_model_to_domain(theme_model: ThemeModel, importer: JSONImporter) -> Theme:
     return Theme(
         id=theme_model.id,
         identifier=theme_model.identifier,
@@ -16,5 +14,5 @@ def theme_model_to_domain(
         breakpoints=importer.import_breakpoints(theme_model.breakpoints),
         tokens=importer.import_tokens(theme_model.tokens),
         styles=importer.import_styles(theme_model.styles),
-        metadata=importer.import_metadata(theme_model.metadata)
+        metadata=importer.import_metadata(theme_model.metadata),
     )

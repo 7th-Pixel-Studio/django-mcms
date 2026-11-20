@@ -57,6 +57,7 @@ def test_build_optional_field():
     assert model_field.null is True
     assert model_field.blank is True
 
+
 def test_builder_identifier():
     assert DateModelBuilder.identifier == "date"
 

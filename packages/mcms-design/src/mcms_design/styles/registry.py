@@ -2,6 +2,7 @@ from mcms_core.registry import Registry
 
 from mcms_design.styles.style import Style
 
+
 class StyleRegistry(
     Registry[Style],
 ):

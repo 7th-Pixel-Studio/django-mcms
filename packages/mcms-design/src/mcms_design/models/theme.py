@@ -3,8 +3,11 @@ import uuid
 
 from typing import Final
 
+
 class ThemeModel(models.Model):
-    id: models.TextField = models.UUIDField(primary_key=True, default=uuid.uuid4(), editable=False)
+    id: models.TextField = models.UUIDField(
+        primary_key=True, default=uuid.uuid4(), editable=False
+    )
     identifier: models.TextField = models.TextField(unique=True)
     name: models.TextField = models.TextField()
     description: models.TextField = models.TextField()

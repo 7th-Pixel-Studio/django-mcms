@@ -26,6 +26,7 @@ from mcms_design.styles.values.primitives.length import (
     LengthValue,
 )
 
+
 def create_registry() -> ValueSerializationRegistry:
     registry = ValueSerializationRegistry()
 
@@ -53,6 +54,7 @@ def create_importer() -> JSONImporter:
         create_registry(),
     )
 
+
 def create_theme_dict() -> dict:
     return {
         "metadata": {
@@ -63,18 +65,18 @@ def create_theme_dict() -> dict:
             "author": "MCMS",
         },
         "tokens": {
-            "color" : {
+            "color": {
                 "text.color": {
                     "type": "color",
                     "value": "#000000",
                 },
             },
-            "typography" : {
+            "typography": {
                 "spacing.md": {
                     "type": "length",
                     "value": "1rem",
                 },
-            }
+            },
         },
         "styles": {
             "root": {
@@ -88,6 +90,7 @@ def create_theme_dict() -> dict:
         "animations": {},
     }
 
+
 def test_import_metadata():
     importer = create_importer()
 
@@ -100,6 +103,7 @@ def test_import_metadata():
     assert theme.description == "Testing"
     assert theme.version == "1.0.0"
     assert theme.author == "MCMS"
+
 
 def test_import_tokens():
     importer = create_importer()
@@ -126,6 +130,7 @@ def test_import_tokens():
         LengthValue,
     )
 
+
 def test_import_styles():
     importer = create_importer()
 
@@ -141,6 +146,7 @@ def test_import_styles():
         "color": "var(--text-color)",
         "padding": "var(--spacing-md)",
     }
+
 
 def test_import_nested_states():
     importer = create_importer()
@@ -159,14 +165,12 @@ def test_import_nested_states():
         data,
     )
 
-    hover = (
-        theme.styles.get("root")
-        .states["hover"]
-    )
+    hover = theme.styles.get("root").states["hover"]
 
     assert hover.properties == {
         "opacity": "0.5",
     }
+
 
 def test_import_nested_responsive():
     importer = create_importer()
@@ -185,14 +189,12 @@ def test_import_nested_responsive():
         data,
     )
 
-    mobile = (
-        theme.styles.get("root")
-        .responsive["mobile"]
-    )
+    mobile = theme.styles.get("root").responsive["mobile"]
 
     assert mobile.properties == {
         "padding": "0.5rem",
     }
+
 
 def test_import_extends():
     importer = create_importer()
@@ -207,18 +209,13 @@ def test_import_extends():
         data,
     )
 
-    assert (
-        theme.styles.get("header").extends
-        == "root"
-    )
+    assert theme.styles.get("header").extends == "root"
+
 
 def test_import_file(
     tmp_path,
 ):
-    path = (
-        tmp_path
-        / "theme.json"
-    )
+    path = tmp_path / "theme.json"
 
     with path.open(
         "w",
@@ -237,13 +234,14 @@ def test_import_file(
 
     assert theme.identifier == "default"
 
+
 def test_import_invalid_token_type_raises():
     importer = create_importer()
 
     data = create_theme_dict()
 
     data["tokens"]["invalid"] = {
-        "reject" : {
+        "reject": {
             "type": "banana",
             "value": "abc",
         }
@@ -253,6 +251,7 @@ def test_import_invalid_token_type_raises():
         importer.import_dict(
             data,
         )
+
 
 def test_import_missing_metadata_raises():
     importer = create_importer()

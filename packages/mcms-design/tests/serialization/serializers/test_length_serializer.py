@@ -11,10 +11,7 @@ from mcms_core.exceptions import SerializationError
 def test_serialize():
     serializer = LengthValueSerializer()
 
-    value = LengthValue(
-        "1",
-        "rem"
-    )
+    value = LengthValue("1", "rem")
 
     assert serializer.serialize(
         value,

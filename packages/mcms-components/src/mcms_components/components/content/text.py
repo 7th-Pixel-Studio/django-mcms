@@ -23,10 +23,7 @@ TEXT = Component(
     html_tag=None,
     fields={
         "content": TextField(
-            name="content",
-            required=True,
-            allow_blank=True,
-            default="Text"
+            name="content", required=True, allow_blank=True, default="Text"
         ),
     },
     content_field="content",

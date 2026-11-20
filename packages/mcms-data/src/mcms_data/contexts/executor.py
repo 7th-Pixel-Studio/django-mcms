@@ -5,6 +5,7 @@ from mcms_data.contexts.result import DataContextResult
 from mcms_data.contexts.runtime import RuntimeDataContext
 from mcms_data.resolvers.resolver import DataResolver
 
+
 class DataContextExecutor:
     """
     Resolves a data context and creates runtime contexts

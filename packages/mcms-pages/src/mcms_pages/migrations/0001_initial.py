@@ -5,45 +5,159 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='PageModel',
+            name="PageModel",
             fields=[
-                ('id', models.UUIDField(editable=False, help_text='Unique identifier for the page.', primary_key=True, serialize=False)),
-                ('identifier', models.CharField(help_text='Stable application-level identifier for the page.', max_length=100, unique=True)),
-                ('title', models.CharField(help_text='Human-readable page title.', max_length=255)),
-                ('slug', models.SlugField(help_text='URL slug identifying the page.', max_length=255)),
-                ('path', models.CharField(help_text='Absolute URL path used to address the page.', max_length=512, unique=True)),
-                ('created_at', models.DateTimeField(auto_now_add=True, help_text='Timestamp at which the page was created.')),
-                ('updated_at', models.DateTimeField(auto_now=True, help_text='Timestamp at which the page was last modified.')),
+                (
+                    "id",
+                    models.UUIDField(
+                        editable=False,
+                        help_text="Unique identifier for the page.",
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                (
+                    "identifier",
+                    models.CharField(
+                        help_text="Stable application-level identifier for the page.",
+                        max_length=100,
+                        unique=True,
+                    ),
+                ),
+                (
+                    "title",
+                    models.CharField(
+                        help_text="Human-readable page title.", max_length=255
+                    ),
+                ),
+                (
+                    "slug",
+                    models.SlugField(
+                        help_text="URL slug identifying the page.", max_length=255
+                    ),
+                ),
+                (
+                    "path",
+                    models.CharField(
+                        help_text="Absolute URL path used to address the page.",
+                        max_length=512,
+                        unique=True,
+                    ),
+                ),
+                (
+                    "created_at",
+                    models.DateTimeField(
+                        auto_now_add=True,
+                        help_text="Timestamp at which the page was created.",
+                    ),
+                ),
+                (
+                    "updated_at",
+                    models.DateTimeField(
+                        auto_now=True,
+                        help_text="Timestamp at which the page was last modified.",
+                    ),
+                ),
             ],
             options={
-                'db_table': 'mcms_pages_page',
-                'ordering': ('path',),
+                "db_table": "mcms_pages_page",
+                "ordering": ("path",),
             },
         ),
         migrations.CreateModel(
-            name='PageVersionModel',
+            name="PageVersionModel",
             fields=[
-                ('id', models.UUIDField(editable=False, help_text='Unique identifier for this page version.', primary_key=True, serialize=False)),
-                ('version_number', models.PositiveIntegerField(help_text='Sequential version number within the page.')),
-                ('status', models.CharField(choices=[('draft', 'draft'), ('published', 'published'), ('archived', 'archived')], help_text='Lifecycle status of this page version.', max_length=32)),
-                ('metadata', models.JSONField(blank=True, default=dict, help_text='Arbitrary metadata associated with this version.')),
-                ('render_tree', models.JSONField(help_text='Serialized RenderTree representing this version.')),
-                ('created_at', models.DateTimeField(auto_now_add=True, help_text='Timestamp at which this version was created.')),
-                ('published_at', models.DateTimeField(blank=True, help_text='Timestamp at which this version was published.', null=True)),
-                ('page', models.ForeignKey(help_text='Page to which this version belongs.', on_delete=django.db.models.deletion.CASCADE, related_name='versions', to='mcms_pages.pagemodel')),
+                (
+                    "id",
+                    models.UUIDField(
+                        editable=False,
+                        help_text="Unique identifier for this page version.",
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                (
+                    "version_number",
+                    models.PositiveIntegerField(
+                        help_text="Sequential version number within the page."
+                    ),
+                ),
+                (
+                    "status",
+                    models.CharField(
+                        choices=[
+                            ("draft", "draft"),
+                            ("published", "published"),
+                            ("archived", "archived"),
+                        ],
+                        help_text="Lifecycle status of this page version.",
+                        max_length=32,
+                    ),
+                ),
+                (
+                    "metadata",
+                    models.JSONField(
+                        blank=True,
+                        default=dict,
+                        help_text="Arbitrary metadata associated with this version.",
+                    ),
+                ),
+                (
+                    "render_tree",
+                    models.JSONField(
+                        help_text="Serialized RenderTree representing this version."
+                    ),
+                ),
+                (
+                    "created_at",
+                    models.DateTimeField(
+                        auto_now_add=True,
+                        help_text="Timestamp at which this version was created.",
+                    ),
+                ),
+                (
+                    "published_at",
+                    models.DateTimeField(
+                        blank=True,
+                        help_text="Timestamp at which this version was published.",
+                        null=True,
+                    ),
+                ),
+                (
+                    "page",
+                    models.ForeignKey(
+                        help_text="Page to which this version belongs.",
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="versions",
+                        to="mcms_pages.pagemodel",
+                    ),
+                ),
             ],
             options={
-                'db_table': 'mcms_pages_page_version',
-                'ordering': ('page', '-version_number'),
-                'constraints': [models.UniqueConstraint(fields=('page', 'version_number'), name='mcms_pages_unique_page_version'), models.UniqueConstraint(condition=models.Q(('status', 'draft')), fields=('page',), name='mcms_pages_one_draft_per_page'), models.UniqueConstraint(condition=models.Q(('status', 'published')), fields=('page',), name='mcms_pages_one_published_per_page')],
+                "db_table": "mcms_pages_page_version",
+                "ordering": ("page", "-version_number"),
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("page", "version_number"),
+                        name="mcms_pages_unique_page_version",
+                    ),
+                    models.UniqueConstraint(
+                        condition=models.Q(("status", "draft")),
+                        fields=("page",),
+                        name="mcms_pages_one_draft_per_page",
+                    ),
+                    models.UniqueConstraint(
+                        condition=models.Q(("status", "published")),
+                        fields=("page",),
+                        name="mcms_pages_one_published_per_page",
+                    ),
+                ],
             },
         ),
     ]

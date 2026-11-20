@@ -21,6 +21,7 @@ def file_model_to_domain(
         updated_at=model.updated_at,
     )
 
+
 def file_domain_to_model(
     file: File,
     model: FileModel | None = None,
@@ -66,9 +67,7 @@ class FileRepository:
                 id=file_id,
             )
         except FileModel.DoesNotExist as exc:
-            raise FileNotFoundError(
-                f"File '{file_id}' does not exist."
-            ) from exc
+            raise FileNotFoundError(f"File '{file_id}' does not exist.") from exc
 
         return file_model_to_domain(model)
 
@@ -81,9 +80,7 @@ class FileRepository:
                 id=file.id,
             )
         except FileModel.DoesNotExist as exc:
-            raise FileNotFoundError(
-                f"File '{file.id}' does not exist."
-            ) from exc
+            raise FileNotFoundError(f"File '{file.id}' does not exist.") from exc
 
         model = file_domain_to_model(
             file,
@@ -103,6 +100,4 @@ class FileRepository:
         ).delete()
 
         if deleted == 0:
-            raise FileNotFoundError(
-                f"File '{file_id}' does not exist."
-            )
+            raise FileNotFoundError(f"File '{file_id}' does not exist.")

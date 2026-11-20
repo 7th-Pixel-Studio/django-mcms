@@ -85,21 +85,14 @@ class BaseStringField(Field):
         value = self.to_python(value)
 
         if not self.allow_blank and value == "":
-            raise FieldValidationError(
-                f"'{self.name}' cannot be blank."
-            )
+            raise FieldValidationError(f"'{self.name}' cannot be blank.")
 
         if len(value) < self.min_length:
             raise FieldValidationError(
-                f"'{self.name}' must contain at least "
-                f"{self.min_length} characters."
+                f"'{self.name}' must contain at least {self.min_length} characters."
             )
 
-        if (
-            self.max_length is not None
-            and len(value) > self.max_length
-        ):
+        if self.max_length is not None and len(value) > self.max_length:
             raise FieldValidationError(
-                f"'{self.name}' exceeds the maximum "
-                f"length of {self.max_length}."
+                f"'{self.name}' exceeds the maximum length of {self.max_length}."
             )

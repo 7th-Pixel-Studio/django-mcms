@@ -32,9 +32,7 @@ def validate_bool(name: str, value: Any) -> bool:
         If the value is not a boolean.
     """
     if not isinstance(value, bool):
-        raise ImproperlyConfigured(
-            f"{name} must be a boolean."
-        )
+        raise ImproperlyConfigured(f"{name} must be a boolean.")
 
     return value
 
@@ -50,19 +48,13 @@ def validate_int(
     Validate an integer setting.
     """
     if not isinstance(value, int):
-        raise ImproperlyConfigured(
-            f"{name} must be an integer."
-        )
+        raise ImproperlyConfigured(f"{name} must be an integer.")
 
     if minimum is not None and value < minimum:
-        raise ImproperlyConfigured(
-            f"{name} must be at least {minimum}."
-        )
+        raise ImproperlyConfigured(f"{name} must be at least {minimum}.")
 
     if maximum is not None and value > maximum:
-        raise ImproperlyConfigured(
-            f"{name} must be at most {maximum}."
-        )
+        raise ImproperlyConfigured(f"{name} must be at most {maximum}.")
 
     return value
 
@@ -72,8 +64,6 @@ def validate_str(name: str, value: Any) -> str:
     Validate a string setting.
     """
     if not isinstance(value, str):
-        raise ImproperlyConfigured(
-            f"{name} must be a string."
-        )
+        raise ImproperlyConfigured(f"{name} must be a string.")
 
     return value

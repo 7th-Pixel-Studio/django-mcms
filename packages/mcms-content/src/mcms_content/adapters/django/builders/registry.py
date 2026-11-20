@@ -2,7 +2,6 @@
 Registry for Django model field builders.
 """
 
-
 from typing import Type
 
 from mcms_content.adapters.django.builders.base import DjangoModelFieldBuilder
@@ -10,9 +9,7 @@ from mcms_content.adapters.django.builders.base import DjangoModelFieldBuilder
 from mcms_core.registry import Registry
 
 
-class ModelBuilderRegistry(
-    Registry[Type[DjangoModelFieldBuilder]]
-):
+class ModelBuilderRegistry(Registry[Type[DjangoModelFieldBuilder]]):
     """
     Registry for Django model field builders.
 

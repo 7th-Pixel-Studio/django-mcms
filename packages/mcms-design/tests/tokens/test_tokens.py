@@ -7,6 +7,7 @@ from mcms_design.styles.values.primitives.length import LengthValue
 from mcms_design.units.length import LengthUnit
 from mcms_design.styles.values.primitives.boolean import BooleanValue
 
+
 def test_construct():
     token = Token(
         identifier="colors.primary",
@@ -19,6 +20,7 @@ def test_construct():
         ColorValue,
     )
 
+
 def test_construct_rejects_invalid_identifier():
     with pytest.raises(
         DesignValidationError,
@@ -28,6 +30,7 @@ def test_construct_rejects_invalid_identifier():
             value=ColorValue("#2563EB"),
         )
 
+
 def test_construct_rejects_invalid_value():
     with pytest.raises(
         DesignValidationError,
@@ -36,6 +39,7 @@ def test_construct_rejects_invalid_value():
             identifier="colors.primary",
             value="#2563EB",
         )
+
 
 def test_construct_accepts_number_value():
     token = Token(
@@ -47,6 +51,7 @@ def test_construct_accepts_number_value():
     )
 
     assert token.value.value == 16
+
 
 def test_construct_accepts_boolean_value():
     token = Token(

@@ -6,7 +6,6 @@ import pytest
 
 from mcms_pages import (
     Page,
-    PageStatus,
     PageValidationError,
     validate_page,
 )
@@ -16,6 +15,7 @@ from mcms_render import RenderNode, RenderTree
 from mcms_design import Style
 
 ROOT_ID = UUID("00000000-0000-0000-0000-000000000001")
+
 
 def create_root_node() -> RenderNode:
     return RenderNode(
@@ -28,7 +28,7 @@ def create_root_node() -> RenderNode:
             properties={
                 "display": "flex",
             }
-        )
+        ),
     )
 
 
@@ -38,6 +38,7 @@ def create_test_tree() -> RenderTree:
     return RenderTree(
         root=root,
     )
+
 
 def create_page(render_tree=create_test_tree()) -> Page:
     """

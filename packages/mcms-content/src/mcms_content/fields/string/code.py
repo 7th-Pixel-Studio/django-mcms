@@ -8,6 +8,7 @@ from mcms_content.fields.base import FieldDefinition
 
 from mcms_content.fields.string.base import BaseStringField
 
+
 class CodeField(BaseStringField):
     """
     Field representing textual content.
@@ -23,4 +24,3 @@ class CodeField(BaseStringField):
         widget="code",
         description="Source code.",
     )
-

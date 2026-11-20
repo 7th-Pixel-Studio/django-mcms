@@ -21,11 +21,7 @@ EMPHASIS = Component(
     ),
     html_tag="em",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Emphasis"
-        ),
+        "content": TextField(name="content", required=True, default="Emphasis"),
     },
     content_field="content",
 )

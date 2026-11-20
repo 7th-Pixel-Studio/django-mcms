@@ -7,6 +7,7 @@ from mcms_content.exceptions import UnsupportedFieldError
 
 from uuid import UUID
 
+
 class ChoiceModelBuilder(
     DjangoAdapterMixin,
     DjangoModelFieldBuilder,
@@ -29,9 +30,7 @@ class ChoiceModelBuilder(
         kwargs = self._common_kwargs(field)
 
         if field_class is models.CharField:
-            kwargs.update(
-                self._char_kwargs(field)
-            )
+            kwargs.update(self._char_kwargs(field))
 
         return field_class(**kwargs)
 
@@ -59,13 +58,7 @@ class ChoiceModelBuilder(
         field: ChoiceField,
     ) -> dict:
 
-        return {
-            "max_length": max(
-                len(str(choice.value))
-                for choice in field.choices
-            )
-        }
-
+        return {"max_length": max(len(str(choice.value)) for choice in field.choices)}
 
     def _model_field_class(
         self,
@@ -85,10 +78,7 @@ class ChoiceModelBuilder(
 
         value_type = field.python_type
 
-        try: 
+        try:
             return TYPE_MAPPING[value_type]
-        except:
-            raise UnsupportedFieldError(
-                f"Unsupported choice type: {value_type!r}"
-            )
-        
+        except Exception:
+            raise UnsupportedFieldError(f"Unsupported choice type: {value_type!r}")

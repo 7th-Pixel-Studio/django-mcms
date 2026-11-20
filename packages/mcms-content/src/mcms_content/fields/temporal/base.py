@@ -1,4 +1,3 @@
-from datetime import date, datetime, time
 from typing import TypeVar, Generic
 
 from mcms_content.exceptions import FieldValidationError
@@ -46,18 +45,12 @@ class BaseTemporalField(Field, Generic[T]):
         Validate temporal range.
         """
 
-        if (
-            self.minimum is not None
-            and value < self.minimum
-        ):
+        if self.minimum is not None and value < self.minimum:
             raise FieldValidationError(
                 f"'{self.name}' must not be before {self.minimum}."
             )
 
-        if (
-            self.maximum is not None
-            and value > self.maximum
-        ):
+        if self.maximum is not None and value > self.maximum:
             raise FieldValidationError(
                 f"'{self.name}' must not be after {self.maximum}."
             )

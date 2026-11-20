@@ -7,6 +7,7 @@ from mcms_content.fields.string.text import TextField
 # Initialisation
 # ============================================================================
 
+
 def test_defaults():
     field = TextField(name="title")
 
@@ -54,6 +55,7 @@ def test_custom_values():
 # to_python
 # ============================================================================
 
+
 def test_to_python_returns_none():
     field = TextField(name="title")
 
@@ -84,6 +86,7 @@ def test_to_python_preserves_whitespace():
 # ============================================================================
 # Validation
 # ============================================================================
+
 
 def test_validate_accepts_valid_text():
     field = TextField(

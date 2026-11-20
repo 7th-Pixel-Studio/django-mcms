@@ -1,6 +1,7 @@
 from mcms_design.styles.values.primitives.angle import AngleValue
 from mcms_design.units.angle import AngleUnit
 
+
 def test_construct():
     value = AngleValue(
         value=16,

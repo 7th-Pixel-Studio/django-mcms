@@ -42,9 +42,7 @@ class DataRegistry(Registry[type[models.Model]]):
             The field class to register.
         """
         if not issubclass(model, models.Model):
-            raise UnsupportedDataModelError(
-                f"{model!r} is not a Model subclass."
-            )
+            raise UnsupportedDataModelError(f"{model!r} is not a Model subclass.")
 
         super().register(
             name,

@@ -13,6 +13,7 @@ from mcms_content.exceptions import FieldValidationError
 
 from django.core.validators import URLValidator
 
+
 class URLField(BaseStringField):
     """
     Field representing textual content.
@@ -30,20 +31,20 @@ class URLField(BaseStringField):
     )
 
     def __init__(
-            self,
-            *,
-            name: str,
-            label: str | None = None,
-            required: bool = False,
-            default: str | None = None,
-            unique: bool = False,
-            help_text: str = "",
-            max_length: int | None = None,
-            min_length: int = 0,
-            strip: bool = True,
-            allow_blank: bool = True,
-            allow_relative_urls: bool = False,
-        ) -> None:
+        self,
+        *,
+        name: str,
+        label: str | None = None,
+        required: bool = False,
+        default: str | None = None,
+        unique: bool = False,
+        help_text: str = "",
+        max_length: int | None = None,
+        min_length: int = 0,
+        strip: bool = True,
+        allow_blank: bool = True,
+        allow_relative_urls: bool = False,
+    ) -> None:
         """
         Initialise a URL field.
         """
@@ -74,11 +75,8 @@ class URLField(BaseStringField):
 
             if self.allow_relative_urls and value == "#":
                 return
-            
+
             validator = URLValidator()
             validator(value)
         except ValidationError as exc:
-            raise FieldValidationError(
-                f"'{self.name}' must be a valid url."
-            ) from exc
-
+            raise FieldValidationError(f"'{self.name}' must be a valid url.") from exc

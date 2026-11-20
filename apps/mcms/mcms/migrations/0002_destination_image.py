@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('mcms', '0001_initial'),
+        ("mcms", "0001_initial"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='destination',
-            name='image',
-            field=models.TextField(default='/static/mcms/demo/amboseli.jpg'),
+            model_name="destination",
+            name="image",
+            field=models.TextField(default="/static/mcms/demo/amboseli.jpg"),
         ),
     ]

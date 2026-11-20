@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True, slots=True)
 class Pagination:
     page: int
@@ -9,6 +10,7 @@ class Pagination:
     pages: int
     has_next: bool
     has_previous: bool
+
 
 @dataclass(frozen=True, slots=True)
 class PaginatedData:

@@ -13,11 +13,7 @@ class IntegerValidator(BaseValidator[int]):
         value: int,
     ) -> None:
         if not isinstance(value, int):
-            raise DesignValidationError(
-                "Value must be an integer number."
-            )
+            raise DesignValidationError("Value must be an integer number.")
 
         if isinstance(value, bool):
-            raise DesignValidationError(
-                "Boolean values are not valid numbers."
-            )
+            raise DesignValidationError("Boolean values are not valid numbers.")

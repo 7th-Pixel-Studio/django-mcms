@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from mcms_design.styles.values.base import StyleValue
 from mcms_design.validators.boolean import BooleanValidator
 
+
 @dataclass(
     frozen=True,
     slots=True,

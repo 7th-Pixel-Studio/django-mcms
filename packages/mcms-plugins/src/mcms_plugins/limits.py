@@ -1,6 +1,5 @@
 """Security and resource limits for MCMS plugins."""
 
-
 # Maximum size of plugin.json (1 MiB).
 MAX_MANIFEST_SIZE = 1024 * 1024
 

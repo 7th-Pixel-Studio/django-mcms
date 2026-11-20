@@ -3,6 +3,7 @@ Built-in content templates.
 
 This module defines reusable content section templates for MCMS.
 """
+
 from mcms_render import RenderNode, RenderTree
 
 from mcms_templates.definition import TemplateDefinition

@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 from mcms_files.enums import FileStatus, FileCategory
 from mcms_files.exceptions import InvalidFileInfoError
 
+
 @dataclass
 class File:
     """
@@ -64,11 +65,9 @@ class File:
     def is_video(self) -> bool:
         return self.category is FileCategory.VIDEO
 
-
     @property
     def is_audio(self) -> bool:
         return self.category is FileCategory.AUDIO
-
 
     @property
     def is_document(self) -> bool:

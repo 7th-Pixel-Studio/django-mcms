@@ -137,6 +137,7 @@ def test_python_type_property():
 
     assert field.python_type is date
 
+
 def test_required_validation_is_inherited():
     field = DummyTemporalField(
         name="published",

@@ -32,10 +32,6 @@ class LengthValueSerializer(
             value,
             str,
         ):
-            raise SerializationError(
-                "Length value must be a string."
-            )
+            raise SerializationError("Length value must be a string.")
 
-        return LengthValue(
-            *self._split_units(value)
-        )
+        return LengthValue(*self._split_units(value))

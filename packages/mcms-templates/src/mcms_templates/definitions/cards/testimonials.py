@@ -118,10 +118,7 @@ def create_testimonials() -> TemplateDefinition:
     second_quote = RenderNode(
         component_id="paragraph",
         values={
-            "content": (
-                "A professional team that delivered exactly what "
-                "we needed."
-            ),
+            "content": ("A professional team that delivered exactly what we needed."),
         },
     )
 

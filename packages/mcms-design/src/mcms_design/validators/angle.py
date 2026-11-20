@@ -5,8 +5,8 @@ from mcms_design.validators.base import BaseValidator
 from mcms_design.exceptions import DesignValidationError
 from mcms_design.units.angle import AngleUnit
 
-class AngleValidator(BaseValidator[tuple[Real, AngleUnit]]):
 
+class AngleValidator(BaseValidator[tuple[Real, AngleUnit]]):
     @classmethod
     def validate(
         cls,
@@ -17,6 +17,4 @@ class AngleValidator(BaseValidator[tuple[Real, AngleUnit]]):
         NumberValidator.validate(value)
 
         if not isinstance(unit, AngleUnit):
-            raise DesignValidationError(
-                "Invalid length unit."
-            )
+            raise DesignValidationError("Invalid length unit.")

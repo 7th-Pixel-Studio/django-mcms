@@ -7,6 +7,7 @@ import pytest
 from mcms_templates import TemplateDefinition, TemplateKind
 from mcms_render import RenderTree, RenderNode
 
+
 def generate_render_tree():
     heading_node = RenderNode(
         component_id="heading",
@@ -20,13 +21,10 @@ def generate_render_tree():
         component_id="container",
     )
 
-    tree = RenderTree(
-        root=root_node
-    )
+    tree = RenderTree(root=root_node)
 
     tree.add_child(root_node.id, heading_node)
     return tree
-
 
 
 def test_template_definition_stores_template_metadata() -> None:

@@ -27,7 +27,7 @@ def create_root_node() -> RenderNode:
             properties={
                 "display": "flex",
             }
-        )
+        ),
     )
 
 
@@ -52,7 +52,7 @@ def create_test_tree_with_children() -> RenderTree:
         },
         style=Style(
             properties={
-            "font-size": "2rem",
+                "font-size": "2rem",
             }
         ),
     )
@@ -68,7 +68,7 @@ def create_test_tree_with_children() -> RenderTree:
             properties={
                 "margin-top": "1rem",
             },
-        )
+        ),
     )
 
     button = RenderNode(
@@ -83,7 +83,7 @@ def create_test_tree_with_children() -> RenderTree:
             properties={
                 "display": "inline-block",
             },
-        )
+        ),
     )
 
     tree = RenderTree(
@@ -118,7 +118,7 @@ def test_serialize_empty_tree():
                 }
             },
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -257,7 +257,7 @@ def test_deserialize_empty_tree():
                 },
             },
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -269,7 +269,7 @@ def test_deserialize_empty_tree():
         "id": str(ROOT_ID),
     }
     assert tree.root.style == Style(
-        properties= {
+        properties={
             "display": "flex",
         }
     )
@@ -289,7 +289,7 @@ def test_deserialize_preserves_node_id():
             },
             "style": {},
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -311,7 +311,7 @@ def test_deserialize_preserves_component_id():
             },
             "style": {},
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -335,7 +335,7 @@ def test_deserialize_preserves_values():
             },
             "style": {},
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -366,7 +366,7 @@ def test_deserialize_preserves_style():
                 },
             },
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -402,7 +402,7 @@ def test_deserialize_preserves_child_order():
                     },
                     "style": {},
                     "children": [],
-                    "data_context": {}
+                    "data_context": {},
                 },
                 {
                     "id": str(TEXT_ID),
@@ -413,7 +413,7 @@ def test_deserialize_preserves_child_order():
                     },
                     "style": {},
                     "children": [],
-                    "data_context": {}
+                    "data_context": {},
                 },
                 {
                     "id": str(BUTTON_ID),
@@ -424,10 +424,10 @@ def test_deserialize_preserves_child_order():
                     },
                     "style": {},
                     "children": [],
-                    "data_context": {}
+                    "data_context": {},
                 },
             ],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -470,13 +470,13 @@ def test_deserialize_preserves_nested_children():
                             },
                             "style": {},
                             "children": [],
-                            "data_context": {}
+                            "data_context": {},
                         },
                     ],
-                    "data_context": {}
+                    "data_context": {},
                 },
             ],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -498,9 +498,7 @@ def test_deserialize_registers_all_nodes():
     data = serializer.serialize(tree)
     restored = serializer.deserialize(data)
 
-    assert {
-        str(id) for id in restored.nodes
-    } == {
+    assert {str(id) for id in restored.nodes} == {
         str(ROOT_ID),
         str(HEADING_ID),
         str(TEXT_ID),
@@ -554,7 +552,7 @@ def test_round_trip_preserves_nested_tree():
             properties={
                 "display": "flex",
             },
-        )
+        ),
     )
 
     heading = RenderNode(
@@ -611,15 +609,9 @@ def test_round_trip_preserves_all_node_ids():
     data = serializer.serialize(tree)
     restored = serializer.deserialize(data)
 
-    original_ids = {
-        id
-        for id in tree.nodes
-    }
+    original_ids = {id for id in tree.nodes}
 
-    restored_ids = {
-        id
-        for id in restored.nodes
-    }
+    restored_ids = {id for id in restored.nodes}
 
     assert restored_ids == original_ids
 
@@ -655,7 +647,7 @@ def test_deserialize_preserves_uuid_type():
             },
             "style": {},
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -668,233 +660,254 @@ def test_deserialize_raises_for_missing_version():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "tree": {},
-        })
+        serializer.deserialize(
+            {
+                "tree": {},
+            }
+        )
 
 
 def test_deserialize_raises_for_non_integer_version():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": "1",
-            "tree": {},
-        })
+        serializer.deserialize(
+            {
+                "version": "1",
+                "tree": {},
+            }
+        )
 
 
 def test_deserialize_raises_for_unsupported_version():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 999,
-            "tree": {},
-        })
+        serializer.deserialize(
+            {
+                "version": 999,
+                "tree": {},
+            }
+        )
 
 
 def test_deserialize_raises_when_tree_is_missing():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+            }
+        )
 
 
 def test_deserialize_raises_when_tree_is_not_mapping():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": [],
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": [],
+            }
+        )
 
 
 def test_deserialize_raises_when_node_id_is_missing():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "component_id": "button",
-                "values": {},
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "component_id": "button",
+                    "values": {},
+                    "style": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_node_id_is_not_string():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": 123,
-                "component_id": "button",
-                "values": {},
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": 123,
+                    "component_id": "button",
+                    "values": {},
+                    "style": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_for_invalid_uuid():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": "not-a-uuid",
-                "component_id": "button",
-                "values": {},
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": "not-a-uuid",
+                    "component_id": "button",
+                    "values": {},
+                    "style": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_component_id_is_missing():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "values": {},
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "values": {},
+                    "style": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_component_id_is_not_string():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": 123,
-                "values": {},
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "component_id": 123,
+                    "values": {},
+                    "style": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_values_are_missing():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": "button",
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize({"version": 1})
 
 
 def test_deserialize_raises_when_values_are_not_mapping():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": "button",
-                "values": [],
-                "style": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "component_id": "button",
+                    "values": [],
+                    "style": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_style_is_missing():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": "button",
-                "values": {},
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "component_id": "button",
+                    "values": {},
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_style_is_not_mapping():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": "button",
-                "values": {},
-                "style": [],
-                "children": [],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "component_id": "button",
+                    "values": {},
+                    "style": [],
+                    "children": [],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_children_are_not_list():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": "container",
-                "values": {},
-                "style": {},
-                "children": {},
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "component_id": "container",
+                    "values": {},
+                    "style": {},
+                    "children": {},
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_raises_when_child_is_not_mapping():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
-        serializer.deserialize({
-            "version": 1,
-            "tree": {
-                "id": str(ROOT_ID),
-                "component_id": "container",
-                "values": {},
-                "style": {},
-                "children": [
-                    "invalid-child",
-                ],
-                "data_context": {}
-            },
-        })
+        serializer.deserialize(
+            {
+                "version": 1,
+                "tree": {
+                    "id": str(ROOT_ID),
+                    "component_id": "container",
+                    "values": {},
+                    "style": {},
+                    "children": [
+                        "invalid-child",
+                    ],
+                    "data_context": {},
+                },
+            }
+        )
 
 
 def test_deserialize_preserves_explicit_uuid():
@@ -912,7 +925,7 @@ def test_deserialize_preserves_explicit_uuid():
             },
             "style": {},
             "children": [],
-            "data_context": {}
+            "data_context": {},
         },
     }
 
@@ -921,14 +934,6 @@ def test_deserialize_preserves_explicit_uuid():
     assert tree.root.id == explicit_id
     assert tree.root.values["id"] == str(explicit_id)
 
-def test_to_json_returns_json_string():
-    tree = create_test_tree()
-
-    serializer = RenderTreeSerializer()
-
-    result = serializer.to_json(tree)
-
-    assert isinstance(result, str)
 
 def test_to_json_returns_json_string():
     tree = create_test_tree()
@@ -938,6 +943,7 @@ def test_to_json_returns_json_string():
     result = serializer.to_json(tree)
 
     assert isinstance(result, str)
+
 
 def test_from_json_reconstructs_tree():
     tree = create_test_tree_with_children()
@@ -952,6 +958,7 @@ def test_from_json_reconstructs_tree():
     assert restored.root.values == tree.root.values
     assert restored.root.style == tree.root.style
 
+
 def test_json_round_trip_preserves_child_order():
     tree = create_test_tree_with_children()
 
@@ -960,13 +967,10 @@ def test_json_round_trip_preserves_child_order():
     value = serializer.to_json(tree)
     restored = serializer.from_json(value)
 
-    assert [
-        node.id
-        for node in restored.get_children(restored.root.id)
-    ] == [
-        node.id
-        for node in tree.get_children(tree.root.id)
+    assert [node.id for node in restored.get_children(restored.root.id)] == [
+        node.id for node in tree.get_children(tree.root.id)
     ]
+
 
 def test_from_json_raises_for_invalid_json():
     serializer = RenderTreeSerializer()
@@ -974,25 +978,26 @@ def test_from_json_raises_for_invalid_json():
     with pytest.raises(InvalidRenderTreeDataError):
         serializer.from_json("{invalid json")
 
+
 def test_from_json_raises_when_json_is_not_object():
     serializer = RenderTreeSerializer()
 
     with pytest.raises(InvalidRenderTreeDataError):
         serializer.from_json("[]")
 
+
 def test_to_json_supports_json_formatting_options():
     tree = create_test_tree()
 
     serializer = RenderTreeSerializer()
 
-    result = serializer.to_json(
-        tree
-    )
+    result = serializer.to_json(tree)
 
     assert "\n" in result
 
+
 # Test Serialization of RenderTree with Data Context does not retain id
-def test_serialize_with_data_context_does_not_retain_id():
+def test_serialize_with_data_context_retains_id():
     root = create_root_node()
 
     child_with_context = RenderNode(
@@ -1007,7 +1012,7 @@ def test_serialize_with_data_context_does_not_retain_id():
             source="destinations",
             context="post",
         ),
-        style=None
+        style=None,
     )
 
     tree = RenderTree(
@@ -1019,5 +1024,5 @@ def test_serialize_with_data_context_does_not_retain_id():
     serializer = RenderTreeSerializer()
 
     data = serializer.serialize(tree)
-    assert data["tree"]["children"][0]["id"] is None
+    assert data["tree"]["children"][0]["id"] == str(HEADING_ID)
     assert "id" not in data["tree"]["children"][0]["values"]

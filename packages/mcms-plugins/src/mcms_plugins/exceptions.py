@@ -1,5 +1,11 @@
 """Exceptions raised by the MCMS plugin system."""
-from mcms_core.exceptions import PluginError
+
+from mcms_core.exceptions import MCMSError
+
+
+# Plugin Errors
+class PluginError(MCMSError):
+    """Raised when an error occurss at plugin-level"""
 
 
 class PluginManifestError(PluginError):
@@ -8,6 +14,7 @@ class PluginManifestError(PluginError):
 
 class PluginInstallationError(PluginError):
     """Raised when plugin installation fails."""
+
 
 class PluginAssetResolverError(PluginError):
     """Raised when plugin installation fails."""

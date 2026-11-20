@@ -8,9 +8,7 @@ class IdentifierValidator:
     Utility validator for design identifiers.
     """
 
-    SEGMENT_PATTERN = re.compile(
-        r"^[A-Za-z_][A-Za-z0-9_-]*$"
-    )
+    SEGMENT_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 
     @classmethod
     def validate_segment(
@@ -18,9 +16,7 @@ class IdentifierValidator:
         value: str,
     ) -> None:
         if not cls.SEGMENT_PATTERN.fullmatch(value):
-            raise DesignValidationError(
-                f"Invalid identifier segment '{value}'."
-            )
+            raise DesignValidationError(f"Invalid identifier segment '{value}'.")
 
     @classmethod
     def validate_dotted_identifier(

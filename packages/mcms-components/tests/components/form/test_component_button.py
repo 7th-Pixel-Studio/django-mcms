@@ -35,6 +35,7 @@ def test_button_uses_content_as_content_field() -> None:
     """
     assert BUTTON.content_field == "content"
 
+
 def test_button_defines_expected_fields() -> None:
     """
     The Button component should define its global and
@@ -45,6 +46,9 @@ def test_button_defines_expected_fields() -> None:
         "content",
         "type",
         "disabled",
+        "data-mcms-popup-key",
+        "data-mcms-popup-type",
+        "data-mcms-popup-close-key",
         "form",
         "formaction",
         "formenctype",
@@ -55,6 +59,7 @@ def test_button_defines_expected_fields() -> None:
 
     assert set(BUTTON.fields) == expected_fields
 
+
 def test_button_maps_expected_attributes() -> None:
     """
     Button fields should map to their corresponding HTML attributes.
@@ -63,6 +68,9 @@ def test_button_maps_expected_attributes() -> None:
         "id": "id",
         "type": "type",
         "disabled": "disabled",
+        "data-mcms-popup-key": "data-mcms-popup-key",
+        "data-mcms-popup-type": "data-mcms-popup-type",
+        "data-mcms-popup-close-key": "data-mcms-popup-close-key",
         "form": "form",
         "formaction": "formaction",
         "formenctype": "formenctype",
@@ -72,6 +80,7 @@ def test_button_maps_expected_attributes() -> None:
     }
 
     assert BUTTON.attribute_fields == expected_attributes
+
 
 def test_button_content_is_required() -> None:
     """
@@ -102,6 +111,7 @@ def test_button_content_rejects_none() -> None:
     with pytest.raises(FieldValidationError):
         BUTTON.fields["content"].validate(None)
 
+
 def test_button_accepts_supported_types() -> None:
     """
     The Button type should accept all supported button types.
@@ -124,6 +134,7 @@ def test_button_type_defaults_to_button() -> None:
     """
     assert BUTTON.fields["type"].default == "button"
 
+
 def test_button_boolean_attributes_use_boolean_fields() -> None:
     """
     Boolean button attributes should use BooleanField.
@@ -135,6 +146,7 @@ def test_button_boolean_attributes_use_boolean_fields() -> None:
 
     for field_name in boolean_fields:
         assert BUTTON.fields[field_name].python_type is bool
+
 
 def test_button_accepts_supported_form_methods() -> None:
     """

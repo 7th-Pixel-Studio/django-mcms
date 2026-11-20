@@ -21,5 +21,5 @@ __all__ = [
     "STACK",
     "CONTENT",
     "EMPTY",
-    "PRIMARY"
+    "PRIMARY",
 ]

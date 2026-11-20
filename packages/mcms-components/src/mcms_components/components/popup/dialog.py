@@ -11,13 +11,9 @@ DIALOG = Component(
     ),
     html_tag="dialog",
     fields={
-        "data-key": TextField(
-            name="data-key",
-            required=True,
-            default="dialog"
-        ),
+        "data-key": TextField(name="data-key", required=True, default="dialog"),
     },
     attribute_fields={
         "data-key": "data-key",
-    }
+    },
 )

@@ -41,9 +41,7 @@ class FieldRegistry(Registry[type[Field]]):
             The field class to register.
         """
         if not issubclass(field_type, Field):
-            raise UnsupportedFieldError(
-                f"{field_type!r} is not a Field subclass."
-            )
+            raise UnsupportedFieldError(f"{field_type!r} is not a Field subclass.")
 
         super().register(
             field_type.metadata.identifier,

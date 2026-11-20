@@ -1,9 +1,6 @@
-from django.db import models
-
 from mcms_content.adapters.django.builders.base import DjangoModelFieldBuilder
 from mcms_content.fields.selection.multiple_choice import MultipleChoiceField
 from mcms_content.adapters.django.base import DjangoAdapterMixin
-
 
 
 class MultipleChoiceModelBuilder(
@@ -23,6 +20,5 @@ class MultipleChoiceModelBuilder(
         field: MultipleChoiceField,
     ):
         raise NotImplementedError(
-            "MultipleChoiceField storage has not yet "
-            "been decided."
+            "MultipleChoiceField storage has not yet been decided."
         )

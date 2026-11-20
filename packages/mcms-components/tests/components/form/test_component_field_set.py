@@ -35,6 +35,7 @@ def test_fieldset_has_no_content_field() -> None:
     """
     assert FIELD_SET.content_field is None
 
+
 def test_fieldset_defines_expected_fields() -> None:
     """
     The Fieldset component should define its expected fields.
@@ -47,6 +48,7 @@ def test_fieldset_defines_expected_fields() -> None:
 
     assert set(FIELD_SET.fields) == expected_fields
 
+
 def test_fieldset_maps_expected_attributes() -> None:
     """
     Fieldset fields should map to their corresponding HTML attributes.
@@ -58,6 +60,7 @@ def test_fieldset_maps_expected_attributes() -> None:
     }
 
     assert FIELD_SET.attribute_fields == expected_attributes
+
 
 def test_fieldset_form_is_optional() -> None:
     """

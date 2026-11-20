@@ -4,7 +4,6 @@ from mcms_core.registry import Registry
 from mcms_design.tokens.token import Token
 
 
-
 class TokenRegistry(Registry[type[Token]]):
     """
     Registry of design tokens.

@@ -2,7 +2,9 @@ from mcms_templates.registry import TemplateRegistry
 
 from mcms_templates.definitions.hero.hero_centered import create_hero_centered
 from mcms_templates.definitions.hero.hero_split import create_hero_split
-from mcms_templates.definitions.content.content_two_column import create_content_two_column
+from mcms_templates.definitions.content.content_two_column import (
+    create_content_two_column,
+)
 from mcms_templates.definitions.cta.cta_centered import create_cta_centered
 from mcms_templates.definitions.cta.cta_split import create_cta_split
 from mcms_templates.definitions.cards.feature_cards import create_feature_cards
@@ -14,6 +16,7 @@ from mcms_templates.definitions.headers.header_hero import create_header_hero
 from mcms_templates.definitions.footers.footer_basic import create_footer_basic
 from mcms_templates.definitions.pages.landing_page import create_landing_page
 from mcms_templates.definitions.pagination.page_navigation import create_page_navigation
+
 
 def register_builtin_templates(template_registry: TemplateRegistry) -> None:
     template_registry.register(create_hero_centered())

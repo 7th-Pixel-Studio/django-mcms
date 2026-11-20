@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from mcms_design.styles.values.literal import LiteralValue
 from mcms_design.validators.color import ColorValidator
 
+
 @dataclass(frozen=True, slots=True)
 class ColorValue(LiteralValue):
     """

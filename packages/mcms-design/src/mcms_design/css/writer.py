@@ -54,9 +54,7 @@ class CSSWriter:
         End the current CSS rule.
         """
         if self._indent == 0:
-            raise ValueError(
-                "Cannot end a CSS rule that was never started."
-            )
+            raise ValueError("Cannot end a CSS rule that was never started.")
 
         self._indent -= 1
         self._write_line("}")
@@ -93,9 +91,7 @@ class CSSWriter:
         -------
         color: red;
         """
-        self._write_line(
-            f"{name}: {value};"
-        )
+        self._write_line(f"{name}: {value};")
 
     def comment(
         self,
@@ -108,9 +104,7 @@ class CSSWriter:
         -------
         /* Typography */
         """
-        self._write_line(
-            f"/* {text} */"
-        )
+        self._write_line(f"/* {text} */")
 
     def raw(
         self,
@@ -169,9 +163,7 @@ class CSSWriter:
         """
         Write a single indented line.
         """
-        self._lines.append(
-            f"{self.INDENT * self._indent}{line}"
-        )
+        self._lines.append(f"{self.INDENT * self._indent}{line}")
 
     def __str__(self) -> str:
         return self.render()

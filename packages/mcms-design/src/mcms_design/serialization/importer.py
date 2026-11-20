@@ -11,7 +11,7 @@ from mcms_design.serialization.registry import (
 )
 from mcms_design.styles.registry import StyleRegistry
 from mcms_design.styles.style import Style
-from mcms_design.theme import Theme, default_breakpoint_registry
+from mcms_design.theme import Theme
 from mcms_design.tokens.registry import TokenRegistry
 from mcms_design.tokens.token import Token
 
@@ -31,9 +31,7 @@ class JSONImporter:
         self,
         value_serialization_registry: ValueSerializationRegistry,
     ) -> None:
-        self.value_serialization_registry = (
-            value_serialization_registry
-        )
+        self.value_serialization_registry = value_serialization_registry
 
     def import_file(
         self,
@@ -61,7 +59,19 @@ class JSONImporter:
 
         metadata = self._import_metadata(data.get("metadata", {}))
 
-        cleaned_metadata = {k: v for k, v in metadata.items() if k not in ['identifier', 'name', 'description', 'version', 'author', 'breakpoints']}
+        cleaned_metadata = {
+            k: v
+            for k, v in metadata.items()
+            if k
+            not in [
+                "identifier",
+                "name",
+                "description",
+                "version",
+                "author",
+                "breakpoints",
+            ]
+        }
 
         return Theme(
             identifier=metadata["identifier"],
@@ -70,16 +80,13 @@ class JSONImporter:
             version=metadata.get("version"),
             author=metadata.get("author"),
             metadata=cleaned_metadata,
-
             tokens=self._import_tokens(
                 data.get("tokens", {}),
             ),
             styles=self._import_styles(
                 data.get("styles", {}),
             ),
-            breakpoints=self._import_breakpoints(
-                metadata.get("breakpoints", {})
-            )
+            breakpoints=self._import_breakpoints(metadata.get("breakpoints", {})),
             # effects=self._import_effects(
             #     data.get("effects", {}),
             # ),
@@ -88,41 +95,25 @@ class JSONImporter:
             # ),
         )
 
-    def import_breakpoints(
-        self,
-        data: dict[str, Any]
-    ) -> BreakpointRegistry:
+    def import_breakpoints(self, data: dict[str, Any]) -> BreakpointRegistry:
         breakpoint_registry = BreakpointRegistry()
-        
+
         if data:
             for id, value in data.items():
                 breakpoint_registry.register(self.import_breakpoint(id, value))
 
         return breakpoint_registry
 
-    def import_breakpoint(
-        self,
-        identifier: str,
-        value: Any
-    ) -> Breakpoint:
-        return Breakpoint(identifier=identifier,query=value)
+    def import_breakpoint(self, identifier: str, value: Any) -> Breakpoint:
+        return Breakpoint(identifier=identifier, query=value)
 
-    def import_tokens(
-        self,
-        data: dict[str, Any]
-    ) -> TokenRegistry:
+    def import_tokens(self, data: dict[str, Any]) -> TokenRegistry:
         return self._import_tokens(data)
 
-    def import_styles(
-        self,
-        data: dict[str, Any]
-    ) -> TokenRegistry:
+    def import_styles(self, data: dict[str, Any]) -> TokenRegistry:
         return self._import_styles(data)
-    
-    def import_metadata(
-        self,
-        data: dict[str, Any]
-    ) -> dict[str, str]:
+
+    def import_metadata(self, data: dict[str, Any]) -> dict[str, str]:
         return self._import_metadata(data)
 
     # def import_effects(
@@ -137,10 +128,7 @@ class JSONImporter:
     # ) -> AnimationRegistry:
     #     return self._import_animations(data)
 
-    def _import_breakpoints(
-        self,
-        data: dict[str, Any] | None
-    ) -> BreakpointRegistry:
+    def _import_breakpoints(self, data: dict[str, Any] | None) -> BreakpointRegistry:
         """
         Import breakpoints
         """
@@ -149,10 +137,9 @@ class JSONImporter:
 
         if data:
             for id, value in data.items():
-                breakpoint_registry.register(Breakpoint(identifier=id,query=value))
+                breakpoint_registry.register(Breakpoint(identifier=id, query=value))
 
         return breakpoint_registry
-
 
     def _import_metadata(
         self,
@@ -178,7 +165,7 @@ class JSONImporter:
             ),
             "breakpoints": responsive.get(
                 "breakpoints",
-            )
+            ),
         }
 
     def _import_tokens(
@@ -191,21 +178,16 @@ class JSONImporter:
         registry = TokenRegistry()
 
         for main_identifier, token_dict in data.items():
-
             for identifier, token_data in token_dict.items():
                 registry.register(
                     self.import_token(
-                        str(main_identifier) + "." + str(identifier),
-                        token_data
+                        str(main_identifier) + "." + str(identifier), token_data
                     )
                 )
 
         return registry
 
-    def import_token(
-        self,
-        identifier: str, data: dict[str, Any]
-    ) -> Token:
+    def import_token(self, identifier: str, data: dict[str, Any]) -> Token:
         return Token(
             identifier=str(identifier),
             value=self.value_serialization_registry.deserialize(
@@ -224,21 +206,12 @@ class JSONImporter:
         registry = StyleRegistry()
 
         for identifier, style_data in data.items():
-            registry.register(
-                identifier,
-                self.import_style(style_data)
-            )
+            registry.register(identifier, self.import_style(style_data))
 
         return registry
 
-    def import_style(
-        self,
-        data: dict[str, Any]
-    ) -> Style:
-        return self._create_style(
-            data
-        )
-        
+    def import_style(self, data: dict[str, Any]) -> Style:
+        return self._create_style(data)
 
     def _create_style(
         self,

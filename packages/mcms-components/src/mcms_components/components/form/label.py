@@ -23,16 +23,8 @@ LABEL = Component(
     ),
     html_tag="label",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Label"
-        ),
-        "for": TextField(
-            name="for",
-            required=False,
-            default=""
-        ),
+        "content": TextField(name="content", required=True, default="Label"),
+        "for": TextField(name="for", required=False, default=""),
     },
     content_field="content",
     attribute_fields={

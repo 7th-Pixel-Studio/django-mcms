@@ -1,4 +1,3 @@
-
 """
 Structured events for MCMS editor operations.
 

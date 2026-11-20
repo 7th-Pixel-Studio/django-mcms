@@ -12,6 +12,7 @@ from mcms_content.exceptions import FieldValidationError
 from mcms_content.fields.base import FieldDefinition
 from mcms_content.fields.temporal.base import BaseTemporalField
 
+
 class DateTimeField(BaseTemporalField[datetime]):
     """
     Field representing a date and time.
@@ -53,6 +54,4 @@ class DateTimeField(BaseTemporalField[datetime]):
                     f"'{self.name}' must be a valid ISO datetime."
                 ) from exc
 
-        raise FieldValidationError(
-            f"'{self.name}' must be a valid datetime."
-        )
+        raise FieldValidationError(f"'{self.name}' must be a valid datetime.")

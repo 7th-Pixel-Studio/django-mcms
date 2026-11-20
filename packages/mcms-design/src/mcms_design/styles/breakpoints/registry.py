@@ -2,6 +2,7 @@ from mcms_core.registry import Registry
 
 from mcms_design.styles.breakpoint import Breakpoint
 
+
 class BreakpointRegistry(
     Registry[Breakpoint],
 ):

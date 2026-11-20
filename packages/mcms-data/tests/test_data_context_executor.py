@@ -8,6 +8,7 @@ from mcms_data.contexts.runtime import RuntimeDataContext
 from mcms_data.resolvers.resolver import DataResolver
 from mcms_data.contexts.executor import DataContextExecutor
 
+
 class PostModel(models.Model):
     title = models.CharField(
         max_length=255,
@@ -15,6 +16,7 @@ class PostModel(models.Model):
 
     class Meta:
         app_label = "test_data_internal_resolver"
+
 
 @pytest.mark.django_db
 def test_executor_returns_empty_result_when_source_is_none():
@@ -36,6 +38,7 @@ def test_executor_returns_empty_result_when_source_is_none():
     )
 
     assert result.is_empty
+
 
 @pytest.mark.django_db
 def test_executor_creates_single_runtime_context():
@@ -62,6 +65,7 @@ def test_executor_creates_single_runtime_context():
 
     assert result.is_single
     assert result.contexts[0].get("post") is post
+
 
 def test_executor_creates_multiple_runtime_contexts():
     first = PostModel(title="First")
@@ -91,6 +95,7 @@ def test_executor_creates_multiple_runtime_contexts():
 
     assert result.contexts[0].get("post") is first
     assert result.contexts[1].get("post") is second
+
 
 def test_executor_preserves_parent_context_for_nested_context():
     post = PostModel(

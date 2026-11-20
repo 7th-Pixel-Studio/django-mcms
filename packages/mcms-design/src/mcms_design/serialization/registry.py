@@ -51,8 +51,7 @@ class ValueSerializationRegistry(
             str,
         ):
             raise SerializationError(
-                "Serialized value must contain a "
-                "string 'type' field."
+                "Serialized value must contain a string 'type' field."
             )
 
         try:
@@ -60,10 +59,7 @@ class ValueSerializationRegistry(
                 identifier,
             )
         except RegistryItemNotFoundError:
-            raise SerializationError(
-                f"'{identifier}' Token Type not found!"
-            )
-
+            raise SerializationError(f"'{identifier}' Token Type not found!")
 
         return serializer.deserialize(
             data,

@@ -46,7 +46,7 @@ LIST = Component(
                 ),
             ],
             default="unordered",
-            required=True
+            required=True,
         ),
     },
 )

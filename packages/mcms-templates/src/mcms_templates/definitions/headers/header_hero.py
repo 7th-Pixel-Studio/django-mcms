@@ -3,6 +3,7 @@ from mcms_render import RenderNode, RenderTree
 from mcms_templates.definition import TemplateDefinition
 from mcms_templates.enums import TemplateKind
 
+
 def create_header_hero() -> TemplateDefinition:
     """
     Create the hero-oriented header template definition.

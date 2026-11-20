@@ -15,6 +15,7 @@ from mcms_core.constants import MCMS_PREFIX
 
 from mcms_core.definitions import SETTING_DEFINITIONS
 
+
 class MCMSSettings:
     """
     Provides access to django-mcms settings.
@@ -44,9 +45,7 @@ class MCMSSettings:
 
         # Identify unknown settings and raise an exception to prevent typos.
         if definition is None:
-            raise AttributeError(
-                f"Unknown MCMS setting '{name}'."
-            )
+            raise AttributeError(f"Unknown MCMS setting '{name}'.")
 
         validator = definition.validator
         value = getattr(
@@ -59,5 +58,6 @@ class MCMSSettings:
             value = validator(setting_name, value)
 
         return value
-    
+
+
 mcms_settings = MCMSSettings()

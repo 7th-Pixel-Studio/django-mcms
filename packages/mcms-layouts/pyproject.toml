@@ -12,9 +12,6 @@ dependencies = [
     "mcms-render",
 ]
 
-[tool.uv.sources]
-mcms-layouts = { workspace = true }
-
 [build-system]
 requires = ["uv_build>=0.11.27,<0.12.0"]
 build-backend = "uv_build"

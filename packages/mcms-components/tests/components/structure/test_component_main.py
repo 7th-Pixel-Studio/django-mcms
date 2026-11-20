@@ -25,6 +25,7 @@ def test_main_uses_main_html_tag() -> None:
     """
     assert MAIN.html_tag == "main"
 
+
 def test_main_has_no_content_field() -> None:
     """
     The Main component should not define a content field.

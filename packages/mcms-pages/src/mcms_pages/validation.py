@@ -57,14 +57,10 @@ def _validate_identifier(page: Page) -> None:
     """
 
     if not isinstance(page.identifier, str):
-        raise PageValidationError(
-            "Page identifier must be a string."
-        )
+        raise PageValidationError("Page identifier must be a string.")
 
     if not page.identifier.strip():
-        raise PageValidationError(
-            "Page identifier cannot be empty."
-        )
+        raise PageValidationError("Page identifier cannot be empty.")
 
 
 def _validate_title(page: Page) -> None:
@@ -73,14 +69,10 @@ def _validate_title(page: Page) -> None:
     """
 
     if not isinstance(page.title, str):
-        raise PageValidationError(
-            "Page title must be a string."
-        )
+        raise PageValidationError("Page title must be a string.")
 
     if not page.title.strip():
-        raise PageValidationError(
-            "Page title cannot be empty."
-        )
+        raise PageValidationError("Page title cannot be empty.")
 
 
 def _validate_slug(page: Page) -> None:
@@ -92,24 +84,16 @@ def _validate_slug(page: Page) -> None:
     """
 
     if not isinstance(page.slug, str):
-        raise PageValidationError(
-            "Page slug must be a string."
-        )
+        raise PageValidationError("Page slug must be a string.")
 
     if not page.slug.strip():
-        raise PageValidationError(
-            "Page slug cannot be empty."
-        )
+        raise PageValidationError("Page slug cannot be empty.")
 
     if "/" in page.slug:
-        raise PageValidationError(
-            "Page slug cannot contain '/'."
-        )
+        raise PageValidationError("Page slug cannot contain '/'.")
 
     if "\\" in page.slug:
-        raise PageValidationError(
-            "Page slug cannot contain '\\'."
-        )
+        raise PageValidationError("Page slug cannot contain '\\'.")
 
 
 def _validate_path(page: Page) -> None:
@@ -120,19 +104,13 @@ def _validate_path(page: Page) -> None:
     """
 
     if not isinstance(page.path, str):
-        raise PageValidationError(
-            "Page path must be a string."
-        )
+        raise PageValidationError("Page path must be a string.")
 
     if not page.path:
-        raise PageValidationError(
-            "Page path cannot be empty."
-        )
+        raise PageValidationError("Page path cannot be empty.")
 
     if not page.path.startswith("/"):
-        raise PageValidationError(
-            "Page path must begin with '/'."
-        )
+        raise PageValidationError("Page path must begin with '/'.")
 
 
 def _validate_status(page: Page) -> None:
@@ -143,9 +121,7 @@ def _validate_status(page: Page) -> None:
     from mcms_pages.enums import PageStatus
 
     if not isinstance(page.status, PageStatus):
-        raise PageValidationError(
-            "Page status must be an instance of PageStatus."
-        )
+        raise PageValidationError("Page status must be an instance of PageStatus.")
 
 
 def _validate_metadata(page: Page) -> None:
@@ -158,12 +134,8 @@ def _validate_metadata(page: Page) -> None:
     """
 
     if not isinstance(page.metadata, Mapping):
-        raise PageValidationError(
-            "Page metadata must be a mapping."
-        )
+        raise PageValidationError("Page metadata must be a mapping.")
 
     for key in page.metadata:
         if not isinstance(key, str):
-            raise PageValidationError(
-                "Page metadata keys must be strings."
-            )
+            raise PageValidationError("Page metadata keys must be strings.")

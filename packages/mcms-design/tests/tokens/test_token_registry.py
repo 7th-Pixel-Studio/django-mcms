@@ -7,6 +7,7 @@ from mcms_design.units.length import LengthUnit
 from mcms_design.styles.values.primitives.length import LengthValue
 from mcms_core.exceptions import RegistryItemAlreadyRegisteredError
 
+
 def test_register_token():
     registry = TokenRegistry()
 
@@ -18,6 +19,7 @@ def test_register_token():
     registry.register(token)
 
     assert registry.get("colors.primary") is token
+
 
 def test_register_uses_token_identifier():
     registry = TokenRegistry()
@@ -33,6 +35,7 @@ def test_register_uses_token_identifier():
     registry.register(token)
 
     assert "spacing.md" in registry
+
 
 def test_register_duplicate_identifier_raises():
     registry = TokenRegistry()

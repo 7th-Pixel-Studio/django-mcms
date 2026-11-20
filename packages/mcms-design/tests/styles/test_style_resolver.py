@@ -6,15 +6,15 @@ from mcms_design.styles.resolver import StyleResolver
 from mcms_design.styles.style import Style
 from mcms_design.theme import Theme
 from mcms_design.tokens.token import Token
-from mcms_design.styles.values.token_reference import TokenReference
 
 from mcms_design.styles.values.primitives.color import ColorValue
-from mcms_core.exceptions import RegistryItemNotFoundError
+
 
 def test_construct():
     resolver = StyleResolver()
 
     assert resolver is not None
+
 
 def test_resolve_empty_style():
     resolver = StyleResolver()
@@ -22,11 +22,7 @@ def test_resolve_empty_style():
     style = Style()
 
     theme = Theme(
-        identifier="default",
-        name="Default",
-        description="",
-        version="",
-        author=""
+        identifier="default", name="Default", description="", version="", author=""
     )
 
     resolved = resolver.resolve(
@@ -35,6 +31,7 @@ def test_resolve_empty_style():
     )
 
     assert resolved == style
+
 
 def test_resolve_style_without_inheritance():
     resolver = StyleResolver()
@@ -46,11 +43,7 @@ def test_resolve_style_without_inheritance():
     )
 
     theme = Theme(
-        identifier="default",
-        name="Default",
-        description="",
-        version="",
-        author=""
+        identifier="default", name="Default", description="", version="", author=""
     )
 
     theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
@@ -61,6 +54,7 @@ def test_resolve_style_without_inheritance():
     )
 
     assert resolved == style
+
 
 def test_resolve_inherited_properties():
     resolver = StyleResolver()
@@ -76,11 +70,7 @@ def test_resolve_inherited_properties():
     )
 
     theme = Theme(
-        identifier="default",
-        name="Default",
-        description="",
-        version="",
-        author=""
+        identifier="default", name="Default", description="", version="", author=""
     )
 
     theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
@@ -96,6 +86,7 @@ def test_resolve_inherited_properties():
     )
 
     assert resolved.properties == parent.properties
+
 
 def test_child_overrides_parent():
     resolver = StyleResolver()
@@ -114,11 +105,7 @@ def test_child_overrides_parent():
     )
 
     theme = Theme(
-        identifier="default",
-        name="Default",
-        description="",
-        version="",
-        author=""
+        identifier="default", name="Default", description="", version="", author=""
     )
 
     theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
@@ -133,10 +120,8 @@ def test_child_overrides_parent():
         theme,
     )
 
-    assert (
-        resolved.properties["background-color"]
-        == "#000000"
-    )
+    assert resolved.properties["background-color"] == "#000000"
+
 
 def test_merge_responsive_styles():
     resolver = StyleResolver()
@@ -167,7 +152,7 @@ def test_merge_responsive_styles():
         name="Default Theme",
         description="",
         version="",
-        author=""
+        author="",
     )
 
     theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
@@ -189,20 +174,17 @@ def test_merge_responsive_styles():
         "border-color": "#000000",
     }
 
+
 def test_merge_effects():
     resolver = StyleResolver()
 
     parent = Style(
-        effects=(
-            "shadow",
-        ),
+        effects=("shadow",),
     )
 
     child = Style(
         extends="parent",
-        effects=(
-            "rounded",
-        ),
+        effects=("rounded",),
     )
 
     theme = Theme(
@@ -210,7 +192,7 @@ def test_merge_effects():
         name="Default Theme",
         description="",
         version="",
-        author=""
+        author="",
     )
 
     theme.styles.register(
@@ -241,30 +223,7 @@ def test_missing_parent_raises():
         name="Default Theme",
         description="",
         version="",
-        author=""
-    )
-
-    with pytest.raises(DesignValidationError):
-        resolver.resolve(
-            style,
-            theme,
-        )
-
-
-
-def test_missing_parent_raises():
-    resolver = StyleResolver()
-
-    style = Style(
-        extends="missing",
-    )
-
-    theme = Theme(
-        identifier="default",
-        name="Default Theme",
-        description="",
-        version="",
-        author=""
+        author="",
     )
 
     with pytest.raises(DesignValidationError):

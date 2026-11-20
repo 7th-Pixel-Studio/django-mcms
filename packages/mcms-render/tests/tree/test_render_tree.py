@@ -19,10 +19,9 @@ nodes are intentionally tested separately once those APIs are implemented.
 
 from uuid import UUID
 
-from mcms_core.exceptions import (RegistryItemAlreadyRegisteredError, RegistryItemNotFoundError)
+from mcms_core.exceptions import RegistryItemNotFoundError
 import pytest
 
-from mcms_components.components.form import BUTTON
 from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
 
@@ -449,6 +448,7 @@ def test_child_relationship_is_symmetric_with_parent() -> None:
     for child in children:
         assert tree.get_parent(child.id) is root
 
+
 def test_insert_child_at_beginning() -> None:
     """
     insert() should place a child at the requested position.
@@ -562,11 +562,9 @@ def test_remove_leaf() -> None:
 
     removed = tree.remove(child.id)
 
-    assert removed == (
-        child,
-    )
+    assert removed == (child,)
 
-    assert not str(child.id) in tree.nodes
+    assert str(child.id) not in tree.nodes
     assert tree.get_children(root.id) == []
 
 
@@ -594,9 +592,9 @@ def test_remove_subtree_removes_all_descendants() -> None:
         grandchild,
     )
 
-    assert not str(parent.id) in tree.nodes
-    assert not str(child.id) in tree.nodes
-    assert not str(grandchild.id) in tree.nodes
+    assert str(parent.id) not in tree.nodes
+    assert str(child.id) not in tree.nodes
+    assert str(grandchild.id) not in tree.nodes
 
     assert tree.get_children(root.id) == []
 
@@ -1092,6 +1090,7 @@ def test_validate_detects_cycle() -> None:
     with pytest.raises(RenderTreeValidationError):
         tree.validate()
 
+
 def test_render_tree_clone_creates_independent_tree() -> None:
     """
     Verify that cloning a RenderTree creates a completely independent
@@ -1126,6 +1125,7 @@ def test_render_tree_clone_creates_independent_tree() -> None:
 
     # The cloned tree must contain the same number of nodes.
     assert len(cloned_tree.nodes) == len(tree.nodes)
+
 
 def test_render_tree_clone_preserves_recursive_structure() -> None:
     """
@@ -1170,6 +1170,7 @@ def test_render_tree_clone_preserves_recursive_structure() -> None:
 
     assert cloned_grandchild.id != grandchild.id
 
+
 def test_render_tree_clone_generates_unique_ids_for_all_nodes() -> None:
     """
     Verify that every node in a cloned tree receives a new identifier.
@@ -1200,7 +1201,7 @@ def test_render_tree_clone_generates_unique_ids_for_all_nodes() -> None:
 
     cloned_ids = {
         cloned_tree.root.id,
-        *[ node.id for node in cloned_tree.get_children(cloned_tree.root.id)],
+        *[node.id for node in cloned_tree.get_children(cloned_tree.root.id)],
     }
 
     cloned_child_id = cloned_tree.get_children(
@@ -1208,10 +1209,11 @@ def test_render_tree_clone_generates_unique_ids_for_all_nodes() -> None:
     )[0].id
 
     cloned_ids.update(
-        [ node.id for node in cloned_tree.get_children(cloned_child_id) ],
+        [node.id for node in cloned_tree.get_children(cloned_child_id)],
     )
 
     assert original_ids.isdisjoint(cloned_ids)
+
 
 def test_render_tree_insert_tree_inserts_root_under_parent() -> None:
     """
@@ -1245,6 +1247,7 @@ def test_render_tree_insert_tree_inserts_root_under_parent() -> None:
 
     assert inserted_root.id != source_root.id
     assert inserted_root.id in [node.id for node in main_tree.get_children(parent.id)]
+
 
 def test_render_tree_insert_tree_preserves_recursive_structure() -> None:
     """
@@ -1296,6 +1299,7 @@ def test_render_tree_insert_tree_preserves_recursive_structure() -> None:
 
     assert len(inserted_grandchildren) == 1
 
+
 def test_render_tree_insert_tree_does_not_modify_source_tree() -> None:
     """
     Verify that inserting a RenderTree does not alter the source tree.
@@ -1323,11 +1327,15 @@ def test_render_tree_insert_tree_does_not_modify_source_tree() -> None:
     )
 
     assert source_tree.root.id == original_root_id
-    assert source_tree.root.id != main_tree.get_children(
-        main_root.id,
-    )[0].id
+    assert (
+        source_tree.root.id
+        != main_tree.get_children(
+            main_root.id,
+        )[0].id
+    )
 
     assert source_child.id == original_child_id
+
 
 def test_render_tree_insert_tree_does_not_share_nodes() -> None:
     """

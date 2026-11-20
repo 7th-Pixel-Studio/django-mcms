@@ -5,8 +5,8 @@ from mcms_design.validators.base import BaseValidator
 from mcms_design.exceptions import DesignValidationError
 from mcms_design.units.length import LengthUnit
 
-class LengthValidator(BaseValidator[tuple[Real, LengthUnit]]):
 
+class LengthValidator(BaseValidator[tuple[Real, LengthUnit]]):
     @classmethod
     def validate(
         cls,
@@ -17,6 +17,4 @@ class LengthValidator(BaseValidator[tuple[Real, LengthUnit]]):
         NumberValidator.validate(value)
 
         if not isinstance(unit, LengthUnit):
-            raise DesignValidationError(
-                "Invalid length unit."
-            )
+            raise DesignValidationError("Invalid length unit.")

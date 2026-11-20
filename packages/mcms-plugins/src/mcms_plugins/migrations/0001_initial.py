@@ -5,29 +5,35 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='PluginModel',
+            name="PluginModel",
             fields=[
-                ('id', models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
-                ('identifier', models.TextField(unique=True)),
-                ('name', models.TextField()),
-                ('version', models.TextField()),
-                ('author', models.TextField()),
-                ('description', models.TextField()),
-                ('active', models.BooleanField(default=False)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("identifier", models.TextField(unique=True)),
+                ("name", models.TextField()),
+                ("version", models.TextField()),
+                ("author", models.TextField()),
+                ("description", models.TextField()),
+                ("active", models.BooleanField(default=False)),
             ],
             options={
-                'verbose_name': 'Plugin',
-                'verbose_name_plural': 'Plugins',
-                'db_table': 'mcms_plugins_plugin',
-                'ordering': ('identifier',),
+                "verbose_name": "Plugin",
+                "verbose_name_plural": "Plugins",
+                "db_table": "mcms_plugins_plugin",
+                "ordering": ("identifier",),
             },
         ),
     ]

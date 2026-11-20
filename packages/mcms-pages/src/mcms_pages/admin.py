@@ -9,6 +9,7 @@ from mcms_pages.page import Page
 
 from mcms_render import RenderTree
 
+
 @admin.register(PageModel)
 class PageAdmin(admin.ModelAdmin):
     list_display = (
@@ -18,9 +19,7 @@ class PageAdmin(admin.ModelAdmin):
         "edit_with_mcms",
     )
 
-    readonly_fields = (
-        "layout",
-    )
+    readonly_fields = ("layout",)
 
     @admin.display(description="MCMS Editor")
     def edit_with_mcms(self, obj: PageModel) -> str:
@@ -49,7 +48,7 @@ class PageAdmin(admin.ModelAdmin):
             title=obj.title,
             slug=obj.slug,
             path=obj.path,
-            render_tree=RenderTree()
+            render_tree=RenderTree(),
         )
 
         page, page_model = repository.create(page=page)

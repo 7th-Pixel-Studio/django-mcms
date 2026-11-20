@@ -3,6 +3,7 @@ from mcms_render import RenderNode, RenderTree
 from mcms_templates.definition import TemplateDefinition
 from mcms_templates.enums import TemplateKind
 
+
 def create_footer_basic() -> TemplateDefinition:
     """
     Create the basic footer template definition.
@@ -196,8 +197,7 @@ def create_footer_basic() -> TemplateDefinition:
         name="Footer — Basic",
         kind=TemplateKind.SECTION,
         description=(
-            "A basic site footer containing branding, company links, "
-            "and contact links."
+            "A basic site footer containing branding, company links, and contact links."
         ),
         tree=tree,
     )

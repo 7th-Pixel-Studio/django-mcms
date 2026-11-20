@@ -14,13 +14,9 @@ MODAL = Component(
     ),
     html_tag="dialog",
     fields={
-        "data-key": TextField(
-            name="data-key",
-            required=True,
-            default="modal"
-        ),
+        "data-key": TextField(name="data-key", required=True, default="modal"),
     },
     attribute_fields={
         "data-key": "data-key",
-    }
+    },
 )

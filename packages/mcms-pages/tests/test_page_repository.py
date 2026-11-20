@@ -21,9 +21,7 @@ def create_page() -> Page:
         A new draft Page containing an empty RenderTree.
     """
 
-    root = RenderNode(
-        component_id="container"
-    )
+    root = RenderNode(component_id="container")
 
     return Page(
         identifier="test-page",
@@ -34,6 +32,7 @@ def create_page() -> Page:
         metadata={},
         render_tree=RenderTree(root=root),
     )
+
 
 @pytest.mark.django_db
 def test_create_page() -> None:
@@ -63,6 +62,7 @@ def test_create_page() -> None:
     assert version.version_number == 1
     assert version.status == PageStatus.DRAFT.value
 
+
 @pytest.mark.django_db
 def test_get_draft_page() -> None:
     """
@@ -87,6 +87,7 @@ def test_get_draft_page() -> None:
     assert result.path == page.path
     assert result.status is PageStatus.DRAFT
 
+
 @pytest.mark.django_db
 def test_get_page_by_path() -> None:
     """
@@ -107,6 +108,7 @@ def test_get_page_by_path() -> None:
     assert result.path == "/test-page/"
     assert result.status is PageStatus.DRAFT
 
+
 @pytest.mark.django_db
 def test_get_page_by_id() -> None:
     """
@@ -125,6 +127,7 @@ def test_get_page_by_id() -> None:
 
     assert result.id == page.id
     assert result.identifier == page.identifier
+
 
 @pytest.mark.django_db
 def test_save_version_creates_next_draft_version() -> None:
@@ -160,6 +163,7 @@ def test_save_version_creates_next_draft_version() -> None:
     assert second_version.version_number == 2
     assert second_version.status == PageStatus.DRAFT.value
 
+
 @pytest.mark.django_db
 def test_save_version_archives_previous_draft() -> None:
     """
@@ -182,6 +186,7 @@ def test_save_version_archives_previous_draft() -> None:
     assert versions[0].status == PageStatus.ARCHIVED.value
     assert versions[1].status == PageStatus.DRAFT.value
 
+
 @pytest.mark.django_db
 def test_publish_page() -> None:
     """
@@ -200,14 +205,13 @@ def test_publish_page() -> None:
 
     assert published_page.status is PageStatus.PUBLISHED
 
-    versions = (
-        PageVersionModel.objects
-        .filter(page_id=page.id)
-        .order_by("version_number")
+    versions = PageVersionModel.objects.filter(page_id=page.id).order_by(
+        "version_number"
     )
 
-    assert versions.count() == 1
+    assert versions.count() == 2
     assert versions[0].status == PageStatus.PUBLISHED.value
+
 
 @pytest.mark.django_db
 def test_publish_archives_previous_published_version() -> None:
@@ -223,6 +227,10 @@ def test_publish_archives_previous_published_version() -> None:
 
     repository.publish(
         page_id=page.id,
+    )
+
+    versions = PageVersionModel.objects.filter(page_id=page.id).order_by(
+        "version_number"
     )
 
     page.title = "Updated Page"
@@ -242,13 +250,14 @@ def test_publish_archives_previous_published_version() -> None:
 
     assert published_page.status is PageStatus.PUBLISHED
 
-    versions = (
-        PageVersionModel.objects
-        .filter(page_id=page.id)
-        .order_by("version_number")
+    versions = PageVersionModel.objects.filter(page_id=page.id).order_by(
+        "version_number"
     )
 
-    assert versions.count() == 2
+    # 4 Versions since each publish creates a draft version of the current page version
+    assert versions.count() == 4
 
     assert versions[0].status == PageStatus.ARCHIVED.value
-    assert versions[1].status == PageStatus.PUBLISHED.value
+    assert versions[1].status == PageStatus.ARCHIVED.value
+    assert versions[2].status == PageStatus.PUBLISHED.value
+    assert versions[3].status == PageStatus.DRAFT.value

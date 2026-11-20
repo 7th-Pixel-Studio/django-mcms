@@ -18,9 +18,7 @@ class JSONExporter:
         self,
         value_serialization_registry: ValueSerializationRegistry,
     ) -> None:
-        self.value_serialization_registry = (
-            value_serialization_registry
-        )
+        self.value_serialization_registry = value_serialization_registry
 
     def export_file(
         self,
@@ -61,30 +59,27 @@ class JSONExporter:
 
     def export_metadata(self, theme: Theme):
         return self._export_metadata(theme)
-    
+
     def export_tokens(self, theme: Theme):
         return self._export_tokens(theme)
-    
+
     def export_styles(self, theme: Theme):
         return self._export_styles(theme)
 
     def export_breakpoints(self, theme: Theme):
         return self._export_breakpoints(theme)
 
-    #TODO: Implement effects
+    # TODO: Implement effects
     def export_effects(self, theme: Theme):
         return {}
         # return self._export_effects(theme)
-    
-    #TODO: Implement animations
+
+    # TODO: Implement animations
     def export_animations(self, theme: Theme):
         return {}
         # return self._export_animations(theme)
 
-    def _export_breakpoints(
-        self,
-        theme: Theme
-    ) -> dict[str, Any]:
+    def _export_breakpoints(self, theme: Theme) -> dict[str, Any]:
         breakpoint_dict = {}
         for key, breakpoint in theme.breakpoints.items():
             breakpoint_dict[key] = breakpoint.query
@@ -106,13 +101,11 @@ class JSONExporter:
             "name": theme.name,
             "description": theme.description,
             "version": theme.version,
-            "author": theme.author
+            "author": theme.author,
         }
 
         if breakpoint_dict:
-            metadata["responsive"] = {
-                "breakpoints": breakpoint_dict
-            }
+            metadata["responsive"] = {"breakpoints": breakpoint_dict}
 
         return metadata
 
@@ -129,10 +122,9 @@ class JSONExporter:
         for token in theme.tokens:
             parent_token = token.split(".")[0]
             main_token = ".".join(token.split(".")[1:])
-            
-            if not parent_token in res_json.keys():
-                res_json[parent_token] = {}
 
+            if parent_token not in res_json.keys():
+                res_json[parent_token] = {}
 
             res_json[parent_token] |= {
                 main_token: self.value_serialization_registry.serialize(
@@ -150,10 +142,12 @@ class JSONExporter:
         Export theme styles.
         """
 
-        return self._remove_empty({
-            identifier: self._export_style(style)
-            for identifier, style in theme.styles.items()
-        })
+        return self._remove_empty(
+            {
+                identifier: self._export_style(style)
+                for identifier, style in theme.styles.items()
+            }
+        )
 
     def _export_style(
         self,
@@ -167,7 +161,7 @@ class JSONExporter:
 
         if style.properties:
             new_style["properties"] = dict(style.properties)
-            
+
         if style.states:
             new_state = {}
             for identifier, child in style.states.items():
@@ -177,7 +171,9 @@ class JSONExporter:
         if style.responsive:
             new_responsive = {}
             for identifier, child in style.responsive.items():
-                new_responsive[identifier] = self._remove_empty(self._export_style(child))
+                new_responsive[identifier] = self._remove_empty(
+                    self._export_style(child)
+                )
             new_style["responsive"] = new_responsive
 
         if style.effects:
@@ -190,7 +186,7 @@ class JSONExporter:
             new_style["extends"] = style.extends
 
         return new_style
-    
+
     def _remove_empty(
         self,
         data: dict[str, Any],
@@ -204,7 +200,8 @@ class JSONExporter:
         return {
             key: value
             for key, value in data.items()
-            if value not in (
+            if value
+            not in (
                 None,
                 {},
                 [],

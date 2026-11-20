@@ -48,7 +48,7 @@ FORM = Component(
             choices=[
                 Choice("application/x-www-form-urlencoded", "POST Params"),
                 Choice("multipart/form-data", "Files/Binary Data"),
-                Choice("text/plain", "Plain Text")
+                Choice("text/plain", "Plain Text"),
             ],
             required=False,
         ),

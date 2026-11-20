@@ -75,10 +75,7 @@ def _check_setting(
             message += f" since version {definition.since}"
 
         if definition.removed_in:
-            message += (
-                f" and will be removed in version "
-                f"{definition.removed_in}"
-            )
+            message += f" and will be removed in version {definition.removed_in}"
 
         message += "."
 

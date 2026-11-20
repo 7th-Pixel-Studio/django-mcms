@@ -50,9 +50,7 @@ class HTMLTagMap:
     values: dict[Any, str]
 
     def serialize(self) -> dict[str, Any]:
-        return {
-            self.field: dict(self.values)
-        }
+        return {self.field: dict(self.values)}
 
     def resolve(
         self,
@@ -80,6 +78,5 @@ class HTMLTagMap:
             return self.values[value]
         except KeyError as exc:
             raise ComponentTagUndefinedError(
-                f"No HTML tag is defined for value {value!r} "
-                f"for field '{self.field}'."
+                f"No HTML tag is defined for value {value!r} for field '{self.field}'."
             ) from exc

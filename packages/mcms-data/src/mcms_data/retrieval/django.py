@@ -7,6 +7,7 @@ from mcms_data.retrieval.base import DataRetriever
 from mcms_data.pagination import PaginatedData, Pagination
 from mcms_data.contexts.runtime import RuntimeDataContext
 
+
 class DjangoModelDataRetriever(DataRetriever):
     """Retrieves data from Django models."""
 
@@ -16,7 +17,7 @@ class DjangoModelDataRetriever(DataRetriever):
         query: dict | None,
         runtime_context: RuntimeDataContext,
     ) -> Any:
-        queryset =  source.objects.all()
+        queryset = source.objects.all()
 
         # Expected Pagination Query:
         # query={

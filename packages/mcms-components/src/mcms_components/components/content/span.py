@@ -21,11 +21,7 @@ SPAN = Component(
     ),
     html_tag="span",
     fields={
-        "content": LongTextField(
-            name="content",
-            required=True,
-            default="Span"
-        ),
+        "content": LongTextField(name="content", required=True, default="Span"),
     },
     content_field="content",
 )

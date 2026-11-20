@@ -3,8 +3,11 @@ from typing import Final
 from django.db import models
 import uuid
 
+
 class PluginModel(models.Model):
-    id: models.UUIDField = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    id: models.UUIDField = models.UUIDField(
+        primary_key=True, default=uuid.uuid4, editable=False
+    )
     identifier: models.TextField = models.TextField(unique=True)
     name: models.TextField = models.TextField()
     version: models.TextField = models.TextField()
@@ -25,6 +28,4 @@ class PluginModel(models.Model):
 
         db_table: Final[str] = "mcms_plugins_plugin"
 
-        ordering: Final[tuple[str, ...]] = (
-            "identifier",
-        )
+        ordering: Final[tuple[str, ...]] = ("identifier",)

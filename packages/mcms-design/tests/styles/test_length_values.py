@@ -1,6 +1,7 @@
 from mcms_design.styles.values.primitives.length import LengthValue
 from mcms_design.units.length import LengthUnit
 
+
 def test_construct():
     value = LengthValue(
         value=16,

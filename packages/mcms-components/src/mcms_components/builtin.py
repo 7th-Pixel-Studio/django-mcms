@@ -1,5 +1,4 @@
 from mcms_components.components.content import (
-    TEXT,
     LINK,
     HEADING,
     PARAGRAPH,
@@ -23,13 +22,9 @@ from mcms_components.components.content import (
     ABBREVIATION,
     SPAN,
     TIME,
-    TOOLTIP
+    TOOLTIP,
 )
-from mcms_components.components.media import (
-    IMAGE,
-    VIDEO,
-    AUDIO
-)
+from mcms_components.components.media import IMAGE, VIDEO, AUDIO
 from mcms_components.components.navigation import (
     NAVIGATION_BUTTON,
     CURRENT_PAGE,
@@ -46,7 +41,7 @@ from mcms_components.components.form import (
     LEGEND,
     DATA_LIST,
     METER,
-    OUTPUT
+    OUTPUT,
 )
 
 from mcms_components.components.layout import (
@@ -58,15 +53,10 @@ from mcms_components.components.layout import (
     CLUSTER,
     STACK,
     CONTENT,
-    PRIMARY
+    PRIMARY,
 )
 
-from mcms_components.components.popup import (
-    ALERT,
-    TOAST,
-    DIALOG,
-    MODAL
-)
+from mcms_components.components.popup import ALERT, TOAST, DIALOG, MODAL
 
 from mcms_components.components.structure import (
     SECTION,
@@ -92,9 +82,7 @@ from mcms_components.components.structure import (
 from mcms_components.registry import ComponentRegistry
 
 
-def register_builtin_components(
-        registry: ComponentRegistry
-) -> None:
+def register_builtin_components(registry: ComponentRegistry) -> None:
     """
     Register the built-in components provided by the mcms-components package.
     """
@@ -184,4 +172,3 @@ def register_builtin_components(
     registry.register(TOAST)
     registry.register(DIALOG)
     registry.register(MODAL)
-

@@ -32,9 +32,7 @@ class ShadowValueSerializer(
             value,
             str,
         ):
-            raise SerializationError(
-                "Shadow value must be a shadow."
-            )
+            raise SerializationError("Shadow value must be a shadow.")
 
         return ShadowValue(
             value,

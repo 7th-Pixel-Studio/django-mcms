@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from mcms_data.contexts.runtime import RuntimeDataContext
 from mcms_data.exceptions import DataExpressionError
 
+
 @dataclass(frozen=True, slots=True)
 class DataExpression:
     """
@@ -21,7 +22,7 @@ class DataExpression:
     path: str
 
     CLOSURE = "--"
-    NOT_MODIFER="!"
+    NOT_MODIFER = "!"
 
     @classmethod
     def parse(
@@ -35,17 +36,15 @@ class DataExpression:
         """
 
         if value.count(cls.CLOSURE) > 2:
-            return [cls(expression) if "." in expression else expression for expression in value.split(cls.CLOSURE)]
+            return [
+                cls(expression) if "." in expression else expression
+                for expression in value.split(cls.CLOSURE)
+            ]
 
-        if not (
-            value.startswith(cls.CLOSURE)
-            and value.endswith(cls.CLOSURE)
-        ):
+        if not (value.startswith(cls.CLOSURE) and value.endswith(cls.CLOSURE)):
             return None
 
-        path = value[
-            len(cls.CLOSURE):-len(cls.CLOSURE)
-        ].strip()
+        path = value[len(cls.CLOSURE) : -len(cls.CLOSURE)].strip()
 
         if not path:
             return None
@@ -64,16 +63,14 @@ class DataExpression:
 
         if self.path.startswith(self.NOT_MODIFER):
             not_modified = True
-            new_path = self.path[len(self.NOT_MODIFER):]
+            new_path = self.path[len(self.NOT_MODIFER) :]
 
         parts = new_path.split(".")
 
         try:
             value = context.get(parts[0])
-        except:
-            value = "Failed to Load Data"
-            return value
-            raise DataExpressionError(f"Invalid Attribute")
+        except Exception:
+            raise DataExpressionError("Invalid Attribute")
 
         for part in parts[1:]:
             value = self._resolve_part(
@@ -100,5 +97,5 @@ class DataExpression:
 
         try:
             return getattr(value, part)
-        except:
-            raise DataExpressionError(f"Invalid Data Expression Attribute")
+        except Exception:
+            raise DataExpressionError("Invalid Data Expression Attribute")

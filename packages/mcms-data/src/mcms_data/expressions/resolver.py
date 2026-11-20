@@ -44,12 +44,12 @@ class DataValueResolver:
 
         if expressions is None:
             return value
-        
-        if (type(expressions) == list):
+
+        if type(expressions) is list:
             result = ""
             if len(expressions) > 1:
                 for expression in expressions:
-                    if type(expression) == str:
+                    if type(expression) is str:
                         result += expression
                     else:
                         result += str(expression.resolve(context))

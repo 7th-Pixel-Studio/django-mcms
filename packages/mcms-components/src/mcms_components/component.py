@@ -17,6 +17,7 @@ from mcms_components.metadata import ComponentMetadata
 from mcms_components.html import HTMLTagMap
 from mcms_components.global_fields import get_global_fields, get_global_attribute_fields
 
+
 @dataclass(
     frozen=True,
     slots=True,
@@ -112,14 +113,16 @@ class Component:
 
     def serialize(self) -> dict[str, Any]:
 
-        fields = { key: val.defn_serialize() for key, val in self.fields.items()}
+        fields = {key: val.defn_serialize() for key, val in self.fields.items()}
         return {
             "metadata": self.metadata.serialize(),
-            "html_tag": self.html_tag.serialize() if type(self.html_tag) == HTMLTagMap else self.html_tag,
+            "html_tag": self.html_tag.serialize()
+            if type(self.html_tag) is HTMLTagMap
+            else self.html_tag,
             "fields": fields,
             # "defaults": dict(self.defaults),
             "attribute_fields": dict(self.attribute_fields),
-            "content_field": self.content_field
+            "content_field": self.content_field,
         }
 
     def __post_init__(self) -> None:
@@ -154,7 +157,7 @@ class Component:
             "attribute_fields",
             MappingProxyType(
                 dict({**global_attribute_fields, **self.attribute_fields}),
-            )
+            ),
         )
 
         object.__setattr__(
@@ -164,13 +167,6 @@ class Component:
                 dict(self.defaults),
             ),
         )
-
-    @property
-    def name(self) -> str:
-        """
-        Return the stable component identifier.
-        """
-        return self.metadata.name
 
     @property
     def label(self) -> str:
@@ -280,19 +276,19 @@ class Component:
                 f"undefined value(s): {unknown}."
             )
 
-        for name, field in expected_fields.items():
+        for name, field_class in expected_fields.items():
             if name not in values:
-                if field.required:
+                if field_class.required:
                     try:
-                        field.validate(None)
+                        field_class.validate(None)
                     except FieldValidationError:
                         raise ComponentValidationError(
-                            f"'{field.name} is required for Component '{self.name}'"
+                            f"'{field_class.name} is required for Component '{self.name}'"
                         )
 
                 continue
 
-            field.validate(values[name])
+            field_class.validate(values[name])
 
         for name, field_name in expected_attribute_fields.items():
             field = expected_fields[field_name]

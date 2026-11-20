@@ -6,7 +6,7 @@ Shared functionality used throughout the Django MCMS framework.
 
 __version__: str = "0.1.0"
 
-from .exceptions import ( 
+from .exceptions import (
     MCMSError,
     ConfigurationError,
     RegistryError,
@@ -14,11 +14,10 @@ from .exceptions import (
     RegistryItemNotFoundError,
     ValidationError,
     SerializationError,
-    RenderingError,
     DiscoveryError,
     DependencyError,
-    PackageError
-) 
+    PackageError,
+)
 from .registry import Registry
 from .settings import mcms_settings
 

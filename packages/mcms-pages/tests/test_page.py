@@ -2,7 +2,6 @@
 Tests for the MCMS Page domain object.
 """
 
-
 from mcms_pages import Page, PageStatus
 
 from uuid import UUID
@@ -10,6 +9,7 @@ from mcms_render import RenderNode, RenderTree
 from mcms_design import Style
 
 ROOT_ID = UUID("00000000-0000-0000-0000-000000000001")
+
 
 def create_root_node() -> RenderNode:
     return RenderNode(
@@ -22,7 +22,7 @@ def create_root_node() -> RenderNode:
             properties={
                 "display": "flex",
             }
-        )
+        ),
     )
 
 
@@ -32,6 +32,7 @@ def create_test_tree() -> RenderTree:
     return RenderTree(
         root=root,
     )
+
 
 def test_page_defaults_to_draft(render_tree=create_test_tree()) -> None:
     """
@@ -107,7 +108,9 @@ def test_page_clone_creates_independent_page(render_tree=create_test_tree()) -> 
     assert cloned_page.status is PageStatus.DRAFT
 
 
-def test_page_clone_copies_metadata_independently(render_tree=create_test_tree()) -> None:
+def test_page_clone_copies_metadata_independently(
+    render_tree=create_test_tree(),
+) -> None:
     """
     Verify that cloned page metadata is deeply copied.
     """

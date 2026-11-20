@@ -7,12 +7,7 @@ from mcms_content.fields.numeric.decimal import DecimalField
 
 
 def test_build_decimal_field() -> None:
-    field = DecimalField(
-        name="decimal",
-        label="Decimal",
-        required=True,
-        unique=True
-    )
+    field = DecimalField(name="decimal", label="Decimal", required=True, unique=True)
 
     django_field = DecimalModelBuilder().build(field)
 

@@ -1,6 +1,7 @@
 """
 Decimal field implementation.
 """
+
 from decimal import Decimal
 
 from typing import ClassVar
@@ -41,7 +42,7 @@ class DecimalField(BaseNumericField):
         minimum: int | float | None = None,
         maximum: int | float | None = None,
         max_digits: int | None = None,
-        decimal_places: int | None = None
+        decimal_places: int | None = None,
     ) -> None:
         """
         Initialise a numeric field.
@@ -54,7 +55,7 @@ class DecimalField(BaseNumericField):
             unique=unique,
             help_text=help_text,
             maximum=maximum,
-            minimum=minimum
+            minimum=minimum,
         )
 
         self.max_digits = max_digits
@@ -71,28 +72,20 @@ class DecimalField(BaseNumericField):
         total_digits = len(digits)
         whole_digits = total_digits - decimal_places
 
-
-        if (
-            self.max_digits is not None
-            and total_digits > self.max_digits
-        ):
+        if self.max_digits is not None and total_digits > self.max_digits:
             raise FieldValidationError(
-                f"'{self.name}' exceeds "
-                f"{self.max_digits} total digits."
+                f"'{self.name}' exceeds {self.max_digits} total digits."
             )
 
-        if ( 
-            self.decimal_places is not None
-            and decimal_places > self.decimal_places
-        ):
+        if self.decimal_places is not None and decimal_places > self.decimal_places:
             raise FieldValidationError(
-                f"'{self.name}' exceeds "
-                f"{self.decimal_places} decimal places."
+                f"'{self.name}' exceeds {self.decimal_places} decimal places."
             )
-        
-        if (
-            (self.max_digits is not None and self.decimal_places is not None)
-            and (whole_digits + self.decimal_places) > self.max_digits
-        ):
-            raise FieldValidationError(f"'{self.name}' has more whole digits than allowed. "
-                                       f"Only {self.max_digits - whole_digits} are allowed")
+
+        if (self.max_digits is not None and self.decimal_places is not None) and (
+            whole_digits + self.decimal_places
+        ) > self.max_digits:
+            raise FieldValidationError(
+                f"'{self.name}' has more whole digits than allowed. "
+                f"Only {self.max_digits - whole_digits} are allowed"
+            )

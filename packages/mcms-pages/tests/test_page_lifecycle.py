@@ -13,6 +13,7 @@ from mcms_design import Style
 
 ROOT_ID = UUID("00000000-0000-0000-0000-000000000001")
 
+
 def create_root_node() -> RenderNode:
     return RenderNode(
         id=ROOT_ID,
@@ -24,8 +25,9 @@ def create_root_node() -> RenderNode:
             properties={
                 "display": "flex",
             }
-        )
+        ),
     )
+
 
 def create_test_tree() -> RenderTree:
     root = create_root_node()
@@ -33,6 +35,7 @@ def create_test_tree() -> RenderTree:
     return RenderTree(
         root=root,
     )
+
 
 def create_page(render_tree=create_test_tree()) -> Page:
     """
@@ -108,6 +111,7 @@ def test_archived_page_can_be_restored(render_tree=create_test_tree()) -> None:
     page.restore()
 
     assert page.status is PageStatus.DRAFT
+
 
 def test_published_page_cannot_be_published_again(
     render_tree=create_test_tree(),

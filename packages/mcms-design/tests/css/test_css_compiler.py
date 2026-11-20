@@ -48,14 +48,14 @@ def create_theme() -> Theme:
 
     breakpoints.register(
         Breakpoint(
-            identifier="mobile",
+            identifier="md",
             query="(max-width: 48rem)",
         )
     )
 
     breakpoints.register(
         Breakpoint(
-            identifier="tablet",
+            identifier="lg",
             query="(max-width: 64rem)",
         )
     )
@@ -267,7 +267,7 @@ def test_compile_mobile_breakpoint():
         Style(
             properties=style.properties,
             responsive={
-                "mobile": Style(
+                "md": Style(
                     properties={
                         "padding": "var(--spacing-sm)",
                     }
@@ -297,12 +297,12 @@ def test_compile_multiple_breakpoints():
         Style(
             properties=style.properties,
             responsive={
-                "mobile": Style(
+                "md": Style(
                     properties={
                         "padding": "var(--spacing-sm)",
                     }
                 ),
-                "tablet": Style(
+                "lg": Style(
                     properties={
                         "display": "none",
                     }
@@ -335,6 +335,7 @@ def test_compile_is_deterministic():
     css2 = compiler.compile(copy.deepcopy(theme))
 
     assert css1 == css2
+
 
 def test_compile_inherited_style():
     theme = create_theme()
@@ -418,9 +419,9 @@ def test_compile_nested_responsive():
         "button",
         Style(
             responsive={
-                "mobile": Style(
+                "md": Style(
                     responsive={
-                        "tablet": Style(
+                        "lg": Style(
                             properties={
                                 "display": "none",
                             },
@@ -450,7 +451,7 @@ def test_compile_state_inside_breakpoint():
         "button",
         Style(
             responsive={
-                "mobile": Style(
+                "md": Style(
                     states={
                         "hover": Style(
                             properties={
@@ -484,7 +485,7 @@ def test_compile_breakpoint_inside_state():
             states={
                 "hover": Style(
                     responsive={
-                        "mobile": Style(
+                        "md": Style(
                             properties={
                                 "opacity": "0.75",
                             },
@@ -572,10 +573,10 @@ def test_compile_empty_theme():
 def test_compile_preserves_property_order():
     theme = Theme(
         identifier="Test Theme",
-        name= "TestTheme",
+        name="TestTheme",
         description="descrition",
         version="1.0.0",
-        author="author"
+        author="author",
     )
 
     theme.styles.register(

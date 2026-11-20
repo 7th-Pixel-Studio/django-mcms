@@ -7,15 +7,20 @@ from mcms_layouts.exceptions import LayoutManagerError
 
 from mcms_render.tree import RenderTree
 
+
 class LayoutManager:
     def __init__(self, layout_registry: LayoutRegistry) -> None:
         self.layout_registry = layout_registry
         self.layout_repository = LayoutRepository()
 
-    def create_new(self, name: str, identifier: str, render_tree: RenderTree = RenderTree()) -> MCMSLayout:
-        layout: MCMSLayout = MCMSLayout(name=name, identifier=identifier, render_tree=render_tree)
+    def create_new(
+        self, name: str, identifier: str, render_tree: RenderTree = RenderTree()
+    ) -> MCMSLayout:
+        layout: MCMSLayout = MCMSLayout(
+            name=name, identifier=identifier, render_tree=render_tree
+        )
 
-        if not name in self.layout_registry:
+        if name not in self.layout_registry:
             self.layout_repository.create(layout)
             self.layout_registry.register(layout)
         else:
@@ -28,8 +33,10 @@ class LayoutManager:
             layouts: list[MCMSLayout] = self.layout_repository.get_all()
             for layout in layouts:
                 self.layout_registry.register(layout)
-        except:
-            raise LayoutManagerError("Layouts already loaded! load() should only be called once!")
+        except Exception:
+            raise LayoutManagerError(
+                "Layouts already loaded! load() should only be called once!"
+            )
 
     def update(self, layout: MCMSLayout) -> MCMSLayout:
         self.layout_registry.update(layout.identifier, layout)
@@ -40,13 +47,19 @@ class LayoutManager:
         if identifier in self.layout_registry:
             self.layout_registry.unregister(identifier)
 
-    def join_layout_to_content(self, layout: MCMSLayout, render_tree: RenderTree) -> RenderTree:
+    def join_layout_to_content(
+        self, layout: MCMSLayout, render_tree: RenderTree
+    ) -> RenderTree:
         new_render_tree = layout.render_tree.clone(deep_copy=True)
         content_node_id = MCMSLayout.get_content_node(new_render_tree)
 
         if content_node_id:
-            new_render_tree.insert_tree(UUID(content_node_id), render_tree, deep_copy=True)
+            new_render_tree.insert_tree(
+                UUID(content_node_id), render_tree, deep_copy=True
+            )
         else:
-            raise LayoutManagerError("Cannot Join Render Tree to Layout without a Content Node")
+            raise LayoutManagerError(
+                "Cannot Join Render Tree to Layout without a Content Node"
+            )
 
         return new_render_tree

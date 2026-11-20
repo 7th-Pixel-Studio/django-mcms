@@ -47,9 +47,7 @@ class LocalFileStorage(FileStorage):
                 while chunk := content.read(64 * 1024):
                     destination.write(chunk)
         except OSError as exc:
-            raise FileStorageError(
-                f"Unable to save file '{storage_key}'."
-            ) from exc
+            raise FileStorageError(f"Unable to save file '{storage_key}'.") from exc
 
     def delete(
         self,
@@ -60,9 +58,7 @@ class LocalFileStorage(FileStorage):
         try:
             path.unlink(missing_ok=True)
         except OSError as exc:
-            raise FileStorageError(
-                f"Unable to delete file '{storage_key}'."
-            ) from exc
+            raise FileStorageError(f"Unable to delete file '{storage_key}'.") from exc
 
     def exists(
         self,
@@ -79,9 +75,7 @@ class LocalFileStorage(FileStorage):
         try:
             return path.open("rb")
         except OSError as exc:
-            raise FileStorageError(
-                f"Unable to open file '{storage_key}'."
-            ) from exc
+            raise FileStorageError(f"Unable to open file '{storage_key}'.") from exc
 
     def url(
         self,

@@ -14,13 +14,9 @@ TOAST = Component(
     ),
     html_tag="div",
     fields={
-        "data-key": TextField(
-            name="data-key",
-            required=True,
-            default="toast"
-        ),
+        "data-key": TextField(name="data-key", required=True, default="toast"),
     },
     attribute_fields={
         "data-key": "data-key",
-    }
+    },
 )

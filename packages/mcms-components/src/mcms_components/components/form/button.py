@@ -33,36 +33,18 @@ BUTTON = Component(
         # ------------------------------------------------------------------
         # Content
         # ------------------------------------------------------------------
-
-        "content": TextField(
-            name="content",
-            required=True,
-            default="Button"
-        ),
-
+        "content": TextField(name="content", required=True, default="Button"),
         # ------------------------------------------------------------------
         # Popup interaction
         # ------------------------------------------------------------------
-
-        "data-mcms-popup-key": TextField(
-            name="data-mcms-popup-key",
-            required=False
-        ),
-
-        "data-mcms-popup-type": TextField(
-            name="data-mcms-popup-type",
-            required=False
-        ),
-
+        "data-mcms-popup-key": TextField(name="data-mcms-popup-key", required=False),
+        "data-mcms-popup-type": TextField(name="data-mcms-popup-type", required=False),
         "data-mcms-popup-close-key": TextField(
-            name="data-mcms-popup-close-key",
-            required=False
+            name="data-mcms-popup-close-key", required=False
         ),
-
         # ------------------------------------------------------------------
         # Button behaviour
         # ------------------------------------------------------------------
-
         "type": ChoiceField(
             name="type",
             choices=[
@@ -82,28 +64,22 @@ BUTTON = Component(
             required=True,
             default="button",
         ),
-
         "disabled": BooleanField(
             name="disabled",
             default=False,
         ),
-
         # ------------------------------------------------------------------
         # Form association
         # ------------------------------------------------------------------
-
         "form": TextField(
             name="form",
         ),
-
         "formaction": TextField(
             name="formaction",
         ),
-
         "formenctype": TextField(
             name="formenctype",
         ),
-
         "formmethod": ChoiceField(
             name="formmethod",
             choices=[
@@ -121,12 +97,10 @@ BUTTON = Component(
                 ),
             ],
         ),
-
         "formnovalidate": BooleanField(
             name="formnovalidate",
             default=False,
         ),
-
         "formtarget": TextField(
             name="formtarget",
         ),
@@ -136,12 +110,10 @@ BUTTON = Component(
         # Button behaviour
         "type": "type",
         "disabled": "disabled",
-
         # Interactive behabior
         "data-mcms-popup-key": "data-mcms-popup-key",
         "data-mcms-popup-type": "data-mcms-popup-type",
         "data-mcms-popup-close-key": "data-mcms-popup-close-key",
-
         # Form association
         "form": "form",
         "formaction": "formaction",

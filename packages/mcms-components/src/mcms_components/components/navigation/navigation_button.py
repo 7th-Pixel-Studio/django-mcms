@@ -1,12 +1,7 @@
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
 
-from mcms_content.fields import (
-    ChoiceField,
-    TextField,
-    BooleanField,
-    IntegerField
-)
+from mcms_content.fields import ChoiceField, TextField, BooleanField, IntegerField
 from mcms_content import Choice
 
 NAVIGATION_DIRECTION_CHOICES = [

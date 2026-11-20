@@ -43,18 +43,24 @@ def test_list_resolves_unordered_type_to_ul() -> None:
     """
     An unordered list should render as a ul element.
     """
-    assert LIST.resolve_html_tag(
-        {"type": "unordered"},
-    ) == "ul"
+    assert (
+        LIST.resolve_html_tag(
+            {"type": "unordered"},
+        )
+        == "ul"
+    )
 
 
 def test_list_resolves_ordered_type_to_ol() -> None:
     """
     An ordered list should render as an ol element.
     """
-    assert LIST.resolve_html_tag(
-        {"type": "ordered"},
-    ) == "ol"
+    assert (
+        LIST.resolve_html_tag(
+            {"type": "ordered"},
+        )
+        == "ol"
+    )
 
 
 def test_list_defines_type_field() -> None:

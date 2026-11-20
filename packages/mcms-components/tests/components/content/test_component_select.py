@@ -35,6 +35,7 @@ def test_select_has_no_content_field() -> None:
     """
     assert SELECT.content_field is None
 
+
 def test_select_defines_all_expected_fields() -> None:
     """
     The Select component should define all supported select fields.
@@ -52,6 +53,7 @@ def test_select_defines_all_expected_fields() -> None:
     }
 
     assert set(SELECT.fields) == expected_fields
+
 
 def test_select_maps_expected_attributes() -> None:
     """
@@ -71,6 +73,7 @@ def test_select_maps_expected_attributes() -> None:
 
     assert SELECT.attribute_fields == expected_attributes
 
+
 def test_select_boolean_attributes_use_boolean_fields() -> None:
     """
     Boolean select attributes should use BooleanField.
@@ -84,6 +87,7 @@ def test_select_boolean_attributes_use_boolean_fields() -> None:
 
     for field_name in boolean_fields:
         assert SELECT.fields[field_name].python_type is bool
+
 
 def test_select_size_uses_integer_field() -> None:
     """

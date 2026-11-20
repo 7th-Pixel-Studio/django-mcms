@@ -28,26 +28,17 @@ OPTION = Component(
         # ------------------------------------------------------------------
         # Content
         # ------------------------------------------------------------------
-
-        "content": TextField(
-            name="content",
-            required=True,
-            default="option"
-        ),
-
+        "content": TextField(name="content", required=True, default="option"),
         # ------------------------------------------------------------------
         # Option attributes
         # ------------------------------------------------------------------
-
         "value": TextField(
             name="value",
         ),
-
         "selected": BooleanField(
             name="selected",
             default=False,
         ),
-
         "disabled": BooleanField(
             name="disabled",
             default=False,

@@ -77,8 +77,5 @@ class FileManager:
         self.storage.delete(file.storage_key)
         self.repository.delete(file.id)
 
-    def get_url(
-        self,
-        storage_key: str
-    ) -> str:
+    def get_url(self, storage_key: str) -> str:
         return self.storage.url(storage_key=storage_key)

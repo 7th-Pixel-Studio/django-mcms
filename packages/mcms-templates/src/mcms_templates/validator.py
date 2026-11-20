@@ -14,6 +14,7 @@ from mcms_templates.enums import TemplateKind
 
 from mcms_render import RenderTree
 
+
 def validate_template(
     template: TemplateDefinition,
 ) -> None:
@@ -48,16 +49,10 @@ def validate_template(
         errors.append("Template name must not be empty.")
 
     if not isinstance(template.kind, TemplateKind):
-        errors.append(
-            "Template kind must be an instance of TemplateKind."
-        )
+        errors.append("Template kind must be an instance of TemplateKind.")
 
     if not isinstance(template.tree, RenderTree):
-        errors.append(
-            "Template tree must be an instance of RenderTree."
-        )
+        errors.append("Template tree must be an instance of RenderTree.")
 
     if errors:
-        raise TemplateValidationError(
-            "Template validation failed: " + " ".join(errors)
-        )
+        raise TemplateValidationError("Template validation failed: " + " ".join(errors))

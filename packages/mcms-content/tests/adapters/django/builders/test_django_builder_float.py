@@ -7,12 +7,7 @@ from mcms_content.fields.numeric.float import FloatField
 
 
 def test_build_float_field() -> None:
-    field = FloatField(
-        name="float",
-        label="Float",
-        required=True,
-        unique=True
-    )
+    field = FloatField(name="float", label="Float", required=True, unique=True)
 
     django_field = FloatModelBuilder().build(field)
 

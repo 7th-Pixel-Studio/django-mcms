@@ -325,7 +325,7 @@
                                     "data_context": {},
                                     "children": [
                                       {
-                                        "id": "036f7569-8d7b-4fc2-bc0c-43b350246e9e",
+                                        "id": "7809ef75-7cca-4f3c-acec-498e16fdedfb",
                                         "component_id": "article",
                                         "values": {},
                                         "style": {},
@@ -337,7 +337,7 @@
                                         },
                                         "children": [
                                           {
-                                            "id": "21455d05-d268-446e-8f49-0252e91a09da",
+                                            "id": "fa748e76-fb88-49c3-a72e-1e2f912bf94c",
                                             "component_id": "image",
                                             "values": {
                                               "src": "--post.image--",
@@ -348,7 +348,7 @@
                                             "children": []
                                           },
                                           {
-                                            "id": "c63c556b-50ae-409a-9e54-bc7cf32a7cab",
+                                            "id": "bffcbb9b-dd0b-488f-82fe-a6737a91f0c5",
                                             "component_id": "heading",
                                             "values": {
                                               "level": 3,
@@ -359,7 +359,7 @@
                                             "children": []
                                           },
                                           {
-                                            "id": "503f32a7-1aee-49f6-820c-fe0f2d45e0ec",
+                                            "id": "63981afa-313a-47e0-9bf6-f91b32c2d2cd",
                                             "component_id": "paragraph",
                                             "values": {
                                               "content": "--post.summary--"

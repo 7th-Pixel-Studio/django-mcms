@@ -42,6 +42,7 @@ def test_textarea_content_is_not_an_html_attribute() -> None:
     """
     assert "content" not in TEXT_AREA.attribute_fields
 
+
 def test_textarea_defines_all_expected_fields() -> None:
     """
     The Textarea component should define all supported textarea fields.
@@ -66,6 +67,7 @@ def test_textarea_defines_all_expected_fields() -> None:
     }
 
     assert set(TEXT_AREA.fields) == expected_fields
+
 
 def test_textarea_maps_expected_attributes() -> None:
     """
@@ -92,6 +94,7 @@ def test_textarea_maps_expected_attributes() -> None:
 
     assert TEXT_AREA.attribute_fields == expected_attributes
 
+
 def test_textarea_content_accepts_strings() -> None:
     """
     The textarea content should accept strings.
@@ -113,6 +116,7 @@ def test_textarea_content_rejects_non_strings() -> None:
     with pytest.raises(FieldValidationError):
         TEXT_AREA.fields["content"].validate(123)
 
+
 def test_textarea_boolean_attributes_use_boolean_fields() -> None:
     """
     Boolean textarea attributes should use BooleanField.
@@ -126,6 +130,7 @@ def test_textarea_boolean_attributes_use_boolean_fields() -> None:
 
     for field_name in boolean_fields:
         assert TEXT_AREA.fields[field_name].python_type is bool
+
 
 def test_textarea_numeric_attributes_use_integer_fields() -> None:
     """

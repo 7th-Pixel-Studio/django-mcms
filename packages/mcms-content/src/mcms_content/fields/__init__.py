@@ -1,8 +1,6 @@
 from mcms_content.fields.string.text import TextField
 from mcms_content.fields.string.url import URLField
 from mcms_content.fields.string.richtext import RichTextField
-from mcms_content.fields.string.text import TextField
-from mcms_content.fields.string.url import URLField
 from mcms_content.fields.string.slug import SlugField
 from mcms_content.fields.string.email import EmailField
 from mcms_content.fields.string.code import CodeField
@@ -35,22 +33,17 @@ __all__ = [
     "EmailField",
     "CodeField",
     "LongTextField",
-
     # Object Fields
     "DictField",
-
     # Choice fields
     "ChoiceField",
     "MultipleChoiceField",
-
     # Boolean fields
     "BooleanField",
-
     # Numeric fields
     "IntegerField",
     "DecimalField",
     "FloatField",
-
     # Temporal fields
     "DateField",
     "TimeField",

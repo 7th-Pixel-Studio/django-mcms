@@ -29,25 +29,19 @@ def test_metadata():
 def test_to_python_list():
     field = make_field()
 
-    assert field.to_python(
-        ["news", "blog"]
-    ) == ["news", "blog"]
+    assert field.to_python(["news", "blog"]) == ["news", "blog"]
 
 
 def test_to_python_tuple():
     field = make_field()
 
-    assert field.to_python(
-        ("news", "blog")
-    ) == ["news", "blog"]
+    assert field.to_python(("news", "blog")) == ["news", "blog"]
 
 
 def test_to_python_set():
     field = make_field()
 
-    result = field.to_python(
-        {"news", "blog"}
-    )
+    result = field.to_python({"news", "blog"})
 
     assert set(result) == {
         "news",
@@ -71,9 +65,7 @@ def test_invalid_input():
 def test_validate_valid_values():
     field = make_field()
 
-    field.validate(
-        ["news"]
-    )
+    field.validate(["news"])
 
 
 def test_validate_empty_list():
@@ -86,6 +78,4 @@ def test_validate_invalid_choice():
     field = make_field()
 
     with pytest.raises(FieldValidationError):
-        field.validate(
-            ["invalid"]
-        )
+        field.validate(["invalid"])

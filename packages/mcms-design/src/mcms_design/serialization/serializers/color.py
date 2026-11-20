@@ -32,9 +32,7 @@ class ColorValueSerializer(
             value,
             str,
         ):
-            raise SerializationError(
-                "Color value must be a string."
-            )
+            raise SerializationError("Color value must be a string.")
 
         return ColorValue(
             value,

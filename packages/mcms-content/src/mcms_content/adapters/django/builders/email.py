@@ -5,10 +5,7 @@ from mcms_content.adapters.django.builders.base import DjangoModelFieldBuilder
 from mcms_content.fields.string.email import EmailField
 
 
-class EmailModelBuilder(
-    DjangoAdapterMixin,
-    DjangoModelFieldBuilder
-):
+class EmailModelBuilder(DjangoAdapterMixin, DjangoModelFieldBuilder):
     """
     Django builder for EmailField.
     """

@@ -1,6 +1,7 @@
 from mcms_design.styles.values.base import StyleValue
 from abc import abstractmethod
 
+
 class LiteralValue(StyleValue):
     """
     Base class for all literal design values.

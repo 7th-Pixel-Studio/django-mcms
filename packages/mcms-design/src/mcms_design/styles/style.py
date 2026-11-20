@@ -61,8 +61,13 @@ class Style:
         """
         return {
             "properties": self.properties,
-            "states": {state: style.serialize() for state, style in self.states.items()},
-            "responsive": {breakpoint: style.serialize() for breakpoint, style in self.responsive.items()},
+            "states": {
+                state: style.serialize() for state, style in self.states.items()
+            },
+            "responsive": {
+                breakpoint: style.serialize()
+                for breakpoint, style in self.responsive.items()
+            },
             "effects": self.effects,
             "animations": self.animations,
             "extends": self.extends,

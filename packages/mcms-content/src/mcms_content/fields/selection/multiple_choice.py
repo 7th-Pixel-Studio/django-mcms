@@ -1,6 +1,7 @@
 """
 Multiple choice field implementation.
 """
+
 from typing import Any, ClassVar, Generic, TypeVar
 
 from mcms_content.exceptions import FieldValidationError
@@ -55,9 +56,7 @@ class MultipleChoiceField(
         if isinstance(value, set):
             return list(value)
 
-        raise FieldValidationError(
-            f"'{self.name}' must be a list of values."
-        )
+        raise FieldValidationError(f"'{self.name}' must be a list of values.")
 
     def _validate(
         self,
@@ -73,7 +72,7 @@ class MultipleChoiceField(
         self,
         value: Choice[T],
     ) -> None:
-        
+
         if not self.choices:
             return object
 
@@ -82,10 +81,9 @@ class MultipleChoiceField(
         if not isinstance(value, list):
             if (not self.required) and value is None:
                 return
-            
+
             raise FieldValidationError(
-                f"'{self.name}' must be of type "
-                f"list<{expected}>."
+                f"'{self.name}' must be of type list<{expected}>."
             )
         else:
             for item in value:

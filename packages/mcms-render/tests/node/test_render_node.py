@@ -56,6 +56,7 @@ def test_render_node_rejects_mismatched_component_id() -> None:
             },
         )
 
+
 def test_render_none_rejects_invalid_style_and_id():
     with pytest.raises(RenderNodeValidationError):
         RenderNode(
@@ -64,9 +65,5 @@ def test_render_none_rejects_invalid_style_and_id():
             values={
                 "id": "invalid-id",
             },
-            style=Style(
-                properties={
-                    "display": "flex"
-                }
-            )
+            style=Style(properties={"display": "flex"}),
         )

@@ -7,6 +7,7 @@ Page domain object and Django's ORM.
 PageVersionModel remains an implementation detail of this repository.
 Callers work exclusively with Page objects and PageStatus values.
 """
+
 from uuid import UUID, uuid4
 
 from django.db import transaction
@@ -106,12 +107,9 @@ class PageRepository:
         )
 
         if not page:
-            raise PageRepositoryError(
-                f"PageModel with path {path} Does not Exist"
-            )
+            raise PageRepositoryError(f"PageModel with path {path} Does not Exist")
 
         return page
-        
 
     def get_by_id(
         self,
@@ -150,12 +148,9 @@ class PageRepository:
         )
 
         if not page:
-            raise PageRepositoryError(
-                f"PageModel with id {page_id} Does not Exist"
-            )
+            raise PageRepositoryError(f"PageModel with id {page_id} Does not Exist")
 
         return page
-        
 
     @transaction.atomic
     def create(
@@ -181,9 +176,7 @@ class PageRepository:
         """
 
         if page.status is not PageStatus.DRAFT:
-            raise PageRepositoryError(
-                "A new page must be persisted as a draft."
-            )
+            raise PageRepositoryError("A new page must be persisted as a draft.")
 
         validate_page(page)
 
@@ -193,7 +186,7 @@ class PageRepository:
             title=page.title,
             slug=page.slug,
             path=page.path if page.path.endswith("/") else page.path + "/",
-            layout=page.layout
+            layout=page.layout,
         )
 
         PageVersionModel.objects.create(
@@ -210,10 +203,7 @@ class PageRepository:
         return page, page_model
 
     @transaction.atomic
-    def update_version(
-        self,
-        page: Page
-    ) -> Page:
+    def update_version(self, page: Page) -> Page:
         """
         Persist current version of an existing page.
 
@@ -243,28 +233,21 @@ class PageRepository:
             id=page.id,
         )
 
-        PageModel.objects.filter(
-            id=page.id
-        ).update(
-            layout=page.layout
-        )
+        PageModel.objects.filter(id=page.id).update(layout=page.layout)
 
         latest_version = (
-            PageVersionModel.objects
-            .filter(page=page_model)
+            PageVersionModel.objects.filter(page=page_model)
             .order_by("-version_number")
             .first()
         )
 
         if latest_version:
-            PageVersionModel.objects.filter(
-                id=latest_version.id
-            ).update(
+            PageVersionModel.objects.filter(id=latest_version.id).update(
                 render_tree=self.render_tree_serializer.to_json(
                     page.render_tree,
                 )
             )
-        
+
         return page
 
     @transaction.atomic
@@ -294,9 +277,7 @@ class PageRepository:
         """
 
         if page.status is not PageStatus.DRAFT:
-            raise PageRepositoryError(
-                "save_version() can only persist draft pages."
-            )
+            raise PageRepositoryError("save_version() can only persist draft pages.")
 
         validate_page(page)
 
@@ -304,23 +285,16 @@ class PageRepository:
             id=page.id,
         )
 
-        PageModel.objects.filter(
-            id=page.id
-        ).update(
-            layout=page.layout
-        )
+        PageModel.objects.filter(id=page.id).update(layout=page.layout)
 
         latest_version = (
-            PageVersionModel.objects
-            .filter(page=page_model)
+            PageVersionModel.objects.filter(page=page_model)
             .order_by("-version_number")
             .first()
         )
 
         next_version_number = (
-            1
-            if latest_version is None
-            else latest_version.version_number + 1
+            1 if latest_version is None else latest_version.version_number + 1
         )
 
         PageVersionModel.objects.filter(
@@ -373,25 +347,13 @@ class PageRepository:
             id=page_id,
         )
 
-        PageModel.objects.filter(
-            id=page.id
-        ).update(
-            layout=page.layout
-        )
-
-        draft = (
-            PageVersionModel.objects
-            .filter(
-                page=page_model,
-                status=PageStatus.DRAFT.value,
-            )
-            .first()
-        )
+        draft = PageVersionModel.objects.filter(
+            page=page_model,
+            status=PageStatus.DRAFT.value,
+        ).first()
 
         if draft is None:
-            raise ValueError(
-                "Cannot publish a page without a draft version."
-            )
+            raise ValueError("Cannot publish a page without a draft version.")
 
         PageVersionModel.objects.filter(
             page=page_model,
@@ -412,9 +374,7 @@ class PageRepository:
         )
 
         if not page:
-            raise PageRepositoryError(
-                "Page failed to Publish."
-            )
+            raise PageRepositoryError("Page failed to Publish.")
 
         # Save a draft version of the published page
         page.status = PageStatus.DRAFT

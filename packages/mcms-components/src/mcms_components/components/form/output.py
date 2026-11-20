@@ -25,16 +25,10 @@ OUTPUT = Component(
     ),
     html_tag="output",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="output"
-        ),
-
+        "content": TextField(name="content", required=True, default="output"),
         "for": TextField(
             name="for",
         ),
-
         "name": TextField(
             name="name",
         ),

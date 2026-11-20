@@ -4,11 +4,8 @@ from mcms_content.adapters.django.builders.base import DjangoModelFieldBuilder
 from mcms_content.fields.temporal.date import DateField
 from django.db import models
 
-class DateModelBuilder(
-    DjangoAdapterMixin,
-    DjangoModelFieldBuilder
-):
 
+class DateModelBuilder(DjangoAdapterMixin, DjangoModelFieldBuilder):
     identifier = "date"
 
     field_class = DateField

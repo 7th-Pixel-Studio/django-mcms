@@ -8,12 +8,14 @@ from mcms_content.fields.base import (
 from mcms_content.exceptions import FieldValidationError
 from dataclasses import FrozenInstanceError
 
+
 class DummyField(Field):
     metadata = FieldDefinition(
         identifier="dummy",
         type_name="Dummy",
         python_type=str,
     )
+
 
 def test_initialization():
     field = DummyField(
@@ -31,6 +33,7 @@ def test_initialization():
     assert field.unique is True
     assert field.help_text == "Some help"
 
+
 def test_field_definition_defaults():
     definition = FieldDefinition(
         identifier="text",
@@ -43,6 +46,7 @@ def test_field_definition_defaults():
     assert definition.filterable is False
     assert definition.repeatable is False
 
+
 def test_custom_label():
     field = DummyField(
         name="title",
@@ -51,10 +55,12 @@ def test_custom_label():
 
     assert field.label == "Page Title"
 
+
 def test_identifier():
     field = DummyField(name="title")
 
     assert field.identifier == "dummy"
+
 
 def test_python_type():
     field = DummyField(name="title")
@@ -71,6 +77,7 @@ def test_required_validation():
     with pytest.raises(FieldValidationError):
         field.validate(None)
 
+
 def test_optional_validation():
     field = DummyField(
         name="title",
@@ -79,6 +86,7 @@ def test_optional_validation():
 
     field.validate(None)
 
+
 def test_to_python_returns_value():
     field = DummyField(name="title")
 
@@ -86,12 +94,14 @@ def test_to_python_returns_value():
 
     assert field.to_python(value) is value
 
+
 def test_serialize_returns_value():
     field = DummyField(name="title")
 
     value = object()
 
     assert field.serialize(value) is value
+
 
 def test_deserialize_calls_to_python():
     field = DummyField(name="title")

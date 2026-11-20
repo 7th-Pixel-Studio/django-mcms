@@ -15,11 +15,7 @@ class NumberValidator(BaseValidator[Real]):
         value: Real,
     ) -> None:
         if not isinstance(value, Real):
-            raise DesignValidationError(
-                "Value must be a real number."
-            )
+            raise DesignValidationError("Value must be a real number.")
 
         if isinstance(value, bool):
-            raise DesignValidationError(
-                "Boolean values are not valid numbers."
-            )
+            raise DesignValidationError("Boolean values are not valid numbers.")

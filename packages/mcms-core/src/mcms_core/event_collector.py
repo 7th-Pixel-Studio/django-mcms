@@ -1,4 +1,3 @@
-
 """
 Editor event collection and callback dispatch.
 """
@@ -92,12 +91,7 @@ class MCMSEventCollector:
         use this behavior when they have deliberately decided the failure
         is recoverable.
         """
-        logger.error(
-            "%s failed: %s\n%s",
-            operation,
-            message,
-            traceback
-        )
+        logger.error("%s failed: %s\n%s", operation, message, traceback)
 
     @property
     def events(self) -> tuple[MCMSEvent, ...]:
@@ -111,6 +105,5 @@ class MCMSEventCollector:
     ) -> list[dict[str, Any]]:
         """Serialize the collected events for an editor response."""
         return [
-            event.to_dict(include_traceback=include_traceback)
-            for event in self._events
+            event.to_dict(include_traceback=include_traceback) for event in self._events
         ]

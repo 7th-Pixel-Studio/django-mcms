@@ -10,9 +10,7 @@ def create_basic_page(component_registry) -> RenderTree:
     button = component_registry.get("button")
     breakline = component_registry.get("break")
 
-    container_node = RenderNode(
-        component_id=container.metadata.identifier
-    )
+    container_node = RenderNode(component_id=container.metadata.identifier)
 
     heading_node = RenderNode(
         component_id=heading.metadata.identifier,
@@ -24,25 +22,18 @@ def create_basic_page(component_registry) -> RenderTree:
 
     description_node = RenderNode(
         component_id=heading.metadata.identifier,
-        values={
-            "level": 4,
-            "content": "Description"
-        },
+        values={"level": 4, "content": "Description"},
     )
 
     text_node = RenderNode(
         component_id=text.metadata.identifier,
-        values={
-            "content": "This is a Description"
-        }
+        values={"content": "This is a Description"},
     )
 
     span_node = RenderNode(
         component_id=span.metadata.identifier,
         values={
-            "content": (
-                "This page is being rendered from an MCMS RenderTree."
-            ),
+            "content": ("This page is being rendered from an MCMS RenderTree."),
         },
     )
 
@@ -67,31 +58,21 @@ def create_basic_page(component_registry) -> RenderTree:
         child=heading_node,
     )
 
-    tree.insert(
-        parent_id=container_node.id,
-        child=description_node
-    )
+    tree.insert(parent_id=container_node.id, child=description_node)
 
-    tree.insert(
-        parent_id=description_node.id,
-        child=text_node
-    )
+    tree.insert(parent_id=description_node.id, child=text_node)
 
     tree.insert(
         parent_id=container_node.id,
         child=span_node,
     )
 
-    tree.insert(
-        parent_id=container_node.id,
-        child=break_node
-    )
+    tree.insert(parent_id=container_node.id, child=break_node)
 
     tree.insert(
         parent_id=container_node.id,
         child=button_node,
     )
-
 
     tree.validate()
 

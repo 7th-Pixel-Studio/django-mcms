@@ -1,6 +1,7 @@
 from mcms_design.styles.style import Style
 from mcms_design.styles.values.primitives.color import ColorValue
 
+
 def test_construct_empty_style():
     style = Style()
 

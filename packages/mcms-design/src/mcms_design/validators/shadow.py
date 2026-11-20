@@ -13,6 +13,4 @@ class ShadowValidator(BaseValidator[str]):
         value: str,
     ) -> None:
         if not isinstance(value, str):
-            raise DesignValidationError(
-                "Value must be a shadow."
-            )
+            raise DesignValidationError("Value must be a shadow.")

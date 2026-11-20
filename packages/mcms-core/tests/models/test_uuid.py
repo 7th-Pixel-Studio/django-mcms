@@ -1,9 +1,9 @@
 import uuid
 
 from django.db import models
-from django.test.utils import isolate_apps
 
 from mcms_core.models import UUIDModel
+
 
 class UUIDTestModel(UUIDModel):
     """Concrete UUID model."""
@@ -12,6 +12,7 @@ class UUIDTestModel(UUIDModel):
 
     class Meta:
         app_label = "tests"
+
 
 def test_uuid_is_primary_key(db) -> None:
     field = UUIDTestModel._meta.get_field("id")

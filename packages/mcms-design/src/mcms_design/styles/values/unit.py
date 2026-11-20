@@ -34,12 +34,15 @@ class UnitValue(
     unit: TUnit
 
     def __post_init__(self):
-        if type(self.value) == str:
-            object.__setattr__(self, "value", float(self.value) if "." in self.value else int(self.value))
+        if type(self.value) is str:
+            object.__setattr__(
+                self,
+                "value",
+                float(self.value) if "." in self.value else int(self.value),
+            )
 
     @abstractmethod
-    def _validate(self) -> None:
-        ...
+    def _validate(self) -> None: ...
 
     def __eq__(self, other: UnitValue):
         return self.value == other.value and self.unit == other.unit

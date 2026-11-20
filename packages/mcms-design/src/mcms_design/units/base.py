@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class Unit(str, Enum):
     """
     Base class for all design units.

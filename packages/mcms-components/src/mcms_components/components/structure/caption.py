@@ -21,11 +21,7 @@ CAPTION = Component(
     ),
     html_tag="caption",
     fields={
-        "content": TextField(
-            name="content",
-            required=True,
-            default="caption"
-        ),
+        "content": TextField(name="content", required=True, default="caption"),
     },
     content_field="content",
 )

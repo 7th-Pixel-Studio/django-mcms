@@ -4,19 +4,24 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('mcms_pages', '0001_initial'),
+        ("mcms_pages", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterModelOptions(
-            name='pagemodel',
-            options={'ordering': ('path',), 'verbose_name': 'Page', 'verbose_name_plural': 'Pages'},
+            name="pagemodel",
+            options={
+                "ordering": ("path",),
+                "verbose_name": "Page",
+                "verbose_name_plural": "Pages",
+            },
         ),
         migrations.AddField(
-            model_name='pagemodel',
-            name='layout',
-            field=models.TextField(default=None, help_text='Layout Identifier', max_length=256, null=True),
+            model_name="pagemodel",
+            name="layout",
+            field=models.TextField(
+                default=None, help_text="Layout Identifier", max_length=256, null=True
+            ),
         ),
     ]
