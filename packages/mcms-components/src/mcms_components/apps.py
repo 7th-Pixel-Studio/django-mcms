@@ -15,7 +15,6 @@ class MCMSComponentsConfig(AppConfig):
     label = "mcms_components"
     verbose_name = "MCMS Components"
     component_registry: ComponentRegistry = ComponentRegistry()
-    component_mapping: dict[str, str]
 
     def ready(self) -> None:
         register_builtin_components(self.component_registry)

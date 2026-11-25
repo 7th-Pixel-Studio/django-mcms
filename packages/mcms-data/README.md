@@ -1,115 +1,110 @@
-# MCMS [Package Name]
+# MCMS Data
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_data` provides declarative data binding and runtime data resolution for MCMS. It resolves data contexts and expressions before component rendering, keeping components independent of data sources and persistence mechanisms.
 
-## Overview
+## Responsibilities
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+- Define the `DataContext` abstraction.
+- Resolve named data sources through `DataRegistry`.
+- Resolve internal data sources through registered Django models.
+- Parse and resolve data expressions using the `--expression--` syntax.
+- Build runtime data contexts and support nested context scopes.
+- Resolve both single objects and collections through the same context mechanism.
+- Apply query definitions when retrieving data, according to the implemented query schema.
+- Keep data retrieval and binding resolution outside component definitions and the renderer.
 
-## Features
+## Data context
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+A data context identifies the source type, registered source name, runtime context name, and query.
 
-## Architecture and Responsibilities
+```json
+{
+  "type": "Internal",
+  "source": "posts",
+  "context": "post",
+  "query": {}
+}
+```
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+The initial source type is `Internal`. The architecture leaves room for additional source types, but external source types such as REST are not part of the initial implementation scope.
 
-### Core Components
+## Data registry
 
-| Component | Description |
+`DataRegistry` maps stable source names to registered objects, typically Django models:
+
+```python
+data_registry.register("posts", Post)
+```
+
+The registry does not own Django model registration, migrations, persistence, or model construction.
+
+## Expressions and nested contexts
+
+Expressions use the form:
+
+```text
+--post.title--
+```
+
+A nested context extends the runtime scope established by its parent. Descendants can resolve values from the current context and, where supported by the runtime scope rules, ancestor contexts.
+
+Single objects and collections share the same data-context abstraction. When a source resolves to a collection, the children of the data context act as the item template and are rendered for each item.
+
+## Resolution flow
+
+```text
+DataContext
+    |
+    v
+DataRegistry
+    |
+    v
+Internal source resolver
+    |
+    v
+Runtime data context
+    |
+    v
+Expression resolver
+    |
+    v
+Resolved component values
+    |
+    v
+mcms_render
+```
+
+Components do not perform ORM queries or retrieve data directly. The persisted render structure remains declarative; resolved values are runtime concerns.
+
+## Architectural integrations
+
+| Package / system | Relationship |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| `mcms_core` | Shared registry and exception infrastructure |
+| Django models | Initial internal data source objects |
 
-### Integration
+## Scope and limitations
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
+The ADRs establish the context and expression model but leave the complete query schema open. The initial source type is `Internal`; REST and other external providers are future possibilities. Authentication/authorization, caching, transformations, mutation, and mixed-string interpolation are not defined by the initial decision.
 
-## Global Application References
+## Application configuration
 
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
-
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
-
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+No specific global `apps` variable or data-root setting is named in the data ADRs. Document actual host-application registration and settings after verifying the implementation.
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+See the integration table. In particular, `mcms_data` depends conceptually on the common registry contract and Django model metadata for the initial `Internal` source implementation.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
-
 ```bash
-pytest
+uv run pytest packages/mcms-data/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Run Ruff and mypy using the repository's configured commands.

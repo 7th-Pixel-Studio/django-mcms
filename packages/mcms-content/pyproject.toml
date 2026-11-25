@@ -1,7 +1,7 @@
 [project]
 name = "mcms-content"
 version = "0.1.0"
-description = "Add your description here"
+description = "It provides a canonical MCMS representation of fields while allowing Django to remain the source of truth for database structure and persistence"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }

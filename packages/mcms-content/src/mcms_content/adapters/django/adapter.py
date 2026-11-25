@@ -2,6 +2,8 @@
 Django model field adapter.
 """
 
+#TODO Convert this Model Field Adabler to Accept Django Model Fields then Produce MCMS Fields
+
 from django.db import models
 
 from mcms_content.adapters.base import FieldAdapter

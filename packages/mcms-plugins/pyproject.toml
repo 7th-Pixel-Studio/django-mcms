@@ -1,7 +1,7 @@
 [project]
 name = "mcms-plugins"
 version = "0.1.0"
-description = "Add your description here"
+description = "Provides a declarative plugin system for extending MCMS without modifying core packages or executing plugin-provided Python code."
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }

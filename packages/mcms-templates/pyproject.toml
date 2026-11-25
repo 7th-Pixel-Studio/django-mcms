@@ -1,7 +1,7 @@
 [project]
 name = "mcms-templates"
 version = "0.1.0"
-description = "Add your description here"
+description = "Provides reusable, authoring-time blueprints made from MCMS components"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }

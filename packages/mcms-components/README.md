@@ -1,115 +1,94 @@
-# MCMS [Package Name]
+# MCMS Components
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_components` defines the reusable, declarative components that make up an MCMS site. Components describe structure, composition, values, and behaviour; they do not render HTML or retrieve application data themselves.
 
-## Overview
+## Responsibilities
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+- Define component schemas and runtime component definitions.
+- Support primitive components such as text, image, button, link, and icon.
+- Support structural components such as container, grid, row, column, stack, and section.
+- Represent component composition consistently, including page-root structures.
+- Declare component values as literals or data bindings.
+- Declare component styling configuration and variants without owning visual presentation.
+- Resolve component definitions into the runtime representation consumed by `mcms_render`.
 
-## Features
+Components may be supplied by built-in Python definitions, JSON definitions, database-backed definitions, or future external providers. Built-in and runtime-defined components should be treated consistently by the resolution pipeline.
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+## Architecture
 
-## Architecture and Responsibilities
+```text
+Component definitions
+        |
+        v
+Component resolution
+        |
+        v
+RenderTree / RenderNode
+        |
+        v
+mcms_render
+        |
+        v
+Output
+```
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+A component definition is not itself a rendered element. The renderer operates on the resolved render tree, not on component registries or source definitions.
 
-### Core Components
+### Component categories
 
-| Component | Description |
+| Category | Purpose | Examples |
+|---|---|---|
+| Content | Represents an individual element or simple UI element often in reference to text and text layout | Text, Code, List, Link, Break |
+| Structure | Defines structural components that have specific tasks | Article, Badge, Header, Section, Main, Table |
+| Layout | Defines composition and accepts child components | Column, Container, Empty, Grid, Stack |
+| Form | Refers to any form elements especially for accepting input from the user | Form, Button, FieldSet, Input, Label |
+| Media | Refers to any media form such as audio, images and video | Image, Audio, Video |
+| Navigation | Refers Pagination navigation tools | NavigationButton, CurrentPage |
+| Popup | Refers to any elements that appear on condition of events such as clicks | Dialog, Alert, Toast, Modal |
+
+
+## Values and data binding
+
+Component values may be static or data-driven. The component architecture supports literal values and declarative bindings. Components declare the values they need; they do not query Django models, databases, APIs, or other providers directly.
+
+The current data-binding architecture is implemented by `mcms_data`. See [MCMS Data](../mcms_data/README.md).
+
+## Styling
+
+Components define structure and behaviour, not visual design decisions. Colours, typography, spacing, effects, themes, and CSS generation belong to `mcms_design`.
+
+A component may expose styling configuration or variants, but visual definitions are resolved by the design system.
+
+## Architectural integrations
+
+| Package | Relationship |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| `mcms_core` | Shared infrastructure, including the common registry convention |
+| `mcms_design` | Resolves component and instance presentation |
+| `mcms_content` | Provides definitions for Field Types |
 
-### Integration
+These are architectural relationships from the ADRs. Confirm the actual runtime dependency declarations in the package `pyproject.toml` files.
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
+## Application configuration
 
-## Global Application References
-
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
-
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
-
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+This package contains a component registry in its app settings which stores all active and usable components.
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+See the integration table above. In particular, component definitions must remain independent of data retrieval and HTML rendering.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
+Run the package tests from the repository root using the project's configured test command:
 
 ```bash
-pytest
+uv run pytest packages/mcms-components/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Use the repository's configured Ruff and mypy checks where applicable.

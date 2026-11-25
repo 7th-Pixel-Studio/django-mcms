@@ -1,10 +1,10 @@
-# ADR: Recursive Component Tree Rendering Architecture
+# ADR: Recursive Component Tree and Layout Composition Architecture
 
 - **Status:** Accepted
 - **Date:** 2026-08-05
 - **Decision Owners:** 7th Pixel Studio
-- **Scope:** `mcms_components`, `mcms_pages`, `mcms_render`
-- **Related Components:** `ComponentDefinition`, `ComponentInstance`, `RenderNode`, `RenderTree`, `Resolver`, `Renderer`
+- **Scope:** `mcms_components`, `mcms_layouts`, `mcms_pages`, `mcms_render`
+- **Related Components:** `ComponentDefinition`, `ComponentInstance`, `RenderNode`, `RenderTree`, `LayoutDefinition`, `Empty`, `Resolver`, `Renderer`
 
 ---
 
@@ -18,40 +18,78 @@ The initial architecture proposed three independent concepts:
 - Layouts
 - Pages
 
-During the architectural design process, it became apparent that layouts and components both described visual composition. Maintaining both abstractions introduced unnecessary duplication of concepts such as:
+During the initial architectural design, it became apparent that layouts and components both described visual composition. Maintaining both abstractions introduced unnecessary duplication of concepts such as:
 
-- composition
-- rendering
-- runtime editing
+- Composition
+- Rendering
+- Runtime editing
 
-Additionally, both reusable components (such as a Hero) and page structures require the same capabilities:
+The initial decision was therefore to remove `mcms_layouts` and represent all visual structures through component composition.
 
-- runtime editing
-- versioning
-- styling
-- rendering
+However, further architectural development introduced a distinction between two different forms of reuse:
 
-This led to the conclusion that layouts should not exist as a separate architectural concept.
+1. **Component and template reuse:** Reusing individual components or predefined component compositions within page content.
+2. **Page layout reuse:** Reusing a structural page shell across multiple pages while allowing each page to provide its own content.
+
+A website commonly shares structural elements across pages, such as:
+
+- Headers
+- Navigation
+- Sidebars
+- Footers
+- Main content containers
+
+Although these structures can be represented using components, treating an entire reusable page structure as ordinary page content does not adequately express the relationship between a shared layout and the content belonging to an individual page.
+
+MCMS therefore requires a dedicated layout abstraction that can:
+
+- Represent reusable page structures.
+- Be defined independently of individual pages.
+- Contain ordinary MCMS components.
+- Identify where page-specific content should be injected.
+- Be composed with page content without modifying either original definition.
+
+The existing RenderTree architecture already provides the common structural representation required to achieve this.
 
 ---
 
 ## Decision
 
-MCMS adopts a **component tree architecture**.
+MCMS adopts a **component tree architecture with a dedicated layout composition mechanism**.
 
-Every visible element in the system is represented as a component.
+Components remain the fundamental building blocks of all visual structures.
 
-This includes:
+Layouts are reintroduced as a separate architectural concept, but they do not introduce another component model or rendering representation.
 
-- primitive components
-- structural components
-- page roots
+Instead, a layout is a reusable definition built around a `RenderTree`.
 
-There is no separate layout abstraction.
+A layout contains:
 
-Component composition is the single mechanism used to construct every visual structure within the CMS.
+- A structural component tree.
+- Ordinary MCMS components defining its structure and appearance.
+- An `Empty` component instance designated as the page content injection point.
 
-Pages reference a single root component instance which composes the entire page via dependency relationships.
+The `Empty` component uses an instance-level `layout_content` property to identify this injection point.
+
+A page maintains its own content `RenderTree` and references a layout definition.
+
+When a page is rendered, its content tree is composed with the layout tree to produce a single RenderTree.
+
+The resulting tree is passed to the renderer.
+
+### Architectural distinction
+
+The architecture establishes three related concepts:
+
+| Concept | Responsibility |
+|---|---|
+| Components | Define individual and structural visual elements. |
+| Layouts | Define reusable page structures and content injection points. |
+| Pages | Define page-specific content and reference the layout used to present it. |
+
+All three ultimately use the same component and RenderTree architecture.
+
+A layout is not a renderer, a separate component system, or an HTML template. It is a reusable structural definition represented by a RenderTree.
 
 ---
 
@@ -73,8 +111,6 @@ Examples include:
 
 These components are typically leaf nodes within the component tree.
 
----
-
 ### Structural Components
 
 Structural components define visual structure while remaining first-class components.
@@ -90,13 +126,207 @@ Examples include:
 
 Although these components primarily influence layout, they:
 
-- participate in the component tree
-- own styles
-- accept child components
-- resolve into render nodes
-- generate HTML
+- Participate in the component tree.
+- Own styles.
+- Accept child components.
+- Resolve into render nodes.
+- Generate HTML through the rendering pipeline.
 
 Structural components are therefore treated no differently from any other component.
+
+### Empty Component
+
+The `Empty` component represents an empty structural position within a component tree.
+
+It can be used as a placeholder where content will be supplied later.
+
+For layout composition, an `Empty` component instance can be designated as the page content injection point using:
+
+```json
+{
+    "component": "empty",
+    "values": {
+        "layout_content": true
+    }
+}
+```
+
+The `layout_content` property is an instance-level designation rather than a default behaviour of the `Empty` component.
+
+Consequently:
+
+- An ordinary `Empty` component is not automatically a layout placeholder.
+- An `Empty` component with `layout_content: true` identifies where page content is injected.
+- The layout composition process uses this designation to locate the injection point.
+
+The `Empty` component remains part of the ordinary component architecture and does not introduce a separate rendering mechanism.
+
+---
+
+## Layout Definitions
+
+A layout is a reusable structural definition represented by a `RenderTree`.
+
+It is independent of any particular page and can therefore be referenced by multiple pages.
+
+A layout may contain any supported MCMS components, including primitive and structural components.
+
+For example, a layout may be represented as:
+
+```text
+Layout RenderTree
+│
+└── Container
+    │
+    ├── Header
+    │   └── Navigation
+    │
+    ├── Empty (layout_content: true)
+    │
+    └── Footer
+```
+
+The layout defines the shared structure, while the designated `Empty` component identifies where the page-specific content belongs.
+
+A layout definition is responsible for describing this reusable structure. It does not contain the content of an individual page.
+
+---
+
+## Page Definitions
+
+A page maintains its own content as a `RenderTree`.
+
+A page also references the layout that should be used when presenting its content.
+
+For example:
+
+```text
+Page
+│
+├── Layout Reference
+│
+└── Page Content RenderTree
+    │
+    └── Container
+        │
+        ├── Hero
+        ├── About
+        └── Contact
+```
+
+The page content tree is independent of the layout tree.
+
+This allows multiple pages to share the same layout while maintaining completely different content structures.
+
+For example:
+
+```text
+Main Layout
+│
+├── Header
+├── Navigation
+├── Empty (layout_content: true)
+└── Footer
+
+
+Home Page
+│
+└── Hero
+    └── Featured Content
+
+
+About Page
+│
+└── About Section
+    └── Team
+
+
+Contact Page
+│
+└── Contact Section
+    └── Contact Form
+```
+
+All three pages can reference the same layout definition.
+
+---
+
+## Layout Composition
+
+Layout composition is the process of combining a layout RenderTree with a page content RenderTree.
+
+This responsibility belongs to `mcms_render` because it owns RenderTree manipulation and structural composition.
+
+The composition process follows these steps:
+
+1. Retrieve the layout RenderTree.
+2. Clone the layout tree to create an independent composition.
+3. Locate the `Empty` component instance designated with `layout_content: true`.
+4. Clone the page content RenderTree.
+5. Replace the designated placeholder with the cloned page content.
+6. Return the resulting composed RenderTree.
+
+The original layout and page content trees remain unchanged.
+
+### Composition example
+
+Before composition:
+
+```text
+Layout Tree
+│
+└── Container
+    │
+    ├── Header
+    ├── Navigation
+    ├── Empty (layout_content: true)
+    └── Footer
+
+
+Page Content Tree
+│
+└── Container
+    │
+    ├── Hero
+    ├── About
+    └── Contact
+```
+
+After composition:
+
+```text
+Composed RenderTree
+│
+└── Container
+    │
+    ├── Header
+    ├── Navigation
+    │
+    ├── Container
+    │   │
+    │   ├── Hero
+    │   ├── About
+    │   └── Contact
+    │
+    └── Footer
+```
+
+The composed tree is a single RenderTree containing both the shared layout structure and page-specific content.
+
+### RenderTree integrity
+
+Composition must preserve the structural invariants of the RenderTree.
+
+In particular:
+
+- Every node must have a unique identifier.
+- Nodes must belong to the resulting tree.
+- Parent and child relationships must remain consistent.
+- Node ordering must be preserved.
+- The resulting tree must not contain cycles.
+- Original tree instances must not be shared with the composed tree.
+
+Cloning is therefore essential when composing layouts and page content.
 
 ---
 
@@ -106,14 +336,16 @@ Component definitions are declarative and are not restricted to Python source co
 
 Definitions may originate from:
 
-- built-in Python definitions
+- Built-in Python definitions
 - JSON definitions
-- database-backed definitions
-- future external providers
+- Database-backed definitions
+- Future external providers
 
 This allows websites to customize built-in components or create entirely new reusable components without modifying application code.
 
 Built-in and runtime-defined components are treated identically during rendering.
+
+Layouts do not introduce another component definition mechanism. They reuse the existing component definitions and RenderTree representation.
 
 ---
 
@@ -124,7 +356,7 @@ Component definitions do not render HTML directly.
 Instead, rendering is divided into distinct phases.
 
 ```text
-Component Definition
+Component Definitions
         │
         ▼
 Resolver
@@ -133,32 +365,108 @@ Resolver
 Render Tree
         │
         ▼
+Layout Composition
+        │
+        ▼
+Composed Render Tree
+        │
+        ▼
 Renderer
         │
         ▼
 HTML
 ```
 
-This separation isolates declarative component definitions from runtime execution.
+The layout composition phase produces the final RenderTree consumed by the renderer.
+
+This separation isolates declarative component definitions, layout definitions, and page definitions from runtime rendering.
 
 ---
 
 ## The Render Tree
 
-The Render Tree is the canonical runtime representation used by MCMS.
+The RenderTree is the canonical runtime representation used by MCMS.
 
 Every renderable object is resolved into a tree of `RenderNode` objects before rendering begins.
 
-The renderer operates exclusively on the Render Tree.
+Both layout definitions and page content use this representation.
+
+The renderer operates exclusively on the final composed RenderTree.
 
 It has no knowledge of:
 
-- component registries
-- page definitions
-- storage mechanisms
-- runtime providers
+- Component registries
+- Page definitions
+- Layout definitions
+- Storage mechanisms
+- Runtime providers
 
-This allows rendering to remain deterministic and independent of component sources.
+This allows rendering to remain deterministic and independent of component sources and page composition concerns.
+
+The RenderTree remains the common representation across the entire rendering architecture.
+
+---
+
+## Package Responsibilities
+
+The architecture separates responsibilities across the following packages.
+
+### `mcms_components`
+
+Responsible for defining the component system.
+
+It provides:
+
+- Component definitions.
+- Primitive components.
+- Structural components.
+- The `Empty` component.
+- Component-level behaviour and metadata.
+
+It does not own page layouts or page composition.
+
+### `mcms_layouts`
+
+Responsible for reusable page layout definitions.
+
+It provides:
+
+- Layout definitions backed by RenderTrees.
+- Layout metadata and identification.
+- Access to the structural tree defining each layout.
+- The designated page content injection point through the `Empty` component.
+
+It does not introduce a separate rendering or component system.
+
+### `mcms_pages`
+
+Responsible for page definitions and page-specific content.
+
+It provides:
+
+- Page definitions.
+- Page content RenderTrees.
+- Layout references.
+- Page-specific metadata and persistence.
+
+It does not perform layout composition or HTML rendering.
+
+### `mcms_render`
+
+Responsible for RenderTree operations and rendering.
+
+It provides:
+
+- RenderTree construction and manipulation.
+- Tree cloning and insertion.
+- Layout and page content composition.
+- Rendering of the final composed RenderTree.
+- Rendering contexts.
+- Support for future rendering backends.
+
+The package owns composition because it owns the RenderTree and its structural invariants.
+
+It intentionally contains no business logic specific to individual components, pages, or layout definitions.
 
 ---
 
@@ -173,7 +481,19 @@ Component Definitions
 Resolver
         │
         ▼
-Render Tree
+Page RenderTree
+        │
+        │
+Layout Definition
+        │
+        ▼
+Layout RenderTree
+        │
+        ▼
+Layout Composition
+        │
+        ▼
+Composed RenderTree
         │
         ▼
 Renderer
@@ -182,44 +502,32 @@ Renderer
 HTML
 ```
 
-Future rendering backends (such as JSON, PDF, Email or native application renderers) may consume the same Render Tree without requiring changes to component definitions.
+The final renderer receives one composed RenderTree.
+
+It does not need to know whether a node originated from a layout or a page.
+
+Future rendering backends (such as JSON, PDF, Email or native application renderers) may consume the same composed RenderTree without requiring changes to component definitions or layout definitions.
 
 ---
 
-## Removal of Layouts
+## Relationship with Templates
 
-The proposed `mcms_layouts` package is removed from the architecture.
+Layouts and templates serve different purposes within MCMS.
 
-Composition is no longer represented by a dedicated layout abstraction.
+Templates provide reusable component compositions that can be inserted into page content during authoring.
 
-Instead, composition is an intrinsic property of component definitions.
+Layouts provide reusable structural page shells that are composed with page content when a page is prepared for rendering.
 
-Examples include:
+| Concept | Purpose | Composition |
+|---|---|---|
+| Components | Individual and structural visual elements | Component tree |
+| Templates | Reusable component compositions | Inserted into page content |
+| Layouts | Reusable page structure | Composed with page content |
+| Pages | Page-specific content and layout reference | Produces final composed tree |
 
-| Previous Concept  | New Representation   |
-| ----------------- | -------------------- |
-| Hero Layout       | Hero Component       |
-| Two Column Layout | Two Column Component |
-| Sidebar Layout    | Sidebar Component    |
-| Page Layout       | Root Component Tree  |
+Templates do not replace layouts, and layouts do not replace templates.
 
-This eliminates duplicated abstractions while simplifying the rendering model.
-
----
-
-## Introduction of `mcms_render`
-
-Rendering responsibilities are isolated within the `mcms_render` package.
-
-The package is responsible for:
-
-- resolving component definitions
-- constructing render trees
-- rendering resolved trees
-- managing rendering contexts
-- supporting future rendering backends
-
-The package intentionally contains no business logic specific to individual components.
+Both use the same underlying component and RenderTree architecture.
 
 ---
 
@@ -227,28 +535,39 @@ The package intentionally contains no business logic specific to individual comp
 
 ### Positive
 
-- A single composition model exists throughout MCMS.
-- Every visible element is represented consistently.
-- Pages and reusable components share the same architecture.
-- Runtime editing becomes uniform across pages and components.
-- Rendering is backend-independent.
-- Built-in and runtime-defined components are interchangeable.
-- Recursive rendering becomes straightforward.
-- The architecture remains highly extensible.
+- Components remain the fundamental building blocks of all visual structures.
+- Layouts provide an explicit abstraction for reusable page structures.
+- Multiple pages can share a layout without duplicating its structure.
+- Page content remains independent of layout definitions.
+- Layout composition reuses the existing RenderTree architecture.
+- The final renderer consumes a single composed RenderTree.
+- Layout composition does not require a separate rendering mechanism.
+- Templates and layouts have distinct, well-defined responsibilities.
+- The architecture remains extensible to future rendering backends.
 
 ### Trade-offs
 
-- Component definitions become richer than traditional template-based components.
-- Runtime rendering requires an explicit resolution phase.
-- Composite components become responsible for defining their own internal composition.
+- The architecture introduces a dedicated `mcms_layouts` package and its associated definition and management responsibilities.
+- Layout composition introduces an additional phase before rendering.
+- RenderTree cloning and insertion must preserve node identity and structural invariants.
+- Layout definitions must identify where page content is injected.
+- Runtime rendering requires both page and layout resolution before the final tree can be rendered.
 
 ---
 
 ## Alternatives Considered
 
-### Separate Layout and Component Systems
+### Removing Layouts Entirely
 
-Rejected because layouts and components ultimately described the same composition model, resulting in duplicated concepts and unnecessary complexity.
+Rejected because reusable page structures represent a distinct concern from reusable components and authoring-time templates.
+
+Although layouts can technically be represented as ordinary component trees, an explicit layout abstraction provides a clear relationship between shared page structure and page-specific content.
+
+### Separate Layout and Component Rendering Systems
+
+Rejected because layouts do not require their own component definitions or rendering representation.
+
+Using RenderTree for both ensures that all visual structures share the same composition and rendering model.
 
 ### Components Rendering Themselves
 
@@ -256,11 +575,15 @@ Rejected because it tightly couples component definitions to a rendering backend
 
 ### Dedicated Layout Nodes
 
-Rejected because structural elements such as Container, Grid and Row ultimately participate in rendering and naturally belong within the component system.
+Rejected because layout structure is already represented by ordinary MCMS components.
+
+The layout abstraction should identify and manage reusable structural trees rather than introduce another type of render node.
 
 ### Template-First Rendering
 
-Rejected because template-driven rendering limits runtime customization and prevents components from being represented independently of a rendering technology.
+Rejected because templates and layouts solve different composition problems.
+
+Templates are reusable authoring-time component compositions, whereas layouts provide shared page structure into which page content is injected.
 
 ---
 
@@ -268,12 +591,18 @@ Rejected because template-driven rendering limits runtime customization and prev
 
 This decision establishes the following architectural principles for MCMS.
 
-- Every visible element is a component.
-- Components relationships are represented in the Render Tree.
-- Pages reference a root component.
-- Component composition is the only composition mechanism.
+- Every visible element is represented by a component.
+- Component relationships are represented in the RenderTree.
+- Components are the fundamental building blocks of layouts and pages.
+- Layouts are reusable structural definitions represented by RenderTrees.
+- Layouts identify a page content injection point through a designated `Empty` component.
+- Pages maintain their own content RenderTrees and reference layouts.
+- Templates provide reusable authoring-time component compositions.
+- Layout composition produces a single RenderTree before rendering.
+- Layout and page content trees remain independent of the composed tree.
+- RenderTree composition must preserve structural invariants and node identity.
 - Component definitions are declarative.
-- Rendering always occurs through a resolved Render Tree.
-- The renderer consumes only Render Nodes.
-- Rendering is independent of component definition sources.
+- Rendering always occurs through a resolved RenderTree.
+- The renderer consumes only RenderNodes.
+- Rendering is independent of component, page, and layout definition sources.
 - Runtime-defined and built-in components are treated equally.

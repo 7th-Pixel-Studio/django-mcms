@@ -1,7 +1,7 @@
 [project]
 name = "mcms-files"
 version = "0.1.0"
-description = "Add your description here"
+description = "Provides managed file and media handling for MCMS"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }

@@ -1,7 +1,7 @@
 [project]
 name = "mcms-editor"
 version = "0.1.0"
-description = "Add your description here"
+description = "It is the authoring and editing application for MCMS content, component trees and Theme Styles"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }
@@ -13,6 +13,9 @@ dependencies = [
     "mcms-design",
     "mcms-components",
     "mcms-render",
+    "mcms-templates",
+    "mcms-plugins",
+    "mcms-data",
 ]
 
 [build-system]

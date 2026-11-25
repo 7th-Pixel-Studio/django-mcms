@@ -1,115 +1,87 @@
-# MCMS [Package Name]
+# MCMS Pages
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_pages` represents pages within the MCMS component-tree architecture. A page's visual composition is represented by a single root component tree, using the canonical `RenderTree` model.
 
-## Overview
+## Responsibilities established by the ADRs
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+- Represent a page as a composition of RenderNodes.
+- Associate the page with a root RenderNode composition.
+- Use `RenderTree` as the canonical representation of that composition.
+- Support the same runtime editing, styling, and rendering model used by other component compositions.
+- Allow templates to be used as authoring-time blueprints and absorbed into the page tree.
 
-## Features
+## Page composition
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+A page references a single root component instance, which composes the page through component relationships.
 
-## Architecture and Responsibilities
+```text
+Page
+  |
+  v
+Root component / RenderTree
+  |
+  +--> Header
+  +--> Hero
+  +--> Content sections
+  +--> Footer
+```
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+There is no separate page-layout tree. Every visible element is represented through the RenderNode tree.
 
-### Core Components
+## Templates and pages
 
-| Component | Description |
+`mcms_templates` provides reusable component compositions. When an author selects a template:
+
+1. The template's `RenderTree` is cloned.
+2. The clone receives new node identifiers.
+3. The cloned tree is inserted into the page's `RenderTree`.
+4. The inserted nodes become ordinary page-owned nodes.
+
+Templates are authoring-time blueprints. A page does not retain a mandatory live template dependency after insertion, and changes to the source template do not automatically propagate to existing pages.
+
+A page ultimately contains one `RenderTree`.
+
+## Render-tree invariants
+
+Page composition relies on the invariants maintained by `mcms_render`:
+
+- Each node has a unique identity.
+- A node belongs to one tree.
+- A node has at most one parent.
+- Parent and child indexes remain consistent.
+- The tree has a valid root and ordering.
+- Cycles are not permitted.
+- Cloning and insertion maintain identifier consistency.
+
+## Architectural integrations
+
+| Package | Relationship |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| `mcms_core` | Shared registry and exception infrastructure |
+| `mcms_components` | Defines the components used to construct a page |
+| `mcms_render` | Owns the canonical `RenderTree` and `RenderNode` representation |
+| `mcms_templates` | Supplies reusable compositions that are instantiated into a page tree |
+| `mcms_design` | Supplies visual presentation definitions |
+| `mcms_data` | Resolves dynamic data before rendering |
 
-### Integration
+## Application configuration
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
-
-## Global Application References
-
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
-
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
-
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+The supplied ADRs do not name page-specific global settings, URL configuration, or an `apps` import path.
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+The most important architectural dependency is `mcms_render`, because the page's composition is represented by its `RenderTree`. The other integrations above describe the broader authoring and rendering flow; they are not necessarily direct Python dependencies.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
-
 ```bash
-pytest
+uv run pytest packages/mcms-pages/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Run Ruff and mypy using the repository's configured commands.

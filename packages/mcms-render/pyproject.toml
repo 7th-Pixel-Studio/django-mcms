@@ -1,7 +1,7 @@
 [project]
 name = "mcms-render"
 version = "0.1.0"
-description = "Add your description here"
+description = "Provides the canonical runtime representation and rendering pipeline for MCMS compositions"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }

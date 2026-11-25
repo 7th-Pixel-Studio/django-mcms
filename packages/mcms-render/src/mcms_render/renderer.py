@@ -234,7 +234,7 @@ class Renderer:
                 logger.error(
                     "%s failed: %s\n%s", "render", str(e), format_exception_traceback(e)
                 )
-            return [inherited_context or RuntimeDataContext()]
+            return (inherited_context or RuntimeDataContext(),)
 
         return result.contexts
 

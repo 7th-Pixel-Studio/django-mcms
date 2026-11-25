@@ -1,7 +1,7 @@
 [project]
 name = "mcms-pages"
 version = "0.1.0"
-description = "Add your description here"
+description = "Represents pages within the MCMS component-tree architecture"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }
@@ -15,6 +15,7 @@ dependencies = [
     "mcms-components",
     "mcms-render",
     "mcms-layouts",
+    "mcms-data",
 ]
 
 [build-system]

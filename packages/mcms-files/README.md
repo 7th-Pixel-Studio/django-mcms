@@ -1,115 +1,110 @@
-# MCMS [Package Name]
+# MCMS Files
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_files` provides managed file and media handling for MCMS. It separates the file's domain identity and metadata from the physical storage of its bytes and from the persistence of its metadata.
 
-## Overview
+## Responsibilities
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+- Represent managed files as domain objects.
+- Define the physical storage contract through `FileStorage`.
+- Provide `LocalFileStorage` as the initial storage implementation.
+- Persist file metadata through `FileModel` and `FileRepository`.
+- Coordinate operations spanning persistence and physical storage through `FileManager`.
+- Distinguish archiving a file from permanently purging its physical contents.
 
-## Features
+## Architecture
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+```text
+File (domain object)
+    |
+    | storage_key
+    v
+FileStorage
+    |
+    +--> LocalFileStorage
+    |
+    v
+Physical file bytes
 
-## Architecture and Responsibilities
-
-Describe the main responsibilities of this package and the boundaries of what it handles.
-
-### Core Components
-
-| Component | Description |
-|---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
-
-### Integration
-
-Explain how this package interacts with other MCMS packages and the main MCMS application.
-
-## Global Application References
-
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
-
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
-
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
-
-## Dependencies
-
-### Internal Dependencies
-
-The following MCMS packages are required by this package:
-
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
-
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
+File
+    |
+    v
+FileRepository
+    |
+    v
+FileModel (Django persistence)
 ```
 
-For local development within the MCMS workspace, refer to the root workspace configuration.
+### Domain object
 
-## Usage
+`File` represents CMS-level identity and metadata, including its ID, name, MIME type, size, storage key, status, metadata, and timestamps. It does not depend on Django or a particular storage backend, and it does not contain the file bytes.
 
-Provide a basic example demonstrating how to use the package.
+### Storage
 
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
+`FileStorage` is an abstract base class defining the storage operations:
 
-# Demonstrate basic usage.
-```
+- `save()`
+- `delete()`
+- `exists()`
+- `open()`
+- `url()`
+
+`LocalFileStorage` is the initial concrete implementation. Storage keys are relative to the configured root and must not escape that root through path traversal.
+
+### Persistence
+
+`FileModel` is the Django persistence representation of the file metadata. It does not use Django's `FileField` to manage physical storage.
+
+`FileRepository` translates between `File` and `FileModel`. It owns persistence operations and does not manipulate physical file contents.
+
+### Coordination
+
+`FileManager` coordinates operations that involve both physical storage and persistence. For example, file creation stores the bytes and then persists metadata; if persistence fails, the manager attempts compensating cleanup of the stored file.
+
+### Lifecycle
+
+The current lifecycle distinguishes:
+
+- `ACTIVE`
+- `ARCHIVED`
+- Purging as a separate physical deletion operation
+
+Archiving removes a file from active CMS use without immediately deleting its bytes.
 
 ## Configuration
 
-Document any settings, environment variables, or configuration options required by this package.
+This package has the file_repository and file_manager accessible trhough its application definition.
 
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+## Architectural integrations
+
+| Package / system | Relationship |
+|---|---|
+| Django | Persistence model and database operations |
+| `mcms_core` | Shared infrastructure and exception conventions |
+| Host application | Supplies storage root/base URL configuration and Django app setup |
+
+## Explicitly excluded from the current architecture
+
+- A `FileRegistry`
+- A generic `FileService` layer
+- Django `FileField` as the physical storage mechanism
+- Immediate physical deletion when a file is archived
+
+S3/object storage, cleanup of archived files, orphan detection, deduplication, versioning, transformations, chunked uploads, permissions, CDN integration, and quotas are future considerations rather than current guarantees.
+
+## Dependencies
+
+### Architectural integrations
+
+The domain model is independent of Django and storage infrastructure. The repository owns persistence; the storage implementation owns physical bytes; the manager coordinates cross-boundary operations.
+
+### Python distribution dependencies
+
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
-
 ```bash
-pytest
+uv run pytest packages/mcms-files/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Run Ruff and mypy using the repository's configured commands.

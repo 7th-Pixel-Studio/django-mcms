@@ -1,7 +1,7 @@
 [project]
 name = "mcms-core"
 version = "0.1.0"
-description = "Core utilities for Django MCMS."
+description = "Provides shared infrastructure and foundational abstractions used across the Modular CMS packages"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }

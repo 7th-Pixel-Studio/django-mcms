@@ -4,21 +4,20 @@
 
 ## Phase 2
 
-□ mcms_content
-□ mcms_components
+✓ mcms_content
+✓ mcms_components
 
 ## Phase 3
 
-□ mcms_pages
-□ mcms_renderer
+✓ mcms_pages
+✓ mcms_renderer
 
 ## Phase 4
 
-□ mcms_editor
-□ mcms_media
+✓ mcms_editor
+✓ mcms_files
 
 ## Phase 5
 
-□ Plugin system
-□ CLI
+✓ Plugin system
 □ Documentation site

@@ -403,8 +403,6 @@ Container
 
 The renderer will recursively traverse the relationships maintained by the RenderTree.
 
-There is no need for a separate `mcms_layouts` application.
-
 ---
 
 ## RenderTree
@@ -1130,7 +1128,7 @@ mcms_pages
 
 ### Separate Layout Model
 
-A separate layout model or `mcms_layouts` application was considered.
+A separate layout model application was considered.
 
 It was rejected because layout structures such as:
 

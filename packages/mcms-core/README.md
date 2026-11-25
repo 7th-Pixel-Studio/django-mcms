@@ -1,115 +1,71 @@
-# MCMS [Package Name]
+# MCMS Core
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_core` provides shared infrastructure and foundational abstractions used across the Modular CMS packages. It is intended to contain cross-cutting primitives rather than features belonging to a specific CMS domain.
 
-## Overview
+## Responsibilities
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+The ADRs establish the following shared concerns:
 
-## Features
+- Common exception hierarchy.
+- Shared registry abstraction and its registration contract.
+- Foundational infrastructure used by higher-level packages.
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+Package-specific behaviour should remain in the package that owns that domain.
 
-## Architecture and Responsibilities
+## Registry contract
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+MCMS registries follow the shared registration convention:
 
-### Core Components
+```python
+registry.register(name, item)
+```
 
-| Component | Description |
+A registry associates a name with an item. Package-specific registries may extend the common registry, but should not introduce incompatible registration conventions or assume singleton behaviour unless a separate decision explicitly establishes it.
+
+## Exception hierarchy
+
+The exception ADR defines `MCMSError` as the common MCMS exception base and identifies these categories:
+
+| Exception | Purpose |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| `MCMSError` | Base exception for MCMS errors |
+| `ConfigurationError` | Invalid or unusable configuration |
+| `RegistryError` | Registry-related failures |
+| `ValidationError` | Invalid domain or input data |
+| `SerializationError` | Serialization and deserialization failures |
+| `DependencyError` | Missing or invalid dependencies |
 
-### Integration
+Use the package's actual exported names and constructor signatures as defined by the implementation.
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
+## Architectural integrations
 
-## Global Application References
+`mcms_core` is a foundational package. Other MCMS packages may depend on it for shared abstractions such as registries and exceptions. It should not depend on higher-level packages such as the editor, pages, templates, or rendering implementation.
 
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
+```text
+Higher-level MCMS packages
+       |
+       v
+   mcms_core
+```
 
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
+## Application configuration
 
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+The ADRs do not define a global application setting or path for `mcms_core`. It should not require the host `apps/` directory merely to use its foundational Python abstractions. Add application-specific references only if the implementation introduces a documented integration.
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+This package is intended to be a low-level dependency for other MCMS packages. Avoid introducing dependencies on domain-specific packages.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
-
 ```bash
-pytest
+uv run pytest packages/mcms-core/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Run Ruff and mypy using the repository's configured commands.

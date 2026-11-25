@@ -1,115 +1,206 @@
-# MCMS [Package Name]
+# MCMS Layouts
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_layouts` provides reusable page layouts built on the MCMS `RenderTree` architecture. A layout defines the structural composition shared across multiple pages and identifies where individual page content should be inserted.
 
-## Overview
+Layouts allow pages to share common structures such as headers, navigation, sidebars, footers, and content containers without duplicating those structures in every page.
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+## Responsibilities
 
-## Features
+- Define and manage reusable layout definitions.
+- Represent each layout using a `RenderTree`.
+- Identify the page-content injection point within a layout.
+- Provide layouts that can be associated with multiple pages.
+- Keep layout structure independent of individual page content.
+- Support layout reuse without sharing mutable render-node instances between pages.
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+## Layout Architecture
 
-## Architecture and Responsibilities
+A layout is a reusable definition containing a `RenderTree`.
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+The tree contains ordinary MCMS components, including structural components and an `Empty` component designated as the page-content placeholder.
 
-### Core Components
+```text
+LayoutDefinition
+├── identifier
+├── name
+├── description
+└── RenderTree
+    ├── Header
+    ├── Navigation
+    ├── Empty (layout_content=True)
+    └── Footer
+```
 
-| Component | Description |
+The layout tree defines the shared page structure. It does not contain the actual content of an individual page.
+
+## Content Injection
+
+Layouts use an `Empty` component to identify where page content should be injected.
+
+The designated component is identified through its `layout_content` field:
+
+```python
+layout_content = True
+```
+
+This is an instance-level property of the `Empty` component's render node. It distinguishes the content placeholder from other uses of the same component.
+
+During composition, the page's content tree replaces the designated placeholder in the layout tree.
+
+### Example
+
+A layout might contain:
+
+```text
+Layout RenderTree
+├── Header
+├── Navigation
+├── Empty (layout_content=True)
+└── Footer
+```
+
+A page might contain:
+
+```text
+Page RenderTree
+├── Hero
+├── About
+└── Contact
+```
+
+After composition:
+
+```text
+Composed RenderTree
+├── Header
+├── Navigation
+├── Hero
+├── About
+├── Contact
+└── Footer
+```
+
+The resulting tree is an ordinary `RenderTree` and can be processed by the existing rendering pipeline.
+
+## Layout Composition
+
+The responsibility for combining layout and page trees belongs to `mcms_render`, which owns the `RenderTree` structure and its manipulation operations.
+
+The composition process follows these steps:
+
+1. Retrieve the selected layout's `RenderTree`.
+2. Clone the layout tree to create an independent composition.
+3. Locate the `Empty` render node with `layout_content=True`.
+4. Clone the page's content tree.
+5. Replace the placeholder with the cloned page content.
+6. Return the composed `RenderTree`.
+
+The original layout and page trees remain unchanged.
+
+Composition must preserve the existing `RenderTree` invariants:
+
+- Unique node identifiers.
+- Valid node registry entries.
+- Correct parent-child relationships.
+- Consistent child ordering.
+- No shared node instances between independent trees.
+- No cycles.
+
+## Relationship with Pages
+
+A page references a layout and maintains its own content `RenderTree`.
+
+```text
+Page
+├── Layout Reference
+└── Content RenderTree
+```
+
+The layout remains independently managed and can be reused by multiple pages.
+
+Changing a page's layout does not require modifying its content tree. Similarly, modifying page content does not modify the reusable layout definition.
+
+The composed tree is produced separately from the stored layout and page definitions.
+
+## Relationship with Templates
+
+Layouts and templates serve different purposes:
+
+| Concept | Responsibility |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| Layout | Provides reusable structural composition surrounding page content |
+| Template | Provides reusable component composition that can be inserted into page content |
 
-### Integration
+A template is instantiated and absorbed into a page's content tree during authoring.
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
+A layout is associated with a page and combined with its content tree during composition.
 
-## Global Application References
+## Architectural Integrations
 
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
-
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
-
-| Reference | Description |
+| Package | Relationship |
 |---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
+| `mcms_core` | Provides shared infrastructure and exception conventions |
+| `mcms_components` | Provides the components used to construct layouts, including structural components and `Empty` |
+| `mcms_render` | Owns the `RenderTree` model, cloning, insertion, and layout-page composition |
+| `mcms_pages` | Associates pages with layouts and maintains page content trees |
+| `mcms_templates` | Provides reusable authoring-time component compositions |
+| `mcms_editor` | Provides the authoring experience for creating and editing layouts |
 
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+These relationships describe architectural responsibilities. Refer to the package's `pyproject.toml` for its actual direct Python dependencies.
+
+## Architectural Principles
+
+### 1. Layouts are RenderTrees
+
+A layout uses the same `RenderTree` representation as pages and templates. No separate layout-node or rendering model is introduced.
+
+### 2. Layouts are reusable
+
+A single layout can be associated with multiple pages without duplicating its structural definition.
+
+### 3. Page content remains independent
+
+The page owns its content tree, while the layout owns its structural tree.
+
+### 4. Content injection is explicit
+
+The `Empty` component with `layout_content=True` identifies the content injection point. Ordinary `Empty` components are not automatically treated as layout placeholders.
+
+### 5. Composition does not mutate source trees
+
+Layout-page composition operates on cloned trees. The original layout and page definitions remain unchanged.
+
+### 6. The composed tree is a normal RenderTree
+
+After composition, the resulting tree follows the same structural rules and rendering pipeline as any other MCMS RenderTree.
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+`mcms_render` is responsible for tree composition and manipulation. `mcms_components` provides the components used in layout definitions, while `mcms_pages` manages the association between pages and layouts.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
+Run the package tests from the repository root:
 
 ```bash
-pytest
+uv run pytest packages/mcms-layouts/tests
 ```
 
-### Code Quality
+Run the repository-configured Ruff and mypy checks where applicable.
 
-```bash
-ruff check .
-ruff format .
-mypy .
-```
+## Future Considerations
 
-## Related Packages
+Potential future capabilities include:
 
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+- Multiple named content slots within a layout.
+- Layout inheritance or nested layout structures.
+- Layout-specific editor interfaces.
+- Layout previews.
+- Layout versioning and publishing.
+- Layout assignment rules based on page type or other page metadata.

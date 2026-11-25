@@ -1,115 +1,101 @@
-# MCMS [Package Name]
+# MCMS Content
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_content` defines MCMS-specific content field semantics for Django models. It provides a canonical MCMS representation of fields while allowing Django to remain the source of truth for database structure and persistence.
 
-## Overview
+## Responsibilities
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+- Define the canonical MCMS `FieldDefinition` representation.
+- Adapt Django model fields into MCMS field definitions through `DjangoModelFieldAdapter`.
+- Inspect Django model metadata through `Model._meta`.
+- Support MCMS-specific field metadata, such as editor widgets and CMS capabilities.
+- Provide a consistent field representation for editor behaviour, validation, serialization, documentation, and other MCMS features.
 
-## Features
+## Architecture decision
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+Django model definitions remain authoritative for database schema and persistence. Django migrations continue to manage database changes.
 
-## Architecture and Responsibilities
+`FieldDefinition` is the canonical representation of field semantics within MCMS; it is not a replacement for Django model fields and does not generate the database schema.
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+```text
+Django Model
+    |
+    | Model._meta
+    v
+DjangoModelFieldAdapter
+    |
+    v
+FieldDefinition
+    |
+    +--> MCMS editor and CMS capabilities
+```
 
-### Core Components
+### Avoid duplicating Django metadata
 
-| Component | Description |
+The adapter should derive properties already available from Django, rather than requiring developers to declare them again. Examples include:
+
+- Primary-key status
+- Nullability and requiredness
+- Defaults
+- Uniqueness
+- Maximum length
+- Database indexes and constraints, where applicable
+
+MCMS metadata should describe CMS-specific behaviour, for example:
+
+- Editor widget and widget configuration
+- Searchable or sortable capabilities
+- CMS-specific validation and behaviour
+- Serialization hints
+- Documentation metadata
+
+The adapter should use appropriate defaults when optional MCMS metadata is absent.
+
+## Example
+
+The following is illustrative of the intended relationship; use the actual field constructors and metadata API implemented by this package:
+
+```python
+from django.db import models
+
+
+class Article(models.Model):
+    title = models.CharField(max_length=255)
+    body = models.TextField()
+
+    class MCMS:
+        # MCMS-specific field metadata belongs here.
+        ...
+```
+
+The Django fields continue to define the database columns. The adapter interprets those fields and any supported MCMS metadata to produce `FieldDefinition` objects.
+
+## Architectural integrations
+
+| Package / system | Relationship |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| Django models | Source of truth for database fields and persistence |
+| `mcms_core` | Shared domain infrastructure and common exception conventions |
 
-### Integration
+The ADR establishes the adapter and field-definition boundary. Confirm direct imports and declared package dependencies in the implementation.
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
+## Application configuration
 
-## Global Application References
-
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
-
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
-
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+This package contains a field_registry which has all Fields registered for use
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+Django model metadata is the input to the adapter. MCMS field semantics are the output. The package must not become the owner of Django database schema or migrations.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
-
 ```bash
-pytest
+uv run pytest packages/mcms-content/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Run the repository-configured Ruff and mypy checks where applicable.

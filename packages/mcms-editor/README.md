@@ -1,115 +1,79 @@
-# MCMS [Package Name]
+# MCMS Editor
 
-**MCMS [Package Name]** is a component of the Modular Content Management System (MCMS), responsible for [briefly describe the primary responsibility of this package].
+`mcms_editor` is the authoring and editing application for MCMS content, theme styles and component trees. The ADRs establish the editor as a consumer of the component, field, data-binding, render-tree, design, and plugin architectures.
 
-## Overview
+## Responsibilities established by the ADRs
 
-[Provide a brief explanation of the package, the problem it solves, and its role within the MCMS architecture.]
+- Provide a visual authoring experience for component trees.
+- Support runtime editing of components and their composition.
+- Work with the canonical `RenderTree` representation rather than introducing a parallel tree model.
+- Expose content-field semantics from `mcms_content` to suitable editing controls.
+- Provide a visual way to configure data connections and bindings.
+- Integrate with design-system editing capabilities.
+- Support plugin-provided editor JavaScript and CSS assets through `mcms_plugins`.
 
-## Features
+## Architectural model
 
-- [Key feature or capability 1]
-- [Key feature or capability 2]
-- [Key feature or capability 3]
-- [Additional capabilities]
+The editor works with the same component and render-tree concepts used by the rest of MCMS:
 
-## Architecture and Responsibilities
+```text
+Component definitions
+        |
+        v
+RenderTree / RenderNode
+        |
+        v
+Editor interaction
+        |
+        v
+Updated tree
+```
 
-Describe the main responsibilities of this package and the boundaries of what it handles.
+The `RenderTree` remains the structural authority. Node identity, parent/child relationships, ordering, and tree invariants must be maintained when the editor changes a composition.
 
-### Core Components
+The data-binding ADR describes an editor experience in which users can select a data context and field path rather than authoring template-language expressions directly.
 
-| Component | Description |
+## Architectural integrations
+
+| Package | Relationship |
 |---|---|
-| `ComponentName` | Brief description of its responsibility. |
-| `AnotherComponent` | Brief description of its responsibility. |
+| `mcms_core` | Shared registry and exception infrastructure |
+| `mcms_components` | Component definitions and composition model |
+| `mcms_content` | Field definitions and editor-specific field metadata |
+| `mcms_data` | Data contexts and declarative bindings |
+| `mcms_design` | Theme and style editing integration |
+| `mcms_render` | Canonical RenderTree model and tree operations |
+| `mcms_templates` | Reusable component compositions that can be instantiated into a page tree |
+| `mcms_plugins` | Editor JavaScript and CSS extensions |
+| `mcms_files` | File/media selection and management integration, where implemented |
 
-### Integration
+## Plugin assets
 
-Explain how this package interacts with other MCMS packages and the main MCMS application.
+The plugin architecture defines editor-specific resource categories:
 
-## Global Application References
+- `editor_js`
+- `editor_css`
 
-The MCMS application exposes shared objects and services through its application configuration in the `apps` module.
+These resources are resolved by the plugin asset resolver and made available to the `mcms_editor` application. The plugin ADR specifies that missing assets are copied to the editor application's static destination.
 
-These references allow packages to access application-level functionality without unnecessarily creating duplicate instances.
+## Application configuration
 
-| Reference | Description |
-|---|---|
-| `apps.reference_name` | Description of the globally accessible object or service. |
-| `apps.another_reference` | Description of the globally accessible object or service. |
-
-**Note:** Include only references relevant to this package. Document the expected import path and initialization requirements where applicable.
+The ADRs do not specify the editor's Django app label, static directory path, URL configuration, or global settings variable.
 
 ## Dependencies
 
-### Internal Dependencies
+### Architectural integrations
 
-The following MCMS packages are required by this package:
+The integration table describes architectural relationships, not a confirmed list of direct Python imports. The editor should consume the shared domain models and APIs rather than reimplementing component, field, data, or render-tree abstractions.
 
-| Package | Purpose |
-|---|---|
-| `mcms-core` | Description of why this package is required. |
-| `mcms-another` | Description of why this package is required. |
+### Python distribution dependencies
 
-### External Dependencies
-
-The following third-party packages are required:
-
-| Package | Purpose |
-|---|---|
-| `dependency-name` | Description of its purpose. |
-
-## Installation
-
-Install the package using `uv`:
-
-```bash
-uv add mcms-[package-name]
-```
-
-For local development within the MCMS workspace, refer to the root workspace configuration.
-
-## Usage
-
-Provide a basic example demonstrating how to use the package.
-
-```python
-# Import the relevant components.
-from mcms_package import SomeComponent
-
-# Demonstrate basic usage.
-```
-
-## Configuration
-
-Document any settings, environment variables, or configuration options required by this package.
-
-| Setting | Description | Default |
-|---|---|---|
-| `MCMS_SETTING_NAME` | Description of the setting. | `None` |
+All MCMS Packages rely on django
 
 ## Development
 
-### Running Tests
-
 ```bash
-pytest
+uv run pytest packages/mcms-editor/tests
 ```
 
-### Code Quality
-
-```bash
-ruff check .
-ruff format .
-mypy .
-```
-
-## Related Packages
-
-- [`mcms-core`](../mcms_core/README.md) — Description.
-- [`mcms-another`](../mcms_another/README.md) — Description.
-
-## License
-
-[Specify the applicable license.]
+Run the repository-configured frontend, Ruff, and mypy checks that apply to this package.

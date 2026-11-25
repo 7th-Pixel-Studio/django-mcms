@@ -1,7 +1,7 @@
 [project]
 name = "mcms-design"
 version = "0.1.0"
-description = "Add your description here"
+description = "Defines the visual design system for MCMS. It represents themes, tokens, styles, responsive rules, interaction states, and animations as structured, JSON-compatible domain definitions, then compiles the resolved design system to CSS"
 readme = "README.md"
 authors = [
     { name = "MikemathuKE", email = "michaelmathu6@gmail.com" }
