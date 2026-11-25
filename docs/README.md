@@ -4,7 +4,7 @@
 
 **Documentation Version:** 0.1.0
 
-**Status:** Draft
+**Status:** Accepted
 
 **Applies To:** Entire Project
 
@@ -16,9 +16,9 @@
 
 This directory contains the official documentation for **django-mcms**, an open, modular Content Management System (CMS) framework built with Django.
 
-The documentation is the authoritative source describing the architecture, design decisions, public APIs, coding standards, and development processes of the framework.
+The documentation provides the project's vision, guiding principles, repository and package structure, architectural decisions, public APIs, development standards and guides.
 
-The project follows a **documentation-first** philosophy. Features are designed and documented before they are implemented. The source code is expected to conform to the documented specifications.
+The project follows a documentation-first approach to architectural decisions. Architectural decisions are recorded in Architecture Decision Records (ADRs), while the implementation is expected to conform to the accepted architectural decisions and applicable specifications.
 
 ---
 
@@ -28,7 +28,7 @@ The documentation covers:
 
 - Project vision and long-term objectives
 - Architectural specifications
-- Design decisions and RFCs
+- Architecture Decision Records (ADRs)
 - Public APIs
 - Development standards
 - Testing requirements
@@ -46,43 +46,28 @@ The documentation is organized into the following sections.
 
 ## Architecture
 
-The **Architecture** directory defines the structure of the framework.
+The Architecture directory contains the foundational architecture documents and Architecture Decision Records (ADRs) for django-mcms.
 
-These documents describe the current architecture and are considered the primary technical reference for the project.
+### Architecture Overview
 
-Examples include:
+The following documents provide a high-level overview of the framework:
 
-- Project vision
-- Design principles
-- Package architecture
-- Rendering pipeline
-- Component system
-- Design System
-- Registry architecture
-- Testing strategy
-- Coding standards
-- Versioning policy
+- **Vision** — Defines the goals and long-term direction of django-mcms.
+- **Principles** — Establishes the guiding principles for framework development and architectural decisions.
+- **Repository Structure** — Describes the organization of the monorepo.
+- **Package Architecture** — Provides an overview of framework packages and their responsibilities.
 
-Architecture documents describe **how the framework is designed to work**.
+These documents provide context and orientation. They do not replace or independently redefine architectural decisions recorded in ADRs.
 
----
+### Architecture Decision Records
 
-## RFC (Request for Comments)
+ADRs record specific architectural decisions, including their context, rationale, consequences and alternatives considered.
 
-RFCs document significant architectural proposals and design decisions.
+ADRs are the authoritative reference for architectural decisions.
 
-Each RFC records:
+Accepted ADRs define the established architectural direction. Proposed, rejected, superseded or deprecated ADRs must be interpreted according to their documented status.
 
-- The motivation behind a proposal
-- Alternative solutions that were considered
-- The chosen approach
-- The expected impact on the project
-
-RFCs provide historical context for architectural decisions and remain in the repository permanently.
-
-Not every RFC becomes part of the framework.
-
-Only accepted RFCs become authoritative.
+When an architectural decision changes, the relevant ADRs should be updated or superseded rather than relying on separate descriptive architecture documents to redefine the decision.
 
 ---
 
@@ -130,22 +115,41 @@ The Assets directory contains diagrams, illustrations, and other supporting docu
 These files are not normative but exist to improve understanding.
 
 ---
+# Documentation Authority
 
-# Documentation Hierarchy
+Different documentation serves different purposes within django-mcms.
 
-Not all documentation has the same authority.
+## Architectural Decisions
 
-The following precedence applies.
+Architecture Decision Records (ADRs) are the authoritative source for specific architectural decisions.
 
-| Priority | Documentation     | Purpose                                        |
-| -------- | ----------------- | ---------------------------------------------- |
-| 1        | Architecture      | Defines how the framework is designed          |
-| 2        | Accepted RFCs     | Explains why architectural decisions were made |
-| 3        | API Documentation | Defines the supported public interfaces        |
-| 4        | Guides            | Explains how to use the framework              |
-| 5        | Assets            | Supporting material                            |
+An accepted ADR establishes the decision it records. Proposed ADRs represent decisions that have not yet been finalized. Superseded and deprecated ADRs must be interpreted according to their documented status.
 
-If two documents appear to conflict, the document with the higher precedence shall be considered authoritative.
+## Architecture Overview Documents
+
+Vision, Principles, Repository Structure and Package Architecture provide context and orientation.
+
+These documents should remain consistent with accepted ADRs and must not independently redefine architectural decisions.
+
+## API Documentation
+
+API documentation defines the supported public interfaces of the framework.
+
+It must remain consistent with the architecture and actual implementation.
+
+## Guides
+
+Guides explain how to use, configure or develop with the framework.
+
+They must remain consistent with the supported APIs and established architectural decisions.
+
+## Supporting Assets
+
+Diagrams, illustrations and other assets support the documentation but do not independently establish architectural decisions.
+
+If documentation conflicts with an accepted ADR, the ADR takes precedence for the architectural decision it establishes.
+
+If documentation conflicts with the actual public API or implementation, the discrepancy should be reviewed and corrected rather than assumed to be intentional.
 
 ---
 

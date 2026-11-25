@@ -4,7 +4,7 @@
 
 **Documentation Version:** 0.1.0
 
-**Status:** Draft
+**Status:** Accepted
 
 **Applies To:** Entire Project
 

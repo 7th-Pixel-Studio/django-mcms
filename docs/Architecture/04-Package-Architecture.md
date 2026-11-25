@@ -4,7 +4,7 @@
 
 **Documentation Version:** 0.1.0
 
-**Status:** Draft
+**Status:** Accepted
 
 **Applies To:** All Packages
 
@@ -80,8 +80,6 @@ Foundation packages define shared abstractions that are independent of CMS funct
 Examples include:
 
 - mcms-core
-- mcms-registry
-- mcms-utils
 
 Foundation packages shall:
 
@@ -101,10 +99,8 @@ Infrastructure packages provide the services that enable the framework.
 Examples include:
 
 - mcms-renderer
-- mcms-design-system
+- mcms-design
 - mcms-components
-- mcms-validation
-- mcms-api
 
 Infrastructure packages shall:
 
@@ -124,11 +120,6 @@ Capability packages implement CMS functionality by composing Infrastructure pack
 Examples include:
 
 - mcms-pages
-- mcms-media
-- mcms-navigation
-- mcms-search
-- mcms-forms
-- mcms-blog
 
 Capability packages shall:
 
