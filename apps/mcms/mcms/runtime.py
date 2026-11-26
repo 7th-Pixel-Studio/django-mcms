@@ -55,55 +55,6 @@ class MCMSRuntime:
         )
         self.plugin_manager.init_default_plugins()
 
-        self.generate_demo_data()
-
-    def generate_demo_data(self):
-        DEMO_THEME_PATH = Path(__file__).resolve().parent / "demo" / "theme.json"
-
-        self.design_context = self.design_manager.load_theme(DEMO_THEME_PATH)
-
-        DEMO_PAGE_PATH = Path(__file__).resolve().parent / "demo" / "site.json"
-
-        test_page = self.serializer.from_file(DEMO_PAGE_PATH)
-
-        DEMO_LAYOUT_PATH = Path(__file__).resolve().parent / "demo" / "layout.json"
-
-        test_layout = self.serializer.from_file(DEMO_LAYOUT_PATH)
-
-        try:
-            self.theme_repository.get(identifier="default")
-        except Exception:
-            self.theme_repository.create(self.design_context.theme)
-
-        try:
-            self.theme_repository.get_active()
-        except Exception:
-            default_theme = self.theme_repository.get_default()
-            self.theme_repository.set_active(theme_id=default_theme.id)
-
-        try:
-            if not self.layout_manager.layout_repository.get("demo"):
-                self.layout_manager.create_new("Demo", "demo", test_layout)
-        except Exception:
-            pass
-
-        try:
-            from mcms_pages import Page, PageStatus
-
-            page = Page(
-                identifier="demo",
-                title="Demo",
-                slug="demo",
-                path="/demo",
-                render_tree=test_page,
-                status=PageStatus.DRAFT,
-                metadata={},
-                layout="demo",
-            )
-            self.page_repository.create(page=page)
-        except Exception:
-            pass
-
     def configure_page(
         self, page_html: str, page_css: str | None = None, layout: str | None = None
     ):

@@ -39,3 +39,11 @@ In the root directory, run:
 
 In the root directory, run:
 `uv run python apps/mcms/manage.py runserver`
+
+## Production
+
+Migrate existing project
+`python manage.py migrate`
+
+Load demo data
+`python manage.py mcms_load_demo`
