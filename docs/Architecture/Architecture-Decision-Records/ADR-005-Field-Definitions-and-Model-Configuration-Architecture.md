@@ -1,6 +1,7 @@
-# ADR-0005: Canonical Field Definitions and Adapter Architecture
+# ADR-005: Canonical Field Definitions and Model Configuration Architecture
 
-**Status:** Accepted
+- **Status:** Accepted
+- **Date:** 2026-07-15
 
 ## Context
 
@@ -33,7 +34,7 @@ Persistence-specific properties and database constraints SHALL remain the respon
 
 For Django-backed content models, Django model definitions SHALL remain the source of truth for database structure and persistence.
 
-MCMS adapters SHALL inspect Django model fields and translate their relevant properties into MCMS FieldDefinitions, enriching them with optional MCMS-specific metadata where necessary.
+MCMS SHALL derive field definitions by inspecting Django model fields and combining their relevant properties with optional MCMS-specific configuration declared on the model.
 
 This establishes two distinct responsibilities:
 
@@ -45,25 +46,31 @@ For example, a Django `CharField` can provide information about its storage type
 The relationship is illustrated below:
 
 ```text
-                  Django Model
+                   Django Model
                        |
                        |
                        ▼
-             Django Model Adapter
+             Model Field Inspection
+                       |
+                       |
+              MCMS Configuration
+                       |
+                       ▼
+              Field Normalization
                        |
                        ▼
                 MCMS FieldDefinition
                        |
-          ┌────────────┼────────────┐
-          │            │            │
-          ▼            ▼            ▼
-      Editor       Validation   Serialization
-      Widgets                     and Schemas
-          │            │            │
-          └────────────┼────────────┘
+           ┌────────────┼────────────┐
+           │            │            │
+           ▼            ▼            ▼
+       Editor       Validation   Serialization
+       Widgets                     and Schemas
+           │            │            │
+           └────────────┼────────────┘
                        │
                        ▼
-              Other MCMS Features
+               Other MCMS Features
 ```
 
 MCMS FieldDefinitions SHALL NOT directly create Django model fields or manage database schema changes.
@@ -124,9 +131,28 @@ The Django model remains responsible for persistence-related properties. The MCM
 
 Properties already available through Django's `_meta` API SHOULD NOT be unnecessarily duplicated in MCMS configuration.
 
-For example, the adapter SHOULD infer the maximum length of a Django `CharField` rather than requiring developers to declare it again in the MCMS field configuration.
+For example, the maximum length of a Django `CharField` SHOULD be inferred from the Django field definition rather than requiring developers to declare it again in the MCMS field configuration.
 
-Where MCMS-specific metadata is absent, the adapter SHOULD use appropriate defaults derived from the Django field definition or the MCMS field type.
+Where MCMS-specific metadata is absent, MCMS SHOULD use appropriate defaults derived from the Django field definition or the MCMS field type.
+
+### Field definition resolution
+
+MCMS SHALL derive field definitions from Django models by inspecting the model's field definitions and its optional MCMS configuration.
+
+This process SHALL:
+
+- Inspect Django model fields using Django's `_meta` API.
+- Identify optional MCMS-specific configuration declared on the model.
+- Associate MCMS configuration with its corresponding Django model field.
+- Derive supported field properties from Django field metadata.
+- Incorporate applicable MCMS-specific metadata.
+- Produce normalized MCMS FieldDefinitions.
+
+The field definition resolution process SHALL NOT require Django model fields to be constructed from MCMS fields.
+
+MCMS SHALL NOT introduce a field builder registry or a dedicated Django model field adapter solely for translating MCMS fields into Django model fields.
+
+The resolution process SHALL preserve the separation between Django's persistence responsibilities and MCMS field semantics.
 
 ## Consequences
 
@@ -139,16 +165,18 @@ Where MCMS-specific metadata is absent, the adapter SHOULD use appropriate defau
 - Allows editor widgets and other MCMS functionality to operate independently of Django's internal field implementations.
 - Simplifies generation of documentation and schemas.
 - Preserves compatibility with conventional Django applications and models.
-- Supports future adapters for other persistence implementations.
+- Supports future integrations with alternative persistence implementations.
 - Allows MCMS-specific metadata to be introduced without modifying Django model definitions.
+- Avoids unnecessary adapter and builder abstractions.
 
 ### Disadvantages
 
-- Requires adapters to inspect and interpret Django model fields.
+- Requires MCMS to inspect and interpret Django model fields.
 - Some MCMS field properties must be inferred from Django field metadata.
 - Additional MCMS-specific configuration may still be necessary for properties that Django cannot provide.
-- Adapter implementations must account for differences between Django field types.
-- The MCMS representation may not expose every capability of the underlying Django field unless explicitly supported by an adapter.
+- Field definition resolution must account for differences between Django field types.
+- The MCMS representation may not expose every capability of the underlying Django field unless explicitly supported by MCMS.
+- Model field resolution must validate MCMS configuration against the actual Django model fields.
 
 ## Alternatives Considered
 
@@ -188,6 +216,26 @@ Maintaining separate definitions for Django models, forms, serializers and other
 
 The same field properties could become inconsistent across different implementations.
 
+### MCMS field builders for Django model construction
+
+Rejected.
+
+This approach would introduce a registry of builders responsible for constructing Django model fields from MCMS field definitions.
+
+It would make MCMS responsible for generating persistence structures that are already provided by Django.
+
+Since Django model definitions remain the source of truth for database structure, field builders for constructing Django model fields are unnecessary within this architecture.
+
+### Dedicated field adapter for Django model inspection
+
+Rejected as an initial implementation requirement.
+
+A dedicated adapter would introduce an additional abstraction for inspecting Django model fields and translating them into MCMS field definitions.
+
+Since the model's Django fields and optional MCMS configuration can be inspected directly to derive the normalized MCMS representation, a dedicated field adapter is not required for this process.
+
+Should future integrations introduce a genuine need for independent field translation abstractions, they may be introduced as separate architectural decisions.
+
 ## Implementation Notes
 
 The initial implementation will consist of:
@@ -196,13 +244,11 @@ The initial implementation will consist of:
 - Individual MCMS field types such as `TextField`, `BooleanField` and `NumberField`.
 - Immutable metadata describing each field.
 - A `FieldDefinition` representing the normalized MCMS interpretation of a field.
-- A `DjangoModelFieldAdapter` responsible for inspecting Django model fields and producing corresponding MCMS FieldDefinitions.
 - A mechanism for reading optional MCMS-specific field configuration from the model's `MCMS` configuration class.
-- A registry of model adapters to allow additional persistence implementations to be introduced.
+- A field definition resolution process that inspects Django model fields using Django's `_meta` API.
+- A mechanism for associating MCMS-specific configuration with Django model fields.
 
-The Django model adapter SHALL use Django's `_meta` API to inspect model fields and derive relevant field properties.
-
-The adapter SHALL combine inferred Django field metadata with optional MCMS-specific configuration to produce normalized MCMS FieldDefinitions.
+The field definition resolution process SHALL combine inferred Django field metadata with optional MCMS-specific configuration to produce normalized MCMS FieldDefinitions.
 
 MCMS-specific metadata SHOULD take precedence only for properties that are explicitly intended to be configurable within MCMS. It SHALL NOT override database-level constraints or persistence behaviour defined by Django.
 
@@ -224,11 +270,13 @@ MCMS FieldDefinitions SHALL be responsible for:
 - Documentation metadata.
 - Other field capabilities required by MCMS.
 
-Adapters will initially target Django model fields, with additional adapters introduced as the framework evolves.
+Field definition resolution SHALL validate MCMS-specific configuration against the Django model fields to which it refers.
+
+The initial implementation SHALL target Django model fields, with additional integrations introduced as the framework evolves.
 
 ## Future Considerations
 
-Future adapters may support:
+Future integrations may support field definition resolution from:
 
 - Django form fields.
 - Django REST Framework serializers.
@@ -239,9 +287,9 @@ Future adapters may support:
 - Alternative persistence implementations.
 - Administrative editor widgets.
 
-Additional persistence adapters may provide their own mechanisms for inspecting and translating field definitions without requiring changes to the MCMS domain representation.
+Additional integrations may provide their own mechanisms for inspecting and deriving field definitions without requiring changes to the MCMS domain representation.
 
-No changes to the MCMS field semantics should be required when new adapters are introduced.
+No changes to the MCMS field semantics should be required when new integrations are introduced.
 
 MCMS will continue to rely on Django's native migration system for Django-backed content models.
 
@@ -253,8 +301,8 @@ MCMS FieldDefinitions are the canonical representation of field semantics and ca
 
 For Django-backed content models, Django model definitions remain the source of truth for database structure and persistence.
 
-Adapters inspect Django model fields and combine their metadata with optional MCMS-specific configuration to produce normalized MCMS FieldDefinitions.
+MCMS derives field definitions by inspecting Django model fields and combining their metadata with optional MCMS-specific configuration.
 
 This approach maintains a single, consistent representation of field semantics within MCMS while preserving Django's native ORM and migration functionality.
 
-It establishes a clean separation between the MCMS domain model and the underlying persistence implementation without recreating functionality already provided by Django.
+It establishes a clean separation between the MCMS domain model and the underlying persistence implementation without recreating functionality already provided by Django or introducing unnecessary adapter and builder abstractions.

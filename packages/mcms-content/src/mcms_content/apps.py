@@ -7,10 +7,6 @@ from django.apps import AppConfig
 from mcms_content.fields.string.text import TextField
 from mcms_content.registry import FieldRegistry
 
-# from mcms_content.adapters.django.builders.registry import ModelBuilderRegistry
-# from mcms_content.adapters.django.builders.text import TextModelBuilder
-
-
 class MCMSContentConfig(AppConfig):
     """
     Django application configuration for MCMS Content.
