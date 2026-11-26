@@ -76,9 +76,9 @@ class JSONImporter:
         return Theme(
             identifier=metadata["identifier"],
             name=metadata["name"],
-            description=metadata.get("description"),
-            version=metadata.get("version"),
-            author=metadata.get("author"),
+            description=metadata.get("description") or '',
+            version=metadata.get("version") or '',
+            author=metadata.get("author") or '',
             metadata=cleaned_metadata,
             tokens=self._import_tokens(
                 data.get("tokens", {}),
@@ -110,7 +110,7 @@ class JSONImporter:
     def import_tokens(self, data: dict[str, Any]) -> TokenRegistry:
         return self._import_tokens(data)
 
-    def import_styles(self, data: dict[str, Any]) -> TokenRegistry:
+    def import_styles(self, data: dict[str, Any]) -> StyleRegistry:
         return self._import_styles(data)
 
     def import_metadata(self, data: dict[str, Any]) -> dict[str, str]:
@@ -137,7 +137,7 @@ class JSONImporter:
 
         if data:
             for id, value in data.items():
-                breakpoint_registry.register(Breakpoint(identifier=id, query=value))
+                breakpoint_registry.register_breakpoint(Breakpoint(identifier=id, query=value))
 
         return breakpoint_registry
 
@@ -179,7 +179,7 @@ class JSONImporter:
 
         for main_identifier, token_dict in data.items():
             for identifier, token_data in token_dict.items():
-                registry.register(
+                registry.register_token(
                     self.import_token(
                         str(main_identifier) + "." + str(identifier), token_data
                     )

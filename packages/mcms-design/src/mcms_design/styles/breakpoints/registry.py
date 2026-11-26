@@ -14,7 +14,7 @@ class BreakpointRegistry(
     def item_name(self) -> str:
         return "Breakpoint"
 
-    def register(
+    def register_breakpoint(
         self,
         breakpoint: Breakpoint,
     ) -> None:
@@ -25,6 +25,3 @@ class BreakpointRegistry(
             breakpoint.identifier,
             breakpoint,
         )
-
-    def unregister(self, name):
-        return super().unregister(name)

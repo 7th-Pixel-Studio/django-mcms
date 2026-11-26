@@ -37,7 +37,7 @@ def test_registry_registers_component():
     registry = ComponentRegistry()
     component = create_component("button")
 
-    registry.register(component)
+    registry.register_component(component)
 
     assert registry.get("button") is component
 
@@ -49,7 +49,7 @@ def test_registry_contains_component():
     registry = ComponentRegistry()
     component = create_component("button")
 
-    registry.register(component)
+    registry.register_component(component)
 
     assert "button" in registry
     assert "image" not in registry
@@ -62,8 +62,8 @@ def test_registry_unregisters_component():
     registry = ComponentRegistry()
     component = create_component("button")
 
-    registry.register(component)
-    registry.unregister("button")
+    registry.register_component(component)
+    registry.unregister_component("button")
 
     assert "button" not in registry
     assert len(registry) == 0

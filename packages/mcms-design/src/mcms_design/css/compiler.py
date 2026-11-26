@@ -147,13 +147,14 @@ class CSSCompiler:
                 responsive_style = style.responsive.get(breakpoint)
                 breakpoint_data = breakpoints.get(breakpoint)
 
-                with writer.rule(f"@media {breakpoint_data.query}"):
-                    self._compile_style(
-                        writer,
-                        selector,
-                        responsive_style,
-                        breakpoints,
-                    )
+                if responsive_style:
+                    with writer.rule(f"@media {breakpoint_data.query}"):
+                        self._compile_style(
+                            writer,
+                            selector,
+                            responsive_style,
+                            breakpoints,
+                        )
 
     # def _compile_effects(
     #     self,

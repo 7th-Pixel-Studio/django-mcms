@@ -865,7 +865,7 @@ def test_render_validates_tree_before_rendering():
 def test_render_node_inherits_runtime_data_context(
     component_registry=ComponentRegistry(),
 ):
-    component_registry.register(create_component("text"))
+    component_registry.register_component(create_component("text"))
     executor = Mock()
 
     renderer = Renderer(
@@ -900,7 +900,7 @@ def test_render_node_inherits_runtime_data_context(
 def test_node_with_single_data_context_renders_once(
     component_registry=ComponentRegistry(),
 ):
-    component_registry.register(create_component("text"))
+    component_registry.register_component(create_component("text"))
     executor = Mock()
 
     renderer = Renderer(
@@ -955,7 +955,7 @@ def test_node_with_single_data_context_renders_once(
 def test_node_renders_once_per_resolved_context(
     component_registry=ComponentRegistry(),
 ):
-    component_registry.register(create_component("text"))
+    component_registry.register_component(create_component("text"))
     executor = Mock()
 
     renderer = Renderer(
@@ -1011,8 +1011,8 @@ def test_node_renders_once_per_resolved_context(
 def test_children_inherit_resolved_data_context(
     component_registry=ComponentRegistry(),
 ):
-    component_registry.register(create_component("container"))
-    component_registry.register(create_component("text"))
+    component_registry.register_component(create_component("container"))
+    component_registry.register_component(create_component("text"))
     executor = Mock()
 
     renderer = Renderer(
@@ -1068,8 +1068,8 @@ def test_children_inherit_resolved_data_context(
 def test_child_receives_parent_runtime_context(
     component_registry=ComponentRegistry(),
 ):
-    component_registry.register(create_component("container"))
-    component_registry.register(create_component("text"))
+    component_registry.register_component(create_component("container"))
+    component_registry.register_component(create_component("text"))
     executor = Mock()
 
     renderer = Renderer(
@@ -1172,7 +1172,7 @@ def create_component(
 def test_nested_data_context_preserves_parent_context(
     component_registry=ComponentRegistry(),
 ):
-    component_registry.register(create_component("container"))
+    component_registry.register_component(create_component("container"))
     executor = Mock()
 
     renderer = Renderer(

@@ -4,7 +4,7 @@ from mcms_core.registry import Registry
 from mcms_design.tokens.token import Token
 
 
-class TokenRegistry(Registry[type[Token]]):
+class TokenRegistry(Registry[Token]):
     """
     Registry of design tokens.
 
@@ -12,7 +12,7 @@ class TokenRegistry(Registry[type[Token]]):
     provides lookup and iteration facilities for the active theme.
     """
 
-    def register(
+    def register_token(
         self,
         token: Token,
     ) -> None:
@@ -27,7 +27,7 @@ class TokenRegistry(Registry[type[Token]]):
             token,
         )
 
-    def unregister(
+    def unregister_token(
         self,
         identifier: str,
     ) -> None:
@@ -46,4 +46,4 @@ class TokenRegistry(Registry[type[Token]]):
         tokens: Iterable[Token],
     ) -> None:
         for token in tokens:
-            self.register(token)
+            self.register_token(token)

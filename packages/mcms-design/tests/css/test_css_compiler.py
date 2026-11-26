@@ -16,28 +16,28 @@ from mcms_design.styles.values.primitives.length import LengthValue
 def create_theme() -> Theme:
     tokens = TokenRegistry()
 
-    tokens.register(
+    tokens.register_token(
         Token(
             identifier="color.text.primary",
             value=ColorValue("#111111"),
         )
     )
 
-    tokens.register(
+    tokens.register_token(
         Token(
             identifier="color.background.primary",
             value=ColorValue("#ffffff"),
         )
     )
 
-    tokens.register(
+    tokens.register_token(
         Token(
             identifier="typography.spacing.md",
             value=LengthValue("1", "rem"),
         )
     )
 
-    tokens.register(
+    tokens.register_token(
         Token(
             identifier="typography.spacing.sm",
             value=LengthValue("0.5", "rem"),
@@ -46,14 +46,14 @@ def create_theme() -> Theme:
 
     breakpoints = BreakpointRegistry()
 
-    breakpoints.register(
+    breakpoints.register_breakpoint(
         Breakpoint(
             identifier="md",
             query="(max-width: 48rem)",
         )
     )
 
-    breakpoints.register(
+    breakpoints.register_breakpoint(
         Breakpoint(
             identifier="lg",
             query="(max-width: 64rem)",
@@ -610,7 +610,7 @@ def test_compile_preserves_property_order():
 # def test_compile_effects():
 #     theme = create_theme()
 
-#     theme.effects.register(
+#     theme.effects.register_token(
 #         Effect(
 #             identifier="shadow",
 #             css="""
@@ -634,7 +634,7 @@ def test_compile_preserves_property_order():
 # def test_compile_animations():
 #     theme = create_theme()
 
-#     theme.animations.register(
+#     theme.animations.register_token(
 #         Animation(
 #             identifier="fade-in",
 #             css="""

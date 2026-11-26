@@ -53,7 +53,7 @@ class RenderNodeRegistry(Registry[RenderNode]):
     Those questions belong to RenderTree.
     """
 
-    def register(
+    def register_node(
         self,
         node: RenderNode,
     ) -> None:
@@ -76,7 +76,7 @@ class RenderNodeRegistry(Registry[RenderNode]):
             node,
         )
 
-    def unregister(
+    def unregister_node(
         self,
         node_id: UUID,
     ) -> RenderNode:
@@ -93,9 +93,11 @@ class RenderNodeRegistry(Registry[RenderNode]):
         RenderNode
             The removed RenderNode.
         """
-        return super().unregister(str(node_id))
+        unregistered_node = self.get_node(node_id)
+        super().unregister(str(node_id))
+        return unregistered_node
 
-    def get(
+    def get_node(
         self,
         node_id: UUID,
     ) -> RenderNode:

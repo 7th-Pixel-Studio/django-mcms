@@ -101,7 +101,7 @@ class RenderTree:
 
         self._root_id = root.id
 
-        self._nodes.register(root)
+        self._nodes.register_node(root)
 
         self._parent[root.id] = None
         self._children[root.id] = []
@@ -260,7 +260,7 @@ class RenderTree:
         """
         Return the root RenderNode.
         """
-        return self._nodes.get(self._root_id)
+        return self._nodes.get_node(self._root_id)
 
     @property
     def root_id(self) -> UUID:
@@ -301,7 +301,7 @@ class RenderTree:
         KeyError
             If the node does not exist.
         """
-        return self._nodes.get(node_id)
+        return self._nodes.get_node(node_id)
 
     def get_parent(
         self,
@@ -329,7 +329,7 @@ class RenderTree:
         if parent_id is None:
             return None
 
-        return self._nodes.get(parent_id)
+        return self._nodes.get_node(parent_id)
 
     def get_children(
         self,
@@ -350,7 +350,7 @@ class RenderTree:
         """
         self._ensure_node_exists(node_id)
 
-        return [self._nodes.get(child_id) for child_id in self._children[node_id]]
+        return [self._nodes.get_node(child_id) for child_id in self._children[node_id]]
 
     def iter_children(
         self,
@@ -362,7 +362,7 @@ class RenderTree:
         self._ensure_node_exists(node_id)
 
         for child_id in self._children[node_id]:
-            yield self._nodes.get(child_id)
+            yield self._nodes.get_node(child_id)
 
     # ------------------------------------------------------------------
     # Insertion
@@ -448,7 +448,7 @@ class RenderTree:
             length=len(children),
         )
 
-        self._nodes.register(child)
+        self._nodes.register_node(child)
 
         self._parent[child.id] = parent_id
         self._children[child.id] = []
@@ -548,7 +548,7 @@ class RenderTree:
 
         for removed_id in removed_ids:
             removed_nodes.append(
-                self._nodes.unregister(removed_id),
+                self._nodes.unregister_node(removed_id),
             )
 
             del self._parent[removed_id]
@@ -980,9 +980,9 @@ class RenderTree:
     def parent_mapping(self):
         return self._parent
 
-    def __eq__(self, value: "RenderTree") -> bool:
+    def __eq__(self, value: object) -> bool:
         if not isinstance(value, RenderTree):
-            return RenderTreeValidationError(
+            raise RenderTreeValidationError(
                 f"Cannot compare a RenderTree to a {(type(value))} object"
             )
 

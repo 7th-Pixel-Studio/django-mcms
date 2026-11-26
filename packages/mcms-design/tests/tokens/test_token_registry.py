@@ -16,7 +16,7 @@ def test_register_token():
         value=ColorValue("#2563EB"),
     )
 
-    registry.register(token)
+    registry.register_token(token)
 
     assert registry.get("colors.primary") is token
 
@@ -32,7 +32,7 @@ def test_register_uses_token_identifier():
         ),
     )
 
-    registry.register(token)
+    registry.register_token(token)
 
     assert "spacing.md" in registry
 
@@ -40,7 +40,7 @@ def test_register_uses_token_identifier():
 def test_register_duplicate_identifier_raises():
     registry = TokenRegistry()
 
-    registry.register(
+    registry.register_token(
         Token(
             "colors.primary",
             ColorValue("#2563EB"),
@@ -48,7 +48,7 @@ def test_register_duplicate_identifier_raises():
     )
 
     with pytest.raises(RegistryItemAlreadyRegisteredError):
-        registry.register(
+        registry.register_token(
             Token(
                 "colors.primary",
                 ColorValue("#1D4ED8"),

@@ -45,7 +45,7 @@ def test_template_registry_registers_template() -> None:
         tree=render_tree,
     )
 
-    registry.register(template)
+    registry.register_template(template)
 
     assert registry.get("hero") is template
 
@@ -63,4 +63,4 @@ def test_template_registry_rejects_invalid_template() -> None:
     )
 
     with pytest.raises(TemplateValidationError):
-        registry.register(template)
+        registry.register_template(template)

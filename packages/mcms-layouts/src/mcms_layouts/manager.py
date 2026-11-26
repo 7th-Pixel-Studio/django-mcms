@@ -22,7 +22,7 @@ class LayoutManager:
 
         if name not in self.layout_registry:
             self.layout_repository.create(layout)
-            self.layout_registry.register(layout)
+            self.layout_registry.register_layout(layout)
         else:
             raise LayoutManagerError("Layout Identifier Already Exists!")
 
@@ -32,13 +32,13 @@ class LayoutManager:
         try:
             layouts: list[MCMSLayout] = self.layout_repository.get_all()
             for layout in layouts:
-                self.layout_registry.register(layout)
+                self.layout_registry.register_layout(layout)
         except Exception:
             raise LayoutManagerError(
                 "Layouts already loaded! load() should only be called once!"
             )
 
-    def update(self, layout: MCMSLayout) -> MCMSLayout:
+    def update(self, layout: MCMSLayout) -> None:
         self.layout_registry.update(layout.identifier, layout)
         self.layout_repository.update(layout)
 

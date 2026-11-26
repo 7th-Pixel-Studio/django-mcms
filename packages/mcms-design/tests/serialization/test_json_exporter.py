@@ -63,14 +63,14 @@ def create_exporter() -> JSONExporter:
 def create_theme() -> Theme:
     tokens = TokenRegistry()
 
-    tokens.register(
+    tokens.register_token(
         Token(
             identifier="color.text.color",
             value=ColorValue("#000000"),
         ),
     )
 
-    tokens.register(
+    tokens.register_token(
         Token(
             identifier="typography.spacing.md",
             value=LengthValue("1", "rem"),
@@ -90,7 +90,7 @@ def create_theme() -> Theme:
     )
 
     breakpoint_registry = BreakpointRegistry()
-    breakpoint_registry.register(
+    breakpoint_registry.register_breakpoint(
         Breakpoint(identifier="tiny", query="(min-width: 40px)")
     )
 

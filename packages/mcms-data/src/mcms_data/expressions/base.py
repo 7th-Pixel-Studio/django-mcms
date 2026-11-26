@@ -53,7 +53,7 @@ class DataExpression:
 
     def resolve(
         self,
-        context: RuntimeDataContext,
+        context: RuntimeDataContext | None,
     ) -> object:
         """
         Resolve the expression against a runtime context.
@@ -68,7 +68,9 @@ class DataExpression:
         parts = new_path.split(".")
 
         try:
-            value = context.get(parts[0])
+            value = None
+            if context:
+                value = context.get(parts[0])
         except Exception:
             raise DataExpressionError("Invalid Attribute")
 

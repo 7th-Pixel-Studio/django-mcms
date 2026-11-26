@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
+from mcms_design.exceptions import DesignSystemError
 from mcms_design.styles.registry import StyleRegistry
 from mcms_design.tokens.registry import TokenRegistry
 
@@ -8,19 +9,19 @@ from mcms_design.styles.breakpoint import Breakpoint
 from mcms_design.styles.breakpoints.registry import BreakpointRegistry
 
 default_breakpoint_registry = BreakpointRegistry()
-default_breakpoint_registry.register(
+default_breakpoint_registry.register_breakpoint(
     Breakpoint(identifier="sm", query="(min-width: 40rem)")
 )
-default_breakpoint_registry.register(
+default_breakpoint_registry.register_breakpoint(
     Breakpoint(identifier="md", query="(min-width: 48rem)")
 )
-default_breakpoint_registry.register(
+default_breakpoint_registry.register_breakpoint(
     Breakpoint(identifier="lg", query="(min-width: 64rem)")
 )
-default_breakpoint_registry.register(
+default_breakpoint_registry.register_breakpoint(
     Breakpoint(identifier="xl", query="(min-width: 80rem)")
 )
-default_breakpoint_registry.register(
+default_breakpoint_registry.register_breakpoint(
     Breakpoint(identifier="2xl", query="(min-width: 96rem)")
 )
 
@@ -60,7 +61,10 @@ class Theme:
         default_factory=dict,
     )
 
-    def __eq__(self, other: "Theme"):
+    def __eq__(self, other: object):
+        if not isinstance(other, Theme):
+            raise DesignSystemError(f"Cannot compate Theme and object of type {type(other)}")
+        
         return (
             self.breakpoints == other.breakpoints
             and self.tokens == other.tokens

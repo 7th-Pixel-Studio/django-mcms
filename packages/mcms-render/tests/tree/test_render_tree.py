@@ -1064,7 +1064,7 @@ def test_validate_detects_unreachable_node() -> None:
 
     tree = RenderTree(root)
 
-    tree._nodes.register(child)
+    tree._nodes.register_node(child)
     tree._parent[child.id] = None
     tree._children[child.id] = []
 

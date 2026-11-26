@@ -20,6 +20,7 @@ from mcms_render.node import RenderNode
 from mcms_render.tree import RenderTree
 from mcms_design import Style, DesignContext
 from mcms_data import RuntimeDataContext, DataContextExecutor, DataValueResolver
+from mcms_components import ComponentRegistry
 
 from mcms_core.event_collector import MCMSEventCollector
 from mcms_core.events import Severity, format_exception_traceback
@@ -68,7 +69,7 @@ class Renderer:
 
     def __init__(
         self,
-        component_registry: Registry,
+        component_registry: ComponentRegistry,
         data_context_executor: DataContextExecutor,
         csrf_context: dict[str, object] | None = None,
     ) -> None:
@@ -250,7 +251,7 @@ class Renderer:
         self,
         component: Component,
         values: Mapping[str, Any],
-        style: Style,
+        style: Style | None,
         design_context: DesignContext | None = None,
         data_context: RuntimeDataContext | None = None,
         event_collector: MCMSEventCollector | None = None,
@@ -354,9 +355,9 @@ class Renderer:
 
             if value is not None:
                 try:
-                    main_value += self.data_value_resolver.resolve(
+                    main_value += str(self.data_value_resolver.resolve(
                         escape(str(value)), data_context
-                    )
+                    ))
                 except Exception as e:
                     if event_collector:
                         event_collector.emit(

@@ -30,7 +30,7 @@ class TemplateRegistry(Registry[TemplateDefinition]):
         >>> registry.get("product-card")
     """
 
-    def register(self, template: TemplateDefinition) -> None:
+    def register_template(self, template: TemplateDefinition) -> None:
         """
         Register a template definition.
 

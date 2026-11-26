@@ -30,7 +30,7 @@ class ComponentRegistry(Registry[Component]):
         """
         self._items: dict[str, Component] = {}
 
-    def register(
+    def register_component(
         self,
         component: Component,
     ) -> None:
@@ -49,7 +49,7 @@ class ComponentRegistry(Registry[Component]):
         """
         super().register(component.metadata.identifier, component)
 
-    def unregister(
+    def unregister_component(
         self,
         name: str,
     ) -> None:

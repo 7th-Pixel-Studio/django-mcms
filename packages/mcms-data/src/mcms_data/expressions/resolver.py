@@ -17,7 +17,7 @@ class DataValueResolver:
     def resolve(
         self,
         value: object,
-        context: RuntimeDataContext,
+        context: RuntimeDataContext | None,
     ) -> object:
         """
         Resolve a value against a runtime context.
@@ -51,8 +51,9 @@ class DataValueResolver:
                 for expression in expressions:
                     if type(expression) is str:
                         result += expression
-                    else:
+                    elif type(expression) == DataExpression:
                         result += str(expression.resolve(context))
             return result
 
-        return expressions.resolve(context)
+        if type(expressions) == DataExpression:
+            return expressions.resolve(context)

@@ -46,7 +46,7 @@ def test_resolve_style_without_inheritance():
         identifier="default", name="Default", description="", version="", author=""
     )
 
-    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
+    theme.tokens.register_token(token=Token("color.background.color", ColorValue("#ffffff")))
 
     resolved = resolver.resolve(
         style,
@@ -73,7 +73,7 @@ def test_resolve_inherited_properties():
         identifier="default", name="Default", description="", version="", author=""
     )
 
-    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
+    theme.tokens.register_token(token=Token("color.background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -108,7 +108,7 @@ def test_child_overrides_parent():
         identifier="default", name="Default", description="", version="", author=""
     )
 
-    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
+    theme.tokens.register_token(token=Token("color.background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",
@@ -155,7 +155,7 @@ def test_merge_responsive_styles():
         author="",
     )
 
-    theme.tokens.register(token=Token("color.background.color", ColorValue("#ffffff")))
+    theme.tokens.register_token(token=Token("color.background.color", ColorValue("#ffffff")))
 
     theme.styles.register(
         "parent",

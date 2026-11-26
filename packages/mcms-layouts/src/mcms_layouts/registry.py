@@ -3,5 +3,5 @@ from mcms_layouts.layout import MCMSLayout
 
 
 class LayoutRegistry(Registry[MCMSLayout]):
-    def register(self, layout: MCMSLayout) -> None:
+    def register_layout(self, layout: MCMSLayout) -> None:
         return super().register(layout.identifier, layout)

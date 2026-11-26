@@ -7,6 +7,7 @@ from django.apps import AppConfig
 from mcms_content.fields.string.text import TextField
 from mcms_content.registry import FieldRegistry
 
+
 class MCMSContentConfig(AppConfig):
     """
     Django application configuration for MCMS Content.
