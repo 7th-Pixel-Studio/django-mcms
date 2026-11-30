@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "ecb1bbee-2a9d-455f-a2f3-4ba1fdf9a3d4",
+    "component_id": "empty",
+    "values": {
+      "id": "ecb1bbee-2a9d-455f-a2f3-4ba1fdf9a3d4"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "a0158654-359b-4306-a187-dec16b310851",
+        "component_id": "section",
+        "values": {
+          "id": "a0158654-359b-4306-a187-dec16b310851"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "8dadf6e1-e3d1-4796-a433-43978dfa9530",
+            "component_id": "container",
+            "values": {
+              "id": "8dadf6e1-e3d1-4796-a433-43978dfa9530"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "5ae6d26d-02d5-4adf-afaa-d973eef61dff",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "We make brands impossible to ignore.",
+                  "id": "5ae6d26d-02d5-4adf-afaa-d973eef61dff"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "11b41774-8ac6-4ae8-aaf8-c832b410287a",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Independent creative studio. Identity, campaigns and digital experiences built with clarity, character and conviction.",
+                  "id": "11b41774-8ac6-4ae8-aaf8-c832b410287a"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "905026bc-e8c0-4d30-b490-fe5a1e2ef3e1",
+                "component_id": "link",
+                "values": {
+                  "href": "#work",
+                  "content": "Explore selected work",
+                  "id": "905026bc-e8c0-4d30-b490-fe5a1e2ef3e1"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cdc1843c-fc8d-402b-ac2f-34296d8424c9",
+        "component_id": "section",
+        "values": {
+          "id": "cdc1843c-fc8d-402b-ac2f-34296d8424c9"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "d8a4487e-a8cd-4939-9aca-1f1801fac84c",
+            "component_id": "container",
+            "values": {
+              "id": "d8a4487e-a8cd-4939-9aca-1f1801fac84c"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "a0c98405-b06f-494b-bce3-af230623106c",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Selected work",
+                  "id": "a0c98405-b06f-494b-bce3-af230623106c"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "9f47854f-129d-412b-9ed3-3f973d25db9d",
+                "component_id": "grid",
+                "values": {
+                  "id": "9f47854f-129d-412b-9ed3-3f973d25db9d"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "9ec94717-eb4c-4ea9-b443-ff348efbcf7d",
+                    "component_id": "article",
+                    "values": {
+                      "id": "9ec94717-eb4c-4ea9-b443-ff348efbcf7d"
+                    },
+                    "data_context": {
+                      "type": "Json",
+                      "source": "mcms/data/data-portfolio.json",
+                      "context": "project",
+                      "query": {}
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "9e7cc8f4-f87d-4c07-b61f-94154a29e8ed",
+                        "component_id": "image",
+                        "values": {
+                          "src": "--project.image--",
+                          "alt": "--project.alt--",
+                          "loading": "lazy",
+                          "id": "9e7cc8f4-f87d-4c07-b61f-94154a29e8ed"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "ea4ca8d4-f3a2-4dea-ac11-c6e51e91c3a8",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "--project.client--",
+                          "id": "ea4ca8d4-f3a2-4dea-ac11-c6e51e91c3a8"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "60e9bcf8-044e-4245-bfe9-f27e7c74df37",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "--project.title--",
+                          "id": "60e9bcf8-044e-4245-bfe9-f27e7c74df37"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "9b8e7510-4162-4731-85fd-430dbaab5935",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "--project.category-- · --project.year--",
+                          "id": "9b8e7510-4162-4731-85fd-430dbaab5935"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "0a80a3a4-8a07-4540-8455-5b286c251601",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "--project.brief--",
+                          "id": "0a80a3a4-8a07-4540-8455-5b286c251601"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "a82bcf2b-0719-44cf-b3b6-0135c7b5cf52",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "--project.outcome--",
+                          "id": "a82bcf2b-0719-44cf-b3b6-0135c7b5cf52"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]                    
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0d673a19-7bae-45a2-a486-6d6da77f8709",
+        "component_id": "section",
+        "values": {
+          "id": "0d673a19-7bae-45a2-a486-6d6da77f8709"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "8e74795a-db54-49dc-ac17-d0161a866687",
+            "component_id": "container",
+            "values": {
+              "id": "8e74795a-db54-49dc-ac17-d0161a866687"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "6bdefa7e-ced7-42da-9f95-1e579ce4b653",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Small studio. Wide perspective.",
+                  "id": "6bdefa7e-ced7-42da-9f95-1e579ce4b653"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "d1227e04-50a1-46d4-bafa-1ec323158e42",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Kessler & Vane is a collaborative creative studio working across identity, campaigns and digital. We bring strategy, design and craft together to make work with a point of view.",
+                  "id": "d1227e04-50a1-46d4-bafa-1ec323158e42"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "760ac8b2-a9ed-4d49-9c12-a2d63fef7099",
+                "component_id": "row",
+                "values": {
+                  "id": "760ac8b2-a9ed-4d49-9c12-a2d63fef7099"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "40eb0cb2-745e-4dd5-9504-31d9bb4adbdf",
+                    "component_id": "image",
+                    "values": {
+                      "src": "/static/media/mcms/portfolio/andrey-zvyagintsev-PdcNOb4iYFs-unsplash.jpg",
+                      "alt": "Studio portrait of creative director",
+                      "id": "40eb0cb2-745e-4dd5-9504-31d9bb4adbdf"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "24a8b492-1433-4f33-988b-ca57a5b1619d",
+                    "component_id": "container",
+                    "values": {
+                      "id": "24a8b492-1433-4f33-988b-ca57a5b1619d"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "062ee953-e987-4761-ae52-b8ceb23e5de0",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Mara Kessler",
+                          "id": "062ee953-e987-4761-ae52-b8ceb23e5de0"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "a0b275c2-569c-475d-af21-cb8732b18bd9",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Creative Director · Identity & Art Direction",
+                          "id": "a0b275c2-569c-475d-af21-cb8732b18bd9"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "99cd7e81-ebf9-4c35-b8af-0b81df909c21",
+                "component_id": "row",
+                "values": {
+                  "id": "99cd7e81-ebf9-4c35-b8af-0b81df909c21"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "66062806-4871-4a4e-875c-8faaeef463d7",
+                    "component_id": "image",
+                    "values": {
+                      "src": "/static/media/mcms/portfolio/kazi-mizan-WocOfFRUTSM-unsplash.jpg",
+                      "alt": "Studio portrait of design partner",
+                      "id": "66062806-4871-4a4e-875c-8faaeef463d7"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "cb811e60-ec69-4eac-93b7-ab0de7737921",
+                    "component_id": "container",
+                    "values": {
+                      "id": "cb811e60-ec69-4eac-93b7-ab0de7737921"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "d6c11f8c-63a0-4208-b8c8-a863169a02c2",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Jon Vane",
+                          "id": "d6c11f8c-63a0-4208-b8c8-a863169a02c2"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "116a858f-172c-498d-b6ae-1daeaf7b9b4b",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Design Director · Digital & Systems",
+                          "id": "116a858f-172c-498d-b6ae-1daeaf7b9b4b"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3e3f11f7-5e26-48d8-bed6-c01f4aca8fb3",
+        "component_id": "section",
+        "values": {
+          "id": "3e3f11f7-5e26-48d8-bed6-c01f4aca8fb3"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "72ee6212-ff1f-47c4-8da3-596afd8de7b2",
+            "component_id": "container",
+            "values": {
+              "id": "72ee6212-ff1f-47c4-8da3-596afd8de7b2"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "0328b654-7b92-494f-b9af-1dcc11293f7d",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "What we do",
+                  "id": "0328b654-7b92-494f-b9af-1dcc11293f7d"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "412a9d1f-f2dd-4268-9b70-f9b743dcb140",
+                "component_id": "list",
+                "values": {
+                  "type": "unordered",
+                  "id": "412a9d1f-f2dd-4268-9b70-f9b743dcb140"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "49fd038d-6088-4ead-bf5a-2a84e303db19",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Brand strategy & identity",
+                      "id": "49fd038d-6088-4ead-bf5a-2a84e303db19"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "e8a0ce70-fb0c-48b7-85e6-4c0e0b68889a",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Campaigns & art direction",
+                      "id": "e8a0ce70-fb0c-48b7-85e6-4c0e0b68889a"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "072dcb8c-f5ad-40d6-ab3c-e47c39236cf1",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Digital design & experiences",
+                      "id": "072dcb8c-f5ad-40d6-ab3c-e47c39236cf1"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "78aba4c3-9ba6-42c3-90cb-3e2a0a98ac6d",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Editorial & packaging",
+                      "id": "78aba4c3-9ba6-42c3-90cb-3e2a0a98ac6d"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3eeae608-86cc-4582-9663-7a487e5df816",
+        "component_id": "section",
+        "values": {
+          "id": "3eeae608-86cc-4582-9663-7a487e5df816"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "e26cca72-72d9-43ca-afe9-e4f5c8784daf",
+            "component_id": "container",
+            "values": {
+              "id": "e26cca72-72d9-43ca-afe9-e4f5c8784daf"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "b507e643-020f-4d3e-940a-ef5d19bd1626",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Recognition",
+                  "id": "b507e643-020f-4d3e-940a-ef5d19bd1626"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "d0ddeba4-0d1e-46bb-a377-5299317c10fd",
+                "component_id": "list",
+                "values": {
+                  "type": "unordered",
+                  "id": "d0ddeba4-0d1e-46bb-a377-5299317c10fd"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "b47790a9-b26f-4542-ba4a-5d0c337cf6a2",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Aster House — Design Annual, 2025",
+                      "id": "b47790a9-b26f-4542-ba4a-5d0c337cf6a2"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "03b99421-3cf2-4bbc-b1eb-84ddfa6fe5b6",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Northline — Creative Review, 2025",
+                      "id": "03b99421-3cf2-4bbc-b1eb-84ddfa6fe5b6"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "19ea9cf3-c522-491f-bedf-35d3037f2856",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Forma Objects — Digital Craft Awards, 2024",
+                      "id": "19ea9cf3-c522-491f-bedf-35d3037f2856"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e38d768c-726d-4b17-91ae-db2c8db7170c",
+        "component_id": "section",
+        "values": {
+          "id": "e38d768c-726d-4b17-91ae-db2c8db7170c"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "46e8f8b2-b857-4e29-8621-f7ca68d67130",
+            "component_id": "container",
+            "values": {
+              "id": "46e8f8b2-b857-4e29-8621-f7ca68d67130"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "479d153b-1aff-4827-9039-6a0407a896f5",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Have something in mind?",
+                  "id": "479d153b-1aff-4827-9039-6a0407a896f5"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "10760bb1-4fbd-4cb3-b209-04351550e794",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Good work starts with a conversation. Tell us what you are working towards.",
+                  "id": "10760bb1-4fbd-4cb3-b209-04351550e794"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "96e514de-8fde-48a7-b10a-b733705878b0",
+                "component_id": "link",
+                "values": {
+                  "href": "mailto:hello@kesslerandvane.studio",
+                  "content": "Start a project — hello@kesslerandvane.studio",
+                  "id": "96e514de-8fde-48a7-b10a-b733705878b0"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

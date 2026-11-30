@@ -1,0 +1,522 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "c98bb8dc-0009-4478-8d75-247f4e9549b2",
+    "component_id": "empty",
+    "values": {
+      "id": "c98bb8dc-0009-4478-8d75-247f4e9549b2"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "1a14eb8f-bb9d-4d28-90ed-af459aae214a",
+        "component_id": "section",
+        "values": {
+          "id": "1a14eb8f-bb9d-4d28-90ed-af459aae214a"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "80bb1f3c-b999-40fa-aa09-81e3f7fe9d6d",
+            "component_id": "container",
+            "values": {
+              "id": "80bb1f3c-b999-40fa-aa09-81e3f7fe9d6d"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "2cec2d41-bf12-4093-ba27-7bc1ab1b24f4",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "A place to belong, believe, and become.",
+                  "id": "2cec2d41-bf12-4093-ba27-7bc1ab1b24f4"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "1789d50e-a816-4ea5-bcde-467d01e633a8",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "A welcoming community growing in faith, friendship, and service.",
+                  "id": "1789d50e-a816-4ea5-bcde-467d01e633a8"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "b74255b1-c4cb-4cee-a074-e9a5fe31069d",
+                "component_id": "link",
+                "values": {
+                  "href": "#work",
+                  "content": "Plan your visit",
+                  "id": "b74255b1-c4cb-4cee-a074-e9a5fe31069d"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cdf3e270-4639-4395-8d00-93b3e43ba34b",
+        "component_id": "section",
+        "values": {
+          "id": "cdf3e270-4639-4395-8d00-93b3e43ba34b"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "29e43e45-3a9d-4e06-a85b-1e598ff1aca3",
+            "component_id": "container",
+            "values": {
+              "id": "29e43e45-3a9d-4e06-a85b-1e598ff1aca3"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "d10ba994-ec07-4fb4-9186-9ccb0d03bfaa",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Upcoming gatherings",
+                  "id": "d10ba994-ec07-4fb4-9186-9ccb0d03bfaa"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "d85b1d53-549a-4226-83a4-fe7a34433be3",
+                "component_id": "grid",
+                "values": {
+                  "id": "d85b1d53-549a-4226-83a4-fe7a34433be3"
+                },
+                "data_context": {
+                  "type": "Json",
+                  "source": "mcms/data/data-church.json",
+                  "context": "church",
+                  "query": {}
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "282a9262-9a99-4bd4-b42e-bdb8e97401c3",
+                    "component_id": "article",
+                    "values": {
+                      "id": "282a9262-9a99-4bd4-b42e-bdb8e97401c3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "8354059f-6ffc-430b-b38d-a8cb26fac52f",
+                        "component_id": "image",
+                        "values": {
+                          "src": "--project.image--",
+                          "alt": "--project.alt--",
+                          "loading": "lazy",
+                          "id": "8354059f-6ffc-430b-b38d-a8cb26fac52f"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "e9ee397e-ec9e-4258-b764-501c38eb6b74",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "--project.title--",
+                          "id": "e9ee397e-ec9e-4258-b764-501c38eb6b74"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "acdfaa20-8a52-486e-a210-d6491d377144",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "--project.date-- \u00b7 --project.time--",
+                          "id": "acdfaa20-8a52-486e-a210-d6491d377144"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "150b90bf-e1a4-40ff-b7a7-3a6726144273",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "--project.description--",
+                          "id": "150b90bf-e1a4-40ff-b7a7-3a6726144273"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ],
+                    "data_context": {
+                      "type": "Context",
+                      "source": "--church.events.items--",
+                      "context": "project",
+                      "query": {}
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "81efd0e8-21c3-49a4-b222-d8141304b2cd",
+        "component_id": "section",
+        "values": {
+          "id": "81efd0e8-21c3-49a4-b222-d8141304b2cd"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "2ceae56e-c8c0-4924-9159-7f868eb6cad0",
+            "component_id": "container",
+            "values": {
+              "id": "2ceae56e-c8c0-4924-9159-7f868eb6cad0"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "9af86c6d-7e38-4ab4-94b3-e8194135d437",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Who we are",
+                  "id": "9af86c6d-7e38-4ab4-94b3-e8194135d437"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "4fbac248-f02f-4874-9d8f-9268afb52e8b",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "We are a church family learning to love God, love one another, and serve our neighbours. There is a place for you here.",
+                  "id": "4fbac248-f02f-4874-9d8f-9268afb52e8b"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "829133c3-0140-4a97-a263-74be3b43fab6",
+                "component_id": "row",
+                "values": {
+                  "id": "829133c3-0140-4a97-a263-74be3b43fab6"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "0a1fc5cf-3130-4a62-89bc-b2d1314c2d69",
+                    "component_id": "image",
+                    "values": {
+                      "src": "/static/media/mcms/church/daniel-gutko-wF2KGwv5VHU-unsplash.jpg",
+                      "alt": "Studio portrait of creative director",
+                      "id": "0a1fc5cf-3130-4a62-89bc-b2d1314c2d69"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "9dd2e376-5bfa-47dd-9214-5863f4aecabf",
+                    "component_id": "container",
+                    "values": {
+                      "id": "9dd2e376-5bfa-47dd-9214-5863f4aecabf"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "b393cb95-f6c7-44f0-8532-53dad319e61d",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Pastor Daniel",
+                          "id": "b393cb95-f6c7-44f0-8532-53dad319e61d"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "5846de79-372f-4038-b0aa-642400578364",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Lead Pastor \u00b7 Teaching & Pastoral Care",
+                          "id": "5846de79-372f-4038-b0aa-642400578364"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "0214190b-a2b9-489e-9fac-5729fc699a74",
+                "component_id": "row",
+                "values": {
+                  "id": "0214190b-a2b9-489e-9fac-5729fc699a74"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "fd9dcda4-26bc-4697-84d9-d37cb0505157",
+                    "component_id": "image",
+                    "values": {
+                      "src": "/static/media/mcms/church/payton-tuttle-RFFR1JjkJx8-unsplash.jpg",
+                      "alt": "Studio portrait of design partner",
+                      "id": "fd9dcda4-26bc-4697-84d9-d37cb0505157"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "8cecbd17-0d96-44cb-8fb9-9d4240104fc4",
+                    "component_id": "container",
+                    "values": {
+                      "id": "8cecbd17-0d96-44cb-8fb9-9d4240104fc4"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "d62f6b13-7fbd-4b14-99bd-3868a674b9a5",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Jay Mwangi",
+                          "id": "d62f6b13-7fbd-4b14-99bd-3868a674b9a5"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "37844505-e4ae-43ba-8de5-e0f08145079c",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Community & Ministry Coordinator",
+                          "id": "37844505-e4ae-43ba-8de5-e0f08145079c"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "65cd278e-3686-4310-9255-4a7959fb31a1",
+        "component_id": "section",
+        "values": {
+          "id": "65cd278e-3686-4310-9255-4a7959fb31a1"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "21286ba5-1026-46b4-bf59-dc8b49a4db86",
+            "component_id": "container",
+            "values": {
+              "id": "21286ba5-1026-46b4-bf59-dc8b49a4db86"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "2114e3cd-195e-4afb-b38a-7caccc645962",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Find your place",
+                  "id": "2114e3cd-195e-4afb-b38a-7caccc645962"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "94845ef7-e68a-42ad-ab4b-0daeb081af28",
+                "component_id": "list",
+                "values": {
+                  "type": "unordered",
+                  "id": "94845ef7-e68a-42ad-ab4b-0daeb081af28"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "4d63218c-e177-4007-b4f4-c16a4f25f6cf",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Grace Kids",
+                      "id": "4d63218c-e177-4007-b4f4-c16a4f25f6cf"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "df2340af-498e-4d9f-819a-53136c983cbb",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Youth Ministry",
+                      "id": "df2340af-498e-4d9f-819a-53136c983cbb"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "d46543f9-c7d4-4449-9f35-1c6f81ca1753",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Community Outreach",
+                      "id": "d46543f9-c7d4-4449-9f35-1c6f81ca1753"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "504319b0-5d5c-4af7-94ea-9c9ad28465a9",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Small Groups & Fellowship",
+                      "id": "504319b0-5d5c-4af7-94ea-9c9ad28465a9"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f10091d7-73c0-42c1-ba24-3b907ab4fb56",
+        "component_id": "section",
+        "values": {
+          "id": "f10091d7-73c0-42c1-ba24-3b907ab4fb56"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "7d9b4844-6caf-41d0-8ad3-816d710aa513",
+            "component_id": "container",
+            "values": {
+              "id": "7d9b4844-6caf-41d0-8ad3-816d710aa513"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "827e3d80-54aa-4a16-9690-f84cc7b70083",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Our church life",
+                  "id": "827e3d80-54aa-4a16-9690-f84cc7b70083"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "14296877-1ea8-4bc2-8303-48c085d9e79b",
+                "component_id": "list",
+                "values": {
+                  "type": "unordered",
+                  "id": "14296877-1ea8-4bc2-8303-48c085d9e79b"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "f4e89bbe-0d95-4f28-8240-fd32bb0466e8",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Sunday worship \u2014 Weekly gathering",
+                      "id": "f4e89bbe-0d95-4f28-8240-fd32bb0466e8"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "60be5f85-841e-474b-b8f4-7a68d022b6c6",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Youth gathering \u2014 Fridays",
+                      "id": "60be5f85-841e-474b-b8f4-7a68d022b6c6"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "92e932bf-5878-4083-8e57-26eda1b45ed3",
+                    "component_id": "list_item",
+                    "values": {
+                      "content": "Community outreach \u2014 Monthly",
+                      "id": "92e932bf-5878-4083-8e57-26eda1b45ed3"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e9003f16-34f5-44e2-a12b-2f7e8dd41a07",
+        "component_id": "section",
+        "values": {
+          "id": "e9003f16-34f5-44e2-a12b-2f7e8dd41a07"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "dab30cc3-dd5a-4f96-9b32-f23df4b1afc1",
+            "component_id": "container",
+            "values": {
+              "id": "dab30cc3-dd5a-4f96-9b32-f23df4b1afc1"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "5510a9a1-52c0-49c0-98a1-b88432ad8d1f",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "We would love to welcome you.",
+                  "id": "5510a9a1-52c0-49c0-98a1-b88432ad8d1f"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "3696470d-234f-449c-9da9-98328c0195d5",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Come as you are. Here is what to expect when you visit.",
+                  "id": "3696470d-234f-449c-9da9-98328c0195d5"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "3d5cc63f-7ab8-43de-b3c9-33056bcf2198",
+                "component_id": "link",
+                "values": {
+                  "href": "mailto:hello@kesslerandvane.studio",
+                  "content": "Plan a visit \u2014 hello@graceandgathering.org",
+                  "id": "3d5cc63f-7ab8-43de-b3c9-33056bcf2198"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -119,12 +119,13 @@ def home(request):
 
     return application.configure_page(page_html=html, page_css=None)
 
+distinction="-tech"
 
-DEMO_LAYOUT_PATH = Path(__file__).resolve().parent / "demo" / "layout.json"
+DEMO_LAYOUT_PATH = Path(__file__).resolve().parent / "demo" / f"layout{distinction}.json"
 
-DEMO_TREE_PATH = Path(__file__).resolve().parent / "demo" / "site.json"
+DEMO_TREE_PATH = Path(__file__).resolve().parent / "demo" / f"site{distinction}.json"
 
-DEMO_THEME_PATH = Path(__file__).resolve().parent / "demo" / "theme.json"
+DEMO_THEME_PATH = Path(__file__).resolve().parent / "demo" / f"theme{distinction}.json"
 
 
 def demo(request):

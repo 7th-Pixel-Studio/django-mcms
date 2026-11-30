@@ -1,0 +1,98 @@
+{
+  "features": [
+    {
+      "title": "Composable API",
+      "description": "A clean, predictable API surface designed to fit into the tools you already use.",
+      "icon": "\u2318",
+      "slug": "api"
+    },
+    {
+      "title": "Workflow automation",
+      "description": "Automate repetitive work and connect your systems without friction.",
+      "icon": "\u2197",
+      "slug": "automation"
+    },
+    {
+      "title": "Built to integrate",
+      "description": "Bring your own stack with webhooks, SDKs and first-class integrations.",
+      "icon": "\u25c7",
+      "slug": "integrations"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Pulse",
+      "description": "Realtime observability for modern teams",
+      "tag": "Monitoring",
+      "image": "/static/media/mcms/tech/justin-morgan-VxLhYXuLQN8-unsplash.jpg"
+    },
+    {
+      "name": "Orbit",
+      "description": "Workflow orchestration at scale",
+      "tag": "Automation",
+      "image": "/static/media/mcms/tech/wrongtog-PTIHdN4NDI8-unsplash.jpg"
+    },
+    {
+      "name": "Vector",
+      "description": "A unified developer API",
+      "tag": "API",
+      "image": "/static/media/mcms/tech/alex-knight-Y8MJl7UEtD8-unsplash.jpg"
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Prism made our integration work feel effortless.",
+      "name": "Alex Morgan",
+      "role": "Engineering Lead, Northstar"
+    },
+    {
+      "quote": "We shipped in days what used to take weeks.",
+      "name": "Sam Rivera",
+      "role": "Founder, Relay"
+    }
+  ],
+  "plans": [
+    {
+      "name": "Starter",
+      "price": "$0",
+      "description": "For curious builders",
+      "items": [
+        "Core API access",
+        "Community support",
+        "Basic usage insights"
+      ]
+    },
+    {
+      "name": "Pro",
+      "price": "$29",
+      "description": "For teams shipping fast",
+      "items": [
+        "Higher usage limits",
+        "Automation suite",
+        "Priority support"
+      ]
+    },
+    {
+      "name": "Scale",
+      "price": "Custom",
+      "description": "For growing platforms",
+      "items": [
+        "Custom limits",
+        "Dedicated support",
+        "Enterprise controls"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "title": "Developer Advocate",
+      "location": "Remote",
+      "type": "Full-time"
+    },
+    {
+      "title": "Product Designer",
+      "location": "Remote",
+      "type": "Full-time"
+    }
+  ]
+}

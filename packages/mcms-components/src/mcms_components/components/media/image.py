@@ -27,9 +27,11 @@ IMAGE = Component(
     fields={
         "src": TextField(name="src", required=True, default=""),
         "alt": TextField(name="alt", required=True, default=""),
+        "loading": TextField(name="loading", required=False, default="lazy"),
     },
     attribute_fields={
         "src": "src",
         "alt": "alt",
+        "loading": "loading",
     },
 )

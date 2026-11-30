@@ -1,5 +1,5 @@
 [project]
-name = "django-mcms"
+name = "mcms"
 version = "0.1.0"
 description = "MCMS uv workspace utilizing django"
 readme = "README.md"
@@ -9,7 +9,6 @@ dependencies = [
     "python-dotenv>=1.2.3",
     "psycopg[binary]>=3.3.4",
     "mcms-core",
-    "mcms-dev",
     "mcms-content",
     "mcms-design",
     "mcms-components",

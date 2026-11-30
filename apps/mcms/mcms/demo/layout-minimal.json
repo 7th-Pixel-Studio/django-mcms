@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "2d9de237-4098-54d8-a9ca-8149c41dfbea",
+    "component_id": "empty",
+    "values": {
+      "id": "2d9de237-4098-54d8-a9ca-8149c41dfbea"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "69883287-58aa-5701-93f5-808deb51b0c3",
+        "component_id": "header",
+        "values": {
+          "id": "69883287-58aa-5701-93f5-808deb51b0c3"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "f4571cbf-5187-5220-810e-c0a1055bbfe7",
+            "component_id": "container",
+            "values": {
+              "id": "f4571cbf-5187-5220-810e-c0a1055bbfe7"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "ea9e9b22-5bcc-5e3f-a73e-ece59bec8ecf",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "Stillform",
+                  "id": "ea9e9b22-5bcc-5e3f-a73e-ece59bec8ecf"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "566f73f5-31f3-5b6d-9bdf-0415091b3a32",
+                "component_id": "navigation",
+                "values": {
+                  "id": "566f73f5-31f3-5b6d-9bdf-0415091b3a32"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "6384b8b4-9bdc-5484-b4d2-66886c07f1a1",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#projects",
+                      "content": "Projects",
+                      "id": "6384b8b4-9bdc-5484-b4d2-66886c07f1a1"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "4d2b3345-9d76-5a67-8cd9-87fbfe3d3672",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#about",
+                      "content": "About",
+                      "id": "4d2b3345-9d76-5a67-8cd9-87fbfe3d3672"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "019b9ffa-768e-56b7-a4be-b75f745ec1da",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#journal",
+                      "content": "Journal",
+                      "id": "019b9ffa-768e-56b7-a4be-b75f745ec1da"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "c9e554fd-e7d7-5e2c-b7c2-2e8aed66a581",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#contact",
+                      "content": "Contact",
+                      "id": "c9e554fd-e7d7-5e2c-b7c2-2e8aed66a581"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "15a7fbb9-877c-5001-8575-2c5459edb105",
+        "component_id": "main",
+        "values": {
+          "id": "15a7fbb9-877c-5001-8575-2c5459edb105"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "1328913e-26c0-5ad2-b077-aa705f3c29fe",
+            "component_id": "primary",
+            "values": {
+              "id": "1328913e-26c0-5ad2-b077-aa705f3c29fe"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "aa6e564c-66ce-523a-b07d-482202f3726d",
+                "component_id": "empty",
+                "values": {
+                  "layout-content": true,
+                  "id": "aa6e564c-66ce-523a-b07d-482202f3726d"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "6097e337-6958-5eb1-a5f1-1d1feef91c02",
+        "component_id": "footer",
+        "values": {
+          "id": "6097e337-6958-5eb1-a5f1-1d1feef91c02"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "00470e2d-7760-5ebf-9548-f1774bcb9aad",
+            "component_id": "container",
+            "values": {
+              "id": "00470e2d-7760-5ebf-9548-f1774bcb9aad"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "bdb81ffc-0dfd-57a7-9a61-74f73b08ea65",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Stillform — Less, but better said.",
+                  "id": "bdb81ffc-0dfd-57a7-9a61-74f73b08ea65"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

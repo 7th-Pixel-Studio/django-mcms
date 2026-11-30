@@ -209,25 +209,31 @@ class RenderTreeSerializer:
         """
         Deserialize a RenderNode recursively.
         """
-        data_context = self._get_mapping(data, "data_context", nullable=True)
 
-        node_id = self._deserialize_uuid(
-            data, has_context=has_context if has_context else data_context != {}
-        )
+        try:
+            data_context = self._get_mapping(data, "data_context", nullable=True)
 
-        component_id = self._get_required_string(
-            data,
-            "component_id",
-        )
+            component_id = self._get_required_string(
+                data,
+                "component_id",
+            )
 
-        values = self._get_mapping(data, "values", nullable=True)
+            node_id = self._deserialize_uuid(
+                data, has_context=has_context if has_context else data_context != {}
+            )
 
-        style = self._get_mapping(
-            data,
-            "style",
-        )
 
-        children = data.get("children", [])
+            values = self._get_mapping(data, "values", nullable=True)
+
+            style = self._get_mapping(
+                data,
+                "style",
+            )
+
+            children = data.get("children", [])
+        except Exception:
+            raise Exception
+
 
         if not isinstance(children, list):
             raise InvalidRenderTreeDataError("RenderNode 'children' must be a list.")

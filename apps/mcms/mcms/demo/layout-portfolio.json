@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "786a5b7d-d965-41e0-88b8-1e77635a52da",
+    "component_id": "empty",
+    "values": {
+      "id": "786a5b7d-d965-41e0-88b8-1e77635a52da"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "15ae933a-c751-45b6-8c15-f5de06e8ebc6",
+        "component_id": "header",
+        "values": {
+          "id": "15ae933a-c751-45b6-8c15-f5de06e8ebc6"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "4c4a1dbc-02a3-44b2-b496-2c801caeec64",
+            "component_id": "container",
+            "values": {
+              "id": "4c4a1dbc-02a3-44b2-b496-2c801caeec64"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "86f0db1a-6067-442d-a8b6-80c72b2daa98",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "KESSLER & VANE",
+                  "id": "86f0db1a-6067-442d-a8b6-80c72b2daa98"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "fd24f228-75a5-41ca-87bd-102a9fa919f9",
+                "component_id": "navigation",
+                "values": {
+                  "id": "fd24f228-75a5-41ca-87bd-102a9fa919f9"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "24bee667-aae0-4046-8fe4-b0a07ceb6cf5",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#work",
+                      "content": "Work",
+                      "id": "24bee667-aae0-4046-8fe4-b0a07ceb6cf5"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "9851efcc-731e-4808-bffd-4db32e801fde",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#studio",
+                      "content": "Studio",
+                      "id": "9851efcc-731e-4808-bffd-4db32e801fde"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "63e08538-8fef-4a24-b2f8-a514cef5dab3",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#services",
+                      "content": "Services",
+                      "id": "63e08538-8fef-4a24-b2f8-a514cef5dab3"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "ec0abb44-fb67-436b-a145-932fdca84e5b",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#recognition",
+                      "content": "Recognition",
+                      "id": "ec0abb44-fb67-436b-a145-932fdca84e5b"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "45d96649-433f-4c56-a185-08429d829cb9",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#contact",
+                      "content": "Start a project",
+                      "id": "45d96649-433f-4c56-a185-08429d829cb9"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "2ebd0e4c-9b49-4cb2-b77a-29e84e0151d9",
+        "component_id": "main",
+        "values": {
+          "id": "2ebd0e4c-9b49-4cb2-b77a-29e84e0151d9"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "10e9c2d5-fdf6-4b84-8630-231aaecf0385",
+            "component_id": "primary",
+            "values": {
+              "id": "10e9c2d5-fdf6-4b84-8630-231aaecf0385"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "0984f8c7-95b5-40ab-9fcd-a9720219b9fb",
+                "component_id": "empty",
+                "values": {
+                  "layout-content": true,
+                  "id": "0984f8c7-95b5-40ab-9fcd-a9720219b9fb"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d22824d3-6f04-4f6a-a266-5e93defde39e",
+        "component_id": "footer",
+        "values": {
+          "id": "d22824d3-6f04-4f6a-a266-5e93defde39e"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "72ea6c1d-6ef8-4368-9854-581e419a97c3",
+            "component_id": "container",
+            "values": {
+              "id": "72ea6c1d-6ef8-4368-9854-581e419a97c3"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "088b9888-e4f8-41c1-97af-1d00032b884a",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Kessler & Vane — Work that speaks before we do.",
+                  "id": "088b9888-e4f8-41c1-97af-1d00032b884a"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "42805e76-2dd7-4730-b20f-0b636d77dc49",
+                "component_id": "link",
+                "values": {
+                  "href": "#contact",
+                  "content": "Start a project",
+                  "id": "42805e76-2dd7-4730-b20f-0b636d77dc49"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

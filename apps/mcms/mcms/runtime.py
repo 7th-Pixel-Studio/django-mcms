@@ -55,6 +55,12 @@ class MCMSRuntime:
         )
         self.plugin_manager.init_default_plugins()
 
+        self.generate_demo_pages()
+
+    def generate_demo_pages(self):
+        from mcms.demo.loader import load_demo_data
+        load_demo_data(self)
+
     def configure_page(
         self, page_html: str, page_css: str | None = None, layout: str | None = None
     ):

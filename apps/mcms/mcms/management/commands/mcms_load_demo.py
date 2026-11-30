@@ -22,6 +22,7 @@ class Command(BaseCommand):
 
         # Load the demo definitions.
         load_demo_data(runtime)
+        load_demo_data(runtime, "minimal")
 
         self.stdout.write(
             self.style.SUCCESS("MCMS demo data loaded successfully.")

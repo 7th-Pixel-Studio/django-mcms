@@ -1,0 +1,401 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "558ddd80-4782-5aff-9004-2750a49b7bfe",
+    "component_id": "empty",
+    "values": {
+      "id": "558ddd80-4782-5aff-9004-2750a49b7bfe"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "4507b70c-174b-5915-a72b-e543d5f94593",
+        "component_id": "section",
+        "values": {
+          "id": "4507b70c-174b-5915-a72b-e543d5f94593"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "b7fe8f45-9dbb-563d-bb51-080ad400c25a",
+            "component_id": "container",
+            "values": {
+              "id": "b7fe8f45-9dbb-563d-bb51-080ad400c25a"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "59f6c96b-64d7-55aa-a652-210475f1c80a",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "We make thoughtful design for a world that needs less noise.",
+                  "id": "59f6c96b-64d7-55aa-a652-210475f1c80a"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "c4771fff-1656-5fa2-9723-84629f5aab33",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Stillform is an independent design studio working across identity, digital, and editorial. We believe clarity is a craft — and that good work speaks without raising its voice.",
+                  "id": "c4771fff-1656-5fa2-9723-84629f5aab33"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7665f0b7-3b10-5de0-a07b-c6a0a6aabac3",
+        "component_id": "section",
+        "values": {
+          "id": "7665f0b7-3b10-5de0-a07b-c6a0a6aabac3"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "55e25979-95f7-5647-9709-3a558a8b8400",
+            "component_id": "container",
+            "values": {
+              "id": "55e25979-95f7-5647-9709-3a558a8b8400"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "72409705-4342-52d7-9af2-c65374f0a345",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Selected work",
+                  "id": "72409705-4342-52d7-9af2-c65374f0a345"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "77cd35b9-2769-55fc-9583-ab5c9a8fcbac",
+                "component_id": "container",
+                "values": {
+                  "id": "77cd35b9-2769-55fc-9583-ab5c9a8fcbac"
+                },
+                
+                "style": {},
+                "children": [
+                  {
+                    "id": "4c31fb09-b0c0-56c5-9a9d-163e3c04602d",
+                    "component_id": "grid",
+                    "values": {
+                      "id": "4c31fb09-b0c0-56c5-9a9d-163e3c04602d"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "component_id": "article",
+                        "values": {},
+                        "data_context": {
+                          "type": "Json",
+                          "source": "mcms/data/data-minimal.json",
+                          "context": "project",
+                          "query": {}
+                        },
+                        "style": {},                        
+                        "children": [
+                          {
+                            "component_id": "image",
+                            "values": {
+                              "src": "--project.image--",
+                              "alt": "--project.alt--"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "component_id": "container",
+                            "values": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "component_id": "row",
+                                "id": "00000000-0000-0000-0000-000000000154",
+                                "values": {
+                                  "id": "00000000-0000-0000-0000-000000000154"
+                                },
+                                "style": {
+                                  "properties": {
+                                    "display": "flex",
+                                    "justify-content": "space-between",
+                                    "align-items": "baseline",
+                                    "gap": "1rem"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "component_id": "heading",
+                                    "id": "00000000-0000-0000-0000-000000000153",
+                                    "values": {
+                                      "level": 3,
+                                      "content": "--project.title--",
+                                      "id": "00000000-0000-0000-0000-000000000153"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  },
+                                  {
+                                    "component_id": "small",
+                                    "id": "00000000-0000-0000-0000-000000000152",
+                                    "values": {
+                                      "id": "00000000-0000-0000-0000-000000000152",
+                                      "content": "--project.year--"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+                
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "421f2511-6f18-5c7e-b579-25b9140dd6c6",
+        "component_id": "section",
+        "values": {
+          "id": "421f2511-6f18-5c7e-b579-25b9140dd6c6"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "9619f1f9-0c07-554f-acaa-c51993e01d4a",
+            "component_id": "container",
+            "values": {
+              "id": "9619f1f9-0c07-554f-acaa-c51993e01d4a"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "d9a7c50e-785b-5db7-9731-e58957b1963c",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "About",
+                  "id": "d9a7c50e-785b-5db7-9731-e58957b1963c"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "c5d710ba-473e-56d1-8c45-33e5ec525d81",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Stillform is a small design studio interested in the essential. We partner with people who value care, purpose, and longevity, shaping identities and experiences that are considered rather than complicated.",
+                  "id": "c5d710ba-473e-56d1-8c45-33e5ec525d81"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "728b586a-d1a6-5692-986a-9583f73d006b",
+        "component_id": "section",
+        "values": {
+          "id": "728b586a-d1a6-5692-986a-9583f73d006b"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "dfd3a1da-abc1-58ea-9333-6d8e2ca15f15",
+            "component_id": "container",
+            "values": {
+              "id": "dfd3a1da-abc1-58ea-9333-6d8e2ca15f15"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "a95b7241-54df-5ed4-a0ec-b8d41ec4acda",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Journal",
+                  "id": "a95b7241-54df-5ed4-a0ec-b8d41ec4acda"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "dbac6bfe-cc20-5343-b01c-4776d7f16d77",
+                "component_id": "stack",
+                "values": {
+                  "id": "dbac6bfe-cc20-5343-b01c-4776d7f16d77"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "f495b996-f854-5a69-9194-4e804198476f",
+                    "component_id": "article",
+                    "values": {
+                      "id": "f495b996-f854-5a69-9194-4e804198476f"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "2173195a-f842-5905-993a-099eb48c2c19",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "A case for leaving space",
+                          "id": "2173195a-f842-5905-993a-099eb48c2c19"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "9a3086f5-06e0-537a-a457-67734fe08ad7",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Space is not an absence. It gives an idea room to settle, lets the eye rest, and makes the important things easier to find. In design, restraint is less about removing for its own sake and more about listening until the work becomes clear.",
+                          "id": "9a3086f5-06e0-537a-a457-67734fe08ad7"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "8d6adebb-ba13-5a29-b35a-bdd6bcc509a1",
+                    "component_id": "article",
+                    "values": {
+                      "id": "8d6adebb-ba13-5a29-b35a-bdd6bcc509a1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "c413c3fe-a56a-5467-a0fb-bf55fc41e9c1",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Making things that last",
+                          "id": "c413c3fe-a56a-5467-a0fb-bf55fc41e9c1"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "64e03633-2b6b-5368-8c63-b2f9f2efa2d0",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Trends offer a quick language, but rarely a lasting one. We prefer to look for the qualities that remain useful after novelty fades: a clear purpose, honest materials, and a form that feels inevitable.",
+                          "id": "64e03633-2b6b-5368-8c63-b2f9f2efa2d0"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "da6ad590-6826-598a-ba42-4ca72a29fc85",
+                    "component_id": "article",
+                    "values": {
+                      "id": "da6ad590-6826-598a-ba42-4ca72a29fc85"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "25c5f1d0-e354-5617-91ce-a70c796b2e56",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "The value of a quiet detail",
+                          "id": "25c5f1d0-e354-5617-91ce-a70c796b2e56"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "1d409705-7a3b-5c48-a54a-3b91f0e40f89",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Small decisions shape how a whole experience feels. A measured line, a generous margin, a word chosen carefully. These details do not ask for attention; they reward it.",
+                          "id": "1d409705-7a3b-5c48-a54a-3b91f0e40f89"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "0caf1ed1-2344-558c-9d77-11425f891316",
+        "component_id": "section",
+        "values": {
+          "id": "0caf1ed1-2344-558c-9d77-11425f891316"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "158c113a-f6de-5172-9491-4f9f0ff782a3",
+            "component_id": "container",
+            "values": {
+              "id": "158c113a-f6de-5172-9491-4f9f0ff782a3"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "54ef404a-6268-5f45-a6db-78d1dbdd32d7",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Contact",
+                  "id": "54ef404a-6268-5f45-a6db-78d1dbdd32d7"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "51247d39-95ca-523d-844a-4c57bd63a107",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "For thoughtful projects and good conversations.",
+                  "id": "51247d39-95ca-523d-844a-4c57bd63a107"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "5bb9ebd4-c196-5271-9c89-7543c5ca2df9",
+                "component_id": "link",
+                "values": {
+                  "href": "mailto:hello@stillform.studio",
+                  "content": "hello@stillform.studio",
+                  "id": "5bb9ebd4-c196-5271-9c89-7543c5ca2df9"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

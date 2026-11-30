@@ -73,7 +73,10 @@ class URLField(BaseStringField):
             if self.allow_relative_urls and value.startswith("/"):
                 return
 
-            if self.allow_relative_urls and value == "#":
+            if self.allow_relative_urls and value.startswith("#"):
+                return
+
+            if self.allow_relative_urls and value.startswith("mailto:"):
                 return
 
             validator = URLValidator()

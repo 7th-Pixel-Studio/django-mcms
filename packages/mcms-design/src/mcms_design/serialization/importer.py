@@ -100,7 +100,7 @@ class JSONImporter:
 
         if data:
             for id, value in data.items():
-                breakpoint_registry.register(self.import_breakpoint(id, value))
+                breakpoint_registry.register_breakpoint(self.import_breakpoint(id, value))
 
         return breakpoint_registry
 

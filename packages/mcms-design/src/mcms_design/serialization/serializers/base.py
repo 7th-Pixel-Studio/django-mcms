@@ -73,7 +73,7 @@ class BaseValueSerializer:
             SerializationError if value and unit not found
         """
 
-        match = re.findall(r"^(\d*\.?\d+)(.*)", value)
+        match = re.findall(r"^(-?\d*\.?\d+)(.*)", value)
         if match:
             return match[0]
 

@@ -1,0 +1,47 @@
+[
+  {
+    "title": "A morning that asked nothing of me",
+    "date": "November 28, 2026",
+    "excerpt": "I walked without a destination and found that the day was perfectly happy to meet me where I was.",
+    "image": "/static/media/mcms/blog/mario-dobelmann-gw-aplKL3Qg-unsplash.jpg",
+    "alt": "A quiet morning walk along a leafy path",
+    "category": "Everyday life",
+    "read_more": "Read the rest of this note"
+  },
+  {
+    "title": "The books we carry from one house to another",
+    "date": "November 21, 2026",
+    "excerpt": "Some books are packed carefully. Others are left behind, only to find their way back into our lives in unexpected ways.",
+    "image": "/static/media/mcms/blog/sonia-jahandari-SVoqT1Nh518-unsplash.jpg",
+    "alt": "Books stacked beside a window and cup of tea",
+    "category": "Books",
+    "read_more": "Read the rest of this note"
+  },
+  {
+    "title": "Taking the long road through the hills",
+    "date": "November 12, 2026",
+    "excerpt": "The route was longer, the bus was late, and I would not change a single thing about the afternoon.",
+    "image": "/static/media/mcms/blog/jackie-alexander-MtR4F39bg2c-unsplash.jpg",
+    "alt": "A winding rural road through gentle hills",
+    "category": "Travel",
+    "read_more": "Read the rest of this note"
+  },
+  {
+    "title": "Small things worth keeping",
+    "date": "November 4, 2026",
+    "excerpt": "A repaired mug, a handwritten list, a neighbour who remembers your name. There is a quiet abundance in ordinary things.",
+    "image": "/static/media/mcms/blog/john-forson-cmQ13SkCZmc-unsplash.jpg",
+    "alt": "A ceramic mug and handwritten notes on a wooden table",
+    "category": "Observations",
+    "read_more": "Read the rest of this note"
+  },
+  {
+    "title": "A few thoughts on beginning again",
+    "date": "October 19, 2026",
+    "excerpt": "Starting over rarely looks like a grand announcement. More often, it looks like making the bed and trying one more time.",
+    "image": "/static/media/mcms/blog/robin-he-p1oJWLAHMyU-unsplash.jpg",
+    "alt": "Soft afternoon light falling on a desk",
+    "category": "Everyday life",
+    "read_more": "Read the rest of this note"
+  }
+]

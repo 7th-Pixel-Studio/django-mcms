@@ -44,6 +44,3 @@ In the root directory, run:
 
 Migrate existing project
 `python manage.py migrate`
-
-Load demo data
-`python manage.py mcms_load_demo`

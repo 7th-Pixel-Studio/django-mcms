@@ -9,7 +9,7 @@ Its ``value`` field provides the code content.
 
 from mcms_components.component import Component
 from mcms_components.metadata import ComponentMetadata
-from mcms_content.fields import CodeField
+from mcms_content.fields import CodeField, TextField
 
 
 CODE = Component(
@@ -22,6 +22,10 @@ CODE = Component(
     html_tag="code",
     fields={
         "content": CodeField(name="content", required=True, default="Code"),
+        "language": TextField(name="language", required=False, default="HTML"),
+    },
+    attribute_fields={
+        "language": "language",
     },
     content_field="content",
 )

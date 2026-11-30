@@ -1,13 +1,11 @@
 from django.apps import AppConfig
 
-from mcms.runtime import MCMSRuntime
-
 
 class MCMSConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "mcms"
 
-    _runtime: MCMSRuntime | None = None
+    _runtime = None
 
     @property
     def runtime(self):
