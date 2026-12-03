@@ -778,9 +778,11 @@
       }
     },
 
-    "navbar": {
-      "extends": "header",
+    "navigation": {
       "properties": {
+        "display": "flex",
+        "align-items": "center",
+        "gap": "var(--spacing-component-gap)",
         "width": "100%"
       },
       "responsive": {
@@ -789,14 +791,6 @@
             "min-height": "var(--layout-navbar-height)"
           }
         }
-      }
-    },
-
-    "navigation": {
-      "properties": {
-        "display": "flex",
-        "align-items": "center",
-        "gap": "var(--spacing-component-gap)"
       }
     },
 

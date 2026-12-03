@@ -3,7 +3,11 @@
   "tree": {
     "id": "7d89d3d0-344d-451d-a001-56e1dcf31593",
     "component_id": "container",
-    "style": {},
+    "style": {
+      "properties": {
+        "padding-block": "0"
+      }
+    },
     "children": [
       {
         "id": "50700916-046b-4f7a-9403-a5cbaea9f029",
@@ -13,7 +17,11 @@
           {
             "id": "26ae8b71-c121-4e5e-a16a-e09ece9470c0",
             "component_id": "container",
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "children": [
               {
                 "id": "9563c83d-16e4-4263-bdd1-8a9fbdc95fbc",
@@ -77,6 +85,15 @@
                   }
                 ]
               },
+               {
+                "id": "00000000-aae0-0000-0000-100000000000",
+                "component_id": "horizontal_rule",
+                "values": {
+                  "id": "00000000-aae0-0000-0000-100000000000"
+                },
+                "style": {},
+                "children": []
+              },
               {
                 "id": "94059f38-7646-4977-b52c-0e3e8a4e3446",
                 "component_id": "link",
@@ -122,7 +139,11 @@
           {
             "id": "f93f916f-c290-49f8-8960-16f6f9210742",
             "component_id": "container",
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "children": [
               {
                 "id": "60a407f6-160b-4e86-be75-1faa4a75ba8a",

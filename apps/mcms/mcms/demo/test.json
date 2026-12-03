@@ -6,7 +6,11 @@
     "values": {
       "id": "7d89d3d0-344d-451d-a001-56e1dcf31593"
     },
-    "style": {},
+    "style": {
+      "properties": {
+        "padding-block": "0"
+      }
+    },
     "data_context": {},
     "children": [
       {
@@ -24,7 +28,11 @@
             "values": {
               "id": "26ae8b71-c121-4e5e-a16a-e09ece9470c0"
             },
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "data_context": {},
             "children": [
               {
@@ -97,6 +105,16 @@
                     "children": []
                   }
                 ]
+              },
+              {
+                "id": "00000000-aae0-0000-0000-100000000000",
+                "component_id": "horizontal_rule",
+                "values": {
+                  "id": "00000000-aae0-0000-0000-100000000000"
+                },
+                "style": {},
+                "data_context": {},
+                "children": []
               },
               {
                 "id": "94059f38-7646-4977-b52c-0e3e8a4e3446",
@@ -240,16 +258,28 @@
                                 "children": []
                               },
                               {
-                                "id": "72f184c7-694a-4313-8289-1da2073eb04a",
-                                "component_id": "code",
+                                "id": "00000000-0000-0000-0000-000000000039",
+                                "component_id": "preformatted",
                                 "values": {
-                                  "content": "const prism = await prism.connect();\nawait prism.workflows.run(\"ship\");",
-                                  "language": "javascript",
-                                  "id": "72f184c7-694a-4313-8289-1da2073eb04a"
+                                  "content": "",
+                                  "id": "00000000-0000-0000-0000-000000000039"
                                 },
                                 "style": {},
                                 "data_context": {},
-                                "children": []
+                                "children": [
+                                  {
+                                    "id": "72f184c7-694a-4313-8289-1da2073eb04a",
+                                    "component_id": "code",
+                                    "values": {
+                                      "content": "const prism = await prism.connect();\nawait prism.workflows.run(\"ship\");",
+                                      "language": "javascript",
+                                      "id": "72f184c7-694a-4313-8289-1da2073eb04a"
+                                    },
+                                    "style": {},
+                                    "data_context": {},
+                                    "children": []
+                                  }
+                                ]
                               },
                               {
                                 "id": "65c3a676-627d-4ed1-8f8c-779c1070b944",
@@ -720,19 +750,19 @@
                             "component_id": "grid",
                             "values": {},
                             "style": {},
-                            "data_context": {
-                              "type": "Context",
-                              "context": "job",
-                              "source": "--data.jobs--",
-                              "query": null
-                            },
+                            "data_context": {},
                             "children": [
                               {
                                 "id": "c222a191-e413-404c-aaab-fddb8e1b2ed3",
                                 "component_id": "article",
                                 "values": {},
                                 "style": {},
-                                "data_context": {},
+                                "data_context": {
+                                  "type": "Context",
+                                  "context": "job",
+                                  "source": "--data.jobs--",
+                                  "query": null
+                                },
                                 "children": [
                                   {
                                     "id": "af6b0524-2299-49ad-8292-78af168da462",
@@ -778,7 +808,11 @@
                         "values": {
                           "id": "ada0600a-2bb2-4ec7-a316-a144642b0f07"
                         },
-                        "style": {},
+                        "style": {
+                          "properties": {
+                            "text-align": "center"
+                          }
+                        },
                         "data_context": {},
                         "children": [
                           {
@@ -841,7 +875,11 @@
             "values": {
               "id": "f93f916f-c290-49f8-8960-16f6f9210742"
             },
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "data_context": {},
             "children": [
               {

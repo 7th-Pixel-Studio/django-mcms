@@ -76,14 +76,25 @@
                 "children": []
               },
               {
-                "id": "72f184c7-694a-4313-8289-1da2073eb04a",
-                "component_id": "code",
+                "id": "00000000-0000-0000-0000-000000000039",
+                "component_id": "preformatted",
                 "values": {
-                  "content": "const prism = await prism.connect();\nawait prism.workflows.run(\"ship\");",
-                  "language": "javascript"
+                  "id": "00000000-0000-0000-0000-000000000039",
+                  "content": ""
                 },
                 "style": {},
-                "children": []
+                "children": [
+                  {
+                    "id": "72f184c7-694a-4313-8289-1da2073eb04a",
+                    "component_id": "code",
+                    "values": {
+                      "content": "const prism = await prism.connect();\nawait prism.workflows.run(\"ship\");",
+                      "language": "javascript"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
               },
               {
                 "id": "65c3a676-627d-4ed1-8f8c-779c1070b944",
@@ -508,18 +519,18 @@
             "component_id": "grid",
             "values": {},
             "style": {},
-            "data_context": {
-              "type": "Context",
-              "source": "--data.jobs--",
-              "context": "job",
-              "query": {}
-            },
             "children": [
               {
                 "id": "c222a191-e413-404c-aaab-fddb8e1b2ed3",
                 "component_id": "article",
                 "values": {},
                 "style": {},
+                "data_context": {
+                  "type": "Context",
+                  "source": "--data.jobs--",
+                  "context": "job",
+                  "query": {}
+                },
                 "children": [
                   {
                     "id": "af6b0524-2299-49ad-8292-78af168da462",
@@ -560,7 +571,11 @@
         "id": "ada0600a-2bb2-4ec7-a316-a144642b0f07",
         "component_id": "section",
         "values": {},
-        "style": {},
+        "style": {
+          "properties": {
+            "text-align": "center"
+          }
+        },
         "children": [
           {
             "id": "d5065f4e-41d3-4b60-9208-067f119e95b3",
