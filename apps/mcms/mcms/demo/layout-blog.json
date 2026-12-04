@@ -144,7 +144,11 @@
             "values": {
               "id": "8792988a-3068-4d85-a495-07512ed2e557"
             },
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "children": [
               {
                 "component_id": "paragraph",
@@ -152,7 +156,11 @@
                   "content": "The Long Way Round · Notes from a life lived slowly.",
                   "id": "c6702ce8-4acf-4368-8cf2-b5f70b527a01"
                 },
-                "style": {},
+                "style": {
+                  "properties": {
+                    "max-width": "100%"
+                  }
+                },
                 "children": [],
                 "id": "c6702ce8-4acf-4368-8cf2-b5f70b527a01"
               },
@@ -162,7 +170,11 @@
                   "content": "Written with care, read at your own pace.",
                   "id": "9c2bc8f4-9374-4741-8d87-e969c25fee68"
                 },
-                "style": {},
+                "style": {
+                  "properties": {
+                    "max-width": "100%"
+                  }
+                },
                 "children": [],
                 "id": "9c2bc8f4-9374-4741-8d87-e969c25fee68"
               }

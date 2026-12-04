@@ -95,7 +95,7 @@
                         "id": "75546ced-e650-4659-9761-a915516ead61"
                       },
                       {
-                        "component_id": "container",
+                        "component_id": "grid",
                         "values": {
                           "id": "005006ee-bf6c-4eb4-b4f2-3c809486ade5"
                         },
@@ -107,6 +107,12 @@
                               "id": "cf8730f5-0d64-40fc-96dc-e4a4e66d3574"
                             },
                             "style": {},
+                            "data_context": {
+                              "type": "Json",
+                              "source": "mcms/data/data-blog.json",
+                              "context": "post",
+                              "query": {}
+                            },
                             "children": [
                               {
                                 "component_id": "heading",
@@ -166,12 +172,6 @@
                             "id": "cf8730f5-0d64-40fc-96dc-e4a4e66d3574"
                           }
                         ],
-                        "data_context": {
-                          "type": "Json",
-                          "source": "mcms/data/data-blog.json",
-                          "context": "post",
-                          "query": {}
-                        },
                         "id": "005006ee-bf6c-4eb4-b4f2-3c809486ade5"
                       }
                     ],
@@ -551,7 +551,9 @@
             "values": {
               "id": "b6c59906-b1b9-4644-866d-69417a3a130d"
             },
-            "style": {},
+            "style": {
+              "properties": {}
+            },
             "children": [
               {
                 "component_id": "heading",

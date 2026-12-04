@@ -373,7 +373,7 @@
       },
       "section.padding.block": {
         "type": "length",
-        "value": "5rem"
+        "value": "3.5rem"
       },
       "section.gap": {
         "type": "length",
@@ -801,7 +801,7 @@
     "section": {
       "properties": {
         "padding-inline": "var(--spacing-section-padding-inline)",
-        "padding-block": "clamp(3rem, 7vw, 7rem)"
+        "padding-block": "var(--spacing-section-padding-block)"
       }
     },
     "container": {

@@ -119,7 +119,7 @@ def home(request):
 
     return application.configure_page(page_html=html, page_css=None)
 
-distinction="-tech"
+distinction=""
 
 DEMO_LAYOUT_PATH = Path(__file__).resolve().parent / "demo" / f"layout{distinction}.json"
 

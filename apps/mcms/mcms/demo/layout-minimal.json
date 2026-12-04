@@ -22,7 +22,11 @@
             "values": {
               "id": "f4571cbf-5187-5220-810e-c0a1055bbfe7"
             },
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "children": [
               {
                 "id": "ea9e9b22-5bcc-5e3f-a73e-ece59bec8ecf",
@@ -137,7 +141,11 @@
             "values": {
               "id": "00470e2d-7760-5ebf-9548-f1774bcb9aad"
             },
-            "style": {},
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
             "children": [
               {
                 "id": "bdb81ffc-0dfd-57a7-9a61-74f73b08ea65",

@@ -343,6 +343,10 @@
         "type": "length",
         "value": "0.125em"
       },
+      "paragraph.padding.inline": {
+        "type": "length",
+        "value": "5rem"
+      },
       "block.gap": {
         "type": "length",
         "value": "1.5rem"
@@ -449,7 +453,7 @@
     "component": {
       "button.height": {
         "type": "length",
-        "value": "0"
+        "value": "30px"
       },
       "button.padding.inline": {
         "type": "length",
@@ -810,10 +814,15 @@
     },
     "container": {
       "properties": {
+        "display": "flex",
+        "flex-direction": "column",
         "max-width": "var(--layout-page-content-max-width)",
         "margin-inline": "auto",
         "padding-inline": "var(--spacing-page-padding-inline)",
-        "gap": "var(--spacing-block-gap)"
+        "gap": "var(--spacing-block-gap)",
+        "justify-content": "center",
+        "text-align": "center",
+        "align-items": "center"
       }
     },
     "row": {
@@ -854,7 +863,6 @@
         "font-size": "var(--typography-font-size-small)",
         "font-weight": "var(--typography-font-weight-medium)",
         "color": "var(--color-text-primary)",
-        "background-color": "var(--color-action-primary)",
         "border-width": "var(--border-default-width)",
         "border-style": "var(--border-default-style)",
         "border-color": "var(--color-action-primary)",
@@ -872,7 +880,8 @@
         "hover": {
           "properties": {
             "background-color": "var(--color-action-primary-hover)",
-            "border-color": "var(--color-action-primary-hover)"
+            "border-color": "var(--color-action-primary-hover)",
+            "color": "var(--color-text-inverse)"
           }
         },
         "active": {
@@ -997,7 +1006,7 @@
         "font-size": "var(--typography-font-size-body)",
         "line-height": "1.8",
         "color": "var(--color-text-secondary)",
-        "max-width": "68ch"
+        "max-width": "clamp(68ch,3vw, 100%)"
       }
     },
     "link": {
@@ -1182,7 +1191,7 @@
         },
         "xl": {
           "properties": {
-            "grid-template-columns": "repeat(3, minmax(0, 1fr))"
+            "grid-template-columns": "repeat(2, minmax(0, 1fr))"
           }
         }
       }
