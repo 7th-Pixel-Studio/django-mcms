@@ -14,20 +14,31 @@ from __future__ import annotations
 
 import functools
 import threading
+from collections.abc import Mapping
 from html import escape
 from pathlib import Path
 from typing import Any
 
 from django.apps import apps
 from django.conf import settings
-from django.http import Http404, HttpRequest, HttpResponse
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponsePermanentRedirect,
+    HttpResponseRedirect,
+)
 from django.middleware.csrf import get_token
+from django.template.loader import render_to_string
+from django.utils.safestring import mark_safe
 
 from mcms.components.registry import ComponentRegistry
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import Severity, format_exception_traceback
+from mcms.core.settings import mcms_settings
 from mcms.data.contexts.executor import DataContextExecutor
+from mcms.data.exceptions import DataNotFoundError
 from mcms.data.registry import DataRegistry
 from mcms.design.context import DesignContext
 from mcms.design.exceptions import ThemeRepositoryError
@@ -36,10 +47,9 @@ from mcms.design.repository import ThemeRepository
 from mcms.design.theme import Theme
 from mcms.layouts.layout import MCMSLayout
 from mcms.layouts.manager import LayoutManager
-from mcms.pages.enums import PageStatus
-from mcms.pages.exceptions import PageRepositoryError
 from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
+from mcms.pages.routing import PageMatch, RedirectMatch, find_page
 from mcms.plugins.manager import PluginManager
 from mcms.render.exceptions import RenderTreeValidationError
 from mcms.render.renderer import Renderer, RenderMode
@@ -216,16 +226,37 @@ class MCMSRuntime:
 
     # --- Pages ------------------------------------------------------------
 
-    def configure_page(self, page_html: str, page_css: str) -> str:
+    def page_document(
+        self, request: HttpRequest, page: Page, body: str, css: str
+    ) -> str:
         """
-        Wrap rendered page content with the theme's CSS and plugin scripts.
+        Return the complete HTML document for a rendered page.
 
-        Milestone M3 replaces this with a complete HTML document.
+        Uses the template ``mcms/page.html`` (override it in your project's
+        templates). The title is the ``MCMS_PAGE_TITLE`` setting (default
+        ``"{title} | {site}"``) filled with the page title and site name.
         """
-        return (
-            f"<div class='root'><style>{page_css}</style>"
-            f"{page_html}{self.plugin_script_tags()}</div>"
+        site = current_site(request)
+        title_format = str(mcms_settings.PAGE_TITLE)
+        title = (
+            title_format.format(title=page.title, site=site.name)
+            if site.name
+            else page.title
         )
+        context = {
+            "language": page.language or settings.LANGUAGE_CODE,
+            "title": title,
+            "description": page.description,
+            "noindex": page.noindex,
+            "canonical_url": request.build_absolute_uri(request.path),
+            # Theme CSS comes from the admin; "</" could end the <style> element.
+            "css": mark_safe(css.replace("</", "<\\/")),
+            "body": mark_safe(body),  # escaped by the renderer
+            "scripts": mark_safe(self.plugin_script_tags()),
+            "page": page,
+            "site": site,
+        }
+        return render_to_string("mcms/page.html", context, request=request)
 
     def render_page(
         self,
@@ -233,9 +264,10 @@ class MCMSRuntime:
         page: Page,
         event_collector: MCMSEventCollector | None = None,
         mode: RenderMode = RenderMode.PUBLIC,
+        url_parameters: Mapping[str, str] | None = None,
     ) -> str:
         """
-        Render ``page`` for ``request`` with the active theme.
+        Render ``page`` for ``request`` as a complete HTML document.
 
         Parameters
         ----------
@@ -248,41 +280,63 @@ class MCMSRuntime:
             omitted, so events never mix between requests.
         mode:
             What to show in place of a component that fails to render.
+        url_parameters:
+            Values of the page path's parameters (``--url.<name>--``).
 
         Raises
         ------
         RenderTreeValidationError
             If the page's tree is structurally broken.
+        DataNotFoundError
+            If a required data context found nothing (answer 404).
         """
         design_context = self.design_context(site_id=page.site_id)
-        html = self.renderer.render(
+        body = self.renderer.render(
             self.page_tree(page),
             design_context,
             request,
             event_collector=event_collector or MCMSEventCollector(),
             csrf_context={"csrf_token": get_token(request)},
             mode=mode,
+            url_parameters=url_parameters,
         )
-        return self.configure_page(page_html=html, page_css=design_context.compile())
+        return self.page_document(request, page, body, design_context.compile())
 
-    def generate_page_html(self, request: HttpRequest) -> str:
+    def find(self, request: HttpRequest) -> PageMatch | RedirectMatch:
         """
-        Render the published page of the request's site at ``request.path``.
+        Return the page (or redirect) for ``request.path`` on the request's site.
 
         Raises
         ------
         Http404
-            If no site matches the request, or the site has no published page
-            at this path.
+            If no site matches the request, or nothing serves this path.
         """
         site = current_site(request)
+        found = find_page(request.path, site.id)
+        if found is None:
+            raise Http404(f"No published page at {request.path}")
+        return found
+
+    def generate_page_html(self, request: HttpRequest) -> str:
+        """
+        Render the published page at ``request.path`` as an HTML document.
+
+        Raises
+        ------
+        Http404
+            If nothing is published at this path (redirects count as nothing
+            here; :meth:`page_response` follows them), or a required data
+            context found nothing.
+        """
+        found = self.find(request)
+        if not isinstance(found, PageMatch):
+            raise Http404(f"{request.path} is a redirect")
         try:
-            page = self.page_repository.get_by_path(
-                path=request.path, status=PageStatus.PUBLISHED, site_id=site.id
+            return self.render_page(
+                request, found.page, url_parameters=found.parameters
             )
-        except PageRepositoryError as error:
-            raise Http404(f"No published page at {request.path}") from error
-        return self.render_page(request, page)
+        except DataNotFoundError as error:
+            raise Http404(str(error)) from error
 
     def page_response(
         self,
@@ -290,10 +344,11 @@ class MCMSRuntime:
         event_collector: MCMSEventCollector | None = None,
     ) -> HttpResponse:
         """
-        Return the response for the published page at ``request.path``.
+        Return the response for ``request.path``: a page, a redirect, or 404.
 
-        A component that fails is left out of the page (see
-        :class:`~mcms.render.renderer.RenderMode`). If the page cannot be
+        A path without its trailing slash is redirected to the path with it
+        when that has a page. A component that fails is left out of the page
+        (see :class:`~mcms.render.renderer.RenderMode`). If the page cannot be
         rendered at all, the error is logged with an error id and visitors get
         a short 500 page quoting that id; with ``DEBUG`` on the exception is
         raised instead, so Django's debug page shows it.
@@ -301,15 +356,36 @@ class MCMSRuntime:
         Raises
         ------
         Http404
-            If there is no published page at this path.
+            If nothing serves this path.
         """
         events = (
             event_collector if event_collector is not None else MCMSEventCollector()
         )
         try:
-            return HttpResponse(self.generate_page_html(request))
+            found = self.find(request)
         except Http404:
+            if not request.path.endswith("/"):
+                site = current_site(request)
+                if find_page(request.path + "/", site.id) is not None:
+                    query = request.META.get("QUERY_STRING", "")
+                    target = request.path + "/" + (f"?{query}" if query else "")
+                    return HttpResponsePermanentRedirect(target)
             raise
+        if isinstance(found, RedirectMatch):
+            if found.permanent:
+                return HttpResponsePermanentRedirect(found.location)
+            return HttpResponseRedirect(found.location)
+        try:
+            return HttpResponse(
+                self.render_page(
+                    request,
+                    found.page,
+                    event_collector=events,
+                    url_parameters=found.parameters,
+                )
+            )
+        except DataNotFoundError as error:
+            raise Http404(str(error)) from error
         except Exception as error:
             if settings.DEBUG:
                 raise

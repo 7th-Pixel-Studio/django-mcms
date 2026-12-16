@@ -150,8 +150,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M1a | Security fixes, the `mcms` runtime, no start-up side effects, smaller M1 bugs | Done (16 Dec 2026) |
 | M1b | Sites and per-site editors, seed bundles, migration reset, typing of core and pages | Done (16 Dec 2026) |
 | M2 | Renderer error handling, events per request, editor endpoint wrapper | Done |
-| M3a | Data sources with field allow-lists, query schema, expression fixes, typing of data | Delivered, awaiting your checks |
-| M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Not started |
+| M3a | Data sources with field allow-lists, query schema, expression fixes, typing of data | Done (16 Dec 2026) |
+| M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Delivered, awaiting your checks |
 | M3c | Site search and form handlers | Not started |
 | M4 | Amended ADR-008, shared role tokens, variants, theme checker, six baseline themes | Not started |
 | M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
@@ -228,13 +228,14 @@ M3c (search and forms).
 - [x] M3a: Query schema: filter, order, limit, pagination, single-record lookup (`mcms.data.query`)
 - [x] M3a: Expression fixes C1–C8; expressions read only mappings, list positions and dataclass fields (S5)
 - [x] M3a: `mcms.data` fully typed, documented and tested
-- [ ] M3a: Checks pass on your machine
-- [ ] Page paths with parameters (`/blog/<slug>/`) and `--url.slug--`
-- [ ] Public page route (404 when missing), full HTML documents, `<html lang>`
-- [ ] Page titles and meta descriptions; redirects (automatic on path change); sitemap
+- [x] M3a: Checks pass on your machine (16 Dec 2026)
+- [x] M3b: Page paths with parameters (`/blog/<slug>/`) and `--url.slug--`; `"required": true` queries answer 404
+- [x] M3b: Public page route (`mcms.urls`; 404 when missing; trailing-slash redirect), full HTML documents, `<html lang>`
+- [x] M3b: Page titles (`MCMS_PAGE_TITLE`), meta descriptions, noindex; redirects (automatic on path change); sitemap and robots.txt
+- [ ] M3b: Checks pass on your machine
 - [ ] Site search (Postgres full-text when available)
 - [ ] Form handler registry
-- [ ] Public-page parts of `mcms.pages` tested (typing done in M1b)
+- [x] M3b: Public-page parts of `mcms.pages` tested (typing done in M1b)
 
 ### M4: Design system
 
@@ -353,7 +354,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | P2 | Layouts and plugins cached per process | Layouts fixed M1a; plugins M6 |
 | P3 | Runtime writes to the database on start-up; plugins copy files into the package | Database part fixed M1a; files M6 |
 | P4 | Theme CSS compiled on every request | M3 |
-| P5 | No catch-all page route; missing pages give a 500 | 404 fixed M1a; route M3 |
+| P5 | No catch-all page route; missing pages give a 500 | 404 fixed M1a; route M3b |
 | P6 | `demotest` view writes a file on every request | Fixed M1a (view removed) |
 | P7 | Demo settings hold a committed secret key and `DEBUG = True` | Fixed M1a |
 

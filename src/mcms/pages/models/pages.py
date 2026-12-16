@@ -58,7 +58,33 @@ class PageModel(models.Model):
 
     path = models.CharField(
         max_length=512,
-        help_text="Absolute URL path of the page, unique within its site.",
+        help_text=(
+            "Absolute URL path of the page, unique within its site. Parts in "
+            "angle brackets are parameters: /blog/<slug>/ serves /blog/hello/ "
+            "with --url.slug-- = 'hello'. Use <int:id> for numbers only."
+        ),
+    )
+
+    description = models.TextField(
+        max_length=300,
+        blank=True,
+        default="",
+        help_text="Meta description: a sentence or two shown by search engines.",
+    )
+
+    language = models.CharField(
+        max_length=35,
+        blank=True,
+        default="",
+        help_text=(
+            "Language of the page as a BCP 47 tag, e.g. 'en' or 'fr-CA'. "
+            "Empty means the site's LANGUAGE_CODE."
+        ),
+    )
+
+    noindex = models.BooleanField(
+        default=False,
+        help_text="Ask search engines not to index this page, and leave it out of the sitemap.",
     )
 
     # NULL means "no layout"; an empty string would be a layout identifier.
@@ -104,6 +130,21 @@ class PageModel(models.Model):
         """
 
         return str(self.path)
+
+    def clean(self) -> None:
+        """Check the path (used by the admin form)."""
+        from django.core.exceptions import ValidationError
+
+        from mcms.pages.exceptions import PageValidationError
+        from mcms.pages.routing import validate_path_pattern
+
+        super().clean()
+        if self.path and not self.path.startswith("/"):
+            raise ValidationError({"path": "The path must begin with '/'."})
+        try:
+            validate_path_pattern(self.path or "")
+        except PageValidationError as error:
+            raise ValidationError({"path": str(error)}) from error
 
 
 class PageVersionModel(models.Model):

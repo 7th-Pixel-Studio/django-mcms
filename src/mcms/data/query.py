@@ -8,7 +8,8 @@ The editor stores the query as JSON on the node's data context::
         "order": ["-published_at"],
         "limit": 6,
         "pagination": {"key": "posts", "per_page": 12},
-        "lookup": {"field": "slug", "value": "--url.slug--"}
+        "lookup": {"field": "slug", "value": "--url.slug--"},
+        "required": true
     }
 
 Every key is optional; ``{}`` returns the records in the source's default
@@ -18,6 +19,7 @@ a plain object (``{"category": "news"}``), meaning "equals".
 
 ``lookup`` fetches a single record (or nothing): use it for a detail page.
 ``pagination`` reads the page number from the ``<key>_page`` URL parameter.
+``"required": true`` makes the page answer 404 when the query finds nothing.
 
 For database sources, fields must be in the source's allow-list. Values are
 passed to the ORM as parameters, never as SQL.
@@ -66,7 +68,7 @@ _PYTHON_OPERATORS: dict[str, Callable[[Any, Any], bool]] = {
     "isnull": lambda value, wanted: (value is None) == bool(wanted),
 }
 
-_KEYS = frozenset({"filter", "order", "limit", "pagination", "lookup"})
+_KEYS = frozenset({"filter", "order", "limit", "pagination", "lookup", "required"})
 _resolver = DataValueResolver()
 
 

@@ -7,8 +7,6 @@ from datetime import date
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 
-from mcms.runtime import get_runtime
-
 
 @require_POST
 def receive_test_data(request: HttpRequest) -> HttpResponse:
@@ -83,15 +81,3 @@ def receive_test_data(request: HttpRequest) -> HttpResponse:
         },
         status=200,
     )
-
-
-def published_page(request: HttpRequest) -> HttpResponse:
-    """
-    Show the published MCMS page whose path matches the request.
-
-    Milestone M3 replaces the demo's fixed routes with MCMS's own route that
-    serves every published page. A component that fails is left out of the
-    page; a page that cannot be rendered at all gets a 500 page with an
-    error id that can be found in the log.
-    """
-    return get_runtime().page_response(request)

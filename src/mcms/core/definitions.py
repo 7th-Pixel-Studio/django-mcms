@@ -49,6 +49,15 @@ SETTING_DEFINITIONS = MappingProxyType(
             since="0.1.0",
             description="Enable framework caching.",
         ),
+        "PAGE_TITLE": SettingDefinition(
+            default="{title} | {site}",
+            validator=validate_str,
+            since="0.1.0",
+            description=(
+                "Format of page titles: {title} is the page title, {site} the "
+                "site name (only the page title is used when the site has no name)."
+            ),
+        ),
         "JSON_INDENT": SettingDefinition(
             default=4,
             validator=lambda n, v: validate_int(

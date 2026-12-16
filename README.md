@@ -42,6 +42,21 @@ INSTALLED_APPS = [
 SITE_ID = 1  # one site; leave unset to serve several sites by domain
 ```
 
+Add the URLs, with MCMS's public pages **last** (they match every path):
+
+```python
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/editor/", include("mcms.editor.urls")),
+    path("admin/files/", include("mcms.files.urls")),
+    path("admin/", admin.site.urls),
+    # your own URLs
+    path("", include("mcms.urls")),  # pages, /sitemap.xml, /robots.txt
+]
+```
+
 Run `python manage.py migrate`. To let someone edit content, make them staff,
 add them to the "MCMS Editors" group (created by `migrate`), and list them as
 an editor in the site's Site settings in the admin.

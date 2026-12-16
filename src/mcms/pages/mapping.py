@@ -59,4 +59,7 @@ def page_model_to_domain(
         render_tree=_serializer.from_json(version.render_tree),
         layout=page_model.layout,
         site_id=page_model.site_id,
+        description=page_model.description,
+        language=page_model.language,
+        noindex=page_model.noindex,
     )

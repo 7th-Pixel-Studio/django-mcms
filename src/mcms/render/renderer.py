@@ -41,6 +41,7 @@ from mcms.core.events import MCMSEvent, Severity, format_exception_traceback
 from mcms.core.exceptions import RegistryItemNotFoundError
 from mcms.data.contexts.executor import DataContextExecutor
 from mcms.data.contexts.runtime import RuntimeDataContext
+from mcms.data.exceptions import DataNotFoundError
 from mcms.data.expressions.resolver import DataValueResolver
 from mcms.design.context import DesignContext
 from mcms.design.styles.style import Style
@@ -188,6 +189,7 @@ class Renderer:
         event_collector: MCMSEventCollector | None = None,
         csrf_context: Mapping[str, object] | None = None,
         mode: RenderMode = RenderMode.PUBLIC,
+        url_parameters: Mapping[str, str] | None = None,
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -206,11 +208,15 @@ class Renderer:
             Supplies ``csrf_token`` for POST forms.
         mode:
             What to show for a node that fails (see :class:`RenderMode`).
+        url_parameters:
+            Values of the page path's parameters, readable as ``--url.<name>--``.
 
         Raises
         ------
         RenderTreeValidationError
             If the tree's structure is broken; no HTML can be produced.
+        DataNotFoundError
+            If a data context marked ``required`` found nothing (a 404).
         """
         csrf_token = _csrf_context.set(
             csrf_context if csrf_context is not None else self.csrf_context
@@ -222,10 +228,9 @@ class Renderer:
             # node's error boundary, so one bad node cannot stop the page.
             tree.validate()
 
-            data_context = None
-            if request is not None:
-                data_context = RuntimeDataContext()
-                data_context.request = request
+            data_context = RuntimeDataContext(
+                {"url": dict(url_parameters or {})}, request=request
+            )
 
             return self.render_node(
                 tree.root,
@@ -265,7 +270,8 @@ class Renderer:
                 )
                 for context in contexts
             )
-        except RecursionError:
+        except (RecursionError, DataNotFoundError):
+            # A missing required record makes the whole page a 404.
             raise
         except Exception as error:
             if mode is RenderMode.STRICT:
@@ -397,6 +403,9 @@ class Renderer:
                 node.data_context,
                 inherited_context or RuntimeDataContext(),
             )
+        except DataNotFoundError:
+            # A required record is missing: the page is a 404, not a warning.
+            raise
         except Exception as error:
             _emit(
                 event_collector,

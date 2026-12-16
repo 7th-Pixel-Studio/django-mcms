@@ -25,3 +25,12 @@ class DataQueryError(DataError):
 
 class UnknownDataContextTypeError(DataError):
     """A data context has a type no resolver handles."""
+
+
+class DataNotFoundError(DataError):
+    """
+    A data context marked ``"required": true`` found nothing.
+
+    Not contained by the renderer: the page answers 404 (a detail page whose
+    record does not exist).
+    """

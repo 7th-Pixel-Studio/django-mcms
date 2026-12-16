@@ -323,3 +323,25 @@ def test_render_state_does_not_leak_between_calls() -> None:
     # A direct render_node call (outside render()) keeps the strict default.
     with pytest.raises(InvalidComponentReferenceError):
         renderer.render_node(_unknown(), _tree(_unknown()))
+
+
+def test_a_missing_required_record_is_not_contained() -> None:
+    """``"required": true`` must reach the runtime, which answers 404 (M3b)."""
+    from mcms.data.exceptions import DataNotFoundError
+
+    executor = Mock()
+    executor.execute.side_effect = DataNotFoundError("no post")
+    node = RenderNode(
+        "text",
+        {"content": "Hi"},
+        data_context=DataContext(
+            type=DataContextType.INTERNAL,
+            source="post",
+            context="post",
+            query={"required": True},
+        ),
+        id=ROOT_ID,
+    )
+
+    with pytest.raises(DataNotFoundError):
+        _renderer(executor).render(RenderTree(root=node))

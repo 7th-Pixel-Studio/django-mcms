@@ -23,6 +23,9 @@ from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.layouts.manager import LayoutManager
 from mcms.layouts.registry import LayoutRegistry
+from mcms.pages.page import Page
+from mcms.pages.routing import PageMatch
+from mcms.render.tree import RenderTree
 from mcms.runtime import (
     DEFAULT_THEME_PATH,
     MCMSRuntime,
@@ -92,8 +95,20 @@ def test_layouts_are_read_from_the_database_each_time() -> None:
 # --- page_response (M2) ---------------------------------------------------------
 
 
-def _explode(request: object) -> str:
+def _explode(*args: object, **kwargs: object) -> str:
     raise RuntimeError("the theme table is gone")
+
+
+def _found(request: object) -> PageMatch:
+    return PageMatch(
+        Page(
+            identifier="about",
+            title="About",
+            slug="about",
+            path="/about/",
+            render_tree=RenderTree(),
+        )
+    )
 
 
 @pytest.mark.django_db
@@ -108,7 +123,8 @@ def test_page_response_answers_500_with_an_error_id(
 ) -> None:
     settings.DEBUG = False
     runtime = get_runtime()
-    monkeypatch.setattr(runtime, "generate_page_html", _explode)
+    monkeypatch.setattr(runtime, "find", _found)
+    monkeypatch.setattr(runtime, "render_page", _explode)
     events = MCMSEventCollector()
 
     response = runtime.page_response(RequestFactory().get("/about/"), events)
@@ -126,7 +142,8 @@ def test_page_response_raises_when_debug_is_on(
 ) -> None:
     settings.DEBUG = True
     runtime = get_runtime()
-    monkeypatch.setattr(runtime, "generate_page_html", _explode)
+    monkeypatch.setattr(runtime, "find", _found)
+    monkeypatch.setattr(runtime, "render_page", _explode)
 
     with pytest.raises(RuntimeError):
         runtime.page_response(RequestFactory().get("/about/"))

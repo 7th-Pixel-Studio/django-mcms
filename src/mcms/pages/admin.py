@@ -12,6 +12,7 @@ from django.utils.html import format_html
 from django.utils.safestring import SafeString
 
 from mcms.pages.models.pages import PageModel
+from mcms.pages.models.redirects import RedirectModel
 from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
 from mcms.render.tree import RenderTree
@@ -29,6 +30,10 @@ class PageAdmin(SiteScopedModelAdmin):
     list_display = ("title", "site", "path", "edit_with_mcms")
     list_filter = ("site",)
     readonly_fields = ("layout",)
+    fieldsets = (
+        (None, {"fields": ("site", "title", "identifier", "slug", "path", "layout")}),
+        ("Search engines", {"fields": ("description", "language", "noindex")}),
+    )
 
     @admin.display(description="MCMS Editor")
     def edit_with_mcms(self, obj: PageModel) -> SafeString:
@@ -55,8 +60,20 @@ class PageAdmin(SiteScopedModelAdmin):
             path=obj.path,
             render_tree=RenderTree(),
             site_id=obj.site_id,
+            description=obj.description,
+            language=obj.language,
+            noindex=obj.noindex,
         )
         _page, page_model = PageRepository().create(page=page)
         # The admin keeps using ``obj`` after saving (messages, redirects).
         obj.pk = page_model.pk
         return page_model
+
+
+@admin.register(RedirectModel)
+class RedirectAdmin(SiteScopedModelAdmin):
+    """Redirects from old paths; created automatically when a page moves."""
+
+    list_display = ("old_path", "new_path", "permanent", "site")
+    list_filter = ("site", "permanent")
+    search_fields = ("old_path", "new_path")

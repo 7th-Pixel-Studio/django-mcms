@@ -66,6 +66,9 @@ class PageSerializer:
             "render_tree": render_tree,
             "layout": page.layout,
             "site_id": page.site_id,
+            "description": page.description,
+            "language": page.language,
+            "noindex": page.noindex,
         }
 
     def from_json(self, data: dict[str, Any]) -> Page:
@@ -123,6 +126,9 @@ class PageSerializer:
                 render_tree=render_tree,
                 layout=layout,
                 site_id=site_id,
+                description=str(data.get("description", "")),
+                language=str(data.get("language", "")),
+                noindex=bool(data.get("noindex", False)),
             )
 
         except PageSerializationError:

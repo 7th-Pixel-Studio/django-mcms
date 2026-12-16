@@ -30,6 +30,16 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Public pages: include `mcms.urls` last. Every published page is served as a
+  complete HTML document (`mcms/page.html`, overridable) with `<html lang>`,
+  `<title>` (`MCMS_PAGE_TITLE`), meta description, canonical link and, for
+  "noindex" pages, a robots meta tag. Also `/sitemap.xml` and `/robots.txt`.
+- Page paths with parameters (`/blog/<slug>/`, `/shop/<int:id>/`), read as
+  `--url.slug--`. A data context with `"required": true` makes the page a 404
+  when it finds nothing.
+- Pages have `description`, `language` and `noindex` fields (migration
+  `mcms_pages.0002`).
+- Redirects (admin, per site). Changing a page's path redirects the old path.
 - Data sources with field allow-lists: `data_registry.register(name, Model,
   fields=[...], lookup_fields=[...], queryset=..., ordering=[...], max_limit=...)`.
 - Data context queries: `filter`, `order`, `limit`, `pagination` and `lookup`
@@ -64,6 +74,10 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- `MCMSRuntime.render_page()` returns a complete HTML document;
+  `configure_page()` is replaced by `page_document()`. `page_response()` follows
+  redirects and adds the trailing slash.
+- The demo serves pages through `mcms.urls` instead of fixed routes.
 - `DataRegistry.register()` requires `fields` for a model; the editor's data
   panel lists only allowed fields.
 - Text mixing words and expressions (`"By --post.author--"`) is resolved; a

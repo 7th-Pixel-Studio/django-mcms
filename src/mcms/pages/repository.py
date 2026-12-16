@@ -169,6 +169,9 @@ class PageRepository:
             slug=page.slug,
             path=_normalise_path(page.path),
             layout=page.layout,
+            description=page.description,
+            language=page.language,
+            noindex=page.noindex,
         )
 
         PageVersionModel.objects.create(

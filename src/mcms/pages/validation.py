@@ -116,6 +116,10 @@ def _validate_path(page: Page) -> None:
     if not page.path.startswith("/"):
         raise PageValidationError("Page path must begin with '/'.")
 
+    from mcms.pages.routing import validate_path_pattern
+
+    validate_path_pattern(page.path)
+
 
 def _validate_status(page: Page) -> None:
     """

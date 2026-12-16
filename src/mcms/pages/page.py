@@ -65,6 +65,15 @@ class Page:
         site_id:
             Id of the Django ``Site`` the page belongs to. ``None`` means the
             default site (``settings.SITE_ID``) when the page is stored.
+
+        description:
+            Meta description for search engines.
+
+        language:
+            BCP 47 language tag; empty means the site's ``LANGUAGE_CODE``.
+
+        noindex:
+            Ask search engines not to index the page; leave it out of the sitemap.
     """
 
     identifier: str
@@ -78,6 +87,9 @@ class Page:
 
     layout: str | None = None
     site_id: int | None = None
+    description: str = ""
+    language: str = ""
+    noindex: bool = False
 
     def clone(self) -> Page:
         """
@@ -113,6 +125,9 @@ class Page:
             metadata=deepcopy(self.metadata),
             layout=self.layout,
             site_id=self.site_id,
+            description=self.description,
+            language=self.language,
+            noindex=self.noindex,
         )
 
     def publish(self) -> None:
