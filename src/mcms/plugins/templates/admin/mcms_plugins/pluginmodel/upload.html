@@ -1,0 +1,61 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+
+  <link rel="stylesheet" href="{% static 'mcms_plugins/admin/plugin_upload.css' %}" />
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-plugin-upload">
+    <div class="mcms-plugin-upload__header">
+      <div>
+        <p>Upload Plugin zip file.</p>
+      </div>
+
+      <a href="{% url 'admin:mcms_plugins_pluginmodel_changelist' %}" class="button">Back to files</a>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="mcms-plugin-upload__form">
+      {% csrf_token %}
+
+      {{ form.non_field_errors }}
+
+      <div id="mcms-plugin-upload-dropzone" class="mcms-plugin-upload__dropzone" tabindex="0" role="button" aria-label="Choose files to upload">
+        <div class="mcms-plugin-upload__icon" aria-hidden="true">↑</div>
+
+        <strong>Drop file here</strong>
+
+        <span>or click to browse</span>
+
+        <small>Only a zip file is accepted.</small>
+
+        {% comment %} <input type="file" id="file-input" style="display: none;" /> {% endcomment %}
+
+        {{ form.upload }}
+      </div>
+
+      {% if form.file.errors %}
+        <div class="errornote">{{ form.file.errors }}</div>
+      {% endif %}
+
+      <div id="mcms-plugin-upload-selection" class="mcms-plugin-upload__selection" hidden>
+        <strong>Selected file</strong>
+
+        <ul id="mcms-plugin-upload-file-list"></ul>
+      </div>
+
+      <div class="submit-row">
+        <input type="submit" value="Upload plugin" class="default" multiple />
+      </div>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+
+  <script src="{% static 'mcms_plugins/admin/plugin_upload.js' %}"></script>
+{% endblock %}

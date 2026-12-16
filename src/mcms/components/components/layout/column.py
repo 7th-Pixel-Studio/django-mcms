@@ -1,0 +1,23 @@
+"""
+Row component.
+
+This module defines the built-in MCMS Row component.
+
+The Row component represents a generic HTML ``div`` intended to
+contain other components in the render tree. Its layout behaviour is
+provided by the active MCMS theme rather than by the component
+definition itself.
+"""
+
+from mcms.components.component import Component
+from mcms.components.metadata import ComponentMetadata
+
+COLUMN = Component(
+    metadata=ComponentMetadata(
+        identifier="column",
+        label="Column",
+        description="A container with a column layout.",
+        category="layout",
+    ),
+    html_tag="div",
+)

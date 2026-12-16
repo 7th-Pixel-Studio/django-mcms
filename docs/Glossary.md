@@ -40,14 +40,14 @@ The framework provides the infrastructure required to build content management s
 
 ## Package
 
-An independently installable Python package contained within the django-mcms monorepo.
+A sub-package of `mcms` (for example `mcms.render`). Each is a separate Django app; all ship in the one `django-mcms` distribution (ADR-016).
 
 Examples include:
 
-- mcms-core
-- mcms-render
-- mcms-design
-- mcms-pages
+- mcms.core
+- mcms.render
+- mcms.design
+- mcms.pages
 
 Each package has a clearly defined responsibility and public API.
 
@@ -80,7 +80,7 @@ Examples include:
 
 ## RenderTree
 
-A structural representation composed of RenderNodes and their relationships, managed by `mcms_render`.
+A structural representation composed of RenderNodes and their relationships, managed by `mcms.render`.
 
 A RenderTree represents the composition of component instances and provides the structural foundation for tree manipulation, composition and rendering.
 
@@ -128,7 +128,7 @@ A Component Instance contains the values and configuration associated with that 
 
 A registry used to register component definitions under named identifiers.
 
-The Component Registry follows the `mcms_core.Registry` registration contract.
+The Component Registry follows the `mcms.core.Registry` registration contract.
 
 ---
 
@@ -236,7 +236,7 @@ A reusable structural definition represented by a RenderTree that establishes th
 
 A layout contains MCMS components and identifies the page content injection point through a designated Empty component instance.
 
-Layout composition is performed by `mcms_render` when a layout is combined with page content.
+Layout composition is performed by `mcms.render` when a layout is combined with page content.
 
 ---
 
@@ -342,15 +342,13 @@ The initial MCMS plugin architecture does not execute plugin Python code or prov
 
 The collection of Packages developed together within the django-mcms monorepo.
 
-The Workspace exists for development convenience and does not affect package independence.
+The workspace has two members: the `django-mcms` distribution and the `mcms-demo` application.
 
 ---
 
 # Monorepo
 
-The Git repository containing all official django-mcms Packages, documentation, demonstrations, and development tooling.
-
-Packages remain independently installable despite sharing a common repository.
+The Git repository containing the django-mcms distribution, its tests, documentation, the demo application and development tooling.
 
 ---
 

@@ -1,8 +1,27 @@
+# Python
 __pycache__/
-.pytest_cache/
+*.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local settings and secrets
 .env
 .env.*
 !.env.example
+
+# Local databases and generated files
+*.sqlite3
+check-report.txt
+
+# Files the framework writes at runtime (moved out of the package in M1/M6)
 static/plugins/
-dist/
+src/mcms/plugins/static/temp/

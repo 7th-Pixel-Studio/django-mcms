@@ -3,7 +3,7 @@
 **Status:** Accepted  
 **Date:** 2026-08-19  
 **Decision Type:** Architecture  
-**Scope:** `mcms_templates`
+**Scope:** `mcms.templates`
 
 ## Context
 
@@ -25,7 +25,7 @@ A `RenderTree` is the runtime representation of a composition. It owns the colle
 
 A `RenderNode` does not know its children or parent directly. The `RenderTree` owns these relationships.
 
-Because templates fundamentally represent reusable compositions, introducing an independent template-tree representation would duplicate concepts already provided by `mcms_render`.
+Because templates fundamentally represent reusable compositions, introducing an independent template-tree representation would duplicate concepts already provided by `mcms.render`.
 
 The architecture therefore needs to establish:
 
@@ -54,9 +54,9 @@ TemplateDefinition
     └── RenderNodes
 ```
 
-mcms_templates does not introduce a separate tree or node representation.
+mcms.templates does not introduce a separate tree or node representation.
 
-The existing RenderNode and RenderTree implementations in mcms_render remain the authoritative representation of component composition.
+The existing RenderNode and RenderTree implementations in mcms.render remain the authoritative representation of component composition.
 
 ### 2. Templates contain only components
 
@@ -327,7 +327,7 @@ When a template is used to construct a page, its instantiated nodes are absorbed
 Templates and pages may both be serialized using the existing RenderTreeSerializer architecture without introducing a second tree representation.
 
 Resulting Architecture
-mcms_templates
+mcms.templates
 │
 │
 TemplateDefinition

@@ -1,66 +1,184 @@
 [project]
-name = "mcms"
+name = "django-mcms"
 version = "0.1.0"
-description = "MCMS uv workspace utilizing django"
+description = "A component-based website CMS for Django, by 7th Pixel Studio."
 readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "7th Pixel Studio" }]
 requires-python = ">=3.13"
-dependencies = [
-    "django>=6.0.7",
-    "python-dotenv>=1.2.3",
-    "psycopg[binary]>=3.3.4",
-    "mcms-core",
-    "mcms-content",
-    "mcms-design",
-    "mcms-components",
-    "mcms-render",
-    "mcms-templates",
-    "mcms-pages",
-    "mcms-files",
-    "mcms-data",
-    "mcms-editor",
-    "mcms-plugins",
-    "mcms-layouts",
+dependencies = ["django>=6.0"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Django",
+    "Framework :: Django :: 6.0",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+    "Typing :: Typed",
 ]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.3.4"]
+
+[project.urls]
+Homepage = "https://github.com/7th-Pixel-Studio/django-mcms"
+Repository = "https://github.com/7th-Pixel-Studio/django-mcms"
+Changelog = "https://github.com/7th-Pixel-Studio/django-mcms/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mcms"]
+# Runtime scratch folders must never end up in a release.
+exclude = ["src/mcms/plugins/static/temp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/mcms", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+
+# --- Workspace -------------------------------------------------------------
 
 [tool.uv.workspace]
-members = [
-    "apps/mcms",
-    "packages/mcms-core",
-    "packages/mcms-content",
-    "packages/mcms-design",
-    "packages/mcms-components",
-    "packages/mcms-render",
-    "packages/mcms-templates",
-    "packages/mcms-pages",
-    "packages/mcms-files",
-    "packages/mcms-data",
-    "packages/mcms-editor",
-    "packages/mcms-plugins",
-    "packages/mcms-layouts",
-]
-
-[tool.uv.sources]
-mcms-core = { workspace = true }
-mcms-dev = {workspace = true }
-mcms-content = {workspace = true }
-mcms-design = {workspace = true }
-mcms-components = {workspace = true }
-mcms-render = {workspace = true }
-mcms-templates = {workspace = true }
-mcms-pages = {workspace = true }
-mcms-files = {workspace = true }
-mcms-data = {workspace = true }
-mcms-editor = {workspace = true }
-mcms-plugins = {workspace = true }
-mcms-layouts = {workspace = true }
+members = ["mcms-demo"]
 
 [dependency-groups]
 dev = [
     "coverage>=7.15.0",
     "django-stubs>=6.1.2",
     "mypy>=2.1.0",
-    "pre-commit>=4.6.0",
+    "psycopg[binary]>=3.3.4",
     "pytest>=9.1.1",
     "pytest-django>=4.12.0",
     "ruff>=0.15.20",
 ]
+
+# --- Tests -----------------------------------------------------------------
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+django_find_project = false
+pythonpath = ["."]
+testpaths = ["tests"]
+# importlib mode lets test files in different sub-package folders share names.
+addopts = "--import-mode=importlib --strict-markers"
+
+[tool.coverage.run]
+source = ["mcms"]
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+# --- Lint and format -------------------------------------------------------
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # import sorting
+    "B",   # bugbear: likely bugs
+    "UP",  # modern Python syntax
+    "DJ",  # Django conventions
+]
+ignore = [
+    "E501",  # line length is handled by the formatter
+]
+
+# Ratchet: existing lint findings, listed per file so that new code is held to the
+# full rule set. Each milestone fixes the files it rewrites and deletes their lines;
+# the table must be empty by the first release. See DEVELOPMENT.md, "Linting".
+[tool.ruff.lint.per-file-ignores]
+"mcms-demo/mcms_demo/forms.py" = ["DJ007"]
+"src/mcms/components/component.py" = ["B904"]
+"src/mcms/components/values.py" = ["UP040"]
+"src/mcms/content/adapters/base.py" = ["UP046"]
+"src/mcms/content/adapters/django/builders/choice.py" = ["B904"]
+"src/mcms/content/fields/base.py" = ["B027"]
+"src/mcms/content/fields/numeric/base.py" = ["B904"]
+"src/mcms/content/fields/selection/base.py" = ["UP046"]
+"src/mcms/content/fields/selection/choice.py" = ["UP046"]
+"src/mcms/content/fields/selection/multiple_choice.py" = ["UP046"]
+"src/mcms/content/fields/temporal/base.py" = ["UP046"]
+"src/mcms/core/registry.py" = ["UP046"]
+"src/mcms/data/expressions/base.py" = ["B904"]
+"src/mcms/data/expressions/resolver.py" = ["E721"]
+"src/mcms/data/retrieval/json.py" = ["B904"]
+"src/mcms/design/admin.py" = ["DJ007"]
+"src/mcms/design/css/compiler.py" = ["B007"]
+"src/mcms/design/models/theme.py" = ["DJ012"]
+"src/mcms/design/serialization/registry.py" = ["B904"]
+"src/mcms/design/styles/values/base.py" = ["B024"]
+"src/mcms/design/styles/values/unit.py" = ["UP046"]
+"src/mcms/design/units/base.py" = ["UP042"]
+"src/mcms/design/validators/base.py" = ["UP046"]
+"src/mcms/layouts/layout.py" = ["B008"]
+"src/mcms/layouts/manager.py" = ["B008", "B904"]
+"src/mcms/layouts/models/layout.py" = ["DJ012"]
+"src/mcms/pages/models/pages.py" = ["DJ001"]
+"src/mcms/plugins/manager.py" = ["B007", "B904"]
+"src/mcms/plugins/models/plugin.py" = ["DJ012"]
+"src/mcms/plugins/resolver.py" = ["B007"]
+"src/mcms/render/node.py" = ["B006"]
+"src/mcms/render/serialization.py" = ["B904"]
+"src/mcms/render/tree.py" = ["B007", "B008"]
+"tests/data/test_data_context_executor.py" = ["DJ008"]
+"tests/data/test_data_context_result.py" = ["DJ008"]
+"tests/data/test_data_internal_resolver.py" = ["DJ008"]
+"tests/files/test_files_file_manager.py" = ["B008"]
+"tests/pages/test_page.py" = ["B008"]
+"tests/pages/test_page_lifecycle.py" = ["B008"]
+"tests/pages/test_page_serialization.py" = ["B008"]
+"tests/pages/test_page_validation.py" = ["B008"]
+"tests/render/renderer/test_renderer.py" = ["B008", "B020"]
+"tests/render/serialization/test_render_serialization.py" = ["B905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mcms", "mcms_demo", "tests"]
+
+# --- Types -----------------------------------------------------------------
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+mypy_path = "src:."
+packages = ["mcms"]
+plugins = ["mypy_django_plugin.main"]
+warn_unreachable = true
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+# Ratchet: sub-packages listed here are not yet fully typed. Each milestone
+# removes the sub-packages it retypes; the list must be empty by the first
+# release. See DEVELOPMENT.md, "Typing".
+[[tool.mypy.overrides]]
+module = [
+    "mcms.core.*",
+    "mcms.content.*",
+    "mcms.components.*",
+    "mcms.design.*",
+    "mcms.data.*",
+    "mcms.render.*",
+    "mcms.templates.*",
+    "mcms.layouts.*",
+    "mcms.pages.*",
+    "mcms.files.*",
+    "mcms.plugins.*",
+    "mcms.editor.*",
+]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = ["*.migrations.*"]
+ignore_errors = true

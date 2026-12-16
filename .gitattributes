@@ -1,7 +1,0 @@
-# Force all text files to use CRLF line endings
-* text eol=crlf
-
-# Keep binary files untouched
-*.png binary
-*.jpg binary
-*.gif binary

@@ -47,7 +47,7 @@ The mission of django-mcms is to provide developers with a framework that:
 - Represents content as structured, portable data.
 - Separates content, presentation, editing, and rendering into independent concerns.
 - Enables multiple rendering targets from a common content model.
-- Encourages modular development through independently installable packages.
+- Encourages modular development through separate sub-packages that a project enables individually.
 - Provides a consistent developer experience through comprehensive documentation, testing, and stable public APIs.
 
 ---
@@ -86,9 +86,9 @@ django-mcms shall strive to achieve the following objectives.
 
 ## Modularity
 
-Every major capability shall exist as an independent package wherever practical.
+Every major capability shall exist as a separate sub-package (and Django app) wherever practical.
 
-Applications should install only the functionality they require.
+Applications should enable only the functionality they require.
 
 ---
 

@@ -3,8 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-08-10
 - **Decision Owners:** 7th Pixel Studio
-- **Scope:** `mcms_render`
-- **Related Components:** `RenderNode`, `RenderTree`, `Renderer`, `Component`, `ComponentRegistry`, `mcms_components`, `mcms_design`
+- **Scope:** `mcms.render`
+- **Related Components:** `RenderNode`, `RenderTree`, `Renderer`, `Component`, `ComponentRegistry`, `mcms.components`, `mcms.design`
 
 ---
 
@@ -12,7 +12,7 @@
 
 `django-mcms` requires a rendering architecture capable of representing pages and reusable compositions as editable trees of components.
 
-The `mcms_components` package defines the reusable building blocks that MCMS can render. Components define their HTML representation, fields, attributes, metadata and other rendering capabilities. However, a component definition does not represent a particular instance of that component on a page.
+The `mcms.components` package defines the reusable building blocks that MCMS can render. Components define their HTML representation, fields, attributes, metadata and other rendering capabilities. However, a component definition does not represent a particular instance of that component on a page.
 
 For example, the `Button` component definition describes what a button is:
 
@@ -59,17 +59,17 @@ The architecture should provide these capabilities without introducing separate 
 
 `django-mcms` will use a **RenderNode tree** as the fundamental representation of runtime component composition.
 
-The `mcms_render` package will own the render tree and the runtime representation of component instances.
+The `mcms.render` package will own the render tree and the runtime representation of component instances.
 
 Every component instance in the tree will be represented by a `RenderNode`.
 
 The architecture will distinguish between:
 
 ```text
-mcms_components
+mcms.components
     Component definitions
 
-mcms_render
+mcms.render
     Component instances and their render tree
 ```
 
@@ -174,7 +174,7 @@ Button Component
 
 This keeps RenderNodes independent of Python object identity and allows the tree to be serialized and restored.
 
-Component definitions remain owned by `mcms_components`.
+Component definitions remain owned by `mcms.components`.
 
 ---
 
@@ -204,7 +204,7 @@ Button RenderNode
 
 RenderNode values must be validated against the fields defined by the referenced component.
 
-The rendering system must not duplicate field definitions from `mcms_components`.
+The rendering system must not duplicate field definitions from `mcms.components`.
 
 Instead, it will use the component's field definitions as the source of truth.
 
@@ -692,7 +692,7 @@ These invariants must be maintained after every structural operation and validat
 
 ## Tree Manipulation
 
-`mcms_render` will provide operations for manipulating RenderNode trees.
+`mcms.render` will provide operations for manipulating RenderNode trees.
 
 These may include:
 
@@ -810,7 +810,7 @@ This makes the tree structure explicit and deterministic.
 
 ## Serialization and Persistence
 
-Serialization belongs to `mcms_render`, not `mcms_components`.
+Serialization belongs to `mcms.render`, not `mcms.components`.
 
 A Component definition describes what a component is and therefore does not contain runtime serialization state.
 
@@ -909,7 +909,7 @@ The exact database schema is outside the scope of this ADR.
 
 ## Rendering
 
-`mcms_render` will provide a renderer capable of traversing a RenderTree and converting its nodes into HTML.
+`mcms.render` will provide a renderer capable of traversing a RenderTree and converting its nodes into HTML.
 
 Conceptually:
 
@@ -996,7 +996,7 @@ Card Template
     └── Button
 ```
 
-Templates are intentionally outside the scope of the initial `mcms_render` implementation.
+Templates are intentionally outside the scope of the initial `mcms.render` implementation.
 
 The RenderTree architecture must nevertheless be capable of supporting templates in the future.
 
@@ -1029,7 +1029,7 @@ Page-specific concerns such as:
 - Publishing.
 - Routing.
 
-remain the responsibility of `mcms_pages` and are outside the scope of `mcms_render`.
+remain the responsibility of `mcms.pages` and are outside the scope of `mcms.render`.
 
 ---
 
@@ -1038,31 +1038,31 @@ remain the responsibility of `mcms_pages` and are outside the scope of `mcms_ren
 The responsibilities of the relevant applications are therefore:
 
 ```text
-mcms_components
+mcms.components
     Defines what can be rendered.
 
-mcms_design
+mcms.design
     Defines how components are styled.
 
-mcms_render
+mcms.render
     Defines how component instances are composed,
     persisted and rendered.
 
-mcms_templates
+mcms.templates
     Defines reusable component compositions.
 
-mcms_pages
+mcms.pages
     Defines routable and publishable compositions.
 ```
 
 The resulting architectural relationship is:
 
 ```text
-                         mcms_design
+                         mcms.design
                               │
                               │ styles
                               ▼
-mcms_components ───────► mcms_render
+mcms.components ───────► mcms.render
       │                       │
       │ definitions           │ RenderTree
       │                       │
@@ -1076,13 +1076,13 @@ mcms_components ───────► mcms_render
 Future applications can build upon the RenderTree system:
 
 ```text
-mcms_templates
+mcms.templates
        │
        ▼
-mcms_render
+mcms.render
        ▲
        │
-mcms_pages
+mcms.pages
 ```
 
 ---
@@ -1108,7 +1108,7 @@ mcms_pages
 - Allows serialized render trees to be restored without losing node identity.
 - Establishes a foundation for component templates.
 - Allows pages and templates to use the same underlying composition model.
-- Keeps `mcms_components` focused on defining renderable building blocks.
+- Keeps `mcms.components` focused on defining renderable building blocks.
 - Keeps page-specific concerns outside the rendering system.
 
 ### Negative

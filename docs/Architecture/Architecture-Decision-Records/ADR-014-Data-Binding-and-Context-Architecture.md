@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-22
-- **Package:** `mcms_data`
+- **Package:** `mcms.data`
 
 ## Context
 
@@ -54,9 +54,9 @@ A source may resolve to either a single object or a collection. These are not tr
 
 ## Decision
 
-### 1. `mcms_data` will provide data binding and runtime data resolution
+### 1. `mcms.data` will provide data binding and runtime data resolution
 
-`mcms_data` is responsible for resolving declarative data sources and making their results available to components through runtime contexts.
+`mcms.data` is responsible for resolving declarative data sources and making their results available to components through runtime contexts.
 
 It is **not** responsible for:
 
@@ -69,9 +69,9 @@ It is **not** responsible for:
 
 Django remains responsible for model persistence and migrations.
 
-`mcms_content` remains responsible for field semantics and MCMS field definitions.
+`mcms.content` remains responsible for field semantics and MCMS field definitions.
 
-`mcms_render` remains responsible for rendering the RenderTree.
+`mcms.render` remains responsible for rendering the RenderTree.
 
 ---
 
@@ -394,20 +394,20 @@ Instead:
 ```text
 DataContext
     ↓
-mcms_data
+mcms.data
     ↓
 resolved runtime context
     ↓
 component values
     ↓
-mcms_render
+mcms.render
 ```
 
 This keeps components reusable and independent of Django persistence.
 
 ---
 
-### 11. `mcms_content` remains responsible for field semantics
+### 11. `mcms.content` remains responsible for field semantics
 
 The MCMS fields associated with a Django model remain the canonical definitions of MCMS field semantics.
 
@@ -435,7 +435,7 @@ class Post(models.Model):
         )
 ```
 
-`mcms_data` does not translate Django fields into MCMS fields.
+`mcms.data` does not translate Django fields into MCMS fields.
 
 When data is resolved, the existing MCMS field definitions may be used for appropriate validation, serialization, deserialization, and other field-level behavior.
 
@@ -479,7 +479,7 @@ Expression Resolver
 Component
      │
      ▼
-mcms_render
+mcms.render
 ```
 
 For collections:
@@ -519,7 +519,7 @@ The persisted RenderTree remains unchanged. Data contexts and their resolved val
 - Source retrieval is predictable because source types are explicit.
 - New source types can be added without changing components.
 - Django retains full ownership of model persistence and migrations.
-- `mcms_content` fields retain their full behavior without reverse translation from Django fields.
+- `mcms.content` fields retain their full behavior without reverse translation from Django fields.
 - The persisted RenderTree remains declarative and does not need to contain runtime data.
 
 ### Negative / Trade-offs
@@ -529,7 +529,7 @@ The persisted RenderTree remains unchanged. Data contexts and their resolved val
 - Query definitions require a separate schema/design.
 - Collection results require runtime iteration semantics.
 - Security and authorization must be considered when resolving internal data.
-- The relationship between data contexts and component rendering needs to be explicitly implemented in `mcms_render`.
+- The relationship between data contexts and component rendering needs to be explicitly implemented in `mcms.render`.
 
 ## Out of Scope
 

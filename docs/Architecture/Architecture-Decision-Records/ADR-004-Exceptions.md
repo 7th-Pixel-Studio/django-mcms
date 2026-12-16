@@ -10,7 +10,7 @@ The framework should avoid raising generic Python exceptions for framework-speci
 
 ## Decision
 
-The `mcms_core` package shall define the base exception hierarchy for the framework.
+The `mcms.core` package shall define the base exception hierarchy for the framework.
 
 All framework-specific exceptions shall inherit from `MCMSError`.
 
@@ -60,7 +60,7 @@ A shared exception hierarchy provides a consistent mechanism for reporting error
 
 Using a single base exception allows consumers to catch all framework-related errors with a single `except` clause while still supporting more specific exception handling when required.
 
-Keeping the hierarchy within `mcms_core` ensures that all packages share the same error model without introducing unnecessary coupling.
+Keeping the hierarchy within `mcms.core` ensures that all packages share the same error model without introducing unnecessary coupling.
 
 ## Consequences
 
@@ -79,15 +79,15 @@ Keeping the hierarchy within `mcms_core` ensures that all packages share the sam
 
 ## Package Responsibilities
 
-The `mcms_core` package defines only framework-wide exceptions.
+The `mcms.core` package defines only framework-wide exceptions.
 
 Feature packages are responsible for defining exceptions specific to their domain.
 
 Examples include:
 
-- `mcms_pages`: `PageError`, `PageTreeError`
-- `mcms_content`: `ContentError`, `RevisionError`
-- `mcms_design`: `ThemeError`, `DesignError`
+- `mcms.pages`: `PageError`, `PageTreeError`
+- `mcms.content`: `ContentError`, `RevisionError`
+- `mcms.design`: `ThemeError`, `DesignError`
 - `mcms_media`: `MediaError`, `StorageError`
 
 These exceptions should inherit from `MCMSError` or one of its subclasses where appropriate.

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-08-05
 - **Decision Owners:** 7th Pixel Studio
-- **Scope:** `mcms_components`, future `mcms_data`, `mcms_render`
+- **Scope:** `mcms.components`, future `mcms.data`, `mcms.render`
 - **Related Components:** `ComponentDefinition`, `ComponentInstance`, `ComponentValue`, `Binding`, `DataProvider`, `Resolver`
 
 ---
@@ -287,7 +287,7 @@ The renderer receives fully resolved data and does not perform data lookup.
 
 # Separation of Responsibilities
 
-## `mcms_components`
+## `mcms.components`
 
 Responsible for:
 
@@ -300,7 +300,7 @@ It does not retrieve external data.
 
 ---
 
-## Future `mcms_data`
+## Future `mcms.data`
 
 Responsible for:
 
@@ -312,7 +312,7 @@ Responsible for:
 
 ---
 
-## `mcms_render`
+## `mcms.render`
 
 Responsible for:
 

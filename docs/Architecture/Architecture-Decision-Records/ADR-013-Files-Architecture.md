@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-08-21
-- **Scope:** `mcms_files`
+- **Scope:** `mcms.files`
 
 ## Context
 
@@ -30,7 +30,7 @@ by the other MCMS packages:
 
 ## Decision
 
-`mcms_files` will use a layered architecture consisting of:
+`mcms.files` will use a layered architecture consisting of:
 
 - `File` — domain object representing a managed file.
 - `FileStorage` — abstract class defining the physical storage contract.
@@ -224,7 +224,7 @@ files without immediately destroying the persistence record.
 
 ### 9. No FileRegistry
 
-`mcms_files` does not introduce an in-memory `FileRegistry`.
+`mcms.files` does not introduce an in-memory `FileRegistry`.
 
 Files are persisted through the repository and loaded when required.
 

@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 16 November 2026
-- **Package:** `mcms_plugins`
+- **Package:** `mcms.plugins`
 
 ## 1. Context
 
@@ -14,10 +14,10 @@ Plugins should be distributable as ZIP archives or installable from local direct
 
 The plugin system must integrate with the existing MCMS architecture, particularly:
 
-- `mcms_core` for shared infrastructure and registries.
-- `mcms_templates` for loading and interpreting JSON-based RenderTree templates.
-- `mcms_render` for rendering functionality.
-- `mcms_editor` for editor-specific extensions and assets.
+- `mcms.core` for shared infrastructure and registries.
+- `mcms.templates` for loading and interpreting JSON-based RenderTree templates.
+- `mcms.render` for rendering functionality.
+- `mcms.editor` for editor-specific extensions and assets.
 - `mcms` for the main application's frontend assets.
 
 The initial implementation should prioritize security, predictable installation, and a minimal plugin contract.
@@ -37,7 +37,7 @@ A plugin will consist of:
 
 Plugins will not execute Python code or introduce their own Django applications in the initial implementation.
 
-All plugin templates will use the existing JSON RenderTree format and will be consumed through `mcms_templates`.
+All plugin templates will use the existing JSON RenderTree format and will be consumed through `mcms.templates`.
 
 ## 3. Plugin Package Structure
 
@@ -213,7 +213,7 @@ The installer must not publish a partially installed plugin.
 The plugin installation root will be configured globally through:
 
 ```python
-MCMS_PLUGINS_ROOT = BASE_DIR / "mcms_plugins"
+MCMS_PLUGINS_ROOT = BASE_DIR / "mcms.plugins"
 ```
 
 Each plugin will be installed into an identifier and version-specific directory.
@@ -292,7 +292,7 @@ Resource resolution must use the globally configured plugin installation root an
 
 Plugin static resources will be managed under a dedicated static directory within the plugin root.
 
-The resolver will also discover the static source directories of the main `mcms` and `mcms_editor` Django applications through Django's application registry.
+The resolver will also discover the static source directories of the main `mcms` and `mcms.editor` Django applications through Django's application registry.
 
 These application paths will be resolved during `PluginAssetResolver` initialization and retained by the resolver instance.
 
@@ -303,7 +303,7 @@ This operation will ensure that the required plugin static assets are available 
 It will:
 
 - Identify frontend resources that belong in the `mcms` application.
-- Identify editor resources that belong in `mcms_editor`.
+- Identify editor resources that belong in `mcms.editor`.
 - Check whether the destination files exist.
 - Copy missing files to their corresponding destinations.
 - Preserve existing destination files.
@@ -316,12 +316,12 @@ JSON templates will remain plugin resources and will not be copied into applicat
 
 MCMS will use a plugin registry to track plugin definitions made available to the application.
 
-The registry will extend the existing `mcms_core.Registry` implementation.
+The registry will extend the existing `mcms.core.Registry` implementation.
 
 ```python
 """Registry for MCMS plugins."""
 
-from mcms_core import Registry
+from mcms.core import Registry
 
 
 class PluginRegistry(Registry):

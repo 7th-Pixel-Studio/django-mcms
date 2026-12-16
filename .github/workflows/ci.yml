@@ -1,0 +1,112 @@
+# Continuous integration: the same checks as `scripts/check.py`, on every push and
+# pull request. Tests run on SQLite and on Postgres, because MCMS must work on any
+# database Django supports and Postgres is the recommended production database.
+name: CI
+
+on:
+  push:
+    branches: [main, overhaul]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older, still-running build.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, format and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --all-packages --all-extras
+      - run: uv run ruff check src tests mcms-demo scripts
+      - run: uv run ruff format --check src tests mcms-demo scripts
+      # The Django plugin imports tests.settings, so the repository root must be importable.
+      - run: uv run mypy --show-traceback
+        env:
+          PYTHONPATH: .
+
+  tests:
+    name: Tests (Python ${{ matrix.python }}, ${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13", "3.14"]
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: mcms
+          POSTGRES_USER: mcms
+          POSTGRES_PASSWORD: mcms
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mcms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      MCMS_TEST_DATABASE: ${{ matrix.database }}
+      POSTGRES_DB: mcms
+      POSTGRES_USER: mcms
+      POSTGRES_PASSWORD: mcms
+      POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - run: uv sync --all-packages --all-extras
+      - run: uv run coverage run -m pytest -q
+      - run: uv run coverage report
+
+  javascript:
+    name: Editor JavaScript tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Uses Node's built-in test runner: no npm packages are installed.
+      - name: Run tests
+        run: |
+          if [ -d tests/editor/js ]; then
+            node --test tests/editor/js
+          else
+            echo "No JavaScript tests yet."
+          fi
+
+  build:
+    name: Build package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - run: uv build --package django-mcms
+      # Fail if the wheel is missing package data the framework needs at runtime.
+      - name: Check wheel contents
+        run: |
+          python - <<'EOF'
+          import glob, zipfile
+          wheel = glob.glob("dist/*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          required = ["mcms/__init__.py", "mcms/py.typed", "mcms/editor/static/", "mcms/plugins/bundled/"]
+          missing = [item for item in required if not any(name.startswith(item) for name in names)]
+          if missing:
+              raise SystemExit(f"Wheel is missing: {missing}")
+          print(f"{wheel}: {len(names)} files, all required paths present")
+          EOF

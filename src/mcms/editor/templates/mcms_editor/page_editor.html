@@ -1,0 +1,117 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <title>MCMS Editor</title>
+
+    <link rel="stylesheet" href="{% static 'admin/css/base.css' %}" />
+    <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_files/picker.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
+    <link rel="stylesheet" href="{% static 'mcms_editor/object_editor.css' %}" />
+    <script src="{% static 'mcms_editor/object_editor.js' %}" defer></script>
+    <script src="{% static 'mcms_files/picker.js' %}"></script>
+  </head>
+
+  <body class="mcms-editor">
+    <header class="editor-header">
+      <div class="editor-brand">
+        {% if return_page == "Pages" %}
+          <a href="{% url 'admin:mcms_pages_pagemodel_changelist' %}" class="mcms-editor-back">← {{ return_page }}</a>
+        {% else %}
+          <a href="{% url 'admin:mcms_layouts_layoutmodel_changelist' %}" class="mcms-editor-back">← {{ return_page }}</a>
+        {% endif %}
+        MCMS Editor <span>[ {{ title }} ]</span>
+      </div>
+
+      <div class="editor-actions">
+        <p>Select Layout: </p>
+        <select id="layout-selector">
+          <option value=null>None</option>
+        </select>
+        <button type="button" id="action-publish">Publish</button>
+        <button type="button" id="action-save">Save</button>
+      </div>
+    </header>
+
+    <main class="editor-workspace">
+      {% include 'mcms_files/picker.html' %}
+      <aside class="editor-tree-panel editor-sidebar-left">
+        <div class="editer-panel-header">
+          <h2>Structure</h2>
+        </div>
+        <div class="render-tree">
+          <!-- Tree will be rendered here -->
+        </div>
+      </aside>
+
+      <section class="editor-canvas">
+        <div class="canvas-toolbar">
+          <button type="button" data-viewport="desktop" class="toolbar-btn">Desktop</button>
+
+          <button type="button" data-viewport="tablet" class="toolbar-btn">Tablet</button>
+
+          <button type="button" data-viewport="mobile" class="toolbar-btn">Mobile</button>
+        </div>
+        <div class="canvas-viewport">
+          <iframe id="mcms-editor-canvas" class="canvas-page"></iframe>
+        </div>
+      </section>
+
+      <aside class="editor-sidebar editor-sidebar-right">
+        <div class="editor-tabs">
+          <button type="button" class="editor-tab is-active" data-tab="properties">Properties</button>
+
+          <button type="button" class="editor-tab" data-tab="components">Components</button>
+        </div>
+        <div class="editor-tab-content">
+          <div class="editor-tab-panel" data-tab-panel="properties">
+            <div class="properties-panel">
+              <!-- Selected node properties will go here -->
+            </div>
+          </div>
+          <div class="editor-tab-panel" data-tab-panel="components" hidden>
+            <div class="component-list">
+              <!-- Components will go here -->
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <form id="mcms-editor-csrf">
+      {% csrf_token %}
+    </form>
+
+    {% include 'mcms_editor/partials/event_status_bar.html' %}
+
+    {{ page_id|json_script:'mcms-page-id' }}
+    {{ nodes|json_script:'mcms-editor-nodes' }}
+    {{ components|json_script:'mcms-editor-components' }}
+    {{ theme_css|json_script:'mcms-editor-theme' }}
+    {{ html|json_script:'mcms-editor-html' }}
+    {{ children_mapping|json_script:'mcms-editor-children-mapping' }}
+    {{ parent_mapping|json_script:'mcms-editor-parent-mapping' }}
+    {{ root_node|json_script:'mcms-editor-root-node' }}
+    {{ tree_operation_url|json_script:'mcms-editor-tree-operation' }}
+    {{ published|json_script:'mcms-editor-published' }}
+    {{ data_mapping|json_script:'mcms-editor-data-mapping' }}
+    {{ templates|json_script:'mcms-editor-templates' }}
+    {{ data_context_types|json_script:'mcms-data-context-types' }}
+    {{ layout_options|json_script:'mcms-layout-options' }}
+    {{ selected_layout|json_script:'mcms-selected-layout' }}
+    <script src="{% static 'mcms_editor/page_editor.js' %}"></script>
+    <script>
+      window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
+    </script>
+    <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
+    {# Load plugin-specific editor integrations. #}
+    {% for plugin in editor_plugins %}
+      <script src="{% static plugin %}"></script>
+    {% endfor %}
+  </body>
+</html>

@@ -54,7 +54,7 @@ The following documents provide a high-level overview of the framework:
 
 - **Vision** — Defines the goals and long-term direction of django-mcms.
 - **Principles** — Establishes the guiding principles for framework development and architectural decisions.
-- **Repository Structure** — Describes the organization of the monorepo.
+- **Repository Structure** — Describes how the repository is organised.
 - **Package Architecture** — Provides an overview of framework packages and their responsibilities.
 
 These documents provide context and orientation. They do not replace or independently redefine architectural decisions recorded in ADRs.
@@ -68,6 +68,16 @@ ADRs are the authoritative reference for architectural decisions.
 Accepted ADRs define the established architectural direction. Proposed, rejected, superseded or deprecated ADRs must be interpreted according to their documented status.
 
 When an architectural decision changes, the relevant ADRs should be updated or superseded rather than relying on separate descriptive architecture documents to redefine the decision.
+
+---
+
+## Packages
+
+The Packages directory has one page per sub-package of `mcms` (for example
+`Packages/render.md` for `mcms.render`), describing what it is responsible for.
+
+For how to set up a development environment, run the checks, and see what is
+being worked on, read `DEVELOPMENT.md` at the repository root.
 
 ---
 

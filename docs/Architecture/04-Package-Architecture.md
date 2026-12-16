@@ -79,7 +79,7 @@ Foundation packages define shared abstractions that are independent of CMS funct
 
 Examples include:
 
-- mcms-core
+- mcms.core
 
 Foundation packages shall:
 
@@ -99,8 +99,8 @@ Infrastructure packages provide the services that enable the framework.
 Examples include:
 
 - mcms-renderer
-- mcms-design
-- mcms-components
+- mcms.design
+- mcms.components
 
 Infrastructure packages shall:
 
@@ -119,7 +119,7 @@ Capability packages implement CMS functionality by composing Infrastructure pack
 
 Examples include:
 
-- mcms-pages
+- mcms.pages
 
 Capability packages shall:
 
@@ -130,7 +130,7 @@ Capability packages shall:
 
 Capability packages should remain optional.
 
-Applications should install only the capabilities they require.
+Applications should enable only the capabilities they require (in `INSTALLED_APPS`).
 
 ---
 
@@ -261,27 +261,21 @@ Existing framework packages should not require modification to support common ex
 
 # Package Independence
 
-Packages shall remain independently installable.
+All sub-packages ship in one distribution, `django-mcms` (ADR-016). Independence is
+kept at the code level rather than the install level:
 
-Workspace membership shall not introduce hidden runtime dependencies.
-
-Each package shall define its own:
-
-- dependencies;
-- version;
-- documentation;
-- tests;
-- release history.
+- a sub-package imports only from sub-packages in the same or a lower layer;
+- each sub-package is a separate Django app, so a project enables only the
+  capabilities it needs in `INSTALLED_APPS`;
+- each sub-package has its own tests (`tests/<name>/`) and its own page in
+  `docs/Packages/`.
 
 ---
 
 # Versioning
 
-Packages shall follow Semantic Versioning.
-
-Packages may evolve independently.
-
-A breaking change in one package shall not require version changes in unrelated packages.
+The `django-mcms` distribution follows Semantic Versioning. All sub-packages share
+its single version number, and every release is recorded in `CHANGELOG.md`.
 
 ---
 

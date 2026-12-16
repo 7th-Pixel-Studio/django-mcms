@@ -88,7 +88,7 @@ import uuid
 
 from django.db import models
 
-from mcms_content.fields import TextField
+from mcms.content.fields import TextField
 
 
 class Destination(models.Model):

@@ -1,2 +1,0 @@
-django>=6.0.7
-mcms-core

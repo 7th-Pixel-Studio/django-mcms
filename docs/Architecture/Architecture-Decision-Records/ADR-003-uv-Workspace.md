@@ -1,6 +1,8 @@
 # ADR-003: uv Workspace
 
-**Status:** Accepted
+**Status:** Amended by [ADR-016](ADR-016-Single-Distribution.md) (16 December 2026)
+
+> The uv workspace is kept, but it now has two members: the `django-mcms` distribution at the repository root and the `mcms-demo` application. See ADR-016.
 
 ## Context
 

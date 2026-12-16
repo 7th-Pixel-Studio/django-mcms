@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-08-05
 - **Decision Owners:** 7th Pixel Studio
-- **Scope:** `mcms_components`, `mcms_layouts`, `mcms_pages`, `mcms_render`
+- **Scope:** `mcms.components`, `mcms.layouts`, `mcms.pages`, `mcms.render`
 - **Related Components:** `ComponentDefinition`, `ComponentInstance`, `RenderNode`, `RenderTree`, `LayoutDefinition`, `Empty`, `Resolver`, `Renderer`
 
 ---
@@ -24,7 +24,7 @@ During the initial architectural design, it became apparent that layouts and com
 - Rendering
 - Runtime editing
 
-The initial decision was therefore to remove `mcms_layouts` and represent all visual structures through component composition.
+The initial decision was therefore to remove `mcms.layouts` and represent all visual structures through component composition.
 
 However, further architectural development introduced a distinction between two different forms of reuse:
 
@@ -255,7 +255,7 @@ All three pages can reference the same layout definition.
 
 Layout composition is the process of combining a layout RenderTree with a page content RenderTree.
 
-This responsibility belongs to `mcms_render` because it owns RenderTree manipulation and structural composition.
+This responsibility belongs to `mcms.render` because it owns RenderTree manipulation and structural composition.
 
 The composition process follows these steps:
 
@@ -411,7 +411,7 @@ The RenderTree remains the common representation across the entire rendering arc
 
 The architecture separates responsibilities across the following packages.
 
-### `mcms_components`
+### `mcms.components`
 
 Responsible for defining the component system.
 
@@ -425,7 +425,7 @@ It provides:
 
 It does not own page layouts or page composition.
 
-### `mcms_layouts`
+### `mcms.layouts`
 
 Responsible for reusable page layout definitions.
 
@@ -438,7 +438,7 @@ It provides:
 
 It does not introduce a separate rendering or component system.
 
-### `mcms_pages`
+### `mcms.pages`
 
 Responsible for page definitions and page-specific content.
 
@@ -451,7 +451,7 @@ It provides:
 
 It does not perform layout composition or HTML rendering.
 
-### `mcms_render`
+### `mcms.render`
 
 Responsible for RenderTree operations and rendering.
 
@@ -547,7 +547,7 @@ Both use the same underlying component and RenderTree architecture.
 
 ### Trade-offs
 
-- The architecture introduces a dedicated `mcms_layouts` package and its associated definition and management responsibilities.
+- The architecture introduces a dedicated `mcms.layouts` package and its associated definition and management responsibilities.
 - Layout composition introduces an additional phase before rendering.
 - RenderTree cloning and insertion must preserve node identity and structural invariants.
 - Layout definitions must identify where page content is injected.

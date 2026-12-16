@@ -1,6 +1,8 @@
 # ADR-001: Monorepo Architecture
 
-**Status:** Accepted
+**Status:** Superseded by [ADR-016](ADR-016-Single-Distribution.md) (16 December 2026)
+
+> This record is kept for history. Since milestone M0, MCMS is one distribution (`django-mcms`) whose sub-packages live in `src/mcms/`. See ADR-016.
 
 ## Context
 

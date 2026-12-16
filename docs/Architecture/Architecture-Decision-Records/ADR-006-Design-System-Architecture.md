@@ -31,7 +31,7 @@ CSS is the permanent styling and compilation target of MCMS. However, CSS shall 
 
 # Decision
 
-A new package named **`mcms_design`** shall be introduced.
+A new package named **`mcms.design`** shall be introduced.
 
 This package is responsible for representing, validating, resolving and compiling the design system.
 
@@ -236,7 +236,7 @@ Instance overrides participate in the deterministic style composition process.
 
 The design system compiles into CSS.
 
-CSS is the sole compilation target of `mcms_design`.
+CSS is the sole compilation target of `mcms.design`.
 
 Compilation may produce:
 

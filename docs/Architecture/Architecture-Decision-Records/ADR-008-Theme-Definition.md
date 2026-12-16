@@ -3,14 +3,14 @@
 - **Status:** Accepted
 - **Date:** 2026-07-22
 - **Decision Owners:** 7th Pixel Studio
-- **Scope:** `mcms_design`
+- **Scope:** `mcms.design`
 - **Related Components:** `Theme`, `Token`, `Style`, `StyleResolver`, `JSONLoader`, `JSONExporter`
 
 ---
 
 ## 1. Context
 
-The `mcms_design` package requires a comprehensive theme system capable of defining the visual language used by the Modular CMS.
+The `mcms.design` package requires a comprehensive theme system capable of defining the visual language used by the Modular CMS.
 
 The theme must support:
 
@@ -900,7 +900,7 @@ Style identifiers directly represent predefined component classes.
 
 ## 20. Result
 
-The `mcms_design` theme is a semantic, typed, restricted design system.
+The `mcms.design` theme is a semantic, typed, restricted design system.
 
 Its core model is:
 

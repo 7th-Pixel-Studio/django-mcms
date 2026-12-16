@@ -256,7 +256,7 @@ Framework internals should not require modification to introduce new capabilitie
 
 Every package shall have a clearly defined responsibility.
 
-Applications should install only the packages they require.
+Applications should enable only the sub-packages they require.
 
 Package dependencies should remain explicit and minimal.
 
