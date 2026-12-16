@@ -37,6 +37,23 @@ The exception ADR defines `MCMSError` as the common MCMS exception base and iden
 
 Use the package's actual exported names and constructor signatures as defined by the implementation.
 
+## Events
+
+An operation that can partly fail (rendering a page, an editor request) reports
+what happened as events instead of stopping at the first problem.
+
+- `MCMSEvent`: `severity`, `code`, `message`, `operation`, and a unique `id`
+  (the *error id*); optionally `details`, `traceback`, `node_id`,
+  `component_id`, `field`.
+- `MCMSEventCollector`: create **one per request or operation**. `emit()`
+  records an event and logs warnings and errors to the `mcms.events` logger
+  with the error id, so a problem shown in the editor can be found in the log.
+  `serialize(include_traceback=...)` leaves tracebacks out unless asked.
+- `EventCode` (`mcms.core.event_codes`): every code MCMS uses, as
+  `area.problem`. Codes are never renamed or reused. Rendering codes are listed
+  in [render](render.md#when-something-fails), editor codes in
+  [editor](editor.md#the-contract-mcmseditorendpoints).
+
 ## Architectural integrations
 
 `mcms.core` is a foundational package. Other MCMS packages may depend on it for shared abstractions such as registries and exceptions. It should not depend on higher-level packages such as the editor, pages, templates, or rendering implementation.
@@ -54,7 +71,24 @@ The ADRs do not define a global application setting or path for `mcms.core`. It 
 
 ## Dependencies
 
-### Architectural integrations
+### Events
+
+An operation that can partly fail (rendering a page, an editor request) reports
+what happened as events instead of stopping at the first problem.
+
+- `MCMSEvent`: `severity`, `code`, `message`, `operation`, and a unique `id`
+  (the *error id*); optionally `details`, `traceback`, `node_id`,
+  `component_id`, `field`.
+- `MCMSEventCollector`: create **one per request or operation**. `emit()`
+  records an event and logs warnings and errors to the `mcms.events` logger
+  with the error id, so a problem shown in the editor can be found in the log.
+  `serialize(include_traceback=...)` leaves tracebacks out unless asked.
+- `EventCode` (`mcms.core.event_codes`): every code MCMS uses, as
+  `area.problem`. Codes are never renamed or reused. Rendering codes are listed
+  in [render](render.md#when-something-fails), editor codes in
+  [editor](editor.md#the-contract-mcmseditorendpoints).
+
+## Architectural integrations
 
 This package is intended to be a low-level dependency for other MCMS packages. Avoid introducing dependencies on domain-specific packages.
 

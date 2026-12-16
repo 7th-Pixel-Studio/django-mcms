@@ -13,36 +13,66 @@ class LayoutManager:
         self.layout_repository = LayoutRepository()
 
     def create_new(
-        self, name: str, identifier: str, render_tree: RenderTree = RenderTree()
+        self,
+        name: str,
+        identifier: str,
+        render_tree: RenderTree | None = None,
+        site_id: int | None = None,
     ) -> MCMSLayout:
-        layout: MCMSLayout = MCMSLayout(
-            name=name, identifier=identifier, render_tree=render_tree
-        )
+        """
+        Create, store and register a new layout.
 
-        if name not in self.layout_registry:
-            self.layout_repository.create(layout)
-            self.layout_registry.register_layout(layout)
-        else:
-            raise LayoutManagerError("Layout Identifier Already Exists!")
+        Parameters
+        ----------
+        name:
+            Human-readable name.
+        identifier:
+            Unique identifier; pages refer to the layout by it.
+        render_tree:
+            The layout's tree. A new empty tree is created when omitted (a
+            shared default tree would make every such layout the same object).
+        site_id:
+            The layout's site; defaults to ``settings.SITE_ID``.
 
-        return layout
-
-    def load(self) -> None:
-        try:
-            layouts: list[MCMSLayout] = self.layout_repository.get_all()
-            for layout in layouts:
-                self.layout_registry.register_layout(layout)
-        except Exception:
+        Raises
+        ------
+        LayoutManagerError
+            If a layout with this identifier already exists.
+        """
+        if self.layout_repository.get(identifier, site_id) is not None:
             raise LayoutManagerError(
-                "Layouts already loaded! load() should only be called once!"
+                f"A layout with the identifier '{identifier}' already exists."
             )
 
-    def update(self, layout: MCMSLayout) -> None:
-        self.layout_registry.update(layout.identifier, layout)
-        self.layout_repository.update(layout)
+        layout: MCMSLayout = MCMSLayout(
+            name=name,
+            identifier=identifier,
+            render_tree=render_tree if render_tree is not None else RenderTree(),
+            site_id=site_id,
+        )
+        return self.layout_repository.create(layout)
 
-    def delete(self, identifier: str) -> None:
-        self.layout_repository.delete(identifier)
+    def load(self, site_id: int | None = None) -> None:
+        """
+        Register the stored layouts of one site in the in-memory registry.
+
+        The registry is a convenience for code that lists layouts; the
+        database stays the source of truth (the runtime always reads from it).
+        Safe to call more than once. Database errors are raised as-is.
+        """
+        for layout in self.layout_repository.get_all(site_id):
+            if layout.identifier not in self.layout_registry:
+                self.layout_registry.register_layout(layout)
+
+    def update(self, layout: MCMSLayout) -> None:
+        """Store changes to a layout (and refresh the registry if it holds it)."""
+        self.layout_repository.update(layout)
+        if layout.identifier in self.layout_registry:
+            self.layout_registry.update(layout.identifier, layout)
+
+    def delete(self, identifier: str, site_id: int | None = None) -> None:
+        """Delete a layout from a site."""
+        self.layout_repository.delete(identifier, site_id)
         if identifier in self.layout_registry:
             self.layout_registry.unregister(identifier)
 

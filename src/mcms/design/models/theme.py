@@ -5,9 +5,9 @@ from django.db import models
 
 
 class ThemeModel(models.Model):
-    id: models.TextField = models.UUIDField(
-        primary_key=True, default=uuid.uuid4(), editable=False
-    )
+    # default=uuid.uuid4 (the function, not uuid.uuid4()): called once per row.
+    # With the parentheses every theme got the same id, generated at import time.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     identifier: models.TextField = models.TextField(unique=True)
     name: models.TextField = models.TextField()
     description: models.TextField = models.TextField()

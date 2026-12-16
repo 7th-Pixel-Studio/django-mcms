@@ -36,12 +36,17 @@ django-mcms/
 │   ├── data/
 │   ├── render/
 │   ├── templates/            Capability layer
+│   ├── sites/                sites, per-site theme and editors
 │   ├── layouts/
 │   ├── pages/
 │   ├── files/
 │   ├── plugins/
 │   │   └── bundled/          plugins that ship with MCMS
-│   └── editor/               Interaction layer
+│   ├── editor/               Interaction layer
+│   ├── seeds/                seed bundle format, loader, built-in bundles
+│   ├── management/           manage.py commands (mcms_seed)
+│   ├── apps.py, runtime.py   the runtime app: get_runtime()
+│   └── installed_apps.py     MCMS_APPS for INSTALLED_APPS
 ├── tests/
 │   ├── settings.py           settings for the test suite (SQLite by default)
 │   ├── urls.py
@@ -49,6 +54,7 @@ django-mcms/
 ├── mcms-demo/                demo application (workspace member, never published)
 │   ├── manage.py
 │   ├── pyproject.toml
+│   ├── seeds/                demo content as seed bundles (demo, minimal, blog, tech)
 │   └── mcms_demo/
 ├── docs/
 │   ├── Architecture/         vision, principles, structure, design records
@@ -57,7 +63,8 @@ django-mcms/
 │   └── Guides/               how-to guides
 ├── scripts/
 │   ├── check.py              runs every check and writes check-report.txt
-│   └── new_subpackage.py     creates a new sub-package skeleton
+│   ├── new_subpackage.py     creates a new sub-package skeleton
+│   └── reset_migrations.py   regenerates every 0001_initial (used once, in M1b)
 ├── .github/
 │   ├── workflows/ci.yml      lint, types, tests (SQLite and Postgres), build
 │   ├── workflows/release.yml publish to PyPI on a version tag

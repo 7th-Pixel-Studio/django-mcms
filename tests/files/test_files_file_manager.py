@@ -19,7 +19,7 @@ def create_file() -> File:
     )
 
 
-def create_manager(tmp_path=Path(__file__).resolve().parent) -> FileManager:
+def create_manager(tmp_path: Path) -> FileManager:
     repository = FileRepository()
 
     storage = LocalFileStorage(
@@ -34,7 +34,7 @@ def create_manager(tmp_path=Path(__file__).resolve().parent) -> FileManager:
 
 
 @pytest.mark.django_db
-def test_create_file(tmp_path=Path(__file__).resolve().parent):
+def test_create_file(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 
@@ -51,7 +51,7 @@ def test_create_file(tmp_path=Path(__file__).resolve().parent):
 
 
 @pytest.mark.django_db
-def test_create_file_stores_content(tmp_path=Path(__file__).resolve().parent):
+def test_create_file_stores_content(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 
@@ -65,7 +65,7 @@ def test_create_file_stores_content(tmp_path=Path(__file__).resolve().parent):
 
 
 @pytest.mark.django_db
-def test_create_file_persists_metadata(tmp_path=Path(__file__).resolve().parent):
+def test_create_file_persists_metadata(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 
@@ -85,7 +85,7 @@ def test_create_file_persists_metadata(tmp_path=Path(__file__).resolve().parent)
 
 @pytest.mark.django_db
 def test_create_file_removes_storage_when_repository_fails(
-    tmp_path=Path(__file__).resolve().parent,
+    tmp_path: Path,
 ):
     class FailingRepository(FileRepository):
         def create(self, file):
@@ -113,7 +113,7 @@ def test_create_file_removes_storage_when_repository_fails(
 
 
 @pytest.mark.django_db
-def test_archive_file(tmp_path=Path(__file__).resolve().parent):
+def test_archive_file(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 
@@ -131,7 +131,7 @@ def test_archive_file(tmp_path=Path(__file__).resolve().parent):
 
 
 @pytest.mark.django_db
-def test_archive_file_keeps_physical_file(tmp_path=Path(__file__).resolve().parent):
+def test_archive_file_keeps_physical_file(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 
@@ -146,7 +146,7 @@ def test_archive_file_keeps_physical_file(tmp_path=Path(__file__).resolve().pare
 
 
 @pytest.mark.django_db
-def test_purge_file(tmp_path=Path(__file__).resolve().parent):
+def test_purge_file(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 
@@ -161,7 +161,7 @@ def test_purge_file(tmp_path=Path(__file__).resolve().parent):
 
 
 @pytest.mark.django_db
-def test_purge_file_removes_persistence(tmp_path=Path(__file__).resolve().parent):
+def test_purge_file_removes_persistence(tmp_path: Path):
     manager = create_manager(tmp_path)
     file = create_file()
 

@@ -6,7 +6,66 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Editor pages and operation endpoints now require an editor: an active staff
+  user who is a superuser or in the "MCMS Editors" group. Before, anyone with a
+  CSRF token could edit and publish pages, layouts and themes.
+- The file picker requires an editor. Uploads are checked against an extension
+  allow-list and a size limit (`MCMS_FILES_MAX_UPLOAD_SIZE`, default 20 MiB); the
+  MIME type comes from the extension, not the browser. HTML, JavaScript and SVG
+  are refused (SVG can be allowed with `MCMS_FILES_ALLOW_SVG`).
+- Data values and text in page content are HTML-escaped; attribute values are
+  always quoted and escaped.
+- Data expressions can no longer use names starting with `_`.
+- JSON data sources must be `.json` files among the static files.
+- The renderer keeps each request's CSRF token separate.
+- Publishing: the public site served the newest draft of a page instead of its
+  published version, so unpublished edits were visible.
+- Plugins can only be managed by superusers.
+
+### Added
+
+- Rendering keeps going when a component fails: the component is left out on
+  the public site, shown as a selectable placeholder in the editor, and reported
+  as an event with an error id (`RenderMode`, `mcms.core.event_codes`).
+- `MCMSRuntime.page_response()`: a page that cannot be rendered gets a plain 500
+  page with the error id (Django's debug page when `DEBUG` is on).
+- Editor endpoints share one contract (`mcms.editor.endpoints.editor_endpoint`):
+  JSON envelope with `ok`, `error`, `code`, `error_id` and `events`; 400, 404,
+  405 and 422 for bad requests; 500 with an error id for anything unexpected.
+  Tracebacks only for superusers or with `DEBUG`.
+- Events carry the node, component and field, and are logged to `mcms.events`.
+
+- Several sites from one installation (`mcms.sites`, ADR-017). Requires
+  `django.contrib.sites`. Pages and layouts belong to a site; themes, plugins and
+  media are shared. Site settings choose each site's theme and editors.
+- Editors are limited to the sites they are assigned to, in the admin and the editor.
+- Seed bundles and `manage.py mcms_seed list|load [--site] [--activate-theme]`.
+- Migrations check in `scripts/check.py` and CI.
+
+- `mcms` runtime app with `mcms.runtime.get_runtime()`; `mcms.installed_apps.MCMS_APPS`.
+- "MCMS Editors" group, with admin permissions for pages, layouts, themes, files
+  and templates, created after `migrate`.
+- A bundled default theme, used when no theme is active.
+- `scripts/check.py` runs lint, format, type and test checks and writes one report.
+- `scripts/new_subpackage.py` creates a new sub-package skeleton.
+- GitHub Actions for CI (SQLite and Postgres) and for releases to PyPI.
+- `DEVELOPMENT.md` with the milestone tracker, conventions and release steps.
+
 ### Changed
+
+- `Renderer.render()` no longer raises for a bad node; pass
+  `mode=RenderMode.STRICT` for the old behaviour. `render.validate()` checks
+  structure only; node values are checked per node while rendering.
+- Editor endpoint responses always include `"ok"`; errors use 4xx/5xx statuses
+  (before, most errors were 200 with an error event).
+
+- All migrations were regenerated as `0001_initial` (existing databases must be
+  recreated). Page and layout identifiers are unique per site.
+- `Registry.unregister()` returns the removed item.
+- The demo's `mcms_load_demo` command is replaced by seed bundles in
+  `mcms-demo/seeds/`.
 
 - The 12 `mcms-*` distributions are now one distribution, `django-mcms`, with
   sub-packages `mcms.core`, `mcms.content`, … `mcms.editor` (ADR-016). Import paths
@@ -15,14 +74,28 @@ All notable changes to django-mcms are recorded here. The format follows
 - Tests moved to `tests/<sub-package>/` and run without the demo application.
 - The demo application moved to `mcms-demo/` and uses SQLite by default.
 
-### Added
-
-- `scripts/check.py` runs lint, format, type and test checks and writes one report.
-- `scripts/new_subpackage.py` creates a new sub-package skeleton.
-- GitHub Actions for CI (SQLite and Postgres) and for releases to PyPI.
-- `DEVELOPMENT.md` with the milestone tracker, conventions and release steps.
-
 ### Fixed
+
+- Editor operations are validated on a copy and saved only when valid; before,
+  a failed operation was still saved.
+- Node styles keep `effects`, `animations`, `extends` and breakpoint styles when
+  saved, and state styles load as styles. `Style.clone()` keeps `effects`.
+- The theme editor can add tokens again.
+- Trees created without a root no longer share one root node.
+
+- Every theme created without an explicit id got the same id (`uuid.uuid4()`
+  was called once at import instead of per row).
+- System checks crashed on an invalid, empty or deprecated MCMS setting (missing
+  check ids). `PageSerializer` keeps the layout and site. The page editor opens in
+  a fresh process.
+
+- Starting Django no longer writes to the database or loads demo data; demo
+  content is loaded with `manage.py mcms_load_demo`.
+- Layouts are read from the database when used, so every server process sees
+  edits. Missing pages return 404.
+- `Page.clone()` keeps the layout; adding a layout or a theme in the admin works;
+  layouts no longer share one default tree; repositories raise their documented
+  errors; plugin and demo loading no longer hide errors.
 
 - Circular imports in `mcms.design` and `mcms.data` after import sorting. Modules
   inside `mcms` now import names from their defining modules; a test enforces this.

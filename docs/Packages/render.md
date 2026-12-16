@@ -1,0 +1,50 @@
+# mcms.render
+
+Turns a render tree (a page's or layout's components) into HTML.
+
+## Responsibilities
+
+- `RenderNode`: one component instance: component id, values, style, data
+  context, and a permanent id (also its `id` value).
+- `RenderTree`: the nodes and their parent/child order. It is the only owner of
+  structure and checks it (`validate()`); `validate_values(registry, node_ids)`
+  checks node values against their components.
+- `RenderTreeSerializer`: the versioned JSON format of trees, styles included.
+- `Renderer`: renders a tree with a design context, request data and CSRF token.
+
+## When something fails
+
+The renderer does not stop at the first problem.
+
+| Problem | Result | Event code |
+| --- | --- | --- |
+| The tree's structure is broken (cycle, missing root, orphan) | `RenderTreeValidationError`; the runtime answers 500 with an error id | `render.tree_invalid` |
+| A node's component is not installed | The node and its children are left out | `render.component_unknown` |
+| A node's values do not match its component | Left out | `render.node_invalid` |
+| A node raises while rendering | Left out | `render.node_failed` |
+| A style cannot be compiled | Node rendered without the style | `render.style_failed` |
+| An attribute's data cannot be resolved | Attribute left out | `render.attribute_unresolved` |
+| Content data cannot be resolved | Content left empty | `render.content_unresolved` |
+| A data context (query) fails | Parent's data used | `render.data_context_failed` |
+
+What replaces a node that is left out depends on the mode passed to
+`Renderer.render(..., mode=...)`:
+
+| `RenderMode` | Used by | Shows |
+| --- | --- | --- |
+| `PUBLIC` (default) | Public pages | Nothing; with `DEBUG`, an HTML comment with the error id |
+| `EDITOR` | Editor canvas | A placeholder `div.mcms-render-error` with the node's `id`, so the editor can select it, and the message |
+| `STRICT` | Tests and checks | The exception is raised |
+
+Every problem is an event (see [core](core.md#events)) with the node and
+component ids, logged to the `mcms.events` logger with its error id.
+
+## Dependencies
+
+`mcms.core`, `mcms.components`, `mcms.content`, `mcms.data`, `mcms.design`.
+
+## Development
+
+```bash
+uv run pytest tests/render
+```

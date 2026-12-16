@@ -67,6 +67,15 @@ class DataExpression:
 
         parts = new_path.split(".")
 
+        # Names starting with "_" are private or Python internals (for example
+        # "__class__"); expressions must never reach them.
+        for part in parts:
+            if part.startswith("_"):
+                raise DataExpressionError(
+                    f"Data expression '{self.path}' uses '{part}'; "
+                    "names starting with '_' are not allowed."
+                )
+
         try:
             value = None
             if context:

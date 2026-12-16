@@ -15,6 +15,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from mcms.installed_apps import MCMS_APPS
+
 # A fixed key is fine here: these settings never serve real traffic.
 SECRET_KEY: str = "mcms-tests-only-not-secret"
 DEBUG: bool = False
@@ -27,18 +29,8 @@ INSTALLED_APPS: list[str] = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "mcms.core.apps.MCMSCoreConfig",
-    "mcms.content.apps.MCMSContentConfig",
-    "mcms.design.apps.MCMSDesignConfig",
-    "mcms.components.apps.MCMSComponentsConfig",
-    "mcms.render.apps.MCMSRenderConfig",
-    "mcms.templates.apps.MCMSTemplatesConfig",
-    "mcms.pages.apps.MCMSPagesConfig",
-    "mcms.files.apps.MCMSFilesConfig",
-    "mcms.data.apps.MCMSDataConfig",
-    "mcms.editor.apps.MCMSEditorConfig",
-    "mcms.plugins.apps.MCMSPluginsConfig",
-    "mcms.layouts.apps.MCMSLayoutsConfig",
+    "django.contrib.sites",
+    *MCMS_APPS,
 ]
 
 MIDDLEWARE: list[str] = [
@@ -50,6 +42,9 @@ MIDDLEWARE: list[str] = [
 ]
 
 ROOT_URLCONF: str = "tests.urls"
+
+# One site by default. Multi-site tests override SITE_ID with the settings fixture.
+SITE_ID: int | None = 1
 
 TEMPLATES: list[dict[str, Any]] = [
     {

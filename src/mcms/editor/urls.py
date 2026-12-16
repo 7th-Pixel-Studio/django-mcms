@@ -1,8 +1,8 @@
-# mcms_editor/urls.py
+"""URLs of the editor pages (GET) and the endpoints their JavaScript calls (POST)."""
 
 from django.urls import path
 
-from .views import (
+from mcms.editor.views import (
     LayoutEditorView,
     PageEditorView,
     ThemeEditorView,

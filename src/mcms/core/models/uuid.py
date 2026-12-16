@@ -17,11 +17,13 @@ class UUIDModel(BaseModel):
     is preferred over Django's default auto-incrementing integer.
     """
 
-    id: models.UUIDField = models.UUIDField(
+    id = models.UUIDField(
         primary_key=True,
         default=uuid.uuid4,
         editable=False,
     )
 
     class Meta:
+        """Abstract: adds fields to the models that inherit it."""
+
         abstract = True

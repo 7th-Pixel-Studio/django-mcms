@@ -21,14 +21,15 @@ class ThemeRepository:
         self.exporter = exporter
 
     def get(self, *, identifier: str) -> Theme:
-        theme_model = ThemeModel.objects.get(identifier=identifier)
+        # filter().first() so a missing theme raises the documented
+        # ThemeRepositoryError rather than ThemeModel.DoesNotExist.
+        theme_model = ThemeModel.objects.filter(identifier=identifier).first()
+        if theme_model is None:
+            raise ThemeRepositoryError(
+                f"No theme exists with the identifier {identifier!r}."
+            )
 
         theme = theme_model_to_domain(theme_model, self.importer)
-
-        if not theme:
-            raise ThemeRepositoryError(
-                f"ThemeModel with identifier {identifier} Does not Exist"
-            )
 
         return theme
 
@@ -38,22 +39,20 @@ class ThemeRepository:
         return self.get(identifier="default")
 
     def get_by_id(self, *, theme_id: UUID) -> Theme:
-        theme_model = ThemeModel.objects.get(id=theme_id)
+        theme_model = ThemeModel.objects.filter(id=theme_id).first()
+        if theme_model is None:
+            raise ThemeRepositoryError(f"No theme exists with the id {theme_id}.")
 
         theme = theme_model_to_domain(theme_model, self.importer)
-
-        if not theme:
-            raise ThemeRepositoryError(f"ThemeModel with ID {theme_id} Does not Exist")
 
         return theme
 
     def get_active(self) -> Theme:
         theme_model = ThemeModel.objects.filter(active=True).first()
+        if theme_model is None:
+            raise ThemeRepositoryError("No theme is marked active.")
 
         theme = theme_model_to_domain(theme_model, self.importer)
-
-        if not theme:
-            raise ThemeRepositoryError("There is no Active Theme")
 
         return theme
 

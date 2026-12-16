@@ -32,6 +32,7 @@ The purpose of maintaining ADRs is to:
 | [ADR-014](ADR-014-Data-Binding-and-Context-Architecture.md) | MCMS Data Binding and Context Architecture | Accepted |
 | [ADR-015](ADR-015-Plugins-Architecture.md) | MCMS Plugin System | Proposed |
 | [ADR-016](ADR-016-Single-Distribution.md) | Single Distribution with Sub-packages | Accepted (16 December 2026) |
+| [ADR-017](ADR-017-Sites-and-Editor-Permissions.md) | Sites and Editor Permissions | Accepted (16 December 2026) |
 
 ## ADR Status
 

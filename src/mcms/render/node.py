@@ -14,9 +14,12 @@ RenderNodes deliberately do not know about their parent, children, or
 RenderTree. Structural relationships are owned exclusively by RenderTree.
 """
 
+from __future__ import annotations
+
 import copy
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, ClassVar
 from uuid import UUID, uuid4
 
 from mcms.data.contexts.base import DataContext
@@ -114,7 +117,13 @@ class RenderNode:
             "id": str(self.id),
         }
 
-    def __eq__(self, other: "RenderNode") -> bool:
+    #: Nodes are mutable and compared by content, so they are not hashable.
+    __hash__: ClassVar[None]  # type: ignore[assignment]
+
+    def __eq__(self, other: object) -> bool:
+        """Compare component, values, data context, style and identity."""
+        if not isinstance(other, RenderNode):
+            return NotImplemented
         return (
             self.component_id == other.component_id
             and self.values == other.values
@@ -126,21 +135,31 @@ class RenderNode:
     def __init__(
         self,
         component_id: str,
-        values: dict = {},
+        values: Mapping[str, Any] | None = None,
         style: Style | None = None,
         data_context: DataContext | None = None,
         *,
         id: UUID | None = None,
     ) -> None:
         self.component_id = component_id
-        self.values = values
+        # Copied, so the caller's mapping is never changed (and a shared
+        # default could never be mutated).
+        self.values = dict(values or {})
         self.style = style
         self.data_context = data_context
         self._id = id or uuid4()
 
         self.__post_init__()
 
-    def clone(self, deep_copy: bool = False) -> "RenderNode":
+    def clone(self, deep_copy: bool = False) -> RenderNode:
+        """
+        Return an independent copy of this node.
+
+        Parameters
+        ----------
+        deep_copy:
+            Keep this node's id. Otherwise the copy gets a new id.
+        """
         values = {k: v for k, v in copy.deepcopy(self.values).items() if k != "id"}
         if deep_copy:
             values["id"] = self.values["id"]
@@ -191,7 +210,7 @@ class RenderNode:
         self._set_identity_value()
         self._validate()
 
-    def _validate(self):
+    def _validate(self) -> None:
         """
         Confirms that the values of the dataclass are valid
         """

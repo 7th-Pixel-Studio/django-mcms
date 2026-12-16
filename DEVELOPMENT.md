@@ -47,13 +47,30 @@ Run the demo site (SQLite, no database setup needed):
 cd mcms-demo
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
+uv run python manage.py mcms_seed list      # optional: demo content as seed bundles
+uv run python manage.py mcms_seed load demo --activate-theme
 uv run python manage.py runserver
 ```
 
-Then open <http://localhost:8000/admin/> and <http://localhost:8000/demo/>.
+Then open <http://localhost:8000/admin/> and, for each bundle you loaded,
+<http://localhost:8000/demo/>, `/minimal/`, `/blog/` or `/tech/`.
 
-> Until milestone M1, the demo loads its sample data automatically the first time
-> the site runs. M1 replaces this with the optional `mcms_seed` command.
+Nothing is loaded automatically: starting the site never writes to the database.
+Loading a bundle again is safe; it skips what already exists.
+
+**Sites.** The demo runs one site (`SITE_ID = 1`). To serve several sites from
+one installation, remove `SITE_ID`, add a Site per domain in the admin, and give
+each one Site settings (its theme and editors). See ADR-017.
+
+**Editors.** Superusers can use everything. Anyone else who should edit content
+needs to be staff, a member of the "MCMS Editors" group (created by `migrate`),
+and listed as an editor in the Site settings of each site they work on. Themes
+and media are shared, so any editor can change them. Plugins and Site settings
+are managed by superusers only.
+
+**Demo settings.** The demo runs in debug mode with a throwaway secret key unless
+you set `MCMS_DEMO_DEBUG=false`, `MCMS_DEMO_SECRET_KEY` and
+`MCMS_DEMO_ALLOWED_HOSTS` (for example in `mcms-demo/.env`).
 
 To try the demo on Postgres instead, set `MCMS_DEMO_DATABASE=postgres` and the
 `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` (and optionally `POSTGRES_HOST`,
@@ -91,11 +108,13 @@ from its own layer or lower layers.
 | `mcms.data` | Presentation | Data sources, data contexts, `--expression--` binding | [data](docs/Packages/data.md) |
 | `mcms.render` | Presentation | The render tree and HTML renderer | [render](docs/Packages/render.md) |
 | `mcms.templates` | Capability | Reusable section templates | [templates](docs/Packages/templates.md) |
+| `mcms.sites` | Capability | Sites, per-site theme and editors | [sites](docs/Packages/sites.md) |
 | `mcms.layouts` | Capability | Shared page layouts | [layouts](docs/Packages/layouts.md) |
 | `mcms.pages` | Capability | Pages, versions and publishing | [pages](docs/Packages/pages.md) |
 | `mcms.files` | Capability | Media files and storage | [files](docs/Packages/files.md) |
 | `mcms.plugins` | Capability | Declarative plugins and the bundled plugins | [plugins](docs/Packages/plugins.md) |
 | `mcms.editor` | Interaction | The visual page, layout and theme editors | [editor](docs/Packages/editor.md) |
+| `mcms` (runtime, seeds) | Runtime | `get_runtime()`, seed bundles, `mcms_seed`, `MCMS_APPS` | this file |
 
 The layers are defined in
 [docs/Architecture/04-Package-Architecture.md](docs/Architecture/04-Package-Architecture.md).
@@ -127,9 +146,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 
 | # | Milestone | Status |
 | --- | --- | --- |
-| M0 | Restructure into one `mcms` package, tooling, check script, CI, this file | Delivered (awaiting checks) |
-| M1 | Security fixes, the `mcms` runtime, sites and editor permissions, seed data, demo | Not started |
-| M2 | Renderer error handling, events per request, editor endpoint wrapper | Not started |
+| M0 | Restructure into one `mcms` package, tooling, check script, CI, this file | Done (16 Dec 2026) |
+| M1a | Security fixes, the `mcms` runtime, no start-up side effects, smaller M1 bugs | Done (16 Dec 2026) |
+| M1b | Sites and per-site editors, seed bundles, migration reset, typing of core and pages | Done (16 Dec 2026) |
+| M2 | Renderer error handling, events per request, editor endpoint wrapper | Delivered, awaiting your checks |
 | M3 | Data layer, public pages, full HTML documents, SEO fields, redirects, sitemap, search, forms | Not started |
 | M4 | Amended ADR-008, shared role tokens, variants, theme checker, six baseline themes | Not started |
 | M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
@@ -148,28 +168,54 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 - [x] GitHub Actions: CI (lint, types, tests on SQLite and Postgres, build) and release
 - [x] ADR-016 (single distribution); ADR-001/002 superseded, ADR-003 amended
 - [x] Repository Structure and Package Architecture docs updated; Roadmap replaced by this file
-- [ ] Checks pass on your machine
+- [x] Checks pass on your machine (16 Dec 2026: lint, format, types, 1,088 tests)
 
-### M1: Security, runtime, sites and seeds
+### M1a: Security and runtime
 
-- [ ] Security fixes S1–S7 (see [Known issues](#known-issues))
-- [ ] `mcms` becomes the runtime app (label `mcms`): renderer, managers, `get_runtime()`
-- [ ] No database writes or file copies on start-up
-- [ ] Sites: pages, layouts, redirects belong to a site; themes, plugins, media shared
-- [ ] "MCMS Editors" group created by a migration; editors assigned per site
-- [ ] Seed bundles and `mcms_seed list|load`; demo data becomes a seed
-- [ ] Demo app label back to `mcms_demo`; settings read secrets from the environment
-- [ ] Migrations reset to a clean `0001_initial` per sub-package
-- [ ] Tests for every change; `mcms.core` and `mcms.pages` fully typed
+- [x] S1: editor pages and endpoints for editors only (`mcms.core.permissions`)
+- [x] S2: file picker for editors only; uploads checked by extension allow-list and size; SVG off by default
+- [x] S3: data values and text escaped in content
+- [x] S4: attribute values always quoted and escaped exactly once; failures leave the attribute out
+- [x] S5: expressions cannot use names starting with `_`
+- [x] S6: JSON data sources limited to `.json` static files
+- [x] S7: CSRF token held per render call, not on the shared renderer
+- [x] S8 (found in M1a): published page lookup returned the latest draft
+- [x] "MCMS Editors" group and its admin permissions created after `migrate`; plugin admin superuser-only
+- [x] `mcms` is the runtime app: `mcms.runtime.get_runtime()`, `mcms.installed_apps.MCMS_APPS`
+- [x] Creating the runtime reads and writes nothing; plugin assets prepared on first use
+- [x] Layouts read from the database on each use (P2); missing pages give a 404
+- [x] Bundled default theme (`mcms/design/themes/default-theme.json`) used when none is active
+- [x] Demo: label `mcms_demo`, explicit `mcms_load_demo`, secrets from the environment, `demotest` removed
+- [x] Fixed C11, C12, C13, C17, C18, R7, R8, P6, P7, O1, O2
+- [x] Tests for every change (94 new tests)
+- [x] Checks pass on your machine (16 Dec 2026: 1,181 tests; one mypy fix in M1a-fix1)
+
+### M1b: Sites, seeds and migrations
+
+- [x] `mcms.sites`: Django sites framework required; `SiteSettings` (theme, editors); ADR-017
+- [x] Pages and layouts belong to a site; identifiers and paths unique per site
+- [x] Public pages served from the request's site; per-site theme with fallbacks
+- [x] Editors assigned per site; admin and editor limited to assigned sites; theme preview limited too
+- [x] Seed bundles (`mcms.seeds`) and `mcms_seed list|load [--site] [--activate-theme]`
+- [x] Demo content converted to four bundles in `mcms-demo/seeds/`; `mcms_load_demo` removed
+- [x] `scripts/reset_migrations.py`; migrations check in `check.py` and CI
+- [x] `mcms.core` and `mcms.pages` fully typed and documented; off both ratchets
+- [x] Docstring rule (ruff `D1`) enforced for finished packages
+- [x] Fixed C19 (missing check ids), C20 (page editor failed to open in a fresh process), C21 (serializer dropped layout)
+- [x] Tests for every change
+- [x] Migrations generated on your machine, checks pass (16 Dec 2026: 1,226 tests; types and theme-id fixes in M1b-fix1)
 
 ### M2: Rendering that keeps going
 
-- [ ] Error boundary per node; visible placeholder in the editor, empty on the public site
-- [ ] Validation collects problems instead of stopping the page
-- [ ] One event collector per request; richer events with error codes and ids
-- [ ] `@editor_endpoint` wrapper: editor permission check, JSON parsing, consistent JSON responses
-- [ ] Validate operations before saving
-- [ ] `mcms.render` and `mcms.editor` (Python) fully typed and tested
+- [x] Error boundary per node; visible placeholder in the editor, empty on the public site (`RenderMode`)
+- [x] Validation collects problems instead of stopping the page (values checked per node)
+- [x] One event collector per request; events carry node, component, field and an error id, and are logged
+- [x] Event code catalogue (`mcms.core.event_codes.EventCode`)
+- [x] `runtime.page_response()`: 404, or a plain 500 page with the error id
+- [x] `@editor_endpoint` wrapper: permission check, POST only, JSON parsing, one JSON envelope, 4xx/5xx codes
+- [x] Validate operations on a copy before saving (`mcms.editor.operations`)
+- [x] `mcms.render` and `mcms.editor` (Python) fully typed, documented and tested
+- [ ] Checks pass on your machine
 
 ### M3: Data and website basics
 
@@ -241,6 +287,8 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-16 | ZIP plugin upload kept for superusers, at the user's risk, with safety checks | M6 |
 | 2026-12-16 | No translated pages; pages declare their language and components can opt out of translation | M3, M4 |
 | 2026-12-16 | Python 3.13 and Django 6 are the minimum versions | `pyproject.toml` |
+| 2026-12-16 | Sites use `django.contrib.sites`; `SiteSettings` holds each site's theme and editors | ADR-017 |
+| 2026-12-16 | Demo content ships as seed bundles; the minimal theme's identifier became `stillform-minimal` (it clashed with the blog theme) | M1b |
 | 2026-12-16 | CI and releases through GitHub Actions; PyPI trusted publishing | `.github/workflows/` |
 
 ---
@@ -249,17 +297,18 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 
 Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 
-### Security (M1)
+### Security (all fixed in M1a)
 
-| ID | Issue |
-| --- | --- |
-| S1 | Editor operation endpoints have no login or permission check |
-| S2 | File picker list and upload have no login check; file type trusted from the browser |
-| S3 | Data values inserted into pages without HTML escaping |
-| S4 | Attribute values not escaped; some written without quotes |
-| S5 | Expressions can read any attribute, including Python internals |
-| S6 | JSON data sources can open any file on the server |
-| S7 | Renderer stores the request's CSRF token on a shared object |
+| ID | Issue | Status |
+| --- | --- | --- |
+| S1 | Editor operation endpoints have no login or permission check | Fixed M1a |
+| S2 | File picker list and upload have no login check; file type trusted from the browser | Fixed M1a |
+| S3 | Data values inserted into pages without HTML escaping | Fixed M1a |
+| S4 | Attribute values not escaped; some written without quotes | Fixed M1a |
+| S5 | Expressions can read any attribute, including Python internals | Fixed M1a (full allow-list in M3) |
+| S6 | JSON data sources can open any file on the server | Fixed M1a |
+| S7 | Renderer stores the request's CSRF token on a shared object | Fixed M1a |
+| S8 | The published-version lookup discarded its status filter, so unpublished drafts were shown on the public site | Fixed M1a |
 
 ### Wrong results
 
@@ -269,32 +318,44 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C4 | Binding a link `href` to data fails validation and stops the page | M3 |
 | C5–C6 | Database pagination reads the wrong URL parameter; queries have no ordering | M3 |
 | C7–C8 | Unknown data context type and `get_page` error handling | M3 |
-| C9–C10 | Theme editor preview renders a `Page` as a tree; previews use the start-up theme | M2 |
-| C11 | `Page.clone()` drops the layout | M1 |
-| C12–C13 | Adding a layout in the admin crashes; `LayoutManager.create_new` shares a default tree | M1 |
+| C9–C10 | Theme editor preview renders a `Page` as a tree; previews use the start-up theme | Fixed M2 |
+| C11 | `Page.clone()` drops the layout | Fixed M1a |
+| C12–C13 | Adding a layout in the admin crashes; `LayoutManager.create_new` shares a default tree | Fixed M1a |
+| C17 | Page, layout and theme repositories raised `DoesNotExist`/`AttributeError` instead of their documented errors | Fixed M1a |
+| C18 | Adding a theme in the admin needed `default-theme.json`, which did not exist | Fixed M1a |
 | C14 | Page editor: selected layout stored under the wrong key; `initializeCanvas` defined twice | M5 |
 | C15–C16 | Animations not compiled; custom breakpoints ignored and `sm`/`md` overlap | M4 |
+| C19 | `mcms.core.checks` used three check ids that did not exist, so a bad setting crashed the system checks | Fixed M1b |
+| C20 | The page editor failed to open in a fresh process (plugin assets not prepared), introduced in M1a | Fixed M1b |
+| C21 | `PageSerializer` dropped the page's layout | Fixed M1b |
+| C22 | `ThemeModel.id` defaulted to `uuid.uuid4()` (called once at import), so every theme created without an id got the same id | Fixed M1b |
+| C23 | Saved node styles lost `effects`, `animations`, `extends` and `responsive`, and state styles came back as dicts (the CSS compiler then failed) | Fixed M2 |
+| C24 | `Style.clone()` dropped `effects` | Fixed M2 |
+| C25 | Theme editor "add token" always failed (wrong registry call) | Fixed M2 |
+| C26 | `RenderTree()` without a root shared one root node between all such trees | Fixed M2 |
+| C27 | Comparing a `RenderTree` with another type raised instead of returning `False` | Fixed M2 |
+| C28 | Page editor endpoints failed when the request had no `layout` key; editor pages with a malformed id gave 500 | Fixed M2 |
 
 ### Robustness and production
 
 | ID | Issue | Milestone |
 | --- | --- | --- |
-| R1–R6 | One bad node stops the page; renderer and editor errors not contained | M2 |
-| R7–R8 | Plugin, layout and demo loading hide every error | M1 |
-| P1 | Event collectors shared by all users and never cleared | M2 |
-| P2 | Layouts and plugins cached per process | M1 |
-| P3 | Runtime writes to the database on start-up; plugins copy files into the package | M1, M6 |
+| R1–R6 | One bad node stops the page; renderer and editor errors not contained; failed operations still saved | Fixed M2 |
+| R7–R8 | Plugin, layout and demo loading hide every error | Fixed M1a |
+| P1 | Event collectors shared by all users and never cleared | Fixed M2 |
+| P2 | Layouts and plugins cached per process | Layouts fixed M1a; plugins M6 |
+| P3 | Runtime writes to the database on start-up; plugins copy files into the package | Database part fixed M1a; files M6 |
 | P4 | Theme CSS compiled on every request | M3 |
-| P5 | No catch-all page route; missing pages give a 500 | M3 |
-| P6 | `demotest` view writes a file on every request | M1 |
-| P7 | Demo settings hold a committed secret key and `DEBUG = True` | M1 |
+| P5 | No catch-all page route; missing pages give a 500 | 404 fixed M1a; route M3 |
+| P6 | `demotest` view writes a file on every request | Fixed M1a (view removed) |
+| P7 | Demo settings hold a committed secret key and `DEBUG = True` | Fixed M1a |
 
 ### Introduced or found during the overhaul
 
 | ID | Issue | Milestone |
 | --- | --- | --- |
-| O1 | Temporary: the demo app keeps the label `mcms` because the framework looks the runtime up by that label | M1 |
-| O2 | `tests/files/test_files_file_manager.py` gives `tmp_path` a default value, so pytest does not supply a temporary folder and files are written next to the test | M1 |
+| O1 | Temporary: the demo app keeps the label `mcms` because the framework looks the runtime up by that label | Fixed M1a |
+| O2 | `tests/files/test_files_file_manager.py` gives `tmp_path` a default value, so pytest does not supply a temporary folder and files are written next to the test | Fixed M1a |
 | O3 | `uv.lock` must be regenerated after M0 (`uv sync` does this) | M0 |
 | O4 | Fixed: sorting imports in M0 reordered `__init__.py` files and caused circular imports in `mcms.design` and `mcms.data` | M0 |
 
@@ -348,7 +409,12 @@ The code inherited from before the overhaul does not yet meet the full rules, so
 two lists in `pyproject.toml` record the exceptions:
 
 - `[[tool.mypy.overrides]]` lists the sub-packages not yet fully typed.
-- `[tool.ruff.lint.per-file-ignores]` lists the existing lint findings per file.
+- `[tool.ruff.lint.per-file-ignores]` lists the sub-packages that may still lack
+  docstrings (`D1`) and the existing lint findings per file.
+
+Done so far: `mcms.core`, `mcms.pages`, `mcms.sites`, `mcms.seeds`, `mcms.render`,
+`mcms.editor` (Python) and the runtime
+are fully typed and documented.
 
 New code must pass with no exceptions. When a milestone rewrites a sub-package or
 file, it removes that entry. Both lists must be empty before the first release.
@@ -370,6 +436,7 @@ Use short, imperative commit messages that name the sub-package, for example
 | lint | `ruff check src tests mcms-demo scripts` |
 | format | `ruff format --check src tests mcms-demo scripts` |
 | types | `mypy` (configured in `pyproject.toml`) |
+| migrations | `django makemigrations --check --dry-run` (a model changed without a migration) |
 | tests | `pytest` (SQLite) |
 | js | `node --test tests/editor/js` (skipped until there are JavaScript tests) |
 

@@ -6,7 +6,8 @@ Usage (from the repository root)::
 
     uv run python scripts/check.py              # all checks, SQLite
     uv run python scripts/check.py --postgres   # tests against Postgres too
-    uv run python scripts/check.py --only tests # one check: lint, format, types, tests, js
+    uv run python scripts/check.py --only tests # one check: lint, format, types,
+                                                # migrations, tests, js
 
 The checks are the same ones CI runs. The full output is written to
 ``check-report.txt`` (not committed); the end of the console output is a short
@@ -68,6 +69,12 @@ def build_checks(postgres: bool) -> list[Check]:
             "types",
             [python, "-m", "mypy", "--show-traceback"],
             env={"PYTHONPATH": str(ROOT)},
+        ),
+        # Fails when a model changed without a migration being created.
+        Check(
+            "migrations",
+            [python, "-m", "django", "makemigrations", "--check", "--dry-run"],
+            env={"DJANGO_SETTINGS_MODULE": "tests.settings", "PYTHONPATH": str(ROOT)},
         ),
         Check(
             "tests",
@@ -164,7 +171,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--only",
-        choices=["lint", "format", "types", "tests", "js"],
+        choices=["lint", "format", "types", "migrations", "tests", "js"],
         help="run a single check",
     )
     arguments = parser.parse_args()

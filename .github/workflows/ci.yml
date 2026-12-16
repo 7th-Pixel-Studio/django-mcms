@@ -33,6 +33,11 @@ jobs:
       - run: uv run mypy --show-traceback
         env:
           PYTHONPATH: .
+      # Fails when a model changed without a migration being created.
+      - run: uv run python -m django makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: tests.settings
+          PYTHONPATH: .
 
   tests:
     name: Tests (Python ${{ matrix.python }}, ${{ matrix.database }})

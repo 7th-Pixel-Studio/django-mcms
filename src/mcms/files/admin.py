@@ -110,6 +110,11 @@ class FileAdmin(admin.ModelAdmin):
         Display and process the MCMS file upload form.
         """
 
+        # This view replaces the admin's own add view, so it must repeat the
+        # admin's permission check.
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+
         if request.method == "POST":
             form = FileUploadForm(request.POST, request.FILES)
 

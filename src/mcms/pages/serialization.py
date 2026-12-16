@@ -9,6 +9,8 @@ The pages package does not duplicate or reimplement RenderTree's
 serialization format.
 """
 
+from __future__ import annotations
+
 from typing import Any
 from uuid import UUID
 
@@ -26,17 +28,21 @@ class PageSerializer:
     serialization of the contained RenderTree to RenderTreeSerializer.
     """
 
-    render_tree_serializer = RenderTreeSerializer()
+    render_tree_serializer: RenderTreeSerializer = RenderTreeSerializer()
 
     def to_json(self, page: Page) -> dict[str, Any]:
         """
         Serialize a Page to a JSON-compatible dictionary.
 
-        Args:
+        Parameters
+
+        ----------
             page:
                 Page instance to serialize.
 
-        Returns:
+        Returns
+
+        -------
             A dictionary containing the complete serialized page.
         """
 
@@ -58,20 +64,28 @@ class PageSerializer:
             "status": page.status.value,
             "metadata": page.metadata,
             "render_tree": render_tree,
+            "layout": page.layout,
+            "site_id": page.site_id,
         }
 
     def from_json(self, data: dict[str, Any]) -> Page:
         """
         Deserialize a Page from a JSON-compatible dictionary.
 
-        Args:
+        Parameters
+
+        ----------
             data:
                 Serialized page data.
 
-        Returns:
+        Returns
+
+        -------
             A reconstructed Page instance.
 
-        Raises:
+        Raises
+
+        ------
             PageSerializationError:
                 If the supplied data cannot be converted into a Page.
         """
@@ -90,6 +104,14 @@ class PageSerializer:
             if not isinstance(metadata, dict):
                 raise PageSerializationError("Page metadata must be a dictionary.")
 
+            # Optional: older serialized pages have no layout or site.
+            layout = data.get("layout")
+            site_id = data.get("site_id")
+            if layout is not None and not isinstance(layout, str):
+                raise PageSerializationError("Page layout must be a string.")
+            if site_id is not None and not isinstance(site_id, int):
+                raise PageSerializationError("Page site_id must be an integer.")
+
             return Page(
                 id=page_id,
                 identifier=data["identifier"],
@@ -99,6 +121,8 @@ class PageSerializer:
                 status=status,
                 metadata=metadata,
                 render_tree=render_tree,
+                layout=layout,
+                site_id=site_id,
             )
 
         except PageSerializationError:

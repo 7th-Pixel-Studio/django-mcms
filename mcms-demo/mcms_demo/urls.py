@@ -18,7 +18,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
-from mcms_demo.views import demo, demotest, receive_test_data, test
+from mcms_demo.views import published_page, receive_test_data
 
 urlpatterns = [
     ## =================================
@@ -34,9 +34,10 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     ## =================================
     ## Editable/Removable URLs
-    path("demo/", demo, name="demo"),
-    path("demotest/", demotest, name="demotest"),
-    path("test/", test, name="test"),
+    path("demo/", published_page, name="demo"),
+    path("minimal/", published_page, name="minimal"),
+    path("blog/", published_page, name="blog"),
+    path("tech/", published_page, name="tech"),
     path(
         "test-data/",
         receive_test_data,

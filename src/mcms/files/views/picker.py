@@ -1,17 +1,26 @@
+from django.apps import apps
 from django.core.paginator import Paginator
 from django.http import JsonResponse
+from django.utils.decorators import method_decorator
 from django.views import View
 
+from mcms.core.permissions import editor_required
+from mcms.files.exceptions import InvalidFileError
 from mcms.files.factory import FileFactory
+from mcms.files.manager import FileManager
 from mcms.files.models.file import FileModel
+from mcms.files.validation import validate_upload
 
 
+def _file_manager() -> FileManager:
+    """Return the file manager, looked up when a request arrives (not at import)."""
+    manager: FileManager = apps.get_app_config("mcms_files").file_manager
+    return manager
+
+
+@method_decorator(editor_required, name="dispatch")
 class FilePickerView(View):
-    """Provide files for the MCMS file picker."""
-
-    from django.apps import apps
-
-    file_manager = apps.get_app_config("mcms_files").file_manager
+    """Provide files for the MCMS file picker. Editors only."""
 
     page_size = 24
 
@@ -56,17 +65,14 @@ class FilePickerView(View):
         return {
             "id": str(file.pk),
             "name": file.name,
-            "url": FilePickerView.file_manager.get_url(file.storage_key),
+            "url": _file_manager().get_url(file.storage_key),
             "category": file.category,
         }
 
 
+@method_decorator(editor_required, name="dispatch")
 class FilePickerUploadView(View):
-    """Upload a file for use by the MCMS File Picker."""
-
-    from django.apps import apps
-
-    file_manager = apps.get_app_config("mcms_files").file_manager
+    """Upload a file for use by the MCMS File Picker. Editors only."""
 
     def post(self, request):
         uploaded_file = request.FILES.get("file")
@@ -77,17 +83,21 @@ class FilePickerUploadView(View):
                 status=400,
             )
 
-        factory = FileFactory()
+        try:
+            validate_upload(uploaded_file)
+        except InvalidFileError as error:
+            return JsonResponse({"error": str(error)}, status=400)
 
-        file = factory.create(uploaded_file)
-        new_file = self.file_manager.create(file=file, content=uploaded_file.file)
+        file_manager = _file_manager()
+        file = FileFactory().create(uploaded_file)
+        new_file = file_manager.create(file=file, content=uploaded_file.file)
 
         return JsonResponse(
             {
                 "file": {
                     "id": str(new_file.id),
                     "name": new_file.name.rsplit("/", 1)[-1],
-                    "url": self.file_manager.get_url(new_file.storage_key),
+                    "url": file_manager.get_url(new_file.storage_key),
                     "category": new_file.category,
                 },
             }

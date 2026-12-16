@@ -28,11 +28,15 @@ def validate_page(page: Page) -> None:
 
     RenderTree validation is delegated to the RenderTree instance.
 
-    Args:
+    Parameters
+
+    ----------
         page:
             Page instance to validate.
 
-    Raises:
+    Raises
+
+    ------
         PageValidationError:
             If a page-level invariant is violated.
 

@@ -1,652 +1,515 @@
-import json
+"""
+Editor pages and the endpoints their JavaScript calls.
+
+Pages (GET, HTML): :class:`PageEditorView`, :class:`LayoutEditorView`,
+:class:`ThemeEditorView`. They render the canvas in
+:attr:`~mcms.render.renderer.RenderMode.EDITOR` mode, so a broken component
+shows as a placeholder the editor can select and fix, instead of breaking the
+editor.
+
+Endpoints (POST, JSON): :func:`perform_tree_operation` (pages),
+:func:`perform_layout_operation` (layouts) and :func:`perform_theme_operation`
+(themes). They follow the contract in :mod:`mcms.editor.endpoints`; tree
+changes are validated on a copy before anything is saved
+(:mod:`mcms.editor.operations`).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 from uuid import UUID
 
 from django.apps import apps
-from django.contrib.auth.mixins import UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
 from django.db import models
-from django.http import JsonResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views import View
-from django.views.decorators.http import require_POST
 
-from mcms.core.events import Severity, format_exception_traceback
-from mcms.data.contexts.base import DataContext, DataContextType
-from mcms.design.styles.style import Style
+from mcms.core.event_codes import EventCode
+from mcms.core.event_collector import MCMSEventCollector
+from mcms.core.events import Severity
+from mcms.core.exceptions import MCMSError
+from mcms.core.permissions import EditorRequiredMixin
+from mcms.data.contexts.base import DataContextType
 from mcms.design.theme import Theme
+from mcms.editor.endpoints import (
+    EditorRequest,
+    EndpointError,
+    editor_endpoint,
+    may_see_tracebacks,
+)
+from mcms.editor.operations import (
+    apply_theme_operation,
+    apply_validated_tree_operation,
+    invalid,
+    theme_section_name,
+    tree_operation_name,
+)
+from mcms.layouts.layout import MCMSLayout
 from mcms.pages.enums import PageStatus
-from mcms.render.node import RenderNode
+from mcms.pages.page import Page
+from mcms.render.renderer import RenderMode
 from mcms.render.tree import RenderTree
+from mcms.runtime import MCMSRuntime, get_runtime
+from mcms.sites.services import can_edit_site, editable_site_ids
+
+# ---------------------------------------------------------------------------
+# Shared helpers
+# ---------------------------------------------------------------------------
 
 
-def get_editor_plugins():
-    """
-    Applies root div, layout, main theme style and all plugins including js files
-    """
-    main_app = apps.get_app_config("mcms").runtime
-
-    plugins = [
-        *[
-            file
-            for file in main_app.plugin_manager.load_js_file_list(
-                is_editor=True,
-                is_static=False,
-                is_relative=True,
-                relative_to=Path(apps.get_app_config("mcms_editor").path) / "static",
-            )
-        ]
-    ]
-
-    return plugins
-
-
-@require_POST
-def perform_layout_operation(request, layout_id):
-    data = json.loads(request.body)
-
-    operation = data.get("operation")
-
-    main_application = apps.get_app_config("mcms").runtime
-    events = main_application.page_editor_event_collector
-    layout_repository = main_application.layout_manager.layout_repository
-    prev_count = events.count()
-
-    layout = layout_repository.get(identifier=layout_id)
-
-    tree = layout.render_tree
-
-    event = None
-
-    try:
-        apply_tree_operation(tree, operation, data)
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="tree_operation_failed",
-            message=str(e),
-            operation=operation,
-            details=str(data),
-            traceback=format_exception_traceback(e),
+def get_editor_plugins() -> list[str]:
+    """Return the editor scripts of every plugin, relative to the editor's static files."""
+    runtime = get_runtime()
+    # Plugin assets are prepared on first use (not at start-up); the editor
+    # may be the first thing to need them.
+    runtime.ensure_plugin_assets()
+    return list(
+        runtime.plugin_manager.load_js_file_list(
+            is_editor=True,
+            is_static=False,
+            is_relative=True,
+            relative_to=Path(apps.get_app_config("mcms_editor").path) / "static",
         )
-
-    to_publish = False
-    try:
-        main_application.layout_manager.update(layout)
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="page_save_failed",
-            message=str(e),
-            operation="save_page",
-            details=str(data),
-            traceback=format_exception_traceback(e),
-        )
-
-    serialized_state = {}
-
-    try:
-        serialized_state = serialize_editor_state(
-            layout.render_tree, None, PageStatus.PUBLISHED.value, to_publish=to_publish
-        )
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="page_serialization_failed",
-            message=str(e),
-            operation="serialize_editor_state",
-            details=str(data),
-            traceback=format_exception_traceback(e),
-        )
-
-    post_count = events.count()
-
-    if not event and (post_count == prev_count):
-        events.emit(
-            severity=Severity.SUCCESS,
-            code="tree_operation_succeeded",
-            message="Tree operation completed successfully.",
-            operation=f"perform_tree_operation[{data.get('operation')}]",
-        )
-
-    serialized_state["events"] = events.serialize(include_traceback=True)
-
-    return JsonResponse(serialized_state, status=200)
-
-
-@require_POST
-def perform_theme_operation(request, theme_id):
-    data = json.loads(request.body)
-    main_application = apps.get_app_config("mcms").runtime
-
-    theme = main_application.design_manager.importer.import_dict(data.get("theme"))
-    events = main_application.theme_editor_event_collector
-
-    event = None
-
-    try:
-        apply_theme_operations(theme, data, theme_id)
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="theme_operation_failed",
-            message=str(e),
-            operation=data.get("section"),
-            details=str(data),
-            traceback=format_exception_traceback(e),
-        )
-
-    serialized_theme_state = {}
-    try:
-        serialized_theme_state = serialize_theme_state(theme)
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="theme_serialization_failed",
-            message=str(e),
-            operation="serialize_theme_state",
-            details=str(data),
-            traceback=format_exception_traceback(e),
-        )
-
-    if not event:
-        events.emit(
-            severity=Severity.SUCCESS,
-            code="theme_operation_succeeded",
-            message="Theme validation completed successfully.",
-            operation=f"perform_theme_operation[{data.get('section')}]",
-        )
-
-    serialized_theme_state["events"] = events.serialize(include_traceback=True)
-
-    return JsonResponse(serialized_theme_state, status=200)
-
-
-def apply_theme_operations(theme: Theme, data, theme_id: str):
-    section = data.get("section")
-    identifier = data.get("identifier")
-
-    main_application = apps.get_app_config("mcms").runtime
-
-    if section == "token":
-        token_registry = theme.tokens
-        token = main_application.design_manager.importer.import_token(
-            identifier, data.get("token")
-        )
-        token_registry.update(identifier, token)
-
-    elif section == "breakpoint":
-        breakpoint_registry = theme.breakpoints
-
-        breakpoint = main_application.design_manager.importer.import_breakpoint(
-            identifier, data.get("breakpoint")
-        )
-        breakpoint_registry.update(identifier, breakpoint)
-
-    elif section == "style":
-        style_registry = theme.styles
-
-        style = main_application.design_manager.importer.import_style(data.get("style"))
-        style_registry.update(identifier, style)
-
-    elif section == "save":
-        new_theme = main_application.design_manager.importer.import_dict(
-            data.get("theme")
-        )
-        id = UUID(theme_id)
-        main_application.theme_repository.update_theme(id, new_theme)
-
-    elif section == "token_add":
-        token_registry = theme.tokens
-        token = main_application.design_manager.importer.import_token(
-            identifier, data.get("token")
-        )
-        token_registry.register(token)
-
-    elif section == "style_add":
-        style_registry = theme.styles
-        style = main_application.design_manager.importer.import_style(data.get("style"))
-        style_registry.register(identifier, style)
-
-
-def serialize_theme_state(theme):
-    main_application = apps.get_app_config("mcms").runtime
-
-    design_context = main_application.design_manager.create_context(theme)
-
-    return {
-        "theme": main_application.design_manager.exporter.export_dict(theme),
-        "css": design_context.compile(),
-    }
-
-
-@require_POST
-def perform_tree_operation(request, page_id):
-    data = json.loads(request.body)
-
-    operation = data.get("operation")
-
-    main_application = apps.get_app_config("mcms").runtime
-    events = main_application.page_editor_event_collector
-    prev_count = events.count()
-
-    page = main_application.page_repository.get_by_id(
-        page_id=page_id,
-        status=None,
     )
 
-    tree = page.render_tree
 
-    event = None
+def _template_registry() -> Any:
+    """Return the template registry (an attribute added in the app's ready())."""
+    # Typed as Any: Django's AppConfig does not declare attributes set in ready().
+    templates_app: Any = apps.get_app_config("mcms_templates")
+    return templates_app.template_registry
 
+
+def _not_found(what: str) -> EndpointError:
+    """Return a 404 ``editor.not_found`` error."""
+    return EndpointError(404, EventCode.EDITOR_NOT_FOUND, f"{what} does not exist.")
+
+
+def _check_site(user: Any, site_id: int | None) -> None:
+    """Raise a 403 error unless ``user`` may edit content of ``site_id``."""
+    if site_id is None or not can_edit_site(user, site_id):
+        raise EndpointError(
+            403, EventCode.EDITOR_FORBIDDEN, "You may not edit this site's content."
+        )
+
+
+def _load_page(runtime: MCMSRuntime, page_id: str) -> Page:
+    """Return the page's latest version; raise 404 if there is none."""
     try:
-        apply_tree_operation(tree, operation, data)
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="tree_operation_failed",
-            message=str(e),
-            operation=operation,
-            details=str(data),
-            traceback=format_exception_traceback(e),
-        )
+        return runtime.page_repository.get_by_id(page_id=UUID(page_id), status=None)
+    except (MCMSError, ValueError) as error:
+        raise _not_found("This page") from error
 
-    to_publish = False
+
+def _load_layout(runtime: MCMSRuntime, layout_id: str) -> MCMSLayout:
+    """Return the layout; raise 404 if there is none."""
     try:
-        layout = data["layout"]
-        page.layout = layout
-        main_application.page_repository.update_version(page)
-
-        if operation == "publish":
-            to_publish = True
-            main_application.page_repository.publish(page_id)
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="page_save_failed",
-            message=str(e),
-            operation="save_page",
-            details=str(data),
-            traceback=format_exception_traceback(e),
+        return runtime.layout_manager.layout_repository.get_by_id(
+            layout_id=UUID(layout_id)
         )
+    except (MCMSError, ValueError) as error:
+        raise _not_found("This layout") from error
 
-    serialized_state = {}
 
+def _load_theme(runtime: MCMSRuntime, theme_id: str) -> UUID:
+    """Return the theme's id after checking it exists; raise 404 otherwise."""
     try:
-        serialized_state = serialize_editor_state(
-            page.render_tree, page.layout, page.status.value, to_publish=to_publish
-        )
-    except Exception as e:
-        event = events.emit(
-            severity=Severity.ERROR,
-            code="page_serialization_failed",
-            message=str(e),
-            operation="serialize_editor_state",
-            details=str(data),
-            traceback=format_exception_traceback(e),
-        )
-
-    post_count = events.count()
-
-    if not event and (post_count == prev_count):
-        events.emit(
-            severity=Severity.SUCCESS,
-            code="tree_operation_succeeded",
-            message="Tree operation completed successfully.",
-            operation=f"perform_tree_operation[{data.get('operation')}]",
-        )
-
-    serialized_state["events"] = events.serialize(include_traceback=True)
-
-    return JsonResponse(serialized_state, status=200)
+        theme_uuid = UUID(theme_id)
+        runtime.theme_repository.get_by_id(theme_id=theme_uuid)
+    except (MCMSError, ValueError) as error:
+        raise _not_found("This theme") from error
+    return theme_uuid
 
 
 def get_model_structure(model: type[models.Model]) -> dict[str, object]:
-    fields: dict[str, object] = {}
-
-    for field in model._meta.get_fields():
-        if not field.concrete:
-            continue
-
-        fields[field.name] = {
-            "type": field.get_internal_type(),
-        }
-
-    return fields
+    """Describe a model's concrete fields for the editor's data binding panel."""
+    return {
+        field.name: {"type": field.get_internal_type()}
+        for field in model._meta.concrete_fields
+    }
 
 
-def serialize_editor_state(render_tree, layout, page_status, to_publish=False):
+def tree_mappings(
+    render_tree: RenderTree,
+) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """Return the tree's child and parent mappings with string ids (for JSON)."""
     children_mapping = {
-        str(parent): [str(id) for id in child]
-        for parent, child in render_tree.children_mapping.items()
+        str(parent): [str(child) for child in children]
+        for parent, children in render_tree.children_mapping.items()
     }
     parent_mapping = {
         str(child): str(parent) for child, parent in render_tree.parent_mapping.items()
     }
+    return children_mapping, parent_mapping
 
-    main_application = apps.get_app_config("mcms").runtime
 
-    html = main_application.renderer.render(
+def render_canvas(
+    runtime: MCMSRuntime,
+    render_tree: RenderTree,
+    events: MCMSEventCollector,
+    *,
+    site_id: int | None = None,
+    theme: Theme | None = None,
+) -> str:
+    """Render a tree for the editor canvas (failed nodes become placeholders)."""
+    return runtime.renderer.render(
         render_tree,
-        main_application.design_context,
-        event_collector=main_application.page_editor_event_collector,
+        runtime.design_context(theme, site_id=site_id),
+        event_collector=events,
+        mode=RenderMode.EDITOR,
     )
 
-    is_published = to_publish if to_publish else page_status == PageStatus.PUBLISHED
 
+def serialize_editor_state(
+    runtime: MCMSRuntime,
+    render_tree: RenderTree,
+    events: MCMSEventCollector,
+    *,
+    layout: str | None,
+    published: bool,
+    site_id: int | None,
+) -> dict[str, Any]:
+    """Return the state the page editor's JavaScript rebuilds itself from."""
+    children_mapping, parent_mapping = tree_mappings(render_tree)
     return {
         "nodes": render_tree.nodes.serialize(),
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
-        "html": html,
-        "root_node": render_tree.root_id,
-        "published": is_published,
+        "html": render_canvas(runtime, render_tree, events, site_id=site_id),
+        "root_node": str(render_tree.root_id),
+        "published": published,
         "selected_layout": layout,
     }
 
 
-def apply_tree_operation(tree, operation, data):
-    if operation == "add_child":
-        registry = apps.get_app_config("mcms").runtime.component_registry
-        component = registry.get(data["componentId"])
-        default_values = {
-            key: value.default
-            for key, value in component.fields.items()
-            if value.default is not None and key != "id"
-        }
-        new_node = RenderNode(data["componentId"], values=default_values)
-        tree.add_child(
-            parent_id=UUID(data["parentId"]),
-            child=new_node,
-        )
-
-    elif operation == "add_template":
-        template_registry = apps.get_app_config("mcms_templates").template_registry
-        template = template_registry.get(data["template"])
-        tree.insert_tree(parent_id=UUID(data["parentId"]), tree=template.tree)
-
-    elif operation == "update_node":
-        node = tree.get_node(UUID(data["nodeId"]))
-        node.values = {**node.values, **data["nodeValues"]}
-        new_style = data.get("style", node.style)
-
-        if new_style:
-            extends = new_style.get("extends", None)
-            updated_style = Style(
-                properties=new_style.get("properties", {}),
-                states=new_style.get("states", {}),
-                responsive=new_style.get("responsive", {}),
-                effects=new_style.get("effects", ()),
-                animations=new_style.get("animations", ()),
-                extends=extends if extends else None,
-            )
-
-            node.style = updated_style
-        else:
-            node.style = None
-
-        ctx = data["dataContext"]
-        if ctx:
-            node.data_context = DataContext(
-                type=DataContextType(ctx["type"]),
-                source=ctx["source"],
-                context=ctx["context"],
-                query=ctx["query"],
-            )
-        else:
-            node.data_context = None
-
-    elif operation == "remove":
-        tree.remove(
-            node_id=UUID(data["nodeId"]),
-        )
-
-    elif operation == "move":
-        tree.move(
-            node_id=UUID(data["nodeId"]),
-            new_parent_id=UUID(data["newParentId"]),
-        )
-
-    elif operation == "reorder":
-        tree.reorder(
-            node_id=UUID(data["nodeId"]),
-            index=data["index"],
-        )
-
-    elif operation == "save" or operation == "publish":
-        return
-
-    else:
-        raise ValueError(f"Unknown tree operation: {operation}")
+def serialize_theme_state(runtime: MCMSRuntime, theme: Theme) -> dict[str, Any]:
+    """Return the state the theme editor's JavaScript rebuilds itself from."""
+    design_context = runtime.design_manager.create_context(theme)
+    return {
+        "theme": runtime.design_manager.exporter.export_dict(theme),
+        "css": design_context.compile(),
+    }
 
 
-class ThemeEditorView(UserPassesTestMixin, View):
+def _succeeded(events: MCMSEventCollector, operation: str, message: str) -> None:
+    """Record that an operation succeeded."""
+    events.emit(
+        severity=Severity.SUCCESS,
+        code=EventCode.EDITOR_OPERATION_SUCCEEDED,
+        message=message,
+        operation=operation,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Endpoints
+# ---------------------------------------------------------------------------
+
+
+@editor_endpoint("page.tree")
+def perform_tree_operation(
+    request: HttpRequest, call: EditorRequest, page_id: str
+) -> Mapping[str, Any]:
+    """
+    Apply a tree operation to a page, save it, and return the new editor state.
+
+    ``publish`` also publishes the saved version. The optional ``layout`` key
+    sets the page's layout (``null`` for none); it must be a layout of the
+    page's site.
+    """
+    runtime = get_runtime()
+    page = _load_page(runtime, page_id)
+    _check_site(request.user, page.site_id)
+
+    operation = tree_operation_name(call.data)
+    layout = page.layout
+    if "layout" in call.data:
+        layout = call.data["layout"] or None
+        if layout is not None and runtime.get_layout(str(layout), page.site_id) is None:
+            raise invalid(f"Layout {layout!r} does not exist on this site.")
+
+    new_tree = apply_validated_tree_operation(
+        page.render_tree,
+        operation,
+        call.data,
+        component_registry=runtime.component_registry,
+        template_registry=_template_registry(),
+    )
+
+    # Only a valid result reaches this point: save it.
+    page.render_tree = new_tree
+    page.layout = layout
+    runtime.page_repository.update_version(page)
+    published = page.status is PageStatus.PUBLISHED
+    if operation == "publish":
+        page = runtime.page_repository.publish(page.id)
+        published = True
+
+    _succeeded(call.events, f"page.tree.{operation}", f"{operation} succeeded.")
+    return serialize_editor_state(
+        runtime,
+        page.render_tree,
+        call.events,
+        layout=page.layout,
+        published=published,
+        site_id=page.site_id,
+    )
+
+
+@editor_endpoint("layout.tree")
+def perform_layout_operation(
+    request: HttpRequest, call: EditorRequest, layout_id: str
+) -> Mapping[str, Any]:
+    """Apply a tree operation to a layout, save it, and return the new state."""
+    runtime = get_runtime()
+    layout = _load_layout(runtime, layout_id)
+    _check_site(request.user, layout.site_id)
+
+    operation = tree_operation_name(call.data)
+    layout.render_tree = apply_validated_tree_operation(
+        layout.render_tree,
+        operation,
+        call.data,
+        component_registry=runtime.component_registry,
+        template_registry=_template_registry(),
+    )
+    runtime.layout_manager.update(layout)
+
+    _succeeded(call.events, f"layout.tree.{operation}", f"{operation} succeeded.")
+    return serialize_editor_state(
+        runtime,
+        layout.render_tree,
+        call.events,
+        layout=None,
+        published=True,
+        site_id=layout.site_id,
+    )
+
+
+@editor_endpoint("theme")
+def perform_theme_operation(
+    request: HttpRequest, call: EditorRequest, theme_id: str
+) -> Mapping[str, Any]:
+    """
+    Apply a theme operation to the editor's working copy of a theme.
+
+    The body carries the whole working copy (``theme``). Every section except
+    ``save`` only previews: it returns the changed theme and its CSS. ``save``
+    stores the working copy.
+    """
+    runtime = get_runtime()
+    theme_uuid = _load_theme(runtime, theme_id)
+    section = theme_section_name(call.data)
+
+    importer = runtime.design_manager.importer
+    theme_data = call.data.get("theme")
+    if not isinstance(theme_data, Mapping):
+        raise invalid("'theme' must be an object.")
+    try:
+        theme = importer.import_dict(dict(theme_data))
+    except (MCMSError, ValueError, TypeError, KeyError) as error:
+        raise invalid(f"The theme is not valid: {error}") from error
+
+    apply_theme_operation(
+        theme,
+        section,
+        call.data,
+        importer=importer,
+        save=lambda working: runtime.theme_repository.update_theme(theme_uuid, working),
+    )
+
+    _succeeded(call.events, f"theme.{section}", f"Theme {section} succeeded.")
+    return serialize_theme_state(runtime, theme)
+
+
+# ---------------------------------------------------------------------------
+# Editor pages
+# ---------------------------------------------------------------------------
+
+
+class ThemeEditorView(EditorRequiredMixin, View):
+    """The theme editor, previewing the theme on a real page."""
+
     template_name = "mcms_editor/theme_editor.html"
-    login_url = "/admin/login/"
 
-    def test_func(self):
-        return self.request.user.is_staff
+    def get(self, request: HttpRequest, theme_id: str) -> HttpResponse:
+        """Show the theme editor."""
+        runtime = get_runtime()
+        try:
+            theme = runtime.theme_repository.get_by_id(theme_id=UUID(theme_id))
+        except (MCMSError, ValueError) as error:
+            raise Http404("This theme does not exist.") from error
 
-    def get(self, request, theme_id: str):
-        main_application = apps.get_app_config("mcms").runtime
-
-        theme = main_application.theme_repository.get_by_id(theme_id=theme_id)
-
-        title = theme.name
-
-        test_page = main_application.test_page
-
-        html = main_application.renderer.render(
-            test_page,
-            main_application.design_context,
-            event_collector=main_application.theme_editor_event_collector,
+        events = MCMSEventCollector()
+        preview_tree = theme_preview_tree(
+            runtime, request.GET.get("page"), request.user
         )
-
-        design_context = main_application.design_manager.create_context(theme)
-
-        main_application.theme_editor_event_collector.clear()
+        html = render_canvas(runtime, preview_tree, events, theme=theme)
 
         return render(
             request,
             self.template_name,
             {
-                "title": title,
+                "title": theme.name,
                 "html": html,
-                "theme_css": design_context.compile(),
+                "theme_css": runtime.design_context(theme).compile(),
                 "theme_id": theme.id,
-                "theme": main_application.design_manager.exporter.export_dict(theme),
+                "theme": runtime.design_manager.exporter.export_dict(theme),
                 "theme_update_link": "/admin/editor/theme/",
-                "events": main_application.theme_editor_event_collector.serialize(
-                    include_traceback=True
+                "events": events.serialize(
+                    include_traceback=may_see_tracebacks(request)
                 ),
             },
         )
 
 
-class PageEditorView(UserPassesTestMixin, View):
+class PageEditorView(EditorRequiredMixin, View):
+    """The page editor."""
+
     template_name = "mcms_editor/page_editor.html"
-    login_url = "/admin/login/"
 
-    def test_func(self):
-        return self.request.user.is_staff
-
-    def get(self, request, page_id: str):
-        main_application = apps.get_app_config("mcms").runtime
-
-        page = main_application.page_repository.get_by_id(
-            page_id=page_id,
-            status=None,
-        )
+    def get(self, request: HttpRequest, page_id: str) -> HttpResponse:
+        """Show the page editor; opening a published page starts a draft."""
+        runtime = get_runtime()
+        try:
+            page = runtime.page_repository.get_by_id(page_id=UUID(page_id), status=None)
+        except (MCMSError, ValueError) as error:
+            raise Http404("This page does not exist.") from error
+        if page.site_id is None or not can_edit_site(request.user, page.site_id):
+            raise PermissionDenied("You may not edit this site's pages.")
 
         is_published = page.status == PageStatus.PUBLISHED
-
         if is_published:
             page.status = PageStatus.DRAFT
-            main_application.page_repository.save_version(page)
+            runtime.page_repository.save_version(page)
 
-        main_application.page_editor_event_collector.clear()
-        layout_options = [
-            identifier
-            for identifier, layout in main_application.layout_manager.layout_registry.items()
-        ]
-        selected_layout = page.layout
-
-        (
-            html,
-            nodes,
-            components,
-            children_mapping,
-            parent_mapping,
-            data_mapping,
-            templates,
-            data_context_types,
-        ) = load_editor_context(main_application, page.render_tree)
-
-        # html = main_application.renderer.render(
-        #     page.render_tree,
-        #     main_application.design_context,
-        #     event_collector=main_application.page_editor_event_collector
-        # )
-
-        # nodes = page.render_tree.nodes.serialize()
-        # components = main_application.component_registry.serialize()
-        # children_mapping = { str(parent): [str(id) for id in child] for parent, child in page.render_tree.children_mapping.items()}
-        # parent_mapping = { str(child): str(parent) for child, parent in page.render_tree.parent_mapping.items()}
-        # data_mapping = { key: get_model_structure(value) for key, value in main_application.data_registry.items()}
-
-        # templates = apps.get_app_config("mcms_templates").template_registry
-
-        # data_context_types = [
-        #     ["None", "None"],
-        #     *[[context, context] for context in DataContextType]
-        # ]
-
+        events = MCMSEventCollector()
+        context = editor_page_context(runtime, page.render_tree, events, page.site_id)
         return render(
             request,
             self.template_name,
             {
+                **context,
                 "page": page,
                 "page_id": page.id,
                 "return_page": "Pages",
                 "return_url": "admin:mcms_pages_pagemodel_changelist",
                 "title": page.title,
-                "html": html,
-                "nodes": nodes,
-                "components": components,
-                "theme_css": main_application.design_context.compile(),
-                "parent_mapping": parent_mapping,
-                "children_mapping": children_mapping,
-                "root_node": str(page.render_tree.root_id),
                 "tree_operation_url": "/admin/editor/tree/",
                 "published": is_published,
-                "data_mapping": data_mapping,
-                "templates": [template for template, _ in templates.items()],
-                "events": main_application.page_editor_event_collector.serialize(
-                    include_traceback=True
+                "events": events.serialize(
+                    include_traceback=may_see_tracebacks(request)
                 ),
-                "editor_plugins": get_editor_plugins(),
-                "data_context_types": data_context_types,
-                "layout_options": layout_options,
-                "selected_layout": selected_layout,
+                "layout_options": [
+                    identifier
+                    for identifier, _name in runtime.layout_options(page.site_id)
+                ],
+                "selected_layout": page.layout,
             },
         )
 
 
-class LayoutEditorView(UserPassesTestMixin, View):
+class LayoutEditorView(EditorRequiredMixin, View):
+    """The layout editor (the page editor, pointed at a layout)."""
+
     template_name = "mcms_editor/page_editor.html"
-    login_url = "/admin/login/"
 
-    def test_func(self):
-        return self.request.user.is_staff
+    def get(self, request: HttpRequest, layout_id: str) -> HttpResponse:
+        """Show the layout editor."""
+        runtime = get_runtime()
+        try:
+            layout = runtime.layout_manager.layout_repository.get_by_id(
+                layout_id=UUID(layout_id)
+            )
+        except (MCMSError, ValueError) as error:
+            raise Http404("This layout does not exist.") from error
+        if layout.site_id is None or not can_edit_site(request.user, layout.site_id):
+            raise PermissionDenied("You may not edit this site's layouts.")
 
-    def get(self, request, layout_id: str):
-        main_application = apps.get_app_config("mcms").runtime
-
-        layout = main_application.layout_manager.layout_repository.get_by_id(
-            layout_id=layout_id,
+        events = MCMSEventCollector()
+        context = editor_page_context(
+            runtime, layout.render_tree, events, layout.site_id
         )
-
-        is_published = True
-        layout_options = []
-        selected_layout = None
-
-        (
-            html,
-            nodes,
-            components,
-            children_mapping,
-            parent_mapping,
-            data_mapping,
-            templates,
-            data_context_types,
-        ) = load_editor_context(main_application, layout.render_tree)
-
         return render(
             request,
             self.template_name,
             {
+                **context,
                 "page": layout,
-                "page_id": layout.identifier,
+                # Operations address the layout by id: identifiers are only
+                # unique within a site.
+                "page_id": str(layout.id),
                 "return_page": "Layouts",
                 "title": layout.name,
-                "html": html,
-                "nodes": nodes,
-                "components": components,
-                "theme_css": main_application.design_context.compile(),
-                "parent_mapping": parent_mapping,
-                "children_mapping": children_mapping,
-                "root_node": str(layout.render_tree.root_id),
                 "tree_operation_url": "/admin/editor/layout/",
-                "published": is_published,
-                "data_mapping": data_mapping,
-                "templates": [template for template, _ in templates.items()],
-                "events": main_application.page_editor_event_collector.serialize(
-                    include_traceback=True
+                "published": True,
+                "events": events.serialize(
+                    include_traceback=may_see_tracebacks(request)
                 ),
-                "editor_plugins": get_editor_plugins(),
-                "data_context_types": data_context_types,
-                "layout_options": layout_options,
-                "selected_layout": selected_layout,
+                "layout_options": [],
+                "selected_layout": None,
             },
         )
 
 
-def load_editor_context(main_application, render_tree: RenderTree):
-    main_application.page_editor_event_collector.clear()
-
-    html = main_application.renderer.render(
-        render_tree,
-        main_application.design_context,
-        event_collector=main_application.page_editor_event_collector,
-    )
-
-    nodes = render_tree.nodes.serialize()
-    components = main_application.component_registry.serialize()
-    children_mapping = {
-        str(parent): [str(id) for id in child]
-        for parent, child in render_tree.children_mapping.items()
+def editor_page_context(
+    runtime: MCMSRuntime,
+    render_tree: RenderTree,
+    events: MCMSEventCollector,
+    site_id: int | None = None,
+) -> dict[str, Any]:
+    """Return the template context shared by the page and layout editors."""
+    children_mapping, parent_mapping = tree_mappings(render_tree)
+    templates = _template_registry()
+    return {
+        "html": render_canvas(runtime, render_tree, events, site_id=site_id),
+        "nodes": render_tree.nodes.serialize(),
+        "components": runtime.component_registry.serialize(),
+        "theme_css": runtime.design_context(site_id=site_id).compile(),
+        "children_mapping": children_mapping,
+        "parent_mapping": parent_mapping,
+        "root_node": str(render_tree.root_id),
+        "data_mapping": {
+            key: get_model_structure(value)
+            for key, value in runtime.data_registry.items()
+        },
+        "templates": [template for template, _ in templates.items()],
+        "editor_plugins": get_editor_plugins(),
+        "data_context_types": [
+            ["None", "None"],
+            *[[context, context] for context in DataContextType],
+        ],
     }
-    parent_mapping = {
-        str(child): str(parent) for child, parent in render_tree.parent_mapping.items()
-    }
-    data_mapping = {
-        key: get_model_structure(value)
-        for key, value in main_application.data_registry.items()
-    }
 
-    templates = apps.get_app_config("mcms_templates").template_registry
 
-    data_context_types = [
-        ["None", "None"],
-        *[[context, context] for context in DataContextType],
-    ]
+def theme_preview_tree(
+    runtime: MCMSRuntime, page_id: str | None, user: Any
+) -> RenderTree:
+    """
+    Return the tree the theme editor previews the theme on.
 
-    return (
-        html,
-        nodes,
-        components,
-        children_mapping,
-        parent_mapping,
-        data_mapping,
-        templates,
-        data_context_types,
-    )
+    Uses the page given by ``?page=<id>`` when there is one, otherwise the most
+    recently created page, otherwise an empty tree. Only pages of sites the
+    user may edit are used. The page's latest version is used, published or
+    not, so the preview works before anything is live.
+    """
+    from mcms.pages.models.pages import PageModel
+
+    pages = PageModel.objects.order_by("-pk")
+    site_ids = editable_site_ids(user)
+    if site_ids is not None:
+        pages = pages.filter(site_id__in=site_ids)
+    if page_id is not None:
+        try:
+            pages = pages.filter(pk=UUID(page_id))
+        except ValueError:
+            return RenderTree()  # not a page id: preview on an empty tree
+    chosen = pages.first()
+    if chosen is None:
+        return RenderTree()
+    page = runtime.page_repository.get_by_id(page_id=chosen.pk, status=None)
+    return runtime.page_tree(page)

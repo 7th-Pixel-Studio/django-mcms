@@ -1,9 +1,17 @@
-# mcms_render/serialization/serializer.py
+"""
+Converting RenderTrees to and from dictionaries and JSON.
+
+The format is versioned (``{"version": 1, "tree": {...}}``); each node holds
+``id``, ``component_id``, ``values``, ``style``, ``data_context`` and
+``children``. Invalid data raises
+:class:`~mcms.render.exceptions.InvalidRenderTreeDataError` naming the bad part.
+"""
+
+from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from types import FunctionType
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -77,10 +85,11 @@ class RenderTreeSerializer:
 
         return json.dumps(data, indent=self._INDENT)
 
-    def to_file(self, tree: RenderNode, path: Path) -> str:
+    def to_file(self, tree: RenderTree, path: Path) -> str:
+        """Write the tree to ``path`` as JSON and return the path."""
         data = self.serialize(tree)
 
-        with path.open("w") as file:
+        with path.open("w", encoding="utf-8") as file:
             json.dump(data, file, indent=self._INDENT)
 
         return str(path)
@@ -105,9 +114,9 @@ class RenderTreeSerializer:
         return self.deserialize(data)
 
     def from_file(self, path: Path) -> RenderTree:
-
+        """Read a tree from a JSON file."""
         try:
-            with path.open("r") as file:
+            with path.open("r", encoding="utf-8") as file:
                 data = json.load(file)
         except json.JSONDecodeError as exc:
             raise InvalidRenderTreeDataError("Invalid JSON render tree data.") from exc
@@ -119,11 +128,50 @@ class RenderTreeSerializer:
 
         return self.deserialize(data)
 
+    def serialize_style(self, style: Style | None) -> dict[str, Any]:
+        """Serialize a node style (the format the editor sends and receives)."""
+        return self._serialize_style(style)
+
+    def deserialize_style(self, data: Mapping[str, Any]) -> Style | None:
+        """
+        Rebuild a node style; ``None`` when ``data`` describes an empty style.
+
+        Raises
+        ------
+        InvalidRenderTreeDataError
+            If ``data`` has the wrong shape.
+        """
+        style = self._deserialize_style(data)
+        return None if style.is_empty else style
+
+    def deserialize_data_context(
+        self, data: Mapping[str, Any] | None
+    ) -> DataContext | None:
+        """
+        Rebuild a node data context; ``None`` for ``None`` or ``{}``.
+
+        Raises
+        ------
+        InvalidRenderTreeDataError
+            If ``data`` has the wrong shape or an unknown type.
+        """
+        if data is None:
+            return None
+        if not isinstance(data, Mapping):
+            raise InvalidRenderTreeDataError("A data context must be a mapping.")
+        return self._deserialize_data_context(data)
+
     def _serialize_node(
-        self, node: RenderNode, get_children: FunctionType, has_context: bool = False
+        self,
+        node: RenderNode,
+        get_children: Callable[[UUID], list[RenderNode]],
+        has_context: bool = False,
     ) -> dict[str, Any]:
         """
-        Serialize a single RenderNode recursively.
+        Serialize a single RenderNode and its descendants.
+
+        Below a node with a data context, node ids are left out: such nodes are
+        repeated once per data item, and get fresh ids when loaded.
         """
         if not has_context:
             has_context = node.data_context is not None
@@ -146,11 +194,9 @@ class RenderTreeSerializer:
 
     def _serialize_data_context(
         self,
-        data_context: DataContext,
-    ) -> dict[str, str]:
-        """
-        Serialize a single DataContext
-        """
+        data_context: DataContext | None,
+    ) -> dict[str, Any]:
+        """Serialize a DataContext; ``{}`` when there is none."""
         if not data_context:
             return {}
 
@@ -163,20 +209,32 @@ class RenderTreeSerializer:
             else None,
         }
 
-    def _serialize_style(self, style: Style | None):
+    def _serialize_style(self, style: Style | None) -> dict[str, Any]:
+        """
+        Serialize a Style, recursively, leaving out empty parts.
+
+        ``states`` and ``responsive`` hold nested styles in the same format.
+        """
         if not style:
             return {}
 
-        style_dict = {}
+        style_dict: dict[str, Any] = {}
         if style.properties:
             style_dict["properties"] = dict(style.properties)
         if style.states:
-            state_dict = {}
-            for state, state_style in style.states.items():
-                state_dict[state] = self._serialize_style(state_style)
-            style_dict["states"] = state_dict
+            style_dict["states"] = {
+                state: self._serialize_style(state_style)
+                for state, state_style in style.states.items()
+            }
+        if style.responsive:
+            style_dict["responsive"] = {
+                breakpoint: self._serialize_style(breakpoint_style)
+                for breakpoint, breakpoint_style in style.responsive.items()
+            }
         if style.effects:
             style_dict["effects"] = list(style.effects)
+        if style.animations:
+            style_dict["animations"] = list(style.animations)
         if style.extends:
             style_dict["extends"] = str(style.extends)
         return style_dict
@@ -245,48 +303,64 @@ class RenderTreeSerializer:
             data_context=self._deserialize_data_context(data_context),
         )
 
-    def _deserialize_data_context(self, ctx_dict: Mapping[str, Any]) -> DataContext:
-        if ctx_dict == {}:
+    def _deserialize_data_context(
+        self, ctx_dict: Mapping[str, Any]
+    ) -> DataContext | None:
+        """Rebuild a DataContext; ``None`` for ``{}``."""
+        if not ctx_dict:
             return None
 
-        res = DataContext(
-            type=DataContextType(ctx_dict["type"]),
-            source=ctx_dict["source"],
-            context=ctx_dict["context"],
-            query=dict(ctx_dict["query"]),
-        )
-        return res
+        try:
+            query = ctx_dict.get("query")
+            return DataContext(
+                type=DataContextType(ctx_dict["type"]),
+                source=ctx_dict["source"],
+                context=ctx_dict["context"],
+                query=dict(query) if query is not None else None,
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise InvalidRenderTreeDataError(
+                f"Invalid RenderNode 'data_context': {exc}."
+            ) from exc
 
-    def _deserialize_style(self, style_dict: Mapping[str, Any]):
-        style_dict = dict(style_dict)
-        style_state = {}
-        if "states" in style_dict:
-            for key, value in dict(style_dict["states"]).items():
-                style_state[key] = self._deserialize_style_properties(value)
+    def _deserialize_style(self, style_dict: Mapping[str, Any]) -> Style:
+        """
+        Rebuild a Style from :meth:`_serialize_style` output, recursively.
 
-        responsive_state = {}
-        if "responsive" in style_dict:
-            for key, value in dict(style_dict["responsive"]).items():
-                responsive_state[key] = self._deserialize_style_properties(value)
+        Raises
+        ------
+        InvalidRenderTreeDataError
+            If a part has the wrong shape.
+        """
+        if not isinstance(style_dict, Mapping):
+            raise InvalidRenderTreeDataError("A style must be a mapping.")
 
+        properties = style_dict.get("properties") or {}
+        states = style_dict.get("states") or {}
+        responsive = style_dict.get("responsive") or {}
+        for name, part in (
+            ("properties", properties),
+            ("states", states),
+            ("responsive", responsive),
+        ):
+            if not isinstance(part, Mapping):
+                raise InvalidRenderTreeDataError(f"Style '{name}' must be a mapping.")
+
+        extends = style_dict.get("extends")
         return Style(
-            properties=self._deserialize_style_properties(style_dict),
-            states=style_state,
-            responsive=responsive_state,
-            effects=tuple(style_state["effects"]) if "effects" in style_state else (),
-            animations=tuple(style_state["animations"])
-            if "animations" in style_state
-            else (),
-            extends=str(style_state["extends"]) if "extends" in style_state else None,
+            properties={str(key): str(value) for key, value in properties.items()},
+            states={
+                str(key): self._deserialize_style(value)
+                for key, value in states.items()
+            },
+            responsive={
+                str(key): self._deserialize_style(value)
+                for key, value in responsive.items()
+            },
+            effects=tuple(str(item) for item in style_dict.get("effects") or ()),
+            animations=tuple(str(item) for item in style_dict.get("animations") or ()),
+            extends=str(extends) if extends else None,
         )
-
-    def _deserialize_style_properties(self, style_dict: Mapping[str, str]):
-        if style_dict:
-            style_dict = dict(style_dict)
-            if "properties" in style_dict:
-                return dict(style_dict["properties"])
-
-        return {}
 
     def _restore_children(
         self,

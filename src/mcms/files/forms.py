@@ -1,5 +1,8 @@
 from django import forms
 
+from mcms.files.exceptions import InvalidFileError
+from mcms.files.validation import validate_upload
+
 
 class MultipleFileInput(forms.ClearableFileInput):
     """
@@ -24,12 +27,20 @@ class MultipleFileField(forms.FileField):
         """
         single_file_clean = super().clean
 
-        if isinstance(data, (list, tuple)):
-            return [single_file_clean(file, initial) for file in data]
+        files = data if isinstance(data, (list, tuple)) else [data]
+        cleaned = [single_file_clean(file, initial) for file in files]
 
-        return [
-            single_file_clean(data, initial),
-        ]
+        # Reject disallowed types and oversized files before anything is stored.
+        errors = []
+        for file in cleaned:
+            try:
+                validate_upload(file)
+            except InvalidFileError as error:
+                errors.append(forms.ValidationError(str(error)))
+        if errors:
+            raise forms.ValidationError(errors)
+
+        return cleaned
 
 
 class FileUploadForm(forms.Form):

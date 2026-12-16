@@ -30,12 +30,22 @@ class PluginManager:
         )
 
     def init_default_plugins(self) -> None:
-        try:
-            self.plugin_resolver.initiate_plugins(self.plugin_registry)
-        except Exception:
+        """
+        Copy the assets of every registered plugin into the static roots.
+
+        Raises
+        ------
+        PluginAssetResolverError
+            If init_resolver() has not been called first. Any error while
+            copying is raised as-is, so the real cause is not hidden.
+        """
+        resolver = getattr(self, "plugin_resolver", None)
+        if resolver is None:
             raise PluginAssetResolverError(
-                "Plugin Resolver has not been initialized! Ensure to call init_resolver() before init_default_plugins()"
+                "The plugin resolver is not initialised; "
+                "call init_resolver() before init_default_plugins()."
             )
+        resolver.initiate_plugins(self.plugin_registry)
 
     def activate(self, identifier: str) -> None:
         plugin: MCMSPlugin = self.plugin_repository.activate(identifier)

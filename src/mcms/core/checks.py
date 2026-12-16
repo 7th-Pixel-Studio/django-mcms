@@ -5,6 +5,11 @@ These checks validate the framework configuration before the application
 starts, providing early feedback about invalid or deprecated settings.
 """
 
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from django.apps import AppConfig
 from django.core.checks import CheckMessage, Error, Tags, Warning, register
 from django.core.exceptions import ImproperlyConfigured
 
@@ -85,7 +90,7 @@ def _check_setting(
 
 @register(Tags.compatibility)
 def check_settings(
-    app_configs: list | None = None,
+    app_configs: Sequence[AppConfig] | None = None,
     **kwargs: object,
 ) -> list[CheckMessage]:
     """
@@ -125,7 +130,7 @@ def check_settings(
 
 @register(Tags.compatibility)
 def check_environment(
-    app_configs: list | None = None,
+    app_configs: Sequence[AppConfig] | None = None,
     **kwargs: object,
 ) -> list[CheckMessage]:
     """
@@ -149,7 +154,7 @@ def check_environment(
 
 @register(Tags.compatibility)
 def check_framework(
-    app_configs: list | None = None,
+    app_configs: Sequence[AppConfig] | None = None,
     **kwargs: object,
 ) -> list[CheckMessage]:
     """

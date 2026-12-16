@@ -25,25 +25,29 @@ pip install django-mcms            # or: pip install "django-mcms[postgres]"
 Then add the MCMS apps to `INSTALLED_APPS`:
 
 ```python
+from mcms.installed_apps import MCMS_APPS
+
 INSTALLED_APPS = [
-    # ... Django's own apps ...
-    "mcms.core.apps.MCMSCoreConfig",
-    "mcms.content.apps.MCMSContentConfig",
-    "mcms.design.apps.MCMSDesignConfig",
-    "mcms.components.apps.MCMSComponentsConfig",
-    "mcms.render.apps.MCMSRenderConfig",
-    "mcms.templates.apps.MCMSTemplatesConfig",
-    "mcms.pages.apps.MCMSPagesConfig",
-    "mcms.files.apps.MCMSFilesConfig",
-    "mcms.data.apps.MCMSDataConfig",
-    "mcms.editor.apps.MCMSEditorConfig",
-    "mcms.plugins.apps.MCMSPluginsConfig",
-    "mcms.layouts.apps.MCMSLayoutsConfig",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",  # required: pages and layouts belong to a site
+    *MCMS_APPS,
+    # your own apps
 ]
+
+SITE_ID = 1  # one site; leave unset to serve several sites by domain
 ```
 
-Milestone M1 replaces this list with a single `MCMS_APPS` setting and adds a project
-scaffold command.
+Run `python manage.py migrate`. To let someone edit content, make them staff,
+add them to the "MCMS Editors" group (created by `migrate`), and list them as
+an editor in the site's Site settings in the admin.
+
+Starter content can be loaded from seed bundles:
+`python manage.py mcms_seed list` and `python manage.py mcms_seed load <name>`.
 
 ## Trying it out
 

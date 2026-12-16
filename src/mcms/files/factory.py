@@ -4,6 +4,7 @@ from uuid import uuid4
 from django.core.files.uploadedfile import UploadedFile
 
 from mcms.files.file import File
+from mcms.files.validation import mime_type_for
 
 
 class FileFactory:
@@ -33,7 +34,8 @@ class FileFactory:
 
         return File(
             name=uploaded_file.name or "",
-            mime_type=uploaded_file.content_type or "",
+            # Decided from the extension; the browser-sent type is not trusted.
+            mime_type=mime_type_for(uploaded_file.name or ""),
             size=uploaded_file.size,
             storage_key=storage_key,
         )

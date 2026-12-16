@@ -1,6 +1,7 @@
 import uuid
 from typing import Final
 
+from django.contrib.sites.models import Site
 from django.db import models
 
 
@@ -11,10 +12,15 @@ class LayoutModel(models.Model):
         editable=False,
         help_text="Unique id for this layout.",
     )
+    site = models.ForeignKey(
+        Site,
+        on_delete=models.CASCADE,
+        related_name="mcms_layouts",
+        help_text="The site this layout belongs to.",
+    )
     identifier: models.CharField = models.CharField(
-        unique=True,
         max_length=100,
-        help_text="Custom Unique identifier for this layout.",
+        help_text="Identifier for this layout, unique within its site.",
     )
     name: models.CharField = models.CharField(
         max_length=255, help_text="Display name for this layout."
@@ -36,4 +42,10 @@ class LayoutModel(models.Model):
 
         db_table: Final[str] = "mcms_layouts_layout"
 
-        ordering: Final[tuple[str, ...]] = ("identifier",)
+        ordering: Final[tuple[str, ...]] = ("site", "identifier")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["site", "identifier"],
+                name="mcms_layouts_unique_identifier_per_site",
+            ),
+        ]

@@ -13,7 +13,10 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
+from mcms.installed_apps import MCMS_APPS
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 ENV_DIR = Path(__file__).resolve().parent.parent
@@ -21,19 +24,37 @@ ENV_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ENV_DIR / ".env")
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# --- Security ----------------------------------------------------------------
+# The demo reads its secrets from the environment (or mcms-demo/.env).
+# With MCMS_DEMO_DEBUG unset it runs in debug mode with a throwaway key, which
+# is fine on your own machine. Never deploy with those defaults: set
+# MCMS_DEMO_DEBUG=false, MCMS_DEMO_SECRET_KEY and MCMS_DEMO_ALLOWED_HOSTS.
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-ry-up3g9@d&p+d%*7ubwgyb8x!6a@@48z3#y=+%y6_jxd2sgn&"
+DEBUG = os.environ.get("MCMS_DEMO_DEBUG", "true").lower() in {"1", "true", "yes"}
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get("MCMS_DEMO_SECRET_KEY", "")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "Set MCMS_DEMO_SECRET_KEY when MCMS_DEMO_DEBUG is false."
+        )
+    SECRET_KEY = "mcms-demo-insecure-development-key"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "MCMS_DEMO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]"
+    ).split(",")
+    if host.strip()
+]
 
 
-# Application definition
+# One site. For several sites from this installation, remove SITE_ID and
+# create a Site per domain in the admin.
+SITE_ID = 1
+
+
+# --- Applications ------------------------------------------------------------
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -42,21 +63,11 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    # Demo application (still provides the runtime until M1)
-    "mcms_demo.apps.MCMSConfig",
-    # MCMS Apps
-    "mcms.core.apps.MCMSCoreConfig",
-    "mcms.content.apps.MCMSContentConfig",
-    "mcms.design.apps.MCMSDesignConfig",
-    "mcms.components.apps.MCMSComponentsConfig",
-    "mcms.render.apps.MCMSRenderConfig",
-    "mcms.templates.apps.MCMSTemplatesConfig",
-    "mcms.pages.apps.MCMSPagesConfig",
-    "mcms.files.apps.MCMSFilesConfig",
-    "mcms.data.apps.MCMSDataConfig",
-    "mcms.editor.apps.MCMSEditorConfig",
-    "mcms.plugins.apps.MCMSPluginsConfig",
-    "mcms.layouts.apps.MCMSLayoutsConfig",
+    "django.contrib.sites",
+    *MCMS_APPS,
+    # The demo comes after MCMS: its ready() registers a data source with
+    # mcms.data, which must be ready first.
+    "mcms_demo.apps.MCMSDemoConfig",
 ]
 
 MIDDLEWARE = [
@@ -165,6 +176,10 @@ STATICFILES_DIRS = [
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # MCMS Settings
+
+# Seed bundles for `manage.py mcms_seed`: demo, minimal, blog and tech.
+MCMS_SEED_DIRS = [ENV_DIR / "seeds"]
+
 MCMS_FILES_STORAGE_ROOT = BASE_DIR / "static" / "media" / "mcms"
 
 MCMS_FILES_BASE_URL = "/static/media/mcms"

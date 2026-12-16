@@ -30,7 +30,9 @@ class Page:
     add_child(), remove(), insert_tree(), or move(). Those operations
     belong exclusively to RenderTree.
 
-    Attributes:
+    Attributes
+
+    ----------
         identifier:
             Stable unique identifier for the page within the CMS.
 
@@ -56,6 +58,13 @@ class Page:
 
         id:
             Unique runtime identifier for this Page instance.
+
+        layout:
+            Identifier of the layout the page is shown in, if any.
+
+        site_id:
+            Id of the Django ``Site`` the page belongs to. ``None`` means the
+            default site (``settings.SITE_ID``) when the page is stored.
     """
 
     identifier: str
@@ -68,6 +77,7 @@ class Page:
     id: UUID = field(default_factory=uuid4)
 
     layout: str | None = None
+    site_id: int | None = None
 
     def clone(self) -> Page:
         """
@@ -79,6 +89,7 @@ class Page:
         - a new identifier;
         - a cloned RenderTree with new RenderNode IDs;
         - a deep copy of metadata;
+        - the same layout and site;
         - draft status.
 
         Routing information is copied as a starting point, but the
@@ -86,7 +97,9 @@ class Page:
         altered here. A higher-level page creation or persistence layer
         can assign unique routing information when the clone is saved.
 
-        Returns:
+        Returns
+
+        -------
             A new Page instance independent from the original page.
         """
 
@@ -98,6 +111,8 @@ class Page:
             render_tree=self.render_tree.clone(),
             status=PageStatus.DRAFT,
             metadata=deepcopy(self.metadata),
+            layout=self.layout,
+            site_id=self.site_id,
         )
 
     def publish(self) -> None:
@@ -106,7 +121,9 @@ class Page:
 
         A page can only be published when it is currently a draft.
 
-        Raises:
+        Raises
+
+        ------
             InvalidPageStateTransition:
                 If the page is not currently a draft.
         """
@@ -120,7 +137,9 @@ class Page:
         """
         Return a published page to draft status.
 
-        Raises:
+        Raises
+
+        ------
             InvalidPageStateTransition:
                 If the page is not currently published.
         """
@@ -134,7 +153,9 @@ class Page:
         """
         Archive a published page.
 
-        Raises:
+        Raises
+
+        ------
             InvalidPageStateTransition:
                 If the page is not currently published.
         """
@@ -148,7 +169,9 @@ class Page:
         """
         Restore an archived page to draft status.
 
-        Raises:
+        Raises
+
+        ------
             InvalidPageStateTransition:
                 If the page is not currently archived.
         """

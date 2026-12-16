@@ -46,7 +46,8 @@ class DataContext:
             "query": self.query,
         }
 
-    def clone(self):
+    def clone(self) -> "DataContext":
+        """Return an independent copy (the query mapping is copied)."""
         return DataContext(
             type=self.type,
             source=self.source,

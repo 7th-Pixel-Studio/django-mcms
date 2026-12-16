@@ -12,8 +12,7 @@ at a particular point in time. A version owns the serialized
 RenderTree belonging to that snapshot.
 """
 
-from typing import Final
-
+from django.contrib.sites.models import Site
 from django.db import models
 
 from mcms.pages.enums import PageStatus
@@ -29,44 +28,50 @@ class PageModel(models.Model):
     Content itself is stored by PageVersionModel.
     """
 
-    id: models.UUIDField = models.UUIDField(
+    id = models.UUIDField(
         primary_key=True,
         editable=False,
         help_text="Unique identifier for the page.",
     )
 
-    identifier: models.CharField = models.CharField(
-        max_length=100,
-        unique=True,
-        help_text="Stable application-level identifier for the page.",
+    site = models.ForeignKey(
+        Site,
+        on_delete=models.CASCADE,
+        related_name="mcms_pages",
+        help_text="The site this page belongs to.",
     )
 
-    title: models.CharField = models.CharField(
+    identifier = models.CharField(
+        max_length=100,
+        help_text="Stable identifier for the page, unique within its site.",
+    )
+
+    title = models.CharField(
         max_length=255,
         help_text="Human-readable page title.",
     )
 
-    slug: models.SlugField = models.SlugField(
+    slug = models.SlugField(
         max_length=255,
         help_text="URL slug identifying the page.",
     )
 
-    path: models.CharField = models.CharField(
+    path = models.CharField(
         max_length=512,
-        unique=True,
-        help_text="Absolute URL path used to address the page.",
+        help_text="Absolute URL path of the page, unique within its site.",
     )
 
-    layout: models.TextField = models.TextField(
-        max_length=256, null=True, default=None, help_text="Layout Identifier"
+    # NULL means "no layout"; an empty string would be a layout identifier.
+    layout = models.TextField(  # noqa: DJ001
+        max_length=256, null=True, default=None, help_text="Layout identifier."
     )
 
-    created_at: models.DateTimeField = models.DateTimeField(
+    created_at = models.DateTimeField(
         auto_now_add=True,
         help_text="Timestamp at which the page was created.",
     )
 
-    updated_at: models.DateTimeField = models.DateTimeField(
+    updated_at = models.DateTimeField(
         auto_now=True,
         help_text="Timestamp at which the page was last modified.",
     )
@@ -79,16 +84,26 @@ class PageModel(models.Model):
         verbose_name = "Page"
         verbose_name_plural = "Pages"
 
-        db_table: Final[str] = "mcms_pages_page"
+        db_table = "mcms_pages_page"
 
-        ordering: Final[tuple[str, ...]] = ("path",)
+        ordering = ("site", "path")
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["site", "path"], name="mcms_pages_unique_path_per_site"
+            ),
+            models.UniqueConstraint(
+                fields=["site", "identifier"],
+                name="mcms_pages_unique_identifier_per_site",
+            ),
+        ]
 
     def __str__(self) -> str:
         """
         Return a human-readable representation of the page.
         """
 
-        return self.path
+        return str(self.path)
 
 
 class PageVersionModel(models.Model):
@@ -102,45 +117,45 @@ class PageVersionModel(models.Model):
     defined by mcms.render.
     """
 
-    id: models.UUIDField = models.UUIDField(
+    id = models.UUIDField(
         primary_key=True,
         editable=False,
         help_text="Unique identifier for this page version.",
     )
 
-    page: models.ForeignKey = models.ForeignKey(
+    page = models.ForeignKey(
         PageModel,
         on_delete=models.CASCADE,
         related_name="versions",
         help_text="Page to which this version belongs.",
     )
 
-    version_number: models.PositiveIntegerField = models.PositiveIntegerField(
+    version_number = models.PositiveIntegerField(
         help_text="Sequential version number within the page.",
     )
 
-    status: models.CharField = models.CharField(
+    status = models.CharField(
         max_length=32,
         choices=[(status.value, status.value) for status in PageStatus],
         help_text="Lifecycle status of this page version.",
     )
 
-    metadata: models.JSONField = models.JSONField(
+    metadata = models.JSONField(
         default=dict,
         blank=True,
         help_text="Arbitrary metadata associated with this version.",
     )
 
-    render_tree: models.JSONField = models.JSONField(
+    render_tree = models.JSONField(
         help_text="Serialized RenderTree representing this version.",
     )
 
-    created_at: models.DateTimeField = models.DateTimeField(
+    created_at = models.DateTimeField(
         auto_now_add=True,
         help_text="Timestamp at which this version was created.",
     )
 
-    published_at: models.DateTimeField = models.DateTimeField(
+    published_at = models.DateTimeField(
         null=True,
         blank=True,
         help_text="Timestamp at which this version was published.",
@@ -151,14 +166,14 @@ class PageVersionModel(models.Model):
         Metadata describing the PageVersionModel database table.
         """
 
-        db_table: Final[str] = "mcms_pages_page_version"
+        db_table = "mcms_pages_page_version"
 
-        ordering: Final[tuple[str, ...]] = (
+        ordering = (
             "page",
             "-version_number",
         )
 
-        constraints: Final[list[models.BaseConstraint]] = [
+        constraints = [
             models.UniqueConstraint(
                 fields=("page", "version_number"),
                 name="mcms_pages_unique_page_version",

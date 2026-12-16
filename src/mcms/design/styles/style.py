@@ -45,6 +45,7 @@ class Style:
             properties=copy.deepcopy(self.properties),
             states=copy.deepcopy(self.states),
             responsive=copy.deepcopy(self.responsive),
+            effects=self.effects,
             animations=copy.deepcopy(self.animations),
             extends=self.extends,
         )

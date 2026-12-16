@@ -2,6 +2,8 @@
 Data value resolution.
 """
 
+from collections.abc import Callable
+
 from mcms.data.contexts.runtime import RuntimeDataContext
 from mcms.data.expressions.base import DataExpression
 
@@ -57,3 +59,47 @@ class DataValueResolver:
 
         if type(expressions) == DataExpression:
             return expressions.resolve(context)
+
+    def resolve_text(
+        self,
+        value: str,
+        context: RuntimeDataContext | None,
+        escape: Callable[[str], str],
+    ) -> str:
+        """
+        Resolve a text template, passing every part through ``escape``.
+
+        Both the author's literal text and each resolved data value are
+        escaped, so a value such as ``<script>`` stored in the database is
+        shown as text instead of being run by the browser.
+
+        Parameters
+        ----------
+        value:
+            The text template, e.g. ``"Hello --user.name--"``.
+        context:
+            Runtime data context used to resolve expressions.
+        escape:
+            Function that makes a string safe for its destination, usually
+            ``html.escape``.
+
+        Returns
+        -------
+        str
+            The resolved, escaped text.
+        """
+
+        expressions = DataExpression.parse(value)
+
+        if expressions is None:
+            return escape(value)
+
+        if isinstance(expressions, DataExpression):
+            return escape(str(expressions.resolve(context)))
+
+        return "".join(
+            escape(str(part.resolve(context)))
+            if isinstance(part, DataExpression)
+            else escape(part)
+            for part in expressions
+        )

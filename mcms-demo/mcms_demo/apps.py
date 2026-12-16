@@ -1,23 +1,21 @@
-from django.apps import AppConfig
+"""Django application configuration for the demo site."""
+
+from __future__ import annotations
+
+from django.apps import AppConfig, apps
 
 
-class MCMSConfig(AppConfig):
+class MCMSDemoConfig(AppConfig):
+    """The demo site: a sample data model and demo content for MCMS."""
+
     default_auto_field = "django.db.models.BigAutoField"
     name = "mcms_demo"
-    # Temporary (M0): the framework still looks this app up by the label "mcms"
-    # (apps.get_app_config("mcms")). M1 moves the runtime into the mcms package
-    # and this label goes back to "mcms_demo".
-    label = "mcms"
+    label = "mcms_demo"
+    verbose_name = "MCMS Demo"
 
-    _runtime = None
+    def ready(self) -> None:
+        """Register the demo's data source so pages can bind to destinations."""
+        from mcms_demo.models.destination import Destination
 
-    @property
-    def runtime(self):
-        if self._runtime is None:
-            from .application import create_runtime
-            from .builtin import register_models
-
-            self._runtime = create_runtime()
-            register_models(self._runtime)
-
-        return self._runtime
+        data_registry = apps.get_app_config("mcms_data").data_registry  # type: ignore[attr-defined]
+        data_registry.register("destinations", Destination)

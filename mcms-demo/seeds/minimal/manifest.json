@@ -1,0 +1,24 @@
+{
+  "identifier": "minimal",
+  "name": "Minimal demo",
+  "description": "A minimal, typography-led site.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "minimal",
+      "name": "Minimal demo",
+      "file": "layouts/minimal.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "minimal",
+      "title": "Minimal demo",
+      "slug": "minimal",
+      "path": "/minimal/",
+      "layout": "minimal",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

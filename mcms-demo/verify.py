@@ -44,7 +44,7 @@ from django.apps import apps  # noqa: E402
 from django.core.checks import run_checks  # noqa: E402
 from django.test import Client, RequestFactory  # noqa: E402
 
-from mcms.render import Renderer, RenderTreeSerializer  # noqa: E402
+from mcms.render import Renderer, RenderMode, RenderTreeSerializer  # noqa: E402
 
 # Application imports below are intentionally performed after django.setup().
 from mcms_demo.sandbox import create_basic_page  # noqa: E402
@@ -185,6 +185,8 @@ def check_layout_composition_and_render() -> str:
         design_context,
         request,
         csrf_context={"csrf_token": get_token(request)},
+        # A check should fail loudly, not leave broken components out.
+        mode=RenderMode.STRICT,
     )
 
     if not isinstance(rendered, str) or not rendered.strip():

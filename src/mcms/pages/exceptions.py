@@ -1,9 +1,13 @@
+"""Exceptions raised by ``mcms.pages``."""
+
+from __future__ import annotations
+
 from mcms.core.exceptions import MCMSError
 
 
 # Page Errors
 class PageError(MCMSError):
-    """Raised when a renderer cannot be loaded or initialized."""
+    """Base class for every error raised by ``mcms.pages``."""
 
 
 class PageValidationError(PageError):

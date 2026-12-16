@@ -1,3 +1,10 @@
+"""
+Definitions of the MCMS settings: name, type, default and validation.
+
+``mcms.core.settings`` reads settings through these definitions, and
+``mcms.core.checks`` reports invalid or deprecated values at start-up.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Callable

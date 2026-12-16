@@ -23,8 +23,9 @@ from mcms.data import (
     DataContextType,
     RuntimeDataContext,
 )
+from mcms.render.exceptions import InvalidComponentReferenceError
 from mcms.render.node import RenderNode
-from mcms.render.renderer import Renderer
+from mcms.render.renderer import Renderer, RenderMode
 from mcms.render.tree import RenderTree
 
 # ---------------------------------------------------------------------------
@@ -824,8 +825,8 @@ def test_render_raises_when_component_is_not_registered():
 
     tree = make_tree(node)
 
-    with pytest.raises(KeyError):
-        renderer.render(tree)
+    with pytest.raises(InvalidComponentReferenceError):
+        renderer.render(tree, mode=RenderMode.STRICT)
 
 
 # ---------------------------------------------------------------------------
@@ -850,7 +851,7 @@ def test_render_validates_tree_before_rendering():
 
     tree = make_tree(node)
 
-    tree.validate = lambda reg: (_ for _ in ()).throw(
+    tree.validate = lambda *args, **kwargs: (_ for _ in ()).throw(
         ValueError("invalid tree"),
     )
 

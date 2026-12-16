@@ -12,19 +12,21 @@ class PublishedModel(BaseModel):
     Adds publication metadata.
     """
 
-    is_published: models.BooleanField = models.BooleanField(
+    is_published = models.BooleanField(
         default=False,
     )
 
-    published_at: models.DateTimeField = models.DateTimeField(
+    published_at = models.DateTimeField(
         null=True,
         blank=True,
     )
 
-    unpublished_at: models.DateTimeField = models.DateTimeField(
+    unpublished_at = models.DateTimeField(
         null=True,
         blank=True,
     )
 
     class Meta:
+        """Abstract: adds fields to the models that inherit it."""
+
         abstract = True

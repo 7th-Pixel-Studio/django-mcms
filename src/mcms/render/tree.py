@@ -32,16 +32,19 @@ The internal structure is:
         parent UUID -> ordered list of child UUIDs
 """
 
-from collections.abc import Iterator
+from __future__ import annotations
+
+from collections.abc import Iterable, Iterator, Mapping
+from typing import ClassVar
 from uuid import UUID
 
-from mcms.components.registry import ComponentRegistry
 from mcms.render.exceptions import (
     RenderTreeCycleError,
     RenderTreeRootError,
     RenderTreeValidationError,
 )
 from mcms.render.node import RenderNode
+from mcms.render.protocols import ComponentLookup
 from mcms.render.registry import RenderNodeRegistry
 
 
@@ -70,9 +73,12 @@ class RenderTree:
     RenderTree also provides full-tree validation through ``validate()``.
     """
 
+    #: Trees are mutable and compared by content, so they are not hashable.
+    __hash__: ClassVar[None]  # type: ignore[assignment]
+
     def __init__(
         self,
-        root: RenderNode = RenderNode("empty"),
+        root: RenderNode | None = None,
     ) -> None:
         """
         Create a RenderTree with ``root`` as its root node.
@@ -80,13 +86,17 @@ class RenderTree:
         Parameters
         ----------
         root:
-            Root RenderNode.
+            Root RenderNode. Without one, a new ``empty`` node is used (a new
+            node per tree: a shared default would let trees change each other).
 
         Raises
         ------
         RenderTreeValidationError
             If the root cannot be registered.
         """
+        if root is None:
+            root = RenderNode("empty")
+
         self._nodes = RenderNodeRegistry()
 
         self._parent: dict[
@@ -108,7 +118,7 @@ class RenderTree:
 
         self.validate()
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(
             {
                 "parent": self._parent,
@@ -117,7 +127,7 @@ class RenderTree:
             }
         )
 
-    def clone(self, deep_copy: bool = False) -> "RenderTree":
+    def clone(self, deep_copy: bool = False) -> RenderTree:
         """
         Create an independent recursive clone of this render tree.
 
@@ -143,7 +153,7 @@ class RenderTree:
         # identifier to the identifier generated for its clone.
         cloned_nodes: dict[UUID, RenderNode] = {}
 
-        for original_id, original_node in self._nodes.items():
+        for original_node in self._nodes.values():
             cloned_node = original_node.clone(deep_copy)
             cloned_nodes[original_node.id] = cloned_node
 
@@ -178,7 +188,7 @@ class RenderTree:
         return cloned_tree
 
     def insert_tree(
-        self, parent_id: UUID, tree: "RenderTree", deep_copy: bool = False
+        self, parent_id: UUID, tree: RenderTree, deep_copy: bool = False
     ) -> RenderNode:
         """
         Insert a clone of another render tree beneath a node in this tree.
@@ -558,6 +568,18 @@ class RenderTree:
 
         return tuple(removed_nodes)
 
+    def subtree_ids(self, node_id: UUID) -> list[UUID]:
+        """
+        Return ``node_id`` and the ids of all its descendants, depth first.
+
+        Raises
+        ------
+        RenderTreeValidationError
+            If the node is not in this tree.
+        """
+        self._ensure_node_exists(node_id)
+        return self._collect_subtree(node_id)
+
     def _collect_subtree(
         self,
         node_id: UUID,
@@ -829,9 +851,12 @@ class RenderTree:
     # Validation
     # ------------------------------------------------------------------
 
-    def validate(self, component_registry: ComponentRegistry | None = None) -> None:
+    def validate(self, component_registry: ComponentLookup | None = None) -> None:
         """
         Validate the complete structural integrity of the tree.
+
+        With ``component_registry`` every node's values are validated as well
+        (see :meth:`validate_values`).
 
         Validation checks:
 
@@ -942,9 +967,37 @@ class RenderTree:
                 f"from the root: {sorted(unreachable)}."
             )
 
-        if component_registry:
-            for id, node in self.nodes.items():
-                component_registry.get(node.component_id).validate_values(node.values)
+        if component_registry is not None:
+            self.validate_values(component_registry)
+
+    def validate_values(
+        self,
+        component_registry: ComponentLookup,
+        node_ids: Iterable[UUID] | None = None,
+    ) -> None:
+        """
+        Validate node values against their components.
+
+        Parameters
+        ----------
+        component_registry:
+            Resolves each node's component.
+        node_ids:
+            Only these nodes; every node when omitted. The editor passes the
+            nodes an operation touched, so an old problem elsewhere in the
+            tree does not block an unrelated change.
+
+        Raises
+        ------
+        RegistryItemNotFoundError
+            If a node's component is not registered.
+        ComponentValidationError, FieldValidationError, ValueError
+            If a node's values do not satisfy its component.
+        """
+        ids = list(node_ids) if node_ids is not None else list(self._parent)
+        for node_id in ids:
+            node = self.get_node(node_id)
+            component_registry.get(node.component_id).validate_values(node.values)
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -973,18 +1026,19 @@ class RenderTree:
             )
 
     @property
-    def children_mapping(self):
+    def children_mapping(self) -> Mapping[UUID, list[UUID]]:
+        """Parent id to ordered child ids (read-only view; do not mutate)."""
         return self._children
 
     @property
-    def parent_mapping(self):
+    def parent_mapping(self) -> Mapping[UUID, UUID | None]:
+        """Child id to parent id (read-only view; do not mutate)."""
         return self._parent
 
     def __eq__(self, value: object) -> bool:
+        """Compare root, root values and structure with another tree."""
         if not isinstance(value, RenderTree):
-            raise RenderTreeValidationError(
-                f"Cannot compare a RenderTree to a {(type(value))} object"
-            )
+            return NotImplemented
 
         return (
             self.root.id == value.root.id

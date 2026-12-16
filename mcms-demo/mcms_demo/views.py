@@ -1,19 +1,13 @@
-from datetime import date
-from pathlib import Path
+"""Views for the demo site."""
 
-from django.apps import apps
+from __future__ import annotations
+
+from datetime import date
+
 from django.http import HttpRequest, HttpResponse, JsonResponse
-from django.middleware.csrf import get_token
 from django.views.decorators.http import require_POST
 
-from mcms.design import DesignContext
-from mcms.design.theme import Theme
-from mcms.layouts.layout import MCMSLayout
-from mcms.pages import Page, PageStatus
-from mcms.render.renderer import Renderer
-from mcms.render.serialization import RenderTreeSerializer
-
-from .sandbox import create_basic_page
+from mcms.runtime import get_runtime
 
 
 @require_POST
@@ -91,100 +85,13 @@ def receive_test_data(request: HttpRequest) -> HttpResponse:
     )
 
 
-def home(request):
-    components_config = apps.get_app_config(
-        "mcms_components",
-    )
+def published_page(request: HttpRequest) -> HttpResponse:
+    """
+    Show the published MCMS page whose path matches the request.
 
-    component_registry = components_config.component_registry
-
-    tree = create_basic_page(
-        component_registry,
-    )
-
-    data_config = apps.get_app_config(
-        "mcms_data",
-    )
-    renderer = Renderer(component_registry, data_config.data_context_executor)
-
-    html = renderer.render(
-        tree,
-        csrf_context={
-            "csrf_token": get_token(request),
-        },
-    )
-
-    application = apps.get_app_config("mcms").runtime
-
-    return application.configure_page(page_html=html, page_css=None)
-
-
-distinction = ""
-
-DEMO_LAYOUT_PATH = (
-    Path(__file__).resolve().parent / "demo" / f"layout{distinction}.json"
-)
-
-DEMO_TREE_PATH = Path(__file__).resolve().parent / "demo" / f"site{distinction}.json"
-
-DEMO_THEME_PATH = Path(__file__).resolve().parent / "demo" / f"theme{distinction}.json"
-
-
-def demo(request):
-    application = apps.get_app_config("mcms").runtime
-
-    return HttpResponse(application.generate_page_html(request))
-
-
-def demotest(request):
-    application = apps.get_app_config("mcms").runtime
-
-    layout = MCMSLayout(
-        name="DemoTest Layout",
-        identifier="demotest_layout",
-        render_tree=application.serializer.from_file(DEMO_LAYOUT_PATH),
-    )
-
-    tree = application.serializer.from_file(DEMO_TREE_PATH)
-    final_tree = application.layout_manager.join_layout_to_content(layout, tree)
-
-    RenderTreeSerializer().to_file(
-        final_tree, Path(__file__).resolve().parent / "demo" / "test.json"
-    )
-
-    design_context = application.design_manager.load_theme(DEMO_THEME_PATH)
-    style_css = design_context.compile()
-
-    html = application.renderer.render(
-        final_tree,
-        design_context,
-        request,
-        csrf_context={
-            "csrf_token": get_token(request),
-        },
-    )
-
-    return HttpResponse(application.configure_page(page_html=html, page_css=style_css))
-
-
-def test(request):
-    application = apps.get_app_config("mcms").runtime
-
-    page: Page = application.page_repository.get_by_path(
-        path=request.path, status=PageStatus.PUBLISHED
-    )
-    theme: Theme = application.theme_repository.get_active()
-
-    design_context: DesignContext = application.design_manager.create_context(theme)
-    style_css = design_context.compile()
-
-    html = application.renderer.render(
-        page.render_tree,
-        design_context,
-        request,
-        csrf_context={
-            "csrf_token": get_token(request),
-        },
-    )
-
-    return HttpResponse(application.configure_page(page_html=html, page_css=style_css))
+    Milestone M3 replaces the demo's fixed routes with MCMS's own route that
+    serves every published page. A component that fails is left out of the
+    page; a page that cannot be rendered at all gets a 500 page with an
+    error id that can be found in the log.
+    """
+    return get_runtime().page_response(request)

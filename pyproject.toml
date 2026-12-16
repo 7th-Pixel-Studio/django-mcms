@@ -90,15 +90,30 @@ select = [
     "B",   # bugbear: likely bugs
     "UP",  # modern Python syntax
     "DJ",  # Django conventions
+    "D1",  # every public module, class and function has a docstring
 ]
 ignore = [
     "E501",  # line length is handled by the formatter
+    "D105",  # magic methods (__str__, __eq__, …) are self-explanatory
+    "D107",  # __init__ is documented in the class docstring
 ]
 
-# Ratchet: existing lint findings, listed per file so that new code is held to the
-# full rule set. Each milestone fixes the files it rewrites and deletes their lines;
-# the table must be empty by the first release. See DEVELOPMENT.md, "Linting".
+# Ratchet: code from before the overhaul that does not meet every rule yet.
+# New code must pass the full rule set. Each milestone fixes the files and
+# sub-packages it rewrites and deletes their lines; the table must be empty by
+# the first release (tests and the demo keep their D1 exemption). See
+# DEVELOPMENT.md, "Typing and linting ratchets".
 [tool.ruff.lint.per-file-ignores]
+"src/mcms/content/**" = ["D1"]
+"src/mcms/components/**" = ["D1"]
+"src/mcms/design/**" = ["D1"]
+"src/mcms/data/**" = ["D1"]
+"src/mcms/templates/**" = ["D1"]
+"src/mcms/layouts/**" = ["D1"]
+"src/mcms/files/**" = ["D1"]
+"src/mcms/plugins/**" = ["D1"]
+"tests/**" = ["D1"]
+"mcms-demo/**" = ["D1"]
 "mcms-demo/mcms_demo/forms.py" = ["DJ007"]
 "src/mcms/components/component.py" = ["B904"]
 "src/mcms/components/values.py" = ["UP040"]
@@ -110,10 +125,8 @@ ignore = [
 "src/mcms/content/fields/selection/choice.py" = ["UP046"]
 "src/mcms/content/fields/selection/multiple_choice.py" = ["UP046"]
 "src/mcms/content/fields/temporal/base.py" = ["UP046"]
-"src/mcms/core/registry.py" = ["UP046"]
 "src/mcms/data/expressions/base.py" = ["B904"]
 "src/mcms/data/expressions/resolver.py" = ["E721"]
-"src/mcms/data/retrieval/json.py" = ["B904"]
 "src/mcms/design/admin.py" = ["DJ007"]
 "src/mcms/design/css/compiler.py" = ["B007"]
 "src/mcms/design/models/theme.py" = ["DJ012"]
@@ -122,20 +135,13 @@ ignore = [
 "src/mcms/design/styles/values/unit.py" = ["UP046"]
 "src/mcms/design/units/base.py" = ["UP042"]
 "src/mcms/design/validators/base.py" = ["UP046"]
-"src/mcms/layouts/layout.py" = ["B008"]
-"src/mcms/layouts/manager.py" = ["B008", "B904"]
 "src/mcms/layouts/models/layout.py" = ["DJ012"]
-"src/mcms/pages/models/pages.py" = ["DJ001"]
-"src/mcms/plugins/manager.py" = ["B007", "B904"]
+"src/mcms/plugins/manager.py" = ["B007"]
 "src/mcms/plugins/models/plugin.py" = ["DJ012"]
 "src/mcms/plugins/resolver.py" = ["B007"]
-"src/mcms/render/node.py" = ["B006"]
-"src/mcms/render/serialization.py" = ["B904"]
-"src/mcms/render/tree.py" = ["B007", "B008"]
 "tests/data/test_data_context_executor.py" = ["DJ008"]
 "tests/data/test_data_context_result.py" = ["DJ008"]
 "tests/data/test_data_internal_resolver.py" = ["DJ008"]
-"tests/files/test_files_file_manager.py" = ["B008"]
 "tests/pages/test_page.py" = ["B008"]
 "tests/pages/test_page_lifecycle.py" = ["B008"]
 "tests/pages/test_page_serialization.py" = ["B008"]
@@ -164,18 +170,14 @@ django_settings_module = "tests.settings"
 # release. See DEVELOPMENT.md, "Typing".
 [[tool.mypy.overrides]]
 module = [
-    "mcms.core.*",
     "mcms.content.*",
     "mcms.components.*",
     "mcms.design.*",
     "mcms.data.*",
-    "mcms.render.*",
     "mcms.templates.*",
     "mcms.layouts.*",
-    "mcms.pages.*",
     "mcms.files.*",
     "mcms.plugins.*",
-    "mcms.editor.*",
 ]
 ignore_errors = true
 
