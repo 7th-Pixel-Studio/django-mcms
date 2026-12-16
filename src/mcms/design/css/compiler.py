@@ -42,17 +42,7 @@ class CSSCompiler:
 
         writer.blank_line()
 
-        # self._compile_effects(
-        #     writer,
-        #     theme,
-        # )
-
-        # writer.blank_line()
-
-        # self._compile_animations(
-        #     writer,
-        #     theme,
-        # )
+        self._compile_animations(writer, theme)
 
         return writer.render()
 
@@ -140,9 +130,9 @@ class CSSCompiler:
         breakpoints: BreakpointRegistry,
     ) -> None:
 
-        responsive_order = ["sm", "md", "lg", "xl", "2xl"]
-
-        for breakpoint in responsive_order:
+        # The theme's own breakpoints, in the order it declares them (mobile
+        # first: smallest first), so later rules win at larger sizes (C16).
+        for breakpoint in breakpoints:
             if breakpoint in style.responsive:
                 responsive_style = style.responsive.get(breakpoint)
                 breakpoint_data = breakpoints.get(breakpoint)
@@ -156,50 +146,14 @@ class CSSCompiler:
                             breakpoints,
                         )
 
-    # def _compile_effects(
-    #     self,
-    #     writer: CSSWriter,
-    #     theme: Theme,
-    # ) -> None:
-    #     if len(theme.effects) == 0:
-    #         return
-
-    #     writer.comment("Effects")
-
-    #     for effect in theme.effects:
-    #         writer.raw(effect.css)
-    #         writer.blank_line()
-
-    # def _compile_animations(
-    #     self,
-    #     writer: CSSWriter,
-    #     theme: Theme,
-    # ) -> None:
-    #     if len(theme.animations) == 0:
-    #         return
-
-    #     writer.comment("Animations")
-
-    #     for animation in theme.animations:
-    #         writer.raw(animation.css)
-    #         writer.blank_line()
-
-    @staticmethod
-    def _token_name(
-        identifier: str,
-    ) -> str:
-        return f"--{identifier.replace('.', '-')}"
-
-    @staticmethod
-    def _media_query(identifier: str, theme: Theme) -> str:
-        mapping = {
-            "mobile": "@media (max-width: 48rem)",
-            "tablet": "@media (max-width: 64rem)",
-            "desktop": "@media (min-width: 64rem)",
-            "large": "@media (min-width: 90rem)",
-        }
-
-        return mapping.get(
-            identifier,
-            f"@media {identifier}",
-        )
+    def _compile_animations(self, writer: CSSWriter, theme: Theme) -> None:
+        """Write one ``@keyframes`` rule per animation of the theme (C15)."""
+        if not theme.animations:
+            return
+        writer.comment("Animations")
+        for name, frames in theme.animations.items():
+            with writer.rule(f"@keyframes {name}"):
+                for frame, properties in frames.items():
+                    with writer.rule(frame):
+                        writer.properties(properties)
+            writer.blank_line()

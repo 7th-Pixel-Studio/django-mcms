@@ -1,10 +1,47 @@
 # ADR: Semantic Token-Based Theme Definition and Restricted CSS Values
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-17 (see "Amendment 1" below, which takes precedence)
 - **Date:** 2026-07-22
 - **Decision Owners:** 7th Pixel Studio
 - **Scope:** `mcms.design`
 - **Related Components:** `Theme`, `Token`, `Style`, `StyleResolver`, `JSONLoader`, `JSONExporter`
+
+---
+
+## Amendment 1 (2026-12-17, M4)
+
+Where this amendment and the original text disagree, the amendment applies.
+
+1. **Tokens are shared roles, not per-component values.** A theme defines a
+   fixed set of 51 role tokens (`mcms.design.roles.ROLE_TOKENS`) in nine groups:
+   `color` (19: text, text-muted, text-inverse, link, link-hover, page, surface,
+   surface-alt, overlay, border, border-strong, focus, accent, accent-hover,
+   on-accent, success, warning, danger, info), `font` (13: three families,
+   six sizes sm–3xl, two weights, two line heights), `space` (xs–2xl), `size`
+   (control-height, icon), `radius` (sm, md, lg, full), `border` (width),
+   `shadow` (sm, lg), `motion` (duration, easing) and `layout`
+   (content-width, reading-width). Components share them: a button and a card
+   both use `--radius-md`. Tokens such as `button.radius` are no longer used.
+   A theme may add tokens; the checker warns so typos are noticed.
+2. **CSS names** are `--<group>-<name>`: `--color-accent`, `--space-2xl`.
+   Name segments after the group may start with a digit.
+3. **`clamp()` is allowed** for length tokens and values:
+   `clamp(min, preferred, max)` with lengths (the preferred value may be
+   `Nvw + Nrem`). `var()` remains allowed. Other functions that produce
+   colours or fetch resources are not.
+4. **No `rgb()`/`rgba()`/`hsl()`**: colours are hexadecimal, `#RGB`, `#RGBA`,
+   `#RRGGBB` or `#RRGGBBAA`; transparency uses the eight-digit form
+   (`rgba(0, 0, 0, 0.5)` becomes `#00000080`).
+5. **Breakpoints** are mobile-first `min-width` queries that do not overlap.
+   The standard set is sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem; a
+   theme may declare its own, which are compiled in the order declared.
+6. **Animations** are keyframes in the theme (`"animations"`), compiled to
+   `@keyframes`.
+7. **Enforcement.** The theme checker (`mcms.design.checker`,
+   `manage.py mcms_theme check`) verifies the role tokens, the value language,
+   that every `var()` names a token, that `extends` and breakpoints exist,
+   and that no value contains `;`, `{`, `}`, `<`, `>`, `\`, `url()` or
+   `expression()`. Importing a theme with errors is refused.
 
 ---
 

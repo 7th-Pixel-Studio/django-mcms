@@ -35,9 +35,11 @@ class JSONImporter:
     def import_file(
         self,
         path: Path,
+        *,
+        check: bool = True,
     ) -> Theme:
         """
-        Import a theme from a JSON file.
+        Import a theme from a JSON file (checked unless ``check=False``).
         """
 
         with path.open(
@@ -46,15 +48,32 @@ class JSONImporter:
         ) as file:
             data = json.load(file)
 
-        return self.import_dict(data)
+        return self.import_dict(data, check=check)
 
     def import_dict(
         self,
         data: dict[str, Any],
+        *,
+        check: bool = True,
     ) -> Theme:
         """
         Import a theme from a dictionary.
+
+        The theme is checked first (:mod:`mcms.design.checker`); pass
+        ``check=False`` only for data that was checked already.
+
+        Raises
+        ------
+        ThemeCheckError
+            If the checker finds errors; ``problems`` lists them.
         """
+        if check:
+            from mcms.design.checker import check_theme, errors
+            from mcms.design.exceptions import ThemeCheckError
+
+            found = errors(check_theme(data))
+            if found:
+                raise ThemeCheckError(found)
 
         metadata = self._import_metadata(data.get("metadata", {}))
 
@@ -86,16 +105,17 @@ class JSONImporter:
                 data.get("styles", {}),
             ),
             breakpoints=self._import_breakpoints(metadata.get("breakpoints", {})),
-            # effects=self._import_effects(
-            #     data.get("effects", {}),
-            # ),
-            # animations=self._import_animations(
-            #     data.get("animations", {}),
-            # ),
+            animations=self.import_animations(data.get("animations") or {}),
         )
 
     def import_breakpoints(self, data: dict[str, Any]) -> BreakpointRegistry:
         breakpoint_registry = BreakpointRegistry()
+
+        if not data:
+            # A theme without breakpoints gets the standard mobile-first set.
+            from mcms.design.roles import DEFAULT_BREAKPOINTS
+
+            data = dict(DEFAULT_BREAKPOINTS)
 
         if data:
             for id, value in data.items():
@@ -117,6 +137,22 @@ class JSONImporter:
     def import_metadata(self, data: dict[str, Any]) -> dict[str, str]:
         return self._import_metadata(data)
 
+    def import_animations(self, data: Any) -> dict[str, dict[str, dict[str, str]]]:
+        """Import keyframe animations (name → keyframe → properties)."""
+        if not isinstance(data, dict):
+            return {}
+        return {
+            str(name): {
+                str(frame): {
+                    str(prop): str(value) for prop, value in properties.items()
+                }
+                for frame, properties in frames.items()
+                if isinstance(properties, dict)
+            }
+            for name, frames in data.items()
+            if isinstance(frames, dict)
+        }
+
     # def import_effects(
     #     self,
     #     data: dict[str, Any]
@@ -135,6 +171,12 @@ class JSONImporter:
         """
 
         breakpoint_registry = BreakpointRegistry()
+
+        if not data:
+            # A theme without breakpoints gets the standard mobile-first set.
+            from mcms.design.roles import DEFAULT_BREAKPOINTS
+
+            data = dict(DEFAULT_BREAKPOINTS)
 
         if data:
             for id, value in data.items():

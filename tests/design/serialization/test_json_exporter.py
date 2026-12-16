@@ -283,6 +283,7 @@ def test_export_import_round_trip():
 
     imported = importer.import_dict(
         exported,
+        check=False,
     )
 
     assert imported == theme

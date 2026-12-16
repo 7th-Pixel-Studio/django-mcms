@@ -78,9 +78,16 @@ def test_validate_dotted_identifier_rejects_invalid_middle_segment():
         IdentifierValidator.validate_dotted_identifier("colors.primary!.background")
 
 
+def test_validate_dotted_identifier_allows_inner_segments_starting_with_digits():
+    """``space.2xl`` is a role token (M4a); only the group must start with a letter."""
+    IdentifierValidator.validate_dotted_identifier("space.2xl")
+    with pytest.raises(DesignValidationError):
+        IdentifierValidator.validate_dotted_identifier("2xl.space")
+
+
 def test_validate_dotted_identifier_rejects_invalid_last_segment():
     with pytest.raises(DesignValidationError):
-        IdentifierValidator.validate_dotted_identifier("colors.primary.500background")
+        IdentifierValidator.validate_dotted_identifier("colors.primary.background!")
 
 
 def test_validate_dotted_identifier_rejects_empty_middle_segment():

@@ -96,6 +96,7 @@ def test_import_metadata():
 
     theme = importer.import_dict(
         create_theme_dict(),
+        check=False,
     )
 
     assert theme.identifier == "default"
@@ -110,6 +111,7 @@ def test_import_tokens():
 
     theme = importer.import_dict(
         create_theme_dict(),
+        check=False,
     )
 
     text_color = theme.tokens.get(
@@ -136,6 +138,7 @@ def test_import_styles():
 
     theme = importer.import_dict(
         create_theme_dict(),
+        check=False,
     )
 
     style = theme.styles.get(
@@ -163,6 +166,7 @@ def test_import_nested_states():
 
     theme = importer.import_dict(
         data,
+        check=False,
     )
 
     hover = theme.styles.get("root").states["hover"]
@@ -187,6 +191,7 @@ def test_import_nested_responsive():
 
     theme = importer.import_dict(
         data,
+        check=False,
     )
 
     mobile = theme.styles.get("root").responsive["mobile"]
@@ -207,6 +212,7 @@ def test_import_extends():
 
     theme = importer.import_dict(
         data,
+        check=False,
     )
 
     assert theme.styles.get("header").extends == "root"
@@ -230,6 +236,7 @@ def test_import_file(
 
     theme = importer.import_file(
         path,
+        check=False,
     )
 
     assert theme.identifier == "default"
@@ -250,6 +257,7 @@ def test_import_invalid_token_type_raises():
     with pytest.raises(SerializationError):
         importer.import_dict(
             data,
+            check=False,
         )
 
 
@@ -263,4 +271,5 @@ def test_import_missing_metadata_raises():
     with pytest.raises(KeyError):
         importer.import_dict(
             data,
+            check=False,
         )

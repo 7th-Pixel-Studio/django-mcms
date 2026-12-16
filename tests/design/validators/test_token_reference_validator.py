@@ -62,4 +62,4 @@ def test_validate_identifier_with_space():
 
 def test_validate_identifier_starts_with_number():
     with pytest.raises(DesignValidationError):
-        TokenReferenceValidator.validate("colors.500blue")
+        TokenReferenceValidator.validate("500colors.blue")

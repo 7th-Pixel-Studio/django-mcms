@@ -15,4 +15,5 @@ def theme_model_to_domain(theme_model: ThemeModel, importer: JSONImporter) -> Th
         tokens=importer.import_tokens(theme_model.tokens),
         styles=importer.import_styles(theme_model.styles),
         metadata=importer.import_metadata(theme_model.metadata),
+        animations=importer.import_animations(theme_model.animations),
     )

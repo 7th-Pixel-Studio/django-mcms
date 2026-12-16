@@ -9,6 +9,8 @@ class IdentifierValidator:
     """
 
     SEGMENT_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
+    #: Later segments may start with a digit (``space.2xl`` → ``--space-2xl``).
+    INNER_SEGMENT_PATTERN = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]*$")
 
     @classmethod
     def validate_segment(
@@ -23,5 +25,8 @@ class IdentifierValidator:
         cls,
         value: str,
     ) -> None:
-        for segment in value.split("."):
-            cls.validate_segment(segment)
+        first, *rest = value.split(".")
+        cls.validate_segment(first)
+        for segment in rest:
+            if not cls.INNER_SEGMENT_PATTERN.fullmatch(segment):
+                raise DesignValidationError(f"Invalid identifier segment '{segment}'.")

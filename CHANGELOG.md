@@ -30,6 +30,9 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Theme checker (`mcms.design.checker`) and `manage.py mcms_theme check`;
+  importing a theme with errors is refused (`ThemeCheckError`).
+- `clamp()` lengths in themes; keyframe animations are compiled.
 - Site search: published pages' text is stored for search; a `Search` data
   context lists results (PostgreSQL full-text, or word matching elsewhere);
   `manage.py mcms_reindex`. URL query parameters are readable as `--query.q--`.
@@ -81,6 +84,15 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- **Themes use 51 shared role tokens** (ADR-008 Amendment 1), e.g.
+  `--color-accent`, `--space-md`, `--radius-md`, instead of per-component
+  tokens. The default and demo themes were converted; themes made for earlier
+  versions must be converted too (they fail the checker).
+- Standard breakpoints are mobile-first min-widths that no longer overlap
+  (sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem); themes' own
+  breakpoints are used in the order declared.
+- Token names may have segments starting with a digit after the group
+  (`space.2xl`).
 - Forms with `method` "get" or "dialog" no longer get a CSRF token (it ended
   up in the URL of search forms).
 - `MCMSRuntime.render_page()` returns a complete HTML document;
@@ -114,6 +126,10 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- Animations were never compiled; custom breakpoints were ignored and `sm`
+  and `md` overlapped (C15–C16). Themes referenced tokens that did not exist
+  (`--line-height-body`, `--letter-spacing-body`) and used `rgba()`.
+- `Theme ==` another type raised instead of returning `False`.
 - Expressions inside text and names without dots were not resolved; text with
   dashes was misread as an expression (C1–C3).
 - A data-bound link (`href="--post.url--"`) failed validation (C4).

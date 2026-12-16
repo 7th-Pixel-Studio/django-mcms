@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
-from mcms.design.exceptions import DesignSystemError
 from mcms.design.styles.breakpoint import Breakpoint
 from mcms.design.styles.breakpoints.registry import BreakpointRegistry
 from mcms.design.styles.registry import StyleRegistry
@@ -60,11 +59,15 @@ class Theme:
         default_factory=dict,
     )
 
-    def __eq__(self, other: object):
+    #: Keyframe animations: name → keyframe ("from", "to", "50%") → properties.
+    animations: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
+
+    __hash__ = None  # type: ignore[assignment]  # registries are mutable
+
+    def __eq__(self, other: object) -> bool:
+        """Compare metadata, breakpoints, tokens, styles and animations."""
         if not isinstance(other, Theme):
-            raise DesignSystemError(
-                f"Cannot compate Theme and object of type {type(other)}"
-            )
+            return NotImplemented
 
         return (
             self.breakpoints == other.breakpoints
@@ -76,4 +79,5 @@ class Theme:
             and self.description == other.description
             and self.version == other.version
             and self.author == other.author
+            and self.animations == other.animations
         )

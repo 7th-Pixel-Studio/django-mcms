@@ -1343,7 +1343,7 @@ function openAddStylePropertyModal(styleIdentifier) {
   const valueInput = document.createElement("input");
   valueInput.type = "text";
   valueInput.id = "mcms-style-property-value";
-  valueInput.placeholder = "var(--color-primary)";
+  valueInput.placeholder = "var(--color-accent)";
 
   const valueField = createThemeModalField("Value", valueInput);
 

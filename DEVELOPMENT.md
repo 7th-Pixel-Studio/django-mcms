@@ -152,8 +152,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M2 | Renderer error handling, events per request, editor endpoint wrapper | Done |
 | M3a | Data sources with field allow-lists, query schema, expression fixes, typing of data | Done (16 Dec 2026) |
 | M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Done (17 Dec 2026) |
-| M3c | Site search and form handlers | Delivered, awaiting your checks |
-| M4 | Amended ADR-008, shared role tokens, variants, theme checker, six baseline themes | Not started |
+| M3c | Site search and form handlers | Done (17 Dec 2026) |
+| M4a | ADR-008 amendment, 51 role tokens, theme checker and `mcms_theme check`, animations and breakpoints, themes converted | Delivered, awaiting your checks |
+| M4b | Component variants, "do not translate", typing of components | Not started |
+| M4c | Six baseline themes, typing of design | Not started |
 | M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
 | M6 | Plugin store, GitHub sources, ZIP upload with warning and safety checks | Not started |
 | M7 | Guides, API reference, all docs current, first PyPI release | Not started |
@@ -235,18 +237,23 @@ M3c (search and forms).
 - [x] M3b: Checks pass on your machine (17 Dec 2026)
 - [x] M3c: Site search (Postgres full-text when available; `Search` data context; `mcms_reindex`)
 - [x] M3c: Form handler registry (`/forms/<handler>/`, built-in `store`, honeypot, limits)
-- [ ] M3c: Checks pass on your machine
+- [x] M3c: Checks pass on your machine (17 Dec 2026)
 - [x] M3b: Public-page parts of `mcms.pages` tested (typing done in M1b)
 
 ### M4: Design system
 
-- [ ] ADR-008 amended: shared role tokens, `clamp()` allowed, eight-digit hex for transparency
-- [ ] About 46 role tokens; component variants
-- [ ] Theme validation enforced on import; `mcms_theme check` command
-- [ ] Animations compiled; custom breakpoints
-- [ ] Six baseline themes as seed bundles (Business, Editorial, Portfolio, Product, Community, Minimal)
-- [ ] "Do not translate" option on components
-- [ ] `mcms.design` and `mcms.components` fully typed and tested
+M4 is delivered in three parts: M4a (tokens and checking), M4b (components)
+and M4c (baseline themes).
+
+- [x] M4a: ADR-008 amended: shared role tokens, `clamp()` allowed, eight-digit hex for transparency
+- [x] M4a: 51 role tokens (`mcms.design.roles`; the agreed 48 plus `color.info`, `size.control-height`, `size.icon`); default and demo themes converted
+- [x] M4a: Theme validation enforced on import; `mcms_theme check` command
+- [x] M4a: Animations compiled; custom breakpoints; standard breakpoints no longer overlap
+- [ ] M4a: Checks pass on your machine
+- [ ] M4b: Component variants
+- [ ] M4c: Six baseline themes as seed bundles (Business, Editorial, Portfolio, Product, Community, Minimal)
+- [ ] M4b: "Do not translate" option on components
+- [ ] M4b/M4c: `mcms.components` and `mcms.design` fully typed and tested
 
 ### M5: Editor
 
@@ -299,6 +306,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-16 | Sites use `django.contrib.sites`; `SiteSettings` holds each site's theme and editors | ADR-017 |
 | 2026-12-16 | Demo content ships as seed bundles; the minimal theme's identifier became `stillform-minimal` (it clashed with the blog theme) | M1b |
 | 2026-12-16 | CI and releases through GitHub Actions; PyPI trusted publishing | `.github/workflows/` |
+| 2026-12-17 | 51 role tokens: the proposed 48 plus `color.info`, `size.control-height` and `size.icon`; M4 in three parts | ADR-008 Amendment 1 |
 
 ---
 
@@ -333,7 +341,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C17 | Page, layout and theme repositories raised `DoesNotExist`/`AttributeError` instead of their documented errors | Fixed M1a |
 | C18 | Adding a theme in the admin needed `default-theme.json`, which did not exist | Fixed M1a |
 | C14 | Page editor: selected layout stored under the wrong key; `initializeCanvas` defined twice | M5 |
-| C15–C16 | Animations not compiled; custom breakpoints ignored and `sm`/`md` overlap | M4 |
+| C15–C16 | Animations not compiled; custom breakpoints ignored and `sm`/`md` overlap | Fixed M4a |
 | C19 | `mcms.core.checks` used three check ids that did not exist, so a bad setting crashed the system checks | Fixed M1b |
 | C20 | The page editor failed to open in a fresh process (plugin assets not prepared), introduced in M1a | Fixed M1b |
 | C21 | `PageSerializer` dropped the page's layout | Fixed M1b |

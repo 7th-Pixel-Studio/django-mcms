@@ -53,8 +53,7 @@ class JSONExporter:
             "metadata": self._export_metadata(theme),
             "tokens": self._export_tokens(theme),
             "styles": self._export_styles(theme),
-            # "effects": self._export_effects(theme),
-            # "animations": self._export_animations(theme),
+            "animations": self.export_animations(theme),
         }
 
     def export_metadata(self, theme: Theme):
@@ -74,10 +73,12 @@ class JSONExporter:
         return {}
         # return self._export_effects(theme)
 
-    # TODO: Implement animations
-    def export_animations(self, theme: Theme):
-        return {}
-        # return self._export_animations(theme)
+    def export_animations(self, theme: Theme) -> dict[str, Any]:
+        """Export keyframe animations."""
+        return {
+            name: {frame: dict(properties) for frame, properties in frames.items()}
+            for name, frames in theme.animations.items()
+        }
 
     def _export_breakpoints(self, theme: Theme) -> dict[str, Any]:
         breakpoint_dict = {}
