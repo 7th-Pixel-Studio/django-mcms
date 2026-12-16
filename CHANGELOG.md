@@ -30,6 +30,13 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Site search: published pages' text is stored for search; a `Search` data
+  context lists results (PostgreSQL full-text, or word matching elsewhere);
+  `manage.py mcms_reindex`. URL query parameters are readable as `--query.q--`.
+- Form handlers: forms post to `/forms/<handler>/`; the built-in `store`
+  handler saves submissions (admin: Form submissions); register your own with
+  `mcms.pages.forms.form_handlers`. Honeypot field and size limits included.
+  Migration `mcms_pages.0003`.
 - Public pages: include `mcms.urls` last. Every published page is served as a
   complete HTML document (`mcms/page.html`, overridable) with `<html lang>`,
   `<title>` (`MCMS_PAGE_TITLE`), meta description, canonical link and, for
@@ -74,6 +81,8 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- Forms with `method` "get" or "dialog" no longer get a CSRF token (it ended
+  up in the URL of search forms).
 - `MCMSRuntime.render_page()` returns a complete HTML document;
   `configure_page()` is replaced by `page_document()`. `page_response()` follows
   redirects and adds the trailing slash.

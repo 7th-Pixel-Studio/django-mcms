@@ -12,6 +12,7 @@ take an optional ``site_id``; when it is omitted, ``settings.SITE_ID`` is used
 
 from __future__ import annotations
 
+from typing import Any
 from uuid import UUID, uuid4
 
 from django.db import transaction
@@ -30,6 +31,18 @@ from mcms.sites.services import resolve_site_id
 def _normalise_path(path: str) -> str:
     """Return ``path`` with a trailing slash, the form pages are stored in."""
     return path if path.endswith("/") else path + "/"
+
+
+def _search_text(render_tree_json: Any) -> str:
+    """Return the searchable text of a stored tree (see :mod:`mcms.pages.search`)."""
+    from django.apps import apps
+
+    from mcms.pages.search import extract_text
+
+    # Typed as Any: Django's AppConfig does not declare attributes set in ready().
+    components_app: Any = apps.get_app_config("mcms_components")
+    tree = PageRepository.render_tree_serializer.from_json(str(render_tree_json))
+    return extract_text(tree, components_app.component_registry)
 
 
 class PageRepository:
@@ -298,7 +311,8 @@ class PageRepository:
 
         draft.published_at = timezone.now()
         draft.status = PageStatus.PUBLISHED.value
-        draft.save(update_fields=["status", "published_at"])
+        draft.search_text = _search_text(draft.render_tree)
+        draft.save(update_fields=["status", "published_at", "search_text"])
 
         page = self._to_domain(page_model, PageStatus.PUBLISHED, f"page {page_id}")
 

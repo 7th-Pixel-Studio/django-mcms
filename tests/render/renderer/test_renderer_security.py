@@ -22,7 +22,7 @@ from mcms.content.fields.numeric.integer import IntegerField
 from mcms.content.fields.string.text import TextField
 from mcms.data.contexts.runtime import RuntimeDataContext
 from mcms.render.node import RenderNode
-from mcms.render.renderer import Renderer
+from mcms.render.renderer import Renderer, RenderMode
 from mcms.render.tree import RenderTree
 
 ROOT_ID = UUID("00000000-0000-0000-0000-000000000001")
@@ -200,3 +200,24 @@ def test_concurrent_renders_keep_their_own_csrf_tokens() -> None:
         thread.join()
 
     assert set(results.values()) == {"ok"}
+
+
+def test_get_forms_get_no_csrf_token() -> None:
+    """A search box (method GET) must not put the token in the URL (M3c)."""
+    tree = RenderTree(
+        root=RenderNode(id=ROOT_ID, component_id="form", values={"method": "get"})
+    )
+
+    form = Component(
+        metadata=_metadata("form", "form"),
+        html_tag="form",
+        fields={"method": TextField(name="method")},
+    )
+    renderer = Renderer(_Registry(form), Mock())
+
+    html = renderer.render(
+        tree, csrf_context={"csrf_token": "token-a"}, mode=RenderMode.STRICT
+    )
+
+    assert html.startswith("<form")
+    assert "csrfmiddlewaretoken" not in html

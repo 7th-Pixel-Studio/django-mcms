@@ -44,6 +44,7 @@ it not at all.
 | `Internal` | A registered source name, e.g. `posts` |
 | `Json` | A `.json` file among the static files, e.g. `site/data/team.json` |
 | `Context` | An expression for data an ancestor loaded, e.g. `--data.projects--` |
+| `Search` | The search text, usually `--query.q--` (see [pages](pages.md#site-search)) |
 
 ## Queries
 
@@ -78,6 +79,9 @@ and values go to the ORM as parameters, never into SQL.
 `--posts.items.0.title--`, `--!post.published--` (negated). Text may mix
 words and expressions: `By --post.author.name--`. Text with dashes and spaces
 (`a -- b`) is just text. In content and attributes, every value is HTML-escaped.
+
+Every page also has `url` (its path parameters, `--url.slug--`) and `query`
+(the URL's query parameters, `--query.q--`).
 
 A value that is only an expression keeps its type (a list, a number); in text,
 a missing value (`None`) shows as nothing. Field validation skips data-bound

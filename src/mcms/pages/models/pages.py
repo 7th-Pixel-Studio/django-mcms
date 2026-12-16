@@ -191,6 +191,13 @@ class PageVersionModel(models.Model):
         help_text="Serialized RenderTree representing this version.",
     )
 
+    search_text = models.TextField(
+        blank=True,
+        default="",
+        editable=False,
+        help_text="Text of the components, stored when published, for site search.",
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         help_text="Timestamp at which this version was created.",

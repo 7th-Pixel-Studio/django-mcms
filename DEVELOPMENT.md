@@ -151,8 +151,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M1b | Sites and per-site editors, seed bundles, migration reset, typing of core and pages | Done (16 Dec 2026) |
 | M2 | Renderer error handling, events per request, editor endpoint wrapper | Done |
 | M3a | Data sources with field allow-lists, query schema, expression fixes, typing of data | Done (16 Dec 2026) |
-| M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Delivered, awaiting your checks |
-| M3c | Site search and form handlers | Not started |
+| M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Done (17 Dec 2026) |
+| M3c | Site search and form handlers | Delivered, awaiting your checks |
 | M4 | Amended ADR-008, shared role tokens, variants, theme checker, six baseline themes | Not started |
 | M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
 | M6 | Plugin store, GitHub sources, ZIP upload with warning and safety checks | Not started |
@@ -232,9 +232,10 @@ M3c (search and forms).
 - [x] M3b: Page paths with parameters (`/blog/<slug>/`) and `--url.slug--`; `"required": true` queries answer 404
 - [x] M3b: Public page route (`mcms.urls`; 404 when missing; trailing-slash redirect), full HTML documents, `<html lang>`
 - [x] M3b: Page titles (`MCMS_PAGE_TITLE`), meta descriptions, noindex; redirects (automatic on path change); sitemap and robots.txt
-- [ ] M3b: Checks pass on your machine
-- [ ] Site search (Postgres full-text when available)
-- [ ] Form handler registry
+- [x] M3b: Checks pass on your machine (17 Dec 2026)
+- [x] M3c: Site search (Postgres full-text when available; `Search` data context; `mcms_reindex`)
+- [x] M3c: Form handler registry (`/forms/<handler>/`, built-in `store`, honeypot, limits)
+- [ ] M3c: Checks pass on your machine
 - [x] M3b: Public-page parts of `mcms.pages` tested (typing done in M1b)
 
 ### M4: Design system

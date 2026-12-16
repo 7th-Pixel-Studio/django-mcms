@@ -49,3 +49,25 @@ def test_context_resolver_rejects_invalid_expression():
         )
         == "post.authors"
     )
+
+
+def test_apps_can_add_context_types() -> None:
+    """The pages app adds ``Search`` this way (M3c)."""
+    from mcms.data.contexts.base import DataContextType as Type
+    from mcms.data.resolvers.base import DataSourceResolver
+    from mcms.data.resolvers.resolver import DataResolver
+
+    class Fixed(DataSourceResolver):
+        def resolve(
+            self, context: DataContext, runtime_context: RuntimeDataContext
+        ) -> object:
+            return ["found"]
+
+    resolver = DataResolver({})
+    resolver.register(Type.SEARCH, Fixed())
+
+    result = resolver.resolve(
+        DataContext(type=Type.SEARCH, source="x", context="r"), RuntimeDataContext()
+    )
+
+    assert result == ["found"]

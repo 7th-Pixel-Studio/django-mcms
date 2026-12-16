@@ -47,3 +47,7 @@ class EventCode(StrEnum):
     EDITOR_OPERATION_SUCCEEDED = "editor.operation_succeeded"
     #: An unexpected error; nothing was saved. See the server log.
     EDITOR_INTERNAL_ERROR = "editor.internal_error"
+
+    # --- Forms ---------------------------------------------------------------
+    #: A form handler raised an error; the visitor saw a generic failure.
+    FORM_HANDLER_FAILED = "form.handler_failed"

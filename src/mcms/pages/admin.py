@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import SafeString
 
+from mcms.pages.models.forms import FormSubmissionModel
 from mcms.pages.models.pages import PageModel
 from mcms.pages.models.redirects import RedirectModel
 from mcms.pages.page import Page
@@ -77,3 +78,20 @@ class RedirectAdmin(SiteScopedModelAdmin):
     list_display = ("old_path", "new_path", "permanent", "site")
     list_filter = ("site", "permanent")
     search_fields = ("old_path", "new_path")
+
+
+@admin.register(FormSubmissionModel)
+class FormSubmissionAdmin(SiteScopedModelAdmin):
+    """Submissions saved by the ``store`` form handler (read-only)."""
+
+    list_display = ("form", "created_at", "page_path", "site")
+    list_filter = ("site", "form")
+    readonly_fields = ("site", "form", "page_path", "data", "created_at")
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        """Submissions come from visitors only."""
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        """Submissions are a record of what was sent: never edited."""
+        return False

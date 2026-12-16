@@ -37,7 +37,7 @@ def _emit(
 def test_event_codes_are_area_dot_problem() -> None:
     for code in EventCode:
         area, _, problem = code.value.partition(".")
-        assert area in {"render", "editor"}
+        assert area in {"render", "editor", "form"}
         assert problem
 
 

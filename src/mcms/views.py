@@ -1,5 +1,5 @@
 """
-Public views: every published page, the sitemap and robots.txt.
+Public views: every published page, form submissions, the sitemap and robots.txt.
 
 Include :mod:`mcms.urls` **last** in your project's URLs: its page route
 matches every path, so anything listed after it is never reached.
@@ -9,9 +9,20 @@ from __future__ import annotations
 
 from xml.sax.saxutils import escape as xml_escape
 
-from django.http import HttpRequest, HttpResponse
-from django.views.decorators.http import require_safe
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseRedirect,
+    JsonResponse,
+)
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST, require_safe
 
+from mcms.core.event_codes import EventCode
+from mcms.core.event_collector import MCMSEventCollector
+from mcms.core.events import Severity, format_exception_traceback
+from mcms.pages import forms
 from mcms.pages.enums import PageStatus
 from mcms.pages.routing import is_pattern
 from mcms.runtime import get_runtime
@@ -71,3 +82,103 @@ def robots(request: HttpRequest) -> HttpResponse:
         f"User-agent: *\nAllow: /\n\nSitemap: {sitemap_url}\n",
         content_type="text/plain; charset=utf-8",
     )
+
+
+@require_POST
+def submit_form(request: HttpRequest, handler: str) -> HttpResponse:
+    """
+    Run form handler ``handler`` on the posted form (see :mod:`mcms.pages.forms`).
+
+    Answers JSON to requests that accept it; otherwise redirects to the form's
+    ``next`` field or the page it came from, adding ``form=sent`` or
+    ``form=error``.
+    """
+    if handler not in forms.form_handlers:
+        raise Http404(f"No form handler '{handler}'.")
+    site = current_site(request)
+    page_path = _referring_path(request)
+    status = 200
+
+    if request.POST.get(forms.HONEYPOT_FIELD):
+        # A bot filled the hidden field: pretend it worked, keep nothing.
+        result = forms.FormResult()
+    else:
+        data = _clean_fields(request)
+        if data is None:
+            status = 400
+            result = forms.FormResult(ok=False, message="The form is too large.")
+        else:
+            submission = forms.FormSubmission(
+                form=(request.POST.get("form") or handler)[:100],
+                data=data,
+                site_id=site.id,
+                page_path=page_path,
+            )
+            try:
+                result = forms.form_handlers.get(handler)(request, submission)
+            except Exception as error:
+                event = MCMSEventCollector().emit(
+                    severity=Severity.ERROR,
+                    code=EventCode.FORM_HANDLER_FAILED,
+                    message=f"Form handler '{handler}' failed: {error}",
+                    operation="form.submit",
+                    traceback=format_exception_traceback(error),
+                )
+                status = 500
+                result = forms.FormResult(
+                    ok=False,
+                    message=(
+                        "Sorry, the form could not be sent. Please try again later "
+                        f"(error id {event.id})."
+                    ),
+                )
+            if not result.ok and status == 200:
+                status = 422
+
+    if "application/json" in request.headers.get("Accept", ""):
+        return JsonResponse(
+            {"ok": result.ok, "message": result.message, "errors": dict(result.errors)},
+            status=status,
+        )
+    target = _redirect_target(request, page_path)
+    separator = "&" if "?" in target else "?"
+    return HttpResponseRedirect(
+        f"{target}{separator}form={'sent' if result.ok else 'error'}"
+    )
+
+
+def _clean_fields(request: HttpRequest) -> dict[str, str | list[str]] | None:
+    """Return the posted fields for handlers, or ``None`` if over the limits."""
+    names = [name for name in request.POST if name not in forms.RESERVED_FIELDS]
+    if len(names) > forms.MAX_FIELDS:
+        return None
+    data: dict[str, str | list[str]] = {}
+    for name in names:
+        values = request.POST.getlist(name)
+        if any(len(value) > forms.MAX_VALUE_LENGTH for value in values):
+            return None
+        data[name] = values[0] if len(values) == 1 else values
+    return data
+
+
+def _referring_path(request: HttpRequest) -> str:
+    """Return the path of the page the form was sent from, if on this host."""
+    from urllib.parse import urlsplit
+
+    referer = request.headers.get("Referer", "")
+    if not referer:
+        return ""
+    parts = urlsplit(referer)
+    if parts.netloc and parts.netloc != request.get_host():
+        return ""
+    return parts.path
+
+
+def _redirect_target(request: HttpRequest, page_path: str) -> str:
+    """Return ``next`` if it is a path on this site, else the form's page, else /."""
+    wanted = request.POST.get("next", "")
+    if wanted.startswith("/") and url_has_allowed_host_and_scheme(
+        wanted, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return wanted
+    return page_path or "/"

@@ -210,6 +210,7 @@ class Renderer:
             What to show for a node that fails (see :class:`RenderMode`).
         url_parameters:
             Values of the page path's parameters, readable as ``--url.<name>--``.
+            URL query parameters are readable as ``--query.<name>--``.
 
         Raises
         ------
@@ -228,8 +229,11 @@ class Renderer:
             # node's error boundary, so one bad node cannot stop the page.
             tree.validate()
 
+            query: dict[str, str] = {}
+            if request is not None:
+                query = {key: request.GET.get(key, "") for key in request.GET}
             data_context = RuntimeDataContext(
-                {"url": dict(url_parameters or {})}, request=request
+                {"url": dict(url_parameters or {}), "query": query}, request=request
             )
 
             return self.render_node(
@@ -371,7 +375,12 @@ class Renderer:
 
         content = ""
 
-        if tag == "form":
+        if tag == "form" and str(node.values.get("method") or "post").lower() not in (
+            "get",
+            "dialog",
+        ):
+            # Only forms that POST need the token; a GET form (a search box)
+            # would put it in the URL.
             content = self.render_csrf_input()
 
         if tag.lower() in self.VOID_ELEMENTS:

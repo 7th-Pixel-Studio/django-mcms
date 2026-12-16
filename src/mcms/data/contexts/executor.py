@@ -23,6 +23,11 @@ class DataContextExecutor:
     def __init__(self, resolver: DataResolver) -> None:
         self._resolver = resolver
 
+    @property
+    def resolver(self) -> DataResolver:
+        """The resolver dispatching each context type; apps add types to it."""
+        return self._resolver
+
     def execute(
         self, context: DataContext, runtime_context: RuntimeDataContext
     ) -> DataContextResult:

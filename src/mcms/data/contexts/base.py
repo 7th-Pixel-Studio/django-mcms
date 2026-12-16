@@ -16,6 +16,9 @@ class DataContextType(StrEnum):
     CONTEXT = "Context"
     #: A JSON file among the static files (``source`` is its path).
     JSON = "Json"
+    #: Site search results (``source`` is the search text, e.g. ``--query.q--``).
+    #: Provided by :mod:`mcms.pages`.
+    SEARCH = "Search"
 
 
 @dataclass(frozen=True, slots=True)

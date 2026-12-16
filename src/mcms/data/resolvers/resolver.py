@@ -16,6 +16,12 @@ class DataResolver:
     def __init__(self, resolvers: Mapping[DataContextType, DataSourceResolver]) -> None:
         self._resolvers = dict(resolvers)
 
+    def register(
+        self, context_type: DataContextType, resolver: DataSourceResolver
+    ) -> None:
+        """Handle ``context_type`` with ``resolver`` (replacing any previous one)."""
+        self._resolvers[context_type] = resolver
+
     def resolve(
         self, context: DataContext, runtime_context: RuntimeDataContext
     ) -> object:

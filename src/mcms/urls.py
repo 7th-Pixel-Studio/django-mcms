@@ -19,6 +19,7 @@ from mcms import views
 urlpatterns: list[URLPattern] = [
     path("sitemap.xml", views.sitemap, name="mcms-sitemap"),
     path("robots.txt", views.robots, name="mcms-robots"),
+    path("forms/<slug:handler>/", views.submit_form, name="mcms-form"),
     # Every other path: a published page, a redirect, or 404.
     re_path(r"^.*$", views.page, name="mcms-page"),
 ]
