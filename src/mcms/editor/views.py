@@ -23,7 +23,6 @@ from uuid import UUID
 
 from django.apps import apps
 from django.core.exceptions import PermissionDenied
-from django.db import models
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.views import View
@@ -123,14 +122,6 @@ def _load_theme(runtime: MCMSRuntime, theme_id: str) -> UUID:
     except (MCMSError, ValueError) as error:
         raise _not_found("This theme") from error
     return theme_uuid
-
-
-def get_model_structure(model: type[models.Model]) -> dict[str, object]:
-    """Describe a model's concrete fields for the editor's data binding panel."""
-    return {
-        field.name: {"type": field.get_internal_type()}
-        for field in model._meta.concrete_fields
-    }
 
 
 def tree_mappings(
@@ -473,10 +464,9 @@ def editor_page_context(
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
         "root_node": str(render_tree.root_id),
-        "data_mapping": {
-            key: get_model_structure(value)
-            for key, value in runtime.data_registry.items()
-        },
+        # Only the fields each source allows: the editor offers nothing a
+        # page could not read.
+        "data_mapping": runtime.data_registry.describe(),
         "templates": [template for template, _ in templates.items()],
         "editor_plugins": get_editor_plugins(),
         "data_context_types": [

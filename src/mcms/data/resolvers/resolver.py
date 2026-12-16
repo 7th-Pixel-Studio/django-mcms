@@ -1,38 +1,35 @@
-from mcms.data.contexts.base import (
-    DataContext,
-    DataContextType,
-)
+"""Dispatching a data context to the resolver for its type."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+from mcms.data.contexts.base import DataContext, DataContextType
 from mcms.data.contexts.runtime import RuntimeDataContext
+from mcms.data.exceptions import UnknownDataContextTypeError
 from mcms.data.resolvers.base import DataSourceResolver
 
 
 class DataResolver:
-    """
-    Dispatches data contexts to their appropriate source resolver.
-    """
+    """Dispatch data contexts to the resolver registered for their type."""
 
-    def __init__(
-        self,
-        resolvers: dict[
-            DataContextType,
-            DataSourceResolver,
-        ],
-    ) -> None:
-        self._resolvers = resolvers
+    def __init__(self, resolvers: Mapping[DataContextType, DataSourceResolver]) -> None:
+        self._resolvers = dict(resolvers)
 
     def resolve(
-        self,
-        context: DataContext,
-        runtime_context: RuntimeDataContext,
+        self, context: DataContext, runtime_context: RuntimeDataContext
     ) -> object:
-        try:
-            resolver = self._resolvers.get(context.type)
-        except KeyError as exc:
-            raise ValueError(
-                f"No resolver registered for data context type {context.type!r}."
-            ) from exc
+        """
+        Resolve ``context``.
 
-        return resolver.resolve(
-            context,
-            runtime_context,
-        )
+        Raises
+        ------
+        UnknownDataContextTypeError
+            If no resolver handles the context's type.
+        """
+        resolver = self._resolvers.get(context.type)
+        if resolver is None:
+            raise UnknownDataContextTypeError(
+                f"No resolver is registered for data context type {context.type!r}."
+            )
+        return resolver.resolve(context, runtime_context)

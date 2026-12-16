@@ -11,6 +11,7 @@ Security behaviour of the HTML renderer (review items S3, S4, S7 and R3).
 from __future__ import annotations
 
 import threading
+from dataclasses import dataclass
 from unittest.mock import Mock
 from uuid import UUID
 
@@ -89,11 +90,12 @@ def _render_with_data(
     return renderer.render_node(tree.root, tree, None, RuntimeDataContext(data))
 
 
+@dataclass
 class _Post:
-    """A stand-in for a model instance with an unsafe title."""
+    """A stand-in for a record with an unsafe title."""
 
-    title = "<script>alert('x')</script>"
-    url = '" onmouseover="alert(1)'
+    title: str = "<script>alert('x')</script>"
+    url: str = '" onmouseover="alert(1)'
 
 
 # --- S3: content ---------------------------------------------------------

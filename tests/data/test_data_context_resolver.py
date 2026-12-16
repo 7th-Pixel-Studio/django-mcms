@@ -8,11 +8,7 @@ def test_context_resolver_resolves_expression():
 
     runtime_context = RuntimeDataContext(
         values={
-            "post": type(
-                "Post",
-                (),
-                {"authors": authors},
-            )(),
+            "post": {"authors": authors},
         },
     )
 

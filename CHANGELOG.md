@@ -8,6 +8,10 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Security
 
+- Data expressions read only keys of records and JSON objects, list positions
+  and dataclass fields; database records show only the fields their data source
+  allows. Before, any attribute of a model instance (and its related objects)
+  could be read by a page.
 - Editor pages and operation endpoints now require an editor: an active staff
   user who is a superuser or in the "MCMS Editors" group. Before, anyone with a
   CSRF token could edit and publish pages, layouts and themes.
@@ -26,6 +30,11 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Data sources with field allow-lists: `data_registry.register(name, Model,
+  fields=[...], lookup_fields=[...], queryset=..., ordering=[...], max_limit=...)`.
+- Data context queries: `filter`, `order`, `limit`, `pagination` and `lookup`
+  (one record, for detail pages); values may be data expressions. They work on
+  database sources, JSON files and data from a parent.
 - Rendering keeps going when a component fails: the component is left out on
   the public site, shown as a selectable placeholder in the editor, and reported
   as an event with an error id (`RenderMode`, `mcms.core.event_codes`).
@@ -55,6 +64,12 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- `DataRegistry.register()` requires `fields` for a model; the editor's data
+  panel lists only allowed fields.
+- Text mixing words and expressions (`"By --post.author--"`) is resolved; a
+  missing value in text shows as nothing instead of `None`.
+- Removed `DjangoModelDataRetriever` and `JsonModelDataRetriever`
+  (see `mcms.data.query` and `mcms.data.retrieval.json.read_json_source`).
 - `Renderer.render()` no longer raises for a bad node; pass
   `mode=RenderMode.STRICT` for the old behaviour. `render.validate()` checks
   structure only; node values are checked per node while rendering.
@@ -76,6 +91,12 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- Expressions inside text and names without dots were not resolved; text with
+  dashes was misread as an expression (C1–C3).
+- A data-bound link (`href="--post.url--"`) failed validation (C4).
+- Database pagination read the wrong URL parameter, and queries had no order
+  (C5–C6). An unknown data context type crashed; a bad page number returned an
+  error object (C7–C8).
 - Editor operations are validated on a copy and saved only when valid; before,
   a failed operation was still saved.
 - Node styles keep `effects`, `animations`, `extends` and breakpoint styles when

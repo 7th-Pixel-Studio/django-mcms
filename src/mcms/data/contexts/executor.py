@@ -1,4 +1,6 @@
-from django.db.models import QuerySet
+"""Running a node's data context and creating the scopes its subtree sees."""
+
+from __future__ import annotations
 
 from mcms.data.contexts.base import DataContext
 from mcms.data.contexts.result import DataContextResult
@@ -8,31 +10,21 @@ from mcms.data.resolvers.resolver import DataResolver
 
 class DataContextExecutor:
     """
-    Resolves a data context and creates runtime contexts
-    for its descendants.
+    Resolve a data context and create one runtime scope per result.
+
+    A list result renders the node once per item; a single value renders it
+    once; ``None`` (e.g. a lookup that found nothing) renders it not at all.
     """
 
-    def __init__(
-        self,
-        resolver: DataResolver,
-    ) -> None:
+    def __init__(self, resolver: DataResolver) -> None:
         self._resolver = resolver
 
     def execute(
-        self,
-        context: DataContext,
-        runtime_context: RuntimeDataContext,
+        self, context: DataContext, runtime_context: RuntimeDataContext
     ) -> DataContextResult:
-        value = self._resolver.resolve(
-            context,
-            runtime_context,
-        )
-
-        return self._create_result(
-            context,
-            value,
-            runtime_context,
-        )
+        """Resolve ``context`` within ``runtime_context``."""
+        value = self._resolver.resolve(context, runtime_context)
+        return self._create_result(context, value, runtime_context)
 
     def _create_result(
         self,
@@ -42,30 +34,8 @@ class DataContextExecutor:
     ) -> DataContextResult:
         if value is None:
             return DataContextResult.empty()
-
-        if self._is_collection(value):
-            contexts = tuple(
-                runtime_context.child(
-                    context.context,
-                    item,
-                )
-                for item in value
-            )
-
+        if isinstance(value, (list, tuple)):
             return DataContextResult.multiple(
-                contexts,
+                tuple(runtime_context.child(context.context, item) for item in value)
             )
-
-        return DataContextResult.single(
-            runtime_context.child(
-                context.context,
-                value,
-            ),
-        )
-
-    @staticmethod
-    def _is_collection(value: object) -> bool:
-        return isinstance(
-            value,
-            (list, tuple, QuerySet),
-        )
+        return DataContextResult.single(runtime_context.child(context.context, value))

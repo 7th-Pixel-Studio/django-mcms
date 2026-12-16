@@ -1,11 +1,34 @@
 """
-Data expression definitions.
+Data expressions: ``--name.field--`` placeholders in component values.
+
+An expression is two hyphens, a dotted path and two hyphens, with no spaces:
+``--post.title--``, ``--item--``, ``--posts.items.0.title--``. A leading ``!``
+negates the value (``--!post.published--``). Text may mix expressions and
+words: ``"By --post.author.name-- on --post.date--"``. Anything else, such as
+``"a -- b"`` or ``"--"``, is ordinary text.
+
+Expressions read only what pages are allowed to see:
+
+* keys of mappings, which includes database records (:class:`Record` shows
+  only a source's allowed fields) and JSON data;
+* positions in lists (``items.0``);
+* fields of dataclasses (pagination details).
+
+Methods, other attributes and names starting with ``_`` are never reachable.
 """
 
+from __future__ import annotations
+
+import dataclasses
+import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from mcms.data.contexts.runtime import RuntimeDataContext
-from mcms.data.exceptions import DataExpressionError
+from mcms.data.exceptions import DataExpressionError, RuntimeContextError
+
+#: ``--path--`` where path is dot-separated names or list positions.
+EXPRESSION_PATTERN = re.compile(r"--(!?[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*)--")
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,57 +38,63 @@ class DataExpression:
 
     Examples
     --------
-    --post.title--
-    --post.author.name--
+    ``DataExpression("post.title")`` is written ``--post.title--`` in a value.
     """
 
     path: str
 
     CLOSURE = "--"
-    NOT_MODIFER = "!"
+    NOT_MODIFIER = "!"
 
     @classmethod
-    def parse(
-        cls,
-        value: str,
-    ) -> "DataExpression | list[DataExpression | str] | None":
+    def parse(cls, value: str) -> DataExpression | list[DataExpression | str] | None:
         """
-        Parse a string into a data expression.
+        Parse a value.
 
-        Returns None when the value is not a data expression.
+        Returns
+        -------
+        DataExpression
+            When the whole value is one expression (its result keeps its type).
+        list
+            When text and expressions are mixed: literal strings and
+            expressions in order.
+        None
+            When the value contains no expression.
         """
-
-        if value.count(cls.CLOSURE) > 2:
-            return [
-                cls(expression) if "." in expression else expression
-                for expression in value.split(cls.CLOSURE)
-            ]
-
-        if not (value.startswith(cls.CLOSURE) and value.endswith(cls.CLOSURE)):
+        matches = list(EXPRESSION_PATTERN.finditer(value))
+        if not matches:
             return None
+        if len(matches) == 1 and matches[0].span() == (0, len(value)):
+            return cls(path=matches[0].group(1))
 
-        path = value[len(cls.CLOSURE) : -len(cls.CLOSURE)].strip()
+        parts: list[DataExpression | str] = []
+        position = 0
+        for match in matches:
+            if match.start() > position:
+                parts.append(value[position : match.start()])
+            parts.append(cls(path=match.group(1)))
+            position = match.end()
+        if position < len(value):
+            parts.append(value[position:])
+        return parts
 
-        if not path:
-            return None
+    @classmethod
+    def contains_expression(cls, value: object) -> bool:
+        """Return whether ``value`` is a string with at least one expression."""
+        return isinstance(value, str) and EXPRESSION_PATTERN.search(value) is not None
 
-        return cls(path=path)
-
-    def resolve(
-        self,
-        context: RuntimeDataContext | None,
-    ) -> object:
+    def resolve(self, context: RuntimeDataContext | None) -> object:
         """
         Resolve the expression against a runtime context.
+
+        Raises
+        ------
+        DataExpressionError
+            If a name is missing, not readable, or starts with ``_``.
         """
-        not_modified = False
-        new_path = self.path
-
-        if self.path.startswith(self.NOT_MODIFER):
-            not_modified = True
-            new_path = self.path[len(self.NOT_MODIFER) :]
-
-        parts = new_path.split(".")
+        negate = self.path.startswith(self.NOT_MODIFIER)
+        path = self.path[len(self.NOT_MODIFIER) :] if negate else self.path
+        parts = path.split(".")
 
         # Names starting with "_" are private or Python internals (for example
         # "__class__"); expressions must never reach them.
@@ -76,37 +105,46 @@ class DataExpression:
                     "names starting with '_' are not allowed."
                 )
 
-        try:
-            value = None
-            if context:
+        value: object = None
+        if context is not None:
+            try:
                 value = context.get(parts[0])
-        except Exception:
-            raise DataExpressionError("Invalid Attribute")
+            except RuntimeContextError as error:
+                raise DataExpressionError(
+                    f"'{parts[0]}' is not available here (in --{self.path}--)."
+                ) from error
 
         for part in parts[1:]:
-            value = self._resolve_part(
-                value,
-                part,
-            )
+            value = self._resolve_part(value, part, self.path)
 
-        if not_modified:
-            value = not value
-
-        return value
+        return (not value) if negate else value
 
     @staticmethod
-    def _resolve_part(
-        value: object,
-        part: str,
-    ) -> object:
-        """
-        Resolve a single path component.
-        """
+    def _resolve_part(value: object, part: str, path: str) -> object:
+        """Read one step of the path, only where pages are allowed to read."""
+        if isinstance(value, Mapping):
+            try:
+                return value[part]
+            except KeyError as error:
+                raise DataExpressionError(
+                    f"'{part}' does not exist (in --{path}--)."
+                ) from error
+            except DataExpressionError as error:
+                raise DataExpressionError(f"{error} (in --{path}--)") from error
 
-        if isinstance(value, dict):
-            return value[part]
+        if isinstance(value, (list, tuple)) and part.isdigit():
+            try:
+                return value[int(part)]
+            except IndexError as error:
+                raise DataExpressionError(
+                    f"Position {part} does not exist (in --{path}--)."
+                ) from error
 
-        try:
+        if (
+            dataclasses.is_dataclass(value)
+            and not isinstance(value, type)
+            and part in {item.name for item in dataclasses.fields(value)}
+        ):
             return getattr(value, part)
-        except Exception:
-            raise DataExpressionError("Invalid Data Expression Attribute")
+
+        raise DataExpressionError(f"'{part}' cannot be read (in --{path}--).")

@@ -149,8 +149,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M0 | Restructure into one `mcms` package, tooling, check script, CI, this file | Done (16 Dec 2026) |
 | M1a | Security fixes, the `mcms` runtime, no start-up side effects, smaller M1 bugs | Done (16 Dec 2026) |
 | M1b | Sites and per-site editors, seed bundles, migration reset, typing of core and pages | Done (16 Dec 2026) |
-| M2 | Renderer error handling, events per request, editor endpoint wrapper | Delivered, awaiting your checks |
-| M3 | Data layer, public pages, full HTML documents, SEO fields, redirects, sitemap, search, forms | Not started |
+| M2 | Renderer error handling, events per request, editor endpoint wrapper | Done |
+| M3a | Data sources with field allow-lists, query schema, expression fixes, typing of data | Delivered, awaiting your checks |
+| M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Not started |
+| M3c | Site search and form handlers | Not started |
 | M4 | Amended ADR-008, shared role tokens, variants, theme checker, six baseline themes | Not started |
 | M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
 | M6 | Plugin store, GitHub sources, ZIP upload with warning and safety checks | Not started |
@@ -215,19 +217,24 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 - [x] `@editor_endpoint` wrapper: permission check, POST only, JSON parsing, one JSON envelope, 4xx/5xx codes
 - [x] Validate operations on a copy before saving (`mcms.editor.operations`)
 - [x] `mcms.render` and `mcms.editor` (Python) fully typed, documented and tested
-- [ ] Checks pass on your machine
+- [x] Checks pass on your machine (16 Dec 2026: all checks, 1,327 tests)
 
 ### M3: Data and website basics
 
-- [ ] Data source registry with field allow-lists
-- [ ] Query schema: filter, order, limit, single-record lookup
-- [ ] Expression fixes C1–C8; HTML escaping of all data
+M3 is delivered in three parts, like M1: M3a (data), M3b (public pages) and
+M3c (search and forms).
+
+- [x] M3a: Data source registry with field allow-lists (`DataSource`, `Record`)
+- [x] M3a: Query schema: filter, order, limit, pagination, single-record lookup (`mcms.data.query`)
+- [x] M3a: Expression fixes C1–C8; expressions read only mappings, list positions and dataclass fields (S5)
+- [x] M3a: `mcms.data` fully typed, documented and tested
+- [ ] M3a: Checks pass on your machine
 - [ ] Page paths with parameters (`/blog/<slug>/`) and `--url.slug--`
 - [ ] Public page route (404 when missing), full HTML documents, `<html lang>`
 - [ ] Page titles and meta descriptions; redirects (automatic on path change); sitemap
 - [ ] Site search (Postgres full-text when available)
 - [ ] Form handler registry
-- [ ] `mcms.data`, `mcms.pages` fully typed and tested
+- [ ] Public-page parts of `mcms.pages` tested (typing done in M1b)
 
 ### M4: Design system
 
@@ -305,7 +312,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | S2 | File picker list and upload have no login check; file type trusted from the browser | Fixed M1a |
 | S3 | Data values inserted into pages without HTML escaping | Fixed M1a |
 | S4 | Attribute values not escaped; some written without quotes | Fixed M1a |
-| S5 | Expressions can read any attribute, including Python internals | Fixed M1a (full allow-list in M3) |
+| S5 | Expressions can read any attribute, including Python internals | Fixed M1a; full allow-list M3a |
 | S6 | JSON data sources can open any file on the server | Fixed M1a |
 | S7 | Renderer stores the request's CSRF token on a shared object | Fixed M1a |
 | S8 | The published-version lookup discarded its status filter, so unpublished drafts were shown on the public site | Fixed M1a |
@@ -314,10 +321,10 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 
 | ID | Issue | Milestone |
 | --- | --- | --- |
-| C1–C3 | Expression parsing: single inline expressions and dot-less names not resolved; ordinary text misread | M3 |
-| C4 | Binding a link `href` to data fails validation and stops the page | M3 |
-| C5–C6 | Database pagination reads the wrong URL parameter; queries have no ordering | M3 |
-| C7–C8 | Unknown data context type and `get_page` error handling | M3 |
+| C1–C3 | Expression parsing: single inline expressions and dot-less names not resolved; ordinary text misread | Fixed M3a |
+| C4 | Binding a link `href` to data fails validation and stops the page | Fixed M3a |
+| C5–C6 | Database pagination reads the wrong URL parameter; queries have no ordering | Fixed M3a |
+| C7–C8 | Unknown data context type and `get_page` error handling | Fixed M3a |
 | C9–C10 | Theme editor preview renders a `Page` as a tree; previews use the start-up theme | Fixed M2 |
 | C11 | `Page.clone()` drops the layout | Fixed M1a |
 | C12–C13 | Adding a layout in the admin crashes; `LayoutManager.create_new` shares a default tree | Fixed M1a |
@@ -413,7 +420,7 @@ two lists in `pyproject.toml` record the exceptions:
   docstrings (`D1`) and the existing lint findings per file.
 
 Done so far: `mcms.core`, `mcms.pages`, `mcms.sites`, `mcms.seeds`, `mcms.render`,
-`mcms.editor` (Python) and the runtime
+`mcms.editor` (Python), `mcms.data` and the runtime
 are fully typed and documented.
 
 New code must pass with no exceptions. When a milestone rewrites a sub-package or

@@ -141,3 +141,53 @@ def test_resolve_missing_property_raises_attribute_error():
 
     with pytest.raises(DataExpressionError):
         expression.resolve(context)
+
+
+# --- Parsing (C1-C3, M3a) ---------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("Hello --name--!", ["Hello ", DataExpression("name"), "!"]),  # C1, C2
+        ("--a.b-- and --c--", [DataExpression("a.b"), " and ", DataExpression("c")]),
+        ("--item--", DataExpression("item")),
+        ("--!post.draft--", DataExpression("!post.draft")),
+        ("--items.0.title--", DataExpression("items.0.title")),
+    ],
+)
+def test_expressions_inside_text_are_found(value: str, expected: object) -> None:
+    assert DataExpression.parse(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["a -- b -- c", "--", "----", "-- name --", "pre-- --post", "--1abc--", "x--y"],
+)
+def test_ordinary_text_is_not_an_expression(value: str) -> None:
+    """Dashes in ordinary text were read as expressions before (C3)."""
+    assert DataExpression.parse(value) is None
+
+
+def test_list_positions_can_be_read() -> None:
+    context = RuntimeDataContext({"items": [{"title": "First"}]})
+
+    assert DataExpression("items.0.title").resolve(context) == "First"
+
+
+def test_plain_objects_cannot_be_read() -> None:
+    """Only mappings, lists and dataclasses: never arbitrary attributes (S5)."""
+
+    class Model:
+        password = "hash"
+
+    context = RuntimeDataContext({"user": Model()})
+
+    with pytest.raises(DataExpressionError):
+        DataExpression("user.password").resolve(context)
+
+
+def test_negation() -> None:
+    context = RuntimeDataContext({"post": {"draft": False}})
+
+    assert DataExpression("!post.draft").resolve(context) is True

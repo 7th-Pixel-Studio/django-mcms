@@ -8,6 +8,7 @@ Security behaviour of data binding (review items S3, S5 and S6).
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
 
@@ -21,14 +22,16 @@ from mcms.data.retrieval import json as json_retrieval
 from mcms.data.retrieval.json import resolve_json_source
 
 
+@dataclass
 class _Author:
-    name = "Ann <Admin>"
-    _secret = "hidden"
+    name: str = "Ann <Admin>"
+    _secret: str = "hidden"
 
 
+@dataclass
 class _Post:
-    title = "Hello"
-    author = _Author()
+    title: str = "Hello"
+    author: _Author = field(default_factory=_Author)
 
 
 def _context() -> RuntimeDataContext:

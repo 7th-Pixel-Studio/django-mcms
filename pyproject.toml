@@ -107,7 +107,6 @@ ignore = [
 "src/mcms/content/**" = ["D1"]
 "src/mcms/components/**" = ["D1"]
 "src/mcms/design/**" = ["D1"]
-"src/mcms/data/**" = ["D1"]
 "src/mcms/templates/**" = ["D1"]
 "src/mcms/layouts/**" = ["D1"]
 "src/mcms/files/**" = ["D1"]
@@ -125,8 +124,6 @@ ignore = [
 "src/mcms/content/fields/selection/choice.py" = ["UP046"]
 "src/mcms/content/fields/selection/multiple_choice.py" = ["UP046"]
 "src/mcms/content/fields/temporal/base.py" = ["UP046"]
-"src/mcms/data/expressions/base.py" = ["B904"]
-"src/mcms/data/expressions/resolver.py" = ["E721"]
 "src/mcms/design/admin.py" = ["DJ007"]
 "src/mcms/design/css/compiler.py" = ["B007"]
 "src/mcms/design/models/theme.py" = ["DJ012"]
@@ -173,7 +170,7 @@ module = [
     "mcms.content.*",
     "mcms.components.*",
     "mcms.design.*",
-    "mcms.data.*",
+    
     "mcms.templates.*",
     "mcms.layouts.*",
     "mcms.files.*",

@@ -108,7 +108,8 @@ def test_resolver_returns_invalid_expression_unchanged():
     assert result == "--"
 
 
-def test_resolver_does_not_interpolate_expression():
+def test_resolver_interpolates_expressions_in_text():
+    """Text around an expression is kept and the value inserted (C1)."""
     resolver = DataValueResolver()
 
     context = RuntimeDataContext(
@@ -125,4 +126,4 @@ def test_resolver_does_not_interpolate_expression():
         context,
     )
 
-    assert result == "Post: --post.title--"
+    assert result == "Post: Hello World"

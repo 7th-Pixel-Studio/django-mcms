@@ -1,89 +1,76 @@
 """
-Data registry for django-mcms.
+The data registry: every data source pages may read.
 
-This module defines the registry responsible for managing all available
-MCMS field types. It extends the generic Registry implementation from
-``mcms.core`` with behaviour specific to content fields.
+Register sources in your app's ``AppConfig.ready()``::
+
+    from django.apps import apps
+
+    registry = apps.get_app_config("mcms_data").data_registry
+    registry.register("posts", Post, fields=["title", "slug", "summary"])
+
+See :mod:`mcms.data.sources` for the options.
 """
 
+from __future__ import annotations
+
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any
 
 from django.db import models
 
-from mcms.content.fields.base import Field
 from mcms.core.registry import Registry
 from mcms.data.exceptions import UnsupportedDataModelError
+from mcms.data.sources import DEFAULT_MAX_LIMIT, DataSource
 
 
-class DataRegistry(Registry[type[models.Model]]):
-    """
-    Registry for MCMS field types.
-
-    Field types are registered using the identifier defined in their
-    metadata.
-
-    Example
-    -------
-    >>> registry = DataRegistry()
-    >>> registry.register(Posts)
-    """
+class DataRegistry(Registry[DataSource]):
+    """Registry of :class:`~mcms.data.sources.DataSource` by name."""
 
     def register(
         self,
         name: str,
-        model: type[models.Model],
+        model: type[models.Model] | DataSource,
+        *,
+        fields: Iterable[str] | None = None,
+        lookup_fields: Iterable[str] = (),
+        queryset: Callable[[], models.QuerySet[Any]] | None = None,
+        ordering: Sequence[str] = ("-pk",),
+        max_limit: int = DEFAULT_MAX_LIMIT,
+        label: str = "",
     ) -> None:
         """
-        Register a Model type.
+        Register a data source under ``name``.
 
-        Parameters
-        ----------
-        model:
-            The field class to register.
+        Pass a ready :class:`DataSource`, or a model with its ``fields``
+        allow-list (required: pages can read only the fields listed).
+
+        Raises
+        ------
+        UnsupportedDataModelError
+            If ``model`` is not a model, ``fields`` is missing, or an option
+            names a field that is not allowed.
+        RegistryItemAlreadyRegisteredError
+            If ``name`` is taken.
         """
-        if not issubclass(model, models.Model):
-            raise UnsupportedDataModelError(f"{model!r} is not a Model subclass.")
+        if isinstance(model, DataSource):
+            source = model
+        else:
+            if fields is None:
+                raise UnsupportedDataModelError(
+                    f"Data source '{name}' needs a 'fields' list: pages can read "
+                    "only the fields you allow."
+                )
+            source = DataSource.create(
+                model,
+                fields=fields,
+                lookup_fields=lookup_fields,
+                queryset=queryset,
+                ordering=ordering,
+                max_limit=max_limit,
+                label=label,
+            )
+        super().register(name, source)
 
-        super().register(
-            name,
-            model,
-        )
-
-    def unregister(
-        self,
-        identifier: str,
-    ) -> None:
-        """
-        Remove a field type from the registry.
-
-        Parameters
-        ----------
-        identifier:
-            Identifier of the field type.
-        """
-        super().unregister(identifier)
-
-    def create(
-        self,
-        identifier: str,
-        **kwargs: Any,
-    ) -> Field:
-        """
-        Create a configured field instance.
-
-        Parameters
-        ----------
-        identifier:
-            Registered field identifier.
-
-        **kwargs:
-            Arguments forwarded to the field constructor.
-
-        Returns
-        -------
-        Field
-            A configured field instance.
-        """
-        model = self.get(identifier)
-
-        return model(**kwargs)
+    def describe(self) -> dict[str, dict[str, dict[str, str]]]:
+        """Return each source's allowed fields and their types, for the editor."""
+        return {name: source.describe() for name, source in self.items()}

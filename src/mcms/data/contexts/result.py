@@ -1,6 +1,6 @@
-"""
-Data context execution results.
-"""
+"""Data context execution results."""
+
+from __future__ import annotations
 
 from dataclasses import dataclass
 
@@ -18,7 +18,7 @@ class DataContextResult:
     contexts: tuple[RuntimeDataContext, ...]
 
     @classmethod
-    def empty(cls) -> "DataContextResult":
+    def empty(cls) -> DataContextResult:
         """
         Create an empty result.
         """
@@ -28,7 +28,7 @@ class DataContextResult:
     def single(
         cls,
         context: RuntimeDataContext,
-    ) -> "DataContextResult":
+    ) -> DataContextResult:
         """
         Create a result containing a single runtime context.
         """
@@ -40,7 +40,7 @@ class DataContextResult:
     def multiple(
         cls,
         contexts: tuple[RuntimeDataContext, ...],
-    ) -> "DataContextResult":
+    ) -> DataContextResult:
         """
         Create a result containing multiple runtime contexts.
         """

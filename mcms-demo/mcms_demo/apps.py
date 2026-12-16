@@ -18,4 +18,10 @@ class MCMSDemoConfig(AppConfig):
         from mcms_demo.models.destination import Destination
 
         data_registry = apps.get_app_config("mcms_data").data_registry  # type: ignore[attr-defined]
-        data_registry.register("destinations", Destination)
+        data_registry.register(
+            "destinations",
+            Destination,
+            fields=["title", "image", "summary"],
+            ordering=["title"],
+            label="Destinations",
+        )

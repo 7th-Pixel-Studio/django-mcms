@@ -288,6 +288,10 @@ class Component:
 
                 continue
 
+            if _is_data_bound(values[name]):
+                # "--post.url--" is checked when the page renders, once the
+                # data is known; it is not a URL (or number) itself (C4).
+                continue
             field_class.validate(values[name])
 
         for name, field_name in expected_attribute_fields.items():
@@ -299,4 +303,13 @@ class Component:
 
                 continue
 
+            if _is_data_bound(values[name]):
+                continue
             field.validate(values[name])
+
+
+def _is_data_bound(value: object) -> bool:
+    """Return whether ``value`` contains a data expression (``--post.title--``)."""
+    from mcms.data.expressions.base import DataExpression
+
+    return DataExpression.contains_expression(value)
