@@ -105,7 +105,6 @@ ignore = [
 # DEVELOPMENT.md, "Typing and linting ratchets".
 [tool.ruff.lint.per-file-ignores]
 "src/mcms/content/**" = ["D1"]
-"src/mcms/design/**" = ["D1"]
 "src/mcms/templates/**" = ["D1"]
 "src/mcms/layouts/**" = ["D1"]
 "src/mcms/files/**" = ["D1"]
@@ -122,13 +121,7 @@ ignore = [
 "src/mcms/content/fields/selection/multiple_choice.py" = ["UP046"]
 "src/mcms/content/fields/temporal/base.py" = ["UP046"]
 "src/mcms/design/admin.py" = ["DJ007"]
-"src/mcms/design/css/compiler.py" = ["B007"]
 "src/mcms/design/models/theme.py" = ["DJ012"]
-"src/mcms/design/serialization/registry.py" = ["B904"]
-"src/mcms/design/styles/values/base.py" = ["B024"]
-"src/mcms/design/styles/values/unit.py" = ["UP046"]
-"src/mcms/design/units/base.py" = ["UP042"]
-"src/mcms/design/validators/base.py" = ["UP046"]
 "src/mcms/layouts/models/layout.py" = ["DJ012"]
 "src/mcms/plugins/manager.py" = ["B007"]
 "src/mcms/plugins/models/plugin.py" = ["DJ012"]
@@ -165,7 +158,6 @@ django_settings_module = "tests.settings"
 [[tool.mypy.overrides]]
 module = [
     "mcms.content.*",
-    "mcms.design.*",
     
     "mcms.templates.*",
     "mcms.layouts.*",

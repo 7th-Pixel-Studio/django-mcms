@@ -1,5 +1,6 @@
+"""Number (mcms.design.styles.values.primitives)."""
+
 from dataclasses import dataclass
-from numbers import Real
 
 from mcms.design.styles.values.literal import LiteralValue
 from mcms.design.validators.number import NumberValidator
@@ -14,16 +15,17 @@ class NumberValue(LiteralValue):
     Represents a literal numeric value.
     """
 
-    value: Real
+    value: float
 
     def _validate(self) -> None:
         NumberValidator.validate(
             self.value,
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.value}"
 
     @property
-    def type(self):
+    def type(self) -> str:
+        """The token type this value serializes as."""
         return "number"

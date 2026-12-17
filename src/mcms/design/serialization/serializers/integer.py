@@ -1,4 +1,4 @@
-from numbers import Real
+"""Integer (mcms.design.serialization.serializers)."""
 
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
@@ -10,7 +10,7 @@ from mcms.design.styles.values.primitives.integer import (
 
 
 class IntegerValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[IntegerValue],
 ):
     """
     Serializes and deserializes IntegerValue instances.
@@ -23,20 +23,16 @@ class IntegerValueSerializer(
     def _serialize_value(
         self,
         value: IntegerValue,
-    ) -> str:
-        return value.value
+    ) -> int:
+        return int(value.value)
 
     def _deserialize_value(
         self,
         value: object,
     ) -> IntegerValue:
-        value = int(value)
-        if not isinstance(
-            value,
-            Real,
-        ):
-            raise SerializationError("Number value must be a number.")
-
-        return IntegerValue(
-            value,
-        )
+        if isinstance(value, bool) or not isinstance(value, (int, str)):
+            raise SerializationError("Integer value must be a whole number.")
+        try:
+            return IntegerValue(int(value))
+        except ValueError as error:
+            raise SerializationError(f"{value!r} is not a whole number.") from error

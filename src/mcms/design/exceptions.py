@@ -1,3 +1,5 @@
+"""Exceptions raised by :mod:`mcms.design`."""
+
 from typing import Any
 
 from mcms.core.exceptions import MCMSError

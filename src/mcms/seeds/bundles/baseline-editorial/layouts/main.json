@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "71956c10-c0a9-577b-aa96-6587bd24813e",
+    "component_id": "empty",
+    "values": {
+      "id": "71956c10-c0a9-577b-aa96-6587bd24813e"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "e4f2ab47-e3a5-5b91-b765-e8e5876b8bb5",
+        "component_id": "header",
+        "values": {
+          "id": "e4f2ab47-e3a5-5b91-b765-e8e5876b8bb5"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "8bc0c80a-6a48-5cf3-87f9-9b46bacd2b88",
+            "component_id": "container",
+            "values": {
+              "id": "8bc0c80a-6a48-5cf3-87f9-9b46bacd2b88"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "5fc40dd8-d40c-5211-a0c4-93bebd0cbf1e",
+                "component_id": "cluster",
+                "values": {
+                  "id": "5fc40dd8-d40c-5211-a0c4-93bebd0cbf1e"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "1b498dca-f482-56a8-a9d8-5f55b20613a9",
+                    "component_id": "strong",
+                    "values": {
+                      "content": "Editorial",
+                      "no_translate": true,
+                      "id": "1b498dca-f482-56a8-a9d8-5f55b20613a9"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "ead083fb-65a4-5e03-9f5f-b4285a404119",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "ead083fb-65a4-5e03-9f5f-b4285a404119"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "34b44f9a-8915-5d02-9cfe-89e00b5b8488",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/",
+                          "content": "Home",
+                          "id": "34b44f9a-8915-5d02-9cfe-89e00b5b8488"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "bf42596c-fe62-5da4-8ee4-44aae021b9bb",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/about/",
+                          "content": "About",
+                          "id": "bf42596c-fe62-5da4-8ee4-44aae021b9bb"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "214187ee-873b-5b4f-a0ad-5db2271487dc",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/contact/",
+                          "content": "Contact",
+                          "variant": "button",
+                          "id": "214187ee-873b-5b4f-a0ad-5db2271487dc"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ead9cd23-c8d7-55c9-9622-3663f28d8324",
+        "component_id": "main",
+        "values": {
+          "id": "ead9cd23-c8d7-55c9-9622-3663f28d8324"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "9fa1efae-5e6a-51a4-a0e3-e7632cc1cc2d",
+            "component_id": "empty",
+            "values": {
+              "layout-content": true,
+              "id": "9fa1efae-5e6a-51a4-a0e3-e7632cc1cc2d"
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "82939e25-4f9f-5375-9983-f797c3659342",
+        "component_id": "footer",
+        "values": {
+          "id": "82939e25-4f9f-5375-9983-f797c3659342"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "d3281e93-9435-5dad-9c37-8686f61f71a9",
+            "component_id": "container",
+            "values": {
+              "id": "d3281e93-9435-5dad-9c37-8686f61f71a9"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "da0fde9f-7c3c-530a-a73d-e145c95ffd7e",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "© 2026 Editorial. Built with MCMS.",
+                  "id": "da0fde9f-7c3c-530a-a73d-e145c95ffd7e"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "e4da7a40-c911-5bc3-9489-c94f86ba83be",
+                "component_id": "link",
+                "values": {
+                  "href": "/sitemap.xml",
+                  "content": "Sitemap",
+                  "variant": "subtle",
+                  "id": "e4da7a40-c911-5bc3-9489-c94f86ba83be"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

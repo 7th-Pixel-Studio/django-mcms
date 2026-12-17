@@ -1,4 +1,4 @@
-from numbers import Real
+"""Length (mcms.design.validators)."""
 
 from mcms.design.exceptions import DesignValidationError
 from mcms.design.units.length import LengthUnit
@@ -6,13 +6,16 @@ from mcms.design.validators.base import BaseValidator
 from mcms.design.validators.number import NumberValidator
 
 
-class LengthValidator(BaseValidator[tuple[Real, LengthUnit]]):
+class LengthValidator(BaseValidator[tuple[float, LengthUnit]]):
+    """Length validator."""
+
     @classmethod
     def validate(
         cls,
-        value: Real,
+        value: float,
         unit: LengthUnit,
     ) -> None:
+        """Raise ``DesignValidationError`` unless the value is valid."""
 
         NumberValidator.validate(value)
 

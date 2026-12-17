@@ -154,8 +154,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M3b | Page paths with parameters, public page route, full HTML documents, titles and meta, redirects, sitemap | Done (17 Dec 2026) |
 | M3c | Site search and form handlers | Done (17 Dec 2026) |
 | M4a | ADR-008 amendment, 51 role tokens, theme checker and `mcms_theme check`, animations and breakpoints, themes converted | Done (17 Dec 2026) |
-| M4b | Component variants, "do not translate", typing of components | Delivered, awaiting your checks |
-| M4c | Six baseline themes, typing of design | Not started |
+| M4b | Component variants, "do not translate", typing of components | Done (17 Dec 2026) |
+| M4c | Six baseline themes, typing of design | Delivered, awaiting your checks |
 | M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
 | M6 | Plugin store, GitHub sources, ZIP upload with warning and safety checks | Not started |
 | M7 | Guides, API reference, all docs current, first PyPI release | Not started |
@@ -251,11 +251,12 @@ and M4c (baseline themes).
 - [x] M4a: Animations compiled; custom breakpoints; standard breakpoints no longer overlap
 - [x] M4a: Checks pass on your machine (17 Dec 2026)
 - [x] M4b: Component variants (`ComponentMetadata.variants`, class `<component>--<variant>`, styles in the default and demo themes)
-- [ ] M4c: Six baseline themes as seed bundles (Business, Editorial, Portfolio, Product, Community, Minimal)
+- [x] M4c: Six baseline themes as seed bundles (`baseline-business`, `-editorial`, `-portfolio`, `-product`, `-community`, `-minimal`), WCAG AA contrast tested
 - [x] M4b: "Do not translate" option on components (`no_translate` → `translate="no"`)
 - [x] M4b: `mcms.components` fully typed and documented
-- [ ] M4b: Checks pass on your machine
-- [ ] M4c: `mcms.design` fully typed and tested
+- [x] M4b: Checks pass on your machine (17 Dec 2026)
+- [x] M4c: `mcms.design` fully typed, documented and tested
+- [ ] M4c: Checks pass on your machine
 
 ### M5: Editor
 
@@ -432,7 +433,7 @@ two lists in `pyproject.toml` record the exceptions:
   docstrings (`D1`) and the existing lint findings per file.
 
 Done so far: `mcms.core`, `mcms.pages`, `mcms.sites`, `mcms.seeds`, `mcms.render`,
-`mcms.editor` (Python), `mcms.data`, `mcms.components` and the runtime
+`mcms.editor` (Python), `mcms.data`, `mcms.components`, `mcms.design` and the runtime
 are fully typed and documented.
 
 New code must pass with no exceptions. When a milestone rewrites a sub-package or

@@ -1,3 +1,7 @@
+"""Django application configuration for :mod:`mcms.design`."""
+
+from types import ModuleType
+
 from django.apps import AppConfig
 
 from mcms.design.builtin import register_builtin_serializers
@@ -31,7 +35,7 @@ class MCMSDesignConfig(AppConfig):
     def __init__(
         self,
         app_name: str,
-        app_module,
+        app_module: ModuleType | None,
     ) -> None:
         super().__init__(
             app_name,
@@ -63,8 +67,10 @@ class MCMSDesignConfig(AppConfig):
 
     @property
     def manager(self) -> DesignManager:
+        """The design manager (importer, exporter, compiler)."""
         return self.design_manager
 
     @property
     def serializers(self) -> ValueSerializationRegistry:
+        """The token value serializers."""
         return self.value_serialization_registry

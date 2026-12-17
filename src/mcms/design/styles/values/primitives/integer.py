@@ -1,3 +1,5 @@
+"""Integer (mcms.design.styles.values.primitives)."""
+
 from dataclasses import dataclass
 
 from mcms.design.styles.values.literal import LiteralValue
@@ -20,9 +22,10 @@ class IntegerValue(LiteralValue):
             self.value,
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.value}"
 
     @property
-    def type(self):
+    def type(self) -> str:
+        """The token type this value serializes as."""
         return "integer"

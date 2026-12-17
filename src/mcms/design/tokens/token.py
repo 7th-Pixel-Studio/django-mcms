@@ -1,3 +1,5 @@
+"""Token (mcms.design.tokens)."""
+
 from dataclasses import dataclass
 
 from mcms.design.exceptions import DesignValidationError
@@ -33,4 +35,5 @@ class Token:
 
     @property
     def css_identifier(self) -> str:
+        """The CSS custom property: ``color.accent`` → ``--color-accent``."""
         return "--" + self.identifier.replace(".", "-")

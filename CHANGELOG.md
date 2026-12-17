@@ -30,6 +30,12 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Six baseline themes as built-in seed bundles: `baseline-business`,
+  `baseline-editorial`, `baseline-portfolio`, `baseline-product`,
+  `baseline-community` and `baseline-minimal`, each with a sample layout and
+  home page. Text, links and buttons meet WCAG AA contrast.
+- Length units `%`, `ch`, `ex`, `dvw`, `dvh`, `svh`, `lvh`, container units and
+  `fr`.
 - Component variants: components declare `variants`; the editor offers them and
   the element gets the class `<component>--<variant>` (e.g. `button--ghost`).
   Built-in variants for button, link, section, article, container, alert,
@@ -131,6 +137,14 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- Lengths, durations and angles were never validated (their check was
+  skipped); units given as text are converted and checked.
+- Creating a theme in the admin without cloning failed; cloning dropped the
+  theme's animations.
+- `DesignContext.export()`/`save()` and `DesignManager.import_theme()`/
+  `export_theme()` called methods that did not exist.
+- Number and integer tokens with text that is not a number gave a
+  `ValueError` instead of a serialization error.
 - Animations were never compiled; custom breakpoints were ignored and `sm`
   and `md` overlapped (C15–C16). Themes referenced tokens that did not exist
   (`--line-height-body`, `--letter-spacing-body`) and used `rgba()`.

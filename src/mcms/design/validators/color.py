@@ -1,3 +1,5 @@
+"""Color (mcms.design.validators)."""
+
 from mcms.design.exceptions import DesignValidationError
 from mcms.design.validators.base import BaseValidator
 
@@ -14,6 +16,7 @@ class ColorValidator(
         cls,
         value: str,
     ) -> None:
+        """Raise ``DesignValidationError`` unless the value is valid."""
 
         if not isinstance(value, str):
             raise DesignValidationError("Color value must be a string.")

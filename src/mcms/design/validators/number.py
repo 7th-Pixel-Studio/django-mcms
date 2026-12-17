@@ -1,10 +1,10 @@
-from numbers import Real
+"""Number (mcms.design.validators)."""
 
 from mcms.design.exceptions import DesignValidationError
 from mcms.design.validators.base import BaseValidator
 
 
-class NumberValidator(BaseValidator[Real]):
+class NumberValidator(BaseValidator[float]):
     """
     Validates numeric values.
     """
@@ -12,10 +12,11 @@ class NumberValidator(BaseValidator[Real]):
     @classmethod
     def validate(
         cls,
-        value: Real,
+        value: object,
     ) -> None:
-        if not isinstance(value, Real):
-            raise DesignValidationError("Value must be a real number.")
-
+        """Raise ``DesignValidationError`` unless the value is valid."""
         if isinstance(value, bool):
             raise DesignValidationError("Boolean values are not valid numbers.")
+
+        if not isinstance(value, (int, float)):
+            raise DesignValidationError("Value must be a real number.")

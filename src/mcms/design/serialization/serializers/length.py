@@ -1,3 +1,5 @@
+"""Length (mcms.design.serialization.serializers)."""
+
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
     BaseValueSerializer,
@@ -7,10 +9,11 @@ from mcms.design.styles.values.primitives.clamp import ClampValue
 from mcms.design.styles.values.primitives.length import (
     LengthValue,
 )
+from mcms.design.units.length import LengthUnit
 
 
 class LengthValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[LengthValue | ClampValue],
 ):
     """
     Serializes and deserializes LengthValue instances.
@@ -18,7 +21,7 @@ class LengthValueSerializer(
 
     identifier = "length"
 
-    value_type = LengthValue
+    value_type: type[LengthValue | ClampValue] = LengthValue
 
     def serialize(self, value: StyleValue) -> dict[str, object]:
         """Serialize a length or a ``clamp()`` length."""
@@ -28,9 +31,9 @@ class LengthValueSerializer(
 
     def _serialize_value(
         self,
-        value: LengthValue,
+        value: LengthValue | ClampValue,
     ) -> str:
-        return str(value.value) + value.unit
+        return str(value)
 
     def _deserialize_value(
         self,
@@ -44,4 +47,4 @@ class LengthValueSerializer(
         if value.strip().startswith("clamp("):
             return ClampValue(value)
 
-        return LengthValue(*self._split_units(value))
+        return LengthValue(*self._number_and_unit(value, LengthUnit))

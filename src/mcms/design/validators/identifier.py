@@ -1,3 +1,5 @@
+"""Identifier (mcms.design.validators)."""
+
 import re
 
 from mcms.design.exceptions import DesignValidationError
@@ -17,6 +19,7 @@ class IdentifierValidator:
         cls,
         value: str,
     ) -> None:
+        """Raise ``DesignValidationError`` unless ``value`` is a valid name segment."""
         if not cls.SEGMENT_PATTERN.fullmatch(value):
             raise DesignValidationError(f"Invalid identifier segment '{value}'.")
 
@@ -25,6 +28,7 @@ class IdentifierValidator:
         cls,
         value: str,
     ) -> None:
+        """Validate dotted identifier."""
         first, *rest = value.split(".")
         cls.validate_segment(first)
         for segment in rest:

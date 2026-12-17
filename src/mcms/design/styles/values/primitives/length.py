@@ -1,3 +1,5 @@
+"""Length (mcms.design.styles.values.primitives)."""
+
 from dataclasses import dataclass
 
 from mcms.design.styles.values.unit import UnitValue
@@ -18,15 +20,18 @@ class LengthValue(
 
     unit: LengthUnit
 
+    unit_type = LengthUnit
+
     def _validate(self) -> None:
         LengthValidator.validate(
             self.value,
             self.unit,
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.value}{self.unit}"
 
     @property
-    def type(self):
+    def type(self) -> str:
+        """The token type this value serializes as."""
         return "length"

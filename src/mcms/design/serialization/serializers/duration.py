@@ -1,3 +1,5 @@
+"""Duration (mcms.design.serialization.serializers)."""
+
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
     BaseValueSerializer,
@@ -5,10 +7,11 @@ from mcms.design.serialization.serializers.base import (
 from mcms.design.styles.values.primitives.duration import (
     DurationValue,
 )
+from mcms.design.units.duration import DurationUnit
 
 
 class DurationValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[DurationValue],
 ):
     """
     Serializes and deserializes DurationValue instances.
@@ -34,4 +37,4 @@ class DurationValueSerializer(
         ):
             raise SerializationError("Duration value must be a string.")
 
-        return DurationValue(*self._split_units(value))
+        return DurationValue(*self._number_and_unit(value, DurationUnit))

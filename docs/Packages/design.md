@@ -38,6 +38,30 @@ See [ADR-008](../Architecture/Architecture-Decision-Records/ADR-008-Theme-Defini
 - **Values**: hex colours (`#RRGGBBAA` for transparency), lengths with units,
   `var()` and `clamp()`; no `rgba()`, `url()` or CSS syntax characters.
 
+## Baseline themes
+
+Six themes ship with MCMS as seed bundles, each with a sample layout and home
+page showing every variant. All pass the checker and meet WCAG AA contrast
+(4.5:1) for text, links and buttons.
+
+| Bundle | Look |
+| --- | --- |
+| `baseline-business` | Navy text, blue accent, crisp cards |
+| `baseline-editorial` | Serif type, warm paper, narrow reading measure |
+| `baseline-portfolio` | Dark, bold headings, square corners, yellow accent |
+| `baseline-product` | Violet accent, rounded corners, soft depth |
+| `baseline-community` | Green accent, round buttons, larger text |
+| `baseline-minimal` | Black on white, system fonts, no shadows |
+
+```bash
+uv run python manage.py mcms_seed list
+uv run python manage.py mcms_seed load baseline-editorial --site example.com --activate-theme
+```
+
+A bundle adds a theme, a layout `main` and a home page at `/`; on a site that
+already has those, they are skipped. To start your own theme, copy a
+bundle's `theme.json`, change its identifier and name, and adjust the tokens.
+
 ## Checking themes
 
 ```bash

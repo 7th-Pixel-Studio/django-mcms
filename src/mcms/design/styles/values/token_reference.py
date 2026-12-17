@@ -1,3 +1,5 @@
+"""Token reference (mcms.design.styles.values)."""
+
 from dataclasses import dataclass
 
 from mcms.design.styles.values.base import StyleValue
@@ -15,5 +17,5 @@ class TokenReference(StyleValue):
     def __post_init__(self) -> None:
         TokenReferenceValidator.validate(self.identifier)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "token"

@@ -1,3 +1,5 @@
+"""Angle (mcms.design.styles.values.primitives)."""
+
 from dataclasses import dataclass
 
 from mcms.design.styles.values.unit import UnitValue
@@ -12,7 +14,11 @@ from mcms.design.validators.angle import AngleValidator
 class AngleValue(
     UnitValue[AngleUnit],
 ):
+    """Angle value."""
+
     unit: AngleUnit
+
+    unit_type = AngleUnit
 
     def _validate(self) -> None:
         AngleValidator.validate(
@@ -20,9 +26,10 @@ class AngleValue(
             self.unit,
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.value}{self.unit}"
 
     @property
-    def type(self):
+    def type(self) -> str:
+        """The token type this value serializes as."""
         return "angle"

@@ -1,26 +1,12 @@
-from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
+"""The base of design value validators."""
 
-T = TypeVar("T")
+from abc import ABC
 
 
-class BaseValidator(
-    ABC,
-    Generic[T],
-):
+class BaseValidator[T](ABC):  # noqa: B024  (a marker base; see below)
     """
-    Base class for all validators.
+    Base class for all validators; ``T`` is the kind of value validated.
+
+    Each validator defines a ``validate`` class method; signatures differ (a
+    length takes a number and a unit), so it is not declared here.
     """
-
-    @classmethod
-    @abstractmethod
-    def validate(
-        cls,
-        value: T,
-    ) -> None:
-        """
-        Validate a value.
-
-        Raises:
-            DesignValidationError
-        """

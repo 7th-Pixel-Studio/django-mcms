@@ -1,3 +1,5 @@
+"""Registries used by :mod:`mcms.design.styles`."""
+
 from mcms.core.registry import Registry
 from mcms.design.styles.style import Style
 
@@ -11,6 +13,7 @@ class StyleRegistry(
 
     @property
     def item_name(self) -> str:
+        """Name of the items, used in error messages."""
         return "Style"
 
     def register(
@@ -25,6 +28,3 @@ class StyleRegistry(
             name,
             style,
         )
-
-    def unregister(self, name):
-        return super().unregister(name)

@@ -1,3 +1,5 @@
+"""Angle (mcms.design.serialization.serializers)."""
+
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
     BaseValueSerializer,
@@ -5,10 +7,11 @@ from mcms.design.serialization.serializers.base import (
 from mcms.design.styles.values.primitives.angle import (
     AngleValue,
 )
+from mcms.design.units.angle import AngleUnit
 
 
 class AngleValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[AngleValue],
 ):
     """
     Serializes and deserializes AngleValue instances.
@@ -32,4 +35,4 @@ class AngleValueSerializer(
         ):
             raise SerializationError("Angle value must be a string.")
 
-        return AngleValue(*self._split_units(value))
+        return AngleValue(*self._number_and_unit(value, AngleUnit))

@@ -99,7 +99,7 @@ def test_bundles_are_discovered(seed_dir: Path) -> None:
 def test_unknown_bundle_lists_the_available_ones(seed_dir: Path) -> None:
     _make_bundle(seed_dir)
 
-    with pytest.raises(SeedError, match="Available: starter"):
+    with pytest.raises(SeedError, match=r"Available: .*\bstarter\b"):
         get_bundle("missing")
 
 
@@ -249,3 +249,24 @@ def test_the_built_in_bundle_folder_is_searched_first(
     settings.MCMS_SEED_DIRS = ["/elsewhere"]
 
     assert seed_directories() == [BUILTIN_BUNDLES_DIR, Path("/elsewhere")]
+
+
+def test_the_baseline_bundles_are_built_in() -> None:
+    """The six baseline themes ship with MCMS (M4c)."""
+    from mcms.seeds.bundle import BUILTIN_BUNDLES_DIR
+
+    identifiers = {
+        read_bundle(folder).identifier for folder in BUILTIN_BUNDLES_DIR.iterdir()
+    }
+
+    assert identifiers == {
+        f"baseline-{name}"
+        for name in (
+            "business",
+            "editorial",
+            "portfolio",
+            "product",
+            "community",
+            "minimal",
+        )
+    }

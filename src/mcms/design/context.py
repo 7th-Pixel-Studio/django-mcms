@@ -1,12 +1,18 @@
+"""Context (mcms.design)."""
+
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from mcms.design.css.compiler import CSSCompiler
 from mcms.design.serialization.exporter import JSONExporter
 from mcms.design.serialization.importer import JSONImporter
+from mcms.design.styles.breakpoints.registry import BreakpointRegistry
+from mcms.design.styles.registry import StyleRegistry
 from mcms.design.styles.resolver import StyleResolver
 from mcms.design.styles.style import Style
 from mcms.design.theme import Theme
+from mcms.design.tokens.registry import TokenRegistry
 
 if TYPE_CHECKING:
     from mcms.design.manager import DesignManager
@@ -44,27 +50,22 @@ class DesignContext:
             self.theme,
         )
 
-    def export(self) -> dict:
+    def export(self) -> dict[str, Any]:
         """
         Export the current theme into a JSON-compatible dictionary.
         """
-        return self.exporter.export(
-            self.theme,
-        )
+        return self.exporter.export_dict(self.theme)
 
     def save(
         self,
-        path: str,
+        path: str | Path,
     ) -> None:
         """
-        Save the current theme.
+        Save the current theme as a JSON file.
         """
-        self.exporter.dump(
-            self.theme,
-            path,
-        )
+        self.exporter.export_file(self.theme, Path(path))
 
-    def compile_style(self, style: Style):
+    def compile_style(self, style: Style | None) -> str:
         """
         Resolve a style in reference to the current theme
         """
@@ -77,7 +78,7 @@ class DesignContext:
     def resolve_style(
         self,
         identifier: str,
-    ):
+    ) -> Style:
         """
         Resolve a style by identifier.
         """
@@ -118,21 +119,21 @@ class DesignContext:
         self.theme = theme
 
     @property
-    def tokens(self):
+    def tokens(self) -> TokenRegistry:
+        """The theme's tokens."""
         return self.theme.tokens
 
     @property
-    def styles(self):
+    def styles(self) -> StyleRegistry:
+        """The theme's styles."""
         return self.theme.styles
 
     @property
-    def breakpoints(self):
+    def breakpoints(self) -> BreakpointRegistry:
+        """The theme's breakpoints."""
         return self.theme.breakpoints
 
     @property
-    def effects(self):
-        return self.theme.effects
-
-    @property
-    def animations(self):
+    def animations(self) -> dict[str, dict[str, dict[str, str]]]:
+        """The theme's keyframe animations."""
         return self.theme.animations

@@ -1,3 +1,5 @@
+"""Color (mcms.design.styles.values.primitives)."""
+
 from dataclasses import dataclass
 
 from mcms.design.styles.values.literal import LiteralValue
@@ -19,9 +21,10 @@ class ColorValue(LiteralValue):
     def _validate(self) -> None:
         ColorValidator.validate(self.value)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.value
 
     @property
-    def type(self):
+    def type(self) -> str:
+        """The token type this value serializes as."""
         return "color"

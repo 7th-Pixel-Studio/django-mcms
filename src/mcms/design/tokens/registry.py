@@ -1,3 +1,5 @@
+"""Registries used by :mod:`mcms.design.tokens`."""
+
 from collections.abc import Iterable
 
 from mcms.core.registry import Registry
@@ -45,5 +47,6 @@ class TokenRegistry(Registry[Token]):
         self,
         tokens: Iterable[Token],
     ) -> None:
+        """Register each of ``tokens``."""
         for token in tokens:
             self.register_token(token)

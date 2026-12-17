@@ -1,3 +1,5 @@
+"""The ``mcms.design`` package."""
+
 from mcms.design.context import DesignContext
 from mcms.design.exceptions import DesignValidationError
 from mcms.design.manager import DesignManager

@@ -1,3 +1,5 @@
+"""Resolver (mcms.design.styles)."""
+
 from mcms.core.exceptions import RegistryItemNotFoundError
 from mcms.design.exceptions import DesignValidationError
 from mcms.design.styles.style import Style
@@ -214,8 +216,8 @@ class StyleResolver:
 
     def _validate_property(
         self,
-        property_name,
-        value,
+        property_name: str,
+        value: object,
         theme: Theme,
     ) -> None:
         """
@@ -232,7 +234,7 @@ class StyleResolver:
 
     def _validate_token_reference(
         self,
-        property_name,
+        property_name: str,
         token_reference: TokenReference,
         theme: Theme,
     ) -> None:
@@ -258,7 +260,7 @@ class StyleResolver:
 
     @staticmethod
     def _format_expected_type(
-        accepted_value_type,
+        accepted_value_type: type | tuple[type, ...],
     ) -> str:
         """
         Format an accepted value type for an error message.

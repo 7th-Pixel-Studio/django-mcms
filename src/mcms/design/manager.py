@@ -1,5 +1,7 @@
-import copy
+"""Manager (mcms.design)."""
+
 from pathlib import Path
+from typing import Any
 
 from mcms.design.context import DesignContext
 from mcms.design.css.compiler import CSSCompiler
@@ -64,9 +66,7 @@ class DesignManager:
         """
         Load a theme from disk and create a context.
         """
-        theme = self.importer.import_file(
-            path,
-        )
+        theme = self.importer.import_file(Path(path))
 
         return self.create_context(
             theme,
@@ -80,21 +80,16 @@ class DesignManager:
         """
         Save a context's theme to disk.
         """
-        self.exporter.export_file(
-            context.theme,
-            path,
-        )
+        self.exporter.export_file(context.theme, Path(path))
 
     def import_theme(
         self,
-        data: dict,
+        data: dict[str, Any],
     ) -> DesignContext:
         """
-        Import a theme from a JSON-compatible dictionary.
+        Import (and check) a theme from a JSON-compatible dictionary.
         """
-        theme = self.importer.import_theme(
-            data,
-        )
+        theme = self.importer.import_dict(data)
 
         return self.create_context(
             theme,
@@ -103,15 +98,8 @@ class DesignManager:
     def export_theme(
         self,
         context: DesignContext,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         Export a context's theme.
         """
-        return self.exporter.export(
-            context.theme,
-        )
-
-    def clone(self) -> DesignContext:
-        return self.manager.create_context(
-            copy.deepcopy(self.theme),
-        )
+        return self.exporter.export_dict(context.theme)

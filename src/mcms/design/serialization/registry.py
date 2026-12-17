@@ -1,3 +1,5 @@
+"""Registries used by :mod:`mcms.design.serialization`."""
+
 from mcms.core.exceptions import RegistryItemNotFoundError, SerializationError
 from mcms.core.registry import Registry
 from mcms.design.serialization.serializer import ValueSerializer
@@ -11,13 +13,13 @@ class ValueSerializationRegistry(
     Registry of serializers for StyleValue objects.
     """
 
-    def register(self, item):
-        return super().register(item.identifier, item)
+    def register(  # type: ignore[override]
+        self, item: ValueSerializer
+    ) -> None:
+        """Register ``item`` under its own ``identifier``."""
+        super().register(item.identifier, item)
 
-    def unregister(self, name):
-        return super().unregister(name)
-
-    def serialize(
+    def serialize(  # type: ignore[override]
         self,
         value: StyleValue,
     ) -> dict[str, object]:
@@ -58,7 +60,7 @@ class ValueSerializationRegistry(
                 identifier,
             )
         except RegistryItemNotFoundError:
-            raise SerializationError(f"'{identifier}' Token Type not found!")
+            raise SerializationError(f"Unknown token type '{identifier}'.") from None
 
         return serializer.deserialize(
             data,

@@ -1,4 +1,4 @@
-from numbers import Real
+"""Number (mcms.design.serialization.serializers)."""
 
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
@@ -10,7 +10,7 @@ from mcms.design.styles.values.primitives.number import (
 
 
 class NumberValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[NumberValue],
 ):
     """
     Serializes and deserializes NumberValue instances.
@@ -23,20 +23,16 @@ class NumberValueSerializer(
     def _serialize_value(
         self,
         value: NumberValue,
-    ) -> str:
-        return value.value
+    ) -> float:
+        return float(value.value)
 
     def _deserialize_value(
         self,
         value: object,
     ) -> NumberValue:
-        value = float(value)
-        if not isinstance(
-            value,
-            Real,
-        ):
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
             raise SerializationError("Number value must be a number.")
-
-        return NumberValue(
-            value,
-        )
+        try:
+            return NumberValue(float(value))
+        except ValueError as error:
+            raise SerializationError(f"{value!r} is not a number.") from error

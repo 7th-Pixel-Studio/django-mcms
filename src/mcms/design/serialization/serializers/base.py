@@ -1,23 +1,28 @@
+"""Base class for serializers of one StyleValue type (``{"type", "value"}``)."""
+
+from __future__ import annotations
+
 import re
-from typing import Any
 
 from mcms.core.exceptions import SerializationError
 from mcms.design.styles.values.base import StyleValue
+from mcms.design.units.base import Unit
 
 
-class BaseValueSerializer:
+class BaseValueSerializer[V: StyleValue]:
     """
     Base implementation for serializers of simple StyleValue types.
     """
 
     identifier: str
 
-    value_type: type[StyleValue]
+    value_type: type[V]
 
     def serialize(
         self,
         value: StyleValue,
     ) -> dict[str, object]:
+        """Return a JSON-compatible representation."""
         if not isinstance(
             value,
             self.value_type,
@@ -37,6 +42,7 @@ class BaseValueSerializer:
         self,
         data: dict[str, object],
     ) -> StyleValue:
+        """Rebuild a value from its JSON-compatible representation."""
         value = data.get(
             "value",
         )
@@ -47,17 +53,36 @@ class BaseValueSerializer:
 
     def _serialize_value(
         self,
-        value: StyleValue,
-    ) -> Any:
+        value: V,
+    ) -> object:
         raise NotImplementedError
 
     def _deserialize_value(
         self,
         value: object,
-    ) -> StyleValue:
+    ) -> V:
         raise NotImplementedError
 
-    def _split_units(self, value: str) -> tuple:
+    def _number_and_unit[U: Unit](
+        self, value: str, unit_type: type[U]
+    ) -> tuple[int | float, U]:
+        """
+        Return the number and the unit of ``"1.5rem"``-style text.
+
+        Raises
+        ------
+        SerializationError
+            If the text is not a number followed by a unit of ``unit_type``.
+        """
+        number, unit = self._split_units(value.strip())
+        try:
+            return (float(number) if "." in number else int(number)), unit_type(unit)
+        except ValueError as error:
+            raise SerializationError(
+                f"'{value}' does not have a valid unit."
+            ) from error
+
+    def _split_units(self, value: str) -> tuple[str, str]:
         """
         Separates the real value of the unit from it's unit enum,
         then returns a tuple.
@@ -74,6 +99,7 @@ class BaseValueSerializer:
 
         match = re.findall(r"^(-?\d*\.?\d+)(.*)", value)
         if match:
-            return match[0]
+            number, unit = match[0]
+            return str(number), str(unit)
 
         raise SerializationError("UnitValue must have both number value and unit value")

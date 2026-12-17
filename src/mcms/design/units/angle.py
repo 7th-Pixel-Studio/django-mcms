@@ -1,3 +1,5 @@
+"""Angle (mcms.design.units)."""
+
 from mcms.design.units.base import Unit
 
 

@@ -1,3 +1,5 @@
+"""Literal (mcms.design.styles.values)."""
+
 from abc import abstractmethod
 
 from mcms.design.styles.values.base import StyleValue
@@ -17,5 +19,5 @@ class LiteralValue(StyleValue):
         Validate the literal value.
         """
 
-    def __str__(self):
+    def __str__(self) -> str:
         return "literal"

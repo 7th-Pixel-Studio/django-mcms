@@ -1,3 +1,5 @@
+"""Repository (mcms.design)."""
+
 from uuid import UUID
 
 from django.db import transaction
@@ -21,6 +23,7 @@ class ThemeRepository:
         self.exporter = exporter
 
     def get(self, *, identifier: str) -> Theme:
+        """Return the theme with ``identifier``; raise ``ThemeRepositoryError`` if none."""
         # filter().first() so a missing theme raises the documented
         # ThemeRepositoryError rather than ThemeModel.DoesNotExist.
         theme_model = ThemeModel.objects.filter(identifier=identifier).first()
@@ -36,9 +39,11 @@ class ThemeRepository:
     def get_default(
         self,
     ) -> Theme:
+        """Return the theme with identifier ``default``."""
         return self.get(identifier="default")
 
     def get_by_id(self, *, theme_id: UUID) -> Theme:
+        """Return the theme with ``theme_id``; raise ``ThemeRepositoryError`` if none."""
         theme_model = ThemeModel.objects.filter(id=theme_id).first()
         if theme_model is None:
             raise ThemeRepositoryError(f"No theme exists with the id {theme_id}.")
@@ -48,6 +53,7 @@ class ThemeRepository:
         return theme
 
     def get_active(self) -> Theme:
+        """Return the active theme; raise ``ThemeRepositoryError`` if none is active."""
         theme_model = ThemeModel.objects.filter(active=True).first()
         if theme_model is None:
             raise ThemeRepositoryError("No theme is marked active.")
@@ -57,7 +63,8 @@ class ThemeRepository:
         return theme
 
     @transaction.atomic
-    def create(self, theme: Theme) -> Theme:
+    def create(self, theme: Theme) -> tuple[Theme, ThemeModel]:
+        """Store ``theme``; return it and its model."""
         theme_model = ThemeModel.objects.create(
             id=theme.id,
             identifier=theme.identifier,
@@ -76,7 +83,8 @@ class ThemeRepository:
         return theme, theme_model
 
     @transaction.atomic
-    def update_theme(self, theme_id, theme: Theme) -> Theme:
+    def update_theme(self, theme_id: UUID, theme: Theme) -> Theme:
+        """Replace the stored contents of theme ``theme_id`` with ``theme``."""
         ThemeModel.objects.filter(id=theme_id).update(
             name=theme.name,
             description=theme.description,
@@ -93,6 +101,7 @@ class ThemeRepository:
 
     @transaction.atomic
     def set_active(self, theme_id: UUID) -> Theme:
+        """Make theme ``theme_id`` the only active theme and return it."""
         ThemeModel.objects.filter(active=True).update(active=False)
 
         ThemeModel.objects.filter(id=theme_id).update(active=True)
@@ -101,6 +110,7 @@ class ThemeRepository:
 
     @transaction.atomic
     def delete_theme(self, theme: Theme) -> Theme:
+        """Mark ``theme`` as deleted (soft delete) and return it."""
         ThemeModel.objects.filter(id=theme.id).update(deleted_at=timezone.now())
 
         return theme

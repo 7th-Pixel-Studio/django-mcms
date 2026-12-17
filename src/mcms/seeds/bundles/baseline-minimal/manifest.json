@@ -1,0 +1,24 @@
+{
+  "identifier": "baseline-minimal",
+  "name": "Minimal (baseline theme)",
+  "description": "Black on white, system fonts, no shadows, nothing extra.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "main",
+      "name": "Main",
+      "file": "layouts/main.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "home",
+      "title": "Home",
+      "slug": "home",
+      "path": "/",
+      "layout": "main",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

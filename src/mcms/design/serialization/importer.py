@@ -1,3 +1,5 @@
+"""Importer (mcms.design.serialization)."""
+
 import json
 from pathlib import Path
 from typing import Any
@@ -109,6 +111,7 @@ class JSONImporter:
         )
 
     def import_breakpoints(self, data: dict[str, Any]) -> BreakpointRegistry:
+        """Import breakpoints from theme JSON data."""
         breakpoint_registry = BreakpointRegistry()
 
         if not data:
@@ -126,15 +129,19 @@ class JSONImporter:
         return breakpoint_registry
 
     def import_breakpoint(self, identifier: str, value: Any) -> Breakpoint:
+        """Import breakpoint from theme JSON data."""
         return Breakpoint(identifier=identifier, query=value)
 
     def import_tokens(self, data: dict[str, Any]) -> TokenRegistry:
+        """Import tokens from theme JSON data."""
         return self._import_tokens(data)
 
     def import_styles(self, data: dict[str, Any]) -> StyleRegistry:
+        """Import styles from theme JSON data."""
         return self._import_styles(data)
 
     def import_metadata(self, data: dict[str, Any]) -> dict[str, str]:
+        """Import metadata from theme JSON data."""
         return self._import_metadata(data)
 
     def import_animations(self, data: Any) -> dict[str, dict[str, dict[str, str]]]:
@@ -233,6 +240,7 @@ class JSONImporter:
         return registry
 
     def import_token(self, identifier: str, data: dict[str, Any]) -> Token:
+        """Import token from theme JSON data."""
         return Token(
             identifier=str(identifier),
             value=self.value_serialization_registry.deserialize(
@@ -256,6 +264,7 @@ class JSONImporter:
         return registry
 
     def import_style(self, data: dict[str, Any]) -> Style:
+        """Import style from theme JSON data."""
         return self._create_style(data)
 
     def _create_style(

@@ -1,5 +1,8 @@
+"""Style (mcms.design.styles)."""
+
 import copy
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass(
@@ -41,6 +44,7 @@ class Style:
     extends: str | None = None
 
     def clone(self) -> "Style":
+        """Return a deep copy of this style."""
         return Style(
             properties=copy.deepcopy(self.properties),
             states=copy.deepcopy(self.states),
@@ -50,7 +54,7 @@ class Style:
             extends=self.extends,
         )
 
-    def serialize(self) -> dict[str, any]:
+    def serialize(self) -> dict[str, Any]:
         """
         Serialize the Style to a dictionary.
 
@@ -75,6 +79,7 @@ class Style:
 
     @property
     def is_empty(self) -> bool:
+        """Whether the style has no properties, states, breakpoints or effects."""
         return (
             not self.properties
             and not self.states

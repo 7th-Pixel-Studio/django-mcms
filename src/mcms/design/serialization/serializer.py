@@ -1,3 +1,5 @@
+"""The interface of token value serializers."""
+
 from typing import Protocol
 
 from mcms.design.styles.values.base import StyleValue
@@ -8,9 +10,10 @@ class ValueSerializer(Protocol):
     Defines the interface for serializing and deserializing StyleValue objects.
     """
 
-    identifier: str
-
-    value_type: type[StyleValue]
+    @property
+    def identifier(self) -> str:
+        """The token type this serializer handles (``"length"``)."""
+        ...
 
     def serialize(
         self,

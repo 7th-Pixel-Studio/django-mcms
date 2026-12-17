@@ -1,3 +1,5 @@
+"""Color (mcms.design.serialization.serializers)."""
+
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
     BaseValueSerializer,
@@ -8,7 +10,7 @@ from mcms.design.styles.values.primitives.color import (
 
 
 class ColorValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[ColorValue],
 ):
     """
     Serializes and deserializes ColorValue instances.

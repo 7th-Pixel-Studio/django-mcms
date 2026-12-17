@@ -1,3 +1,5 @@
+"""Shadow (mcms.design.serialization.serializers)."""
+
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
     BaseValueSerializer,
@@ -8,7 +10,7 @@ from mcms.design.styles.values.primitives.shadow import (
 
 
 class ShadowValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[ShadowValue],
 ):
     """
     Serializes and deserializes ShadowValue instances.

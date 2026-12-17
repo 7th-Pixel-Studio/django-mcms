@@ -1,0 +1,24 @@
+{
+  "identifier": "baseline-business",
+  "name": "Business (baseline theme)",
+  "description": "Clear and trustworthy: navy text, blue accent, crisp cards.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "main",
+      "name": "Main",
+      "file": "layouts/main.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "home",
+      "title": "Home",
+      "slug": "home",
+      "path": "/",
+      "layout": "main",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

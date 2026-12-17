@@ -1,4 +1,9 @@
+"""Admin for themes: create (from the default theme or a clone) and open in the editor."""
+
+from __future__ import annotations
+
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
 from uuid import UUID
 
@@ -10,24 +15,40 @@ from django.utils.html import format_html
 
 from mcms.design.models.theme import ThemeModel
 from mcms.design.repository import ThemeRepository
-from mcms.design.serialization.exporter import JSONExporter
-from mcms.design.serialization.importer import JSONImporter
 from mcms.design.theme import Theme
 
+#: The theme new themes start from.
+DEFAULT_THEME_PATH = Path(__file__).resolve().parent / "themes" / "default-theme.json"
 
-class ThemeForm(forms.ModelForm):
+
+if TYPE_CHECKING:
+    _ThemeFormBase = forms.ModelForm[ThemeModel]
+    _ModelAdmin = admin.ModelAdmin[ThemeModel]
+else:
+    # Only subscriptable for the type checker.
+    _ThemeFormBase = forms.ModelForm
+    _ModelAdmin = admin.ModelAdmin
+
+
+class ThemeForm(_ThemeFormBase):
+    """Admin form for themes; ``clone_from`` copies another theme."""
+
     clone_from = forms.UUIDField(
         required=False,
         widget=forms.HiddenInput(),
     )
 
     class Meta:
+        """Model options."""
+
         model = ThemeModel
         fields = "__all__"
 
 
 @admin.register(ThemeModel)
-class ThemeAdmin(admin.ModelAdmin):
+class ThemeAdmin(_ModelAdmin):
+    """Admin for themes: create from the default theme or a clone, open in the editor."""
+
     fields = ("identifier", "name", "description", "version", "author", "active")
 
     list_display = (
@@ -40,6 +61,7 @@ class ThemeAdmin(admin.ModelAdmin):
 
     @admin.display(description="MCMS Editor")
     def edit_with_mcms(self, obj: ThemeModel) -> str:
+        """Links to edit the theme in the MCMS editor and to clone it."""
         url_edit = reverse(
             "mcms_editor:theme_edit",
             kwargs={"theme_id": obj.pk},
@@ -53,82 +75,72 @@ class ThemeAdmin(admin.ModelAdmin):
             url_clone,
         )
 
-    def save_model(self, request, obj: ThemeModel, form, change):
-        if not change:
-            clone_from = request.GET.get("clone_from")
-
-            if clone_from:
-                return self.clone_theme(clone_from, obj)
-            else:
-                return self.init_theme(clone_from, obj)
-
-        return super().save_model(request, obj, form, change)
-
-    def clone_theme(self, clone_id: str, obj: ThemeModel):
-        from django.apps import apps
-
-        design_config = apps.get_app_config("mcms_design")
-        importer: JSONImporter = design_config.design_manager.importer
-        exporter: JSONExporter = design_config.design_manager.exporter
-        repository: ThemeRepository = ThemeRepository(
-            importer=importer, exporter=exporter
+    def save_model(
+        self,
+        request: HttpRequest,
+        obj: ThemeModel,
+        form: forms.ModelForm[Any],
+        change: bool,
+    ) -> None:
+        """Create new themes from a clone or the default theme; save edits as usual."""
+        if change:
+            super().save_model(request, obj, form, change)
+            return
+        clone_from = request.GET.get("clone_from") or form.cleaned_data.get(
+            "clone_from"
         )
+        if clone_from:
+            self.clone_theme(str(clone_from), obj)
+        else:
+            # Before M4c this was called with an extra argument and failed.
+            self.init_theme(obj)
 
+    @staticmethod
+    def _repository() -> ThemeRepository:
+        from mcms.design.runtime import get_design_manager
+
+        manager = get_design_manager()
+        return ThemeRepository(importer=manager.importer, exporter=manager.exporter)
+
+    def clone_theme(self, clone_id: str, obj: ThemeModel) -> ThemeModel:
+        """Create ``obj`` as a copy of theme ``clone_id`` (with its own name)."""
+        repository = self._repository()
         cloned_theme = repository.get_by_id(theme_id=UUID(clone_id))
+        _theme, theme_model = repository.create(self._theme_from(obj, cloned_theme))
+        return theme_model
 
-        new_theme = Theme(
+    def init_theme(self, obj: ThemeModel) -> ThemeModel:
+        """Create ``obj`` from the default theme (with its own name)."""
+        from mcms.design.runtime import get_design_manager
+
+        default_theme = get_design_manager().importer.import_file(DEFAULT_THEME_PATH)
+        _theme, theme_model = self._repository().create(
+            self._theme_from(obj, default_theme)
+        )
+        return theme_model
+
+    @staticmethod
+    def _theme_from(obj: ThemeModel, source: Theme) -> Theme:
+        """Return ``source``'s design with ``obj``'s identity and description."""
+        return Theme(
             identifier=obj.identifier,
             name=obj.name,
             description=obj.description,
             version=obj.version,
             author=obj.author,
             id=obj.id,
-            breakpoints=cloned_theme.breakpoints,
-            tokens=cloned_theme.tokens,
-            styles=cloned_theme.styles,
-            metadata=cloned_theme.metadata,
+            breakpoints=source.breakpoints,
+            tokens=source.tokens,
+            styles=source.styles,
+            metadata=source.metadata,
+            animations=source.animations,
         )
-
-        theme, theme_model = repository.create(new_theme)
-        return theme_model
-
-    def init_theme(self, obj: ThemeModel):
-
-        from django.apps import apps
-
-        design_config = apps.get_app_config("mcms_design")
-        importer: JSONImporter = design_config.design_manager.importer
-        exporter: JSONExporter = design_config.design_manager.exporter
-        repository: ThemeRepository = ThemeRepository(
-            importer=importer, exporter=exporter
-        )
-
-        DEFAULT_THEME_PATH = (
-            Path(__file__).resolve().parent / "themes" / "default-theme.json"
-        )
-
-        default_theme = importer.import_file(DEFAULT_THEME_PATH)
-
-        theme: Theme = Theme(
-            identifier=obj.identifier,
-            name=obj.name,
-            description=obj.description,
-            version=obj.version,
-            author=obj.author,
-            breakpoints=default_theme.breakpoints,
-            tokens=default_theme.tokens,
-            styles=default_theme.styles,
-            metadata=default_theme.metadata,
-            id=obj.id,
-        )
-
-        theme, theme_model = repository.create(theme=theme)
-        return theme_model
 
     def get_changeform_initial_data(
         self,
         request: HttpRequest,
-    ) -> dict[str, object]:
+    ) -> dict[str, str | list[str]]:
+        """Return the form's initial data, with ``clone_from`` from the URL."""
         initial = super().get_changeform_initial_data(request)
 
         clone_pk = request.GET.get("clone_from")

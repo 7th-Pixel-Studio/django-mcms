@@ -1,3 +1,5 @@
+"""Exporter (mcms.design.serialization)."""
+
 import json
 from pathlib import Path
 from typing import Any
@@ -56,22 +58,25 @@ class JSONExporter:
             "animations": self.export_animations(theme),
         }
 
-    def export_metadata(self, theme: Theme):
+    def export_metadata(self, theme: Theme) -> dict[str, Any]:
+        """Export the theme's metadata."""
         return self._export_metadata(theme)
 
-    def export_tokens(self, theme: Theme):
+    def export_tokens(self, theme: Theme) -> dict[str, Any]:
+        """Export the theme's tokens."""
         return self._export_tokens(theme)
 
-    def export_styles(self, theme: Theme):
+    def export_styles(self, theme: Theme) -> dict[str, Any]:
+        """Export the theme's styles."""
         return self._export_styles(theme)
 
-    def export_breakpoints(self, theme: Theme):
+    def export_breakpoints(self, theme: Theme) -> dict[str, Any]:
+        """Export the theme's breakpoints."""
         return self._export_breakpoints(theme)
 
-    # TODO: Implement effects
-    def export_effects(self, theme: Theme):
+    def export_effects(self, theme: Theme) -> dict[str, Any]:
+        """Effects are not part of themes (yet): always empty."""
         return {}
-        # return self._export_effects(theme)
 
     def export_animations(self, theme: Theme) -> dict[str, Any]:
         """Export keyframe animations."""
@@ -97,7 +102,7 @@ class JSONExporter:
 
         breakpoint_dict = self._export_breakpoints(theme)
 
-        metadata = {
+        metadata: dict[str, Any] = {
             "identifier": theme.identifier,
             "name": theme.name,
             "description": theme.description,
@@ -118,7 +123,7 @@ class JSONExporter:
         Export theme tokens.
         """
 
-        res_json = {}
+        res_json: dict[str, dict[str, Any]] = {}
 
         for token in theme.tokens:
             parent_token = token.split(".")[0]
@@ -196,7 +201,7 @@ class JSONExporter:
         Remove empty values from a dictionary.
         """
         if not data:
-            return None
+            return {}
 
         return {
             key: value

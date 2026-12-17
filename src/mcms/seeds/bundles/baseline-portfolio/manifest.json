@@ -1,0 +1,24 @@
+{
+  "identifier": "baseline-portfolio",
+  "name": "Portfolio (baseline theme)",
+  "description": "Dark and bold: large headings, square corners, bright accent.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "main",
+      "name": "Main",
+      "file": "layouts/main.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "home",
+      "title": "Home",
+      "slug": "home",
+      "path": "/",
+      "layout": "main",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+"""String (mcms.design.serialization.serializers)."""
+
 from mcms.core.exceptions import SerializationError
 from mcms.design.serialization.serializers.base import (
     BaseValueSerializer,
@@ -8,7 +10,7 @@ from mcms.design.styles.values.primitives.string import (
 
 
 class StringValueSerializer(
-    BaseValueSerializer,
+    BaseValueSerializer[StringValue],
 ):
     """
     Serializes and deserializes StringValue instances.

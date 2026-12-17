@@ -1,9 +1,12 @@
+"""Mapping (mcms.design)."""
+
 from mcms.design.models.theme import ThemeModel
 from mcms.design.serialization.importer import JSONImporter
 from mcms.design.theme import Theme
 
 
 def theme_model_to_domain(theme_model: ThemeModel, importer: JSONImporter) -> Theme:
+    """Return the :class:`Theme` stored in ``theme_model``."""
     return Theme(
         id=theme_model.id,
         identifier=theme_model.identifier,

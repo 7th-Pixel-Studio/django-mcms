@@ -1,10 +1,9 @@
-from enum import Enum
+"""The base of unit enumerations (lengths, durations, angles)."""
+
+from enum import StrEnum
 
 
-class Unit(str, Enum):
+class Unit(StrEnum):
     """
-    Base class for all design units.
+    Base class for all design units; the value is the CSS unit (``"rem"``).
     """
-
-    def __str__(self) -> str:
-        return self.value

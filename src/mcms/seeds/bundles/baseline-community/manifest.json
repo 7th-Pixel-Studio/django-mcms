@@ -1,0 +1,24 @@
+{
+  "identifier": "baseline-community",
+  "name": "Community (baseline theme)",
+  "description": "Warm and welcoming: green accent, round buttons, larger text.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "main",
+      "name": "Main",
+      "file": "layouts/main.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "home",
+      "title": "Home",
+      "slug": "home",
+      "path": "/",
+      "layout": "main",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

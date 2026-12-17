@@ -1,3 +1,5 @@
+"""Builtin (mcms.design)."""
+
 from __future__ import annotations
 
 from mcms.design.serialization.registry import (
