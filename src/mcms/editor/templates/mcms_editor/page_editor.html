@@ -13,6 +13,9 @@
     <link rel="stylesheet" href="{% static 'mcms_files/picker.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/object_editor.css' %}" />
+    {% for style in editor_plugin_styles %}
+      <link rel="stylesheet" href="{{ style }}" />
+    {% endfor %}
     <script src="{% static 'mcms_files/picker.js' %}"></script>
   </head>
 
@@ -142,7 +145,7 @@
     {# Plugin editor scripts run after the editor (deferred scripts keep their order), #}
     {# so window.MCMS_EDITOR exists when they start. #}
     {% for plugin in editor_plugins %}
-      <script src="{% static plugin %}" defer></script>
+      <script src="{{ plugin }}" defer></script>
     {% endfor %}
   </body>
 </html>

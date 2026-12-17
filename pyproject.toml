@@ -34,8 +34,6 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcms"]
-# Runtime scratch folders must never end up in a release.
-exclude = ["src/mcms/plugins/static/temp"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/mcms", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
@@ -108,7 +106,6 @@ ignore = [
 "src/mcms/templates/**" = ["D1"]
 "src/mcms/layouts/**" = ["D1"]
 "src/mcms/files/**" = ["D1"]
-"src/mcms/plugins/**" = ["D1"]
 "tests/**" = ["D1"]
 "mcms-demo/**" = ["D1"]
 "mcms-demo/mcms_demo/forms.py" = ["DJ007"]
@@ -123,9 +120,6 @@ ignore = [
 "src/mcms/design/admin.py" = ["DJ007"]
 "src/mcms/design/models/theme.py" = ["DJ012"]
 "src/mcms/layouts/models/layout.py" = ["DJ012"]
-"src/mcms/plugins/manager.py" = ["B007"]
-"src/mcms/plugins/models/plugin.py" = ["DJ012"]
-"src/mcms/plugins/resolver.py" = ["B007"]
 "tests/data/test_data_context_executor.py" = ["DJ008"]
 "tests/data/test_data_context_result.py" = ["DJ008"]
 "tests/data/test_data_internal_resolver.py" = ["DJ008"]
@@ -162,7 +156,6 @@ module = [
     "mcms.templates.*",
     "mcms.layouts.*",
     "mcms.files.*",
-    "mcms.plugins.*",
 ]
 ignore_errors = true
 

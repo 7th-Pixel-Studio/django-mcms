@@ -22,6 +22,5 @@ htmlcov/
 *.sqlite3
 check-report.txt
 
-# Files the framework writes at runtime (moved out of the package in M1/M6)
-static/plugins/
-src/mcms/plugins/static/temp/
+# Files the demo writes at runtime (uploads, installed plugins)
+mcms-demo/mcms_demo/plugins/

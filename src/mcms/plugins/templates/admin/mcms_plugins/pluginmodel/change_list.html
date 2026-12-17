@@ -1,0 +1,8 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  <li><a href="{% url 'admin:mcms_plugins_pluginmodel_store' %}">Plugin store</a></li>
+  {% if has_add_permission %}
+    <li><a href="{% url 'admin:mcms_plugins_pluginmodel_add' %}" class="addlink">Upload ZIP</a></li>
+  {% endif %}
+{% endblock %}

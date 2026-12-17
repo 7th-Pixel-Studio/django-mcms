@@ -753,3 +753,9 @@ body {
 .mcms-code-field {
   font-family: var(--font-family-monospace, monospace);
 }
+
+.component-item-source {
+  display: block;
+  font-size: 0.6875rem;
+  opacity: 0.7;
+}

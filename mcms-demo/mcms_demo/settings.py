@@ -163,9 +163,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 STATIC_URL = "static/"
 
-STATIC_PLUGIN_URL = STATIC_URL + "plugins/"
-STATIC_EDITOR_PLUGIN_URL = STATIC_URL + "plugins/"
-
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
@@ -183,3 +180,6 @@ MCMS_SEED_DIRS = [ENV_DIR / "seeds"]
 MCMS_FILES_STORAGE_ROOT = BASE_DIR / "static" / "media" / "mcms"
 
 MCMS_FILES_BASE_URL = "/static/media/mcms"
+
+# Installed plugins (outside the code; created when the first plugin is installed).
+MCMS_PLUGINS_ROOT = BASE_DIR / "plugins"

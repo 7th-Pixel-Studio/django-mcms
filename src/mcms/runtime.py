@@ -112,8 +112,6 @@ class MCMSRuntime:
 
         # An Event, not a bool: the second check inside the lock (another thread
         # may have finished while this one waited) must not be narrowed away.
-        self._plugins_ready = threading.Event()
-        self._plugins_lock = threading.Lock()
 
     # --- Themes -----------------------------------------------------------
 
@@ -190,39 +188,13 @@ class MCMSRuntime:
 
     # --- Plugins ----------------------------------------------------------
 
-    def ensure_plugin_assets(self) -> None:
-        """
-        Copy bundled plugin assets into the static folders, once per process.
-
-        Done on first use rather than at start-up so that starting Django (for
-        example to run ``migrate``) never writes files. Milestone M6 moves
-        plugin files out of the package folders.
-        """
-        if self._plugins_ready.is_set():
-            return
-        with self._plugins_lock:
-            if self._plugins_ready.is_set():
-                return
-            self.plugin_manager.init_resolver(
-                Path(apps.get_app_config("mcms").path) / "static" / "plugins",
-                Path(apps.get_app_config("mcms_editor").path) / "static" / "plugins",
-            )
-            self.plugin_manager.init_default_plugins()
-            self._plugins_ready.set()
-
     def plugin_script_tags(self) -> str:
-        """Return ``<script>`` tags for the public JavaScript of every plugin."""
-        self.ensure_plugin_assets()
-        files = self.plugin_manager.load_js_file_list(
-            is_editor=False,
-            is_static=True,
-            is_relative=True,
-            relative_to=Path(apps.get_app_config("mcms").path) / "static",
-        )
-        return "\n".join(
-            f'<script src="{escape(file, quote=True)}" defer></script>'
-            for file in files
-        )
+        """Return ``<script>`` tags for the public scripts of the plugins that are on."""
+        return self.plugin_manager.script_tags()
+
+    def plugin_style_tags(self) -> str:
+        """Return ``<link>`` tags for the public styles of the plugins that are on."""
+        return self.plugin_manager.style_tags()
 
     # --- Pages ------------------------------------------------------------
 
@@ -253,6 +225,7 @@ class MCMSRuntime:
             "css": mark_safe(css.replace("</", "<\\/")),
             "body": mark_safe(body),  # escaped by the renderer
             "scripts": mark_safe(self.plugin_script_tags()),
+            "styles": mark_safe(self.plugin_style_tags()),
             "page": page,
             "site": site,
         }

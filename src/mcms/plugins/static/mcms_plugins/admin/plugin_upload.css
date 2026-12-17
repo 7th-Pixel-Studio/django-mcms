@@ -175,3 +175,48 @@
     padding: 30px 20px;
   }
 }
+
+/*
+ * Risk notice and confirmation
+ */
+
+.mcms-plugin-upload__warning {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--message-warning-bg, #ffc);
+  border-left-color: #c27c0e;
+  background: var(--message-warning-bg, #ffc);
+  color: var(--body-fg);
+}
+
+.mcms-plugin-upload__warning p {
+  margin: 6px 0 0;
+}
+
+.mcms-plugin-upload__confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.mcms-plugin-upload__confirm label {
+  max-width: 60em;
+  font-weight: normal;
+}
+
+/*
+ * Plugin store
+ */
+
+.mcms-plugin-store__table {
+  width: 100%;
+}
+
+.mcms-plugin-store__table td {
+  vertical-align: middle;
+}
+
+.mcms-plugin-store__table form {
+  margin: 0;
+}

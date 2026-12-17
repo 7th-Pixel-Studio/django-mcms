@@ -15,8 +15,15 @@ from __future__ import annotations
 from django.urls import URLPattern, path, re_path
 
 from mcms import views
+from mcms.plugins.views import plugin_asset
 
 urlpatterns: list[URLPattern] = [
+    # Plugin scripts and styles (see mcms.plugins.views).
+    path(
+        "_mcms/plugins/<slug:identifier>/<str:version>/<path:path>",
+        plugin_asset,
+        name="mcms-plugin-asset",
+    ),
     path("sitemap.xml", views.sitemap, name="mcms-sitemap"),
     path("robots.txt", views.robots, name="mcms-robots"),
     path("forms/<slug:handler>/", views.submit_form, name="mcms-form"),

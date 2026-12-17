@@ -1,8 +1,8 @@
 {% comment %}
 The HTML document of every MCMS page. Override it by putting your own
 mcms/page.html in a template directory listed before the app templates.
-Context: language, title, description, noindex, canonical_url, css, body,
-scripts, page, site.
+Context: language, title, description, noindex, canonical_url, css, styles
+(plugin stylesheets), body, scripts (plugin scripts), page, site.
 {% endcomment %}<!DOCTYPE html>
 <html lang="{{ language }}">
 <head>
@@ -12,6 +12,7 @@ scripts, page, site.
 {% if description %}<meta name="description" content="{{ description }}">
 {% endif %}{% if noindex %}<meta name="robots" content="noindex">
 {% endif %}<link rel="canonical" href="{{ canonical_url }}">
+{{ styles }}
 <style>{{ css }}</style>
 {% block head %}{% endblock %}
 </head>

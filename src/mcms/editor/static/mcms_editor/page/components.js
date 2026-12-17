@@ -86,22 +86,34 @@ export function renderComponentPanel() {
     const grid = document.createElement("div");
     grid.className = "component-category-grid";
 
-    window.MCMS_EDITOR.templates.forEach((template) => {
+    window.MCMS_EDITOR.templates.forEach((entry) => {
+      const template = templateChoice(entry);
       const item = document.createElement("button");
 
       item.type = "button";
       item.className = "component-item";
-      item.dataset.templateId = template;
+      item.dataset.templateId = template.id;
+      item.title = template.plugin
+        ? `${template.name} (from the ${template.plugin} plugin)`
+        : template.name;
 
       item.addEventListener("click", () => {
-        addTemplate(state.selectedNode.id, template);
+        addTemplate(state.selectedNode.id, template.id);
       });
 
       const name = document.createElement("span");
       name.className = "component-item-name";
-      name.textContent = template;
+      name.textContent = template.name;
 
       item.appendChild(name);
+
+      if (template.plugin) {
+        const source = document.createElement("small");
+        source.className = "component-item-source";
+        source.textContent = template.plugin;
+        item.appendChild(source);
+      }
+
       grid.appendChild(item);
     });
 
@@ -109,4 +121,23 @@ export function renderComponentPanel() {
     categoryElement.appendChild(grid);
     panel.appendChild(categoryElement);
   }
+}
+
+/**
+ * A template offered by the editor: ``{id, name, plugin}`` (``plugin`` is
+ * empty for built-in templates). Plain strings (an identifier) are accepted
+ * too.
+ *
+ * @param {string | {id: string, name?: string, plugin?: string}} entry
+ * @returns {{id: string, name: string, plugin: string}}
+ */
+export function templateChoice(entry) {
+  if (typeof entry === "string") {
+    return { id: entry, name: entry, plugin: "" };
+  }
+  return {
+    id: entry.id,
+    name: entry.name || entry.id,
+    plugin: entry.plugin || "",
+  };
 }

@@ -1,17 +1,14 @@
-"""Registry for active MCMS plugins."""
+"""Registry of the plugins that ship with MCMS."""
+
+from __future__ import annotations
 
 from mcms.core.registry import Registry
 from mcms.plugins.plugin import MCMSPlugin
 
 
 class PluginRegistry(Registry[MCMSPlugin]):
-    """Registry containing active MCMS plugins."""
+    """Plugins by identifier."""
 
-    def register(
-        self,
-        plugin: MCMSPlugin,
-    ) -> None:
-        super().register(
-            str(plugin.identifier),
-            plugin,
-        )
+    def register(self, plugin: MCMSPlugin) -> None:  # type: ignore[override]
+        """Register ``plugin`` under its identifier."""
+        super().register(str(plugin.identifier), plugin)

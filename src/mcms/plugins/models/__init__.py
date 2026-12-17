@@ -1,3 +1,5 @@
-from mcms.plugins.models.plugin import PluginModel
+"""Database models of the plugins app."""
 
-__all__ = ["PluginModel"]
+from mcms.plugins.models.plugin import PluginModel, PluginVersionModel
+
+__all__ = ["PluginModel", "PluginVersionModel"]

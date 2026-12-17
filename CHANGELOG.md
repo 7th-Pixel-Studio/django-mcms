@@ -30,6 +30,38 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Plugins: updates and rollback. Installing another version (upload, command
+  or store) updates a plugin and keeps it on or off; the newest three versions
+  keep their files and the plugin's page can roll back to them. Version history
+  in `PluginVersionModel` (migration `mcms_plugins/0003`).
+- Plugins: newer store versions are shown in the plugin list, the store page
+  and the plugin's page, with an Update button; `manage.py mcms_plugins
+  updates`, `versions` and `rollback`.
+- Plugins: their MCMS templates are offered in the editor (`<plugin>/<template>`).
+- The editor's `templates` list holds `{id, name, plugin}` objects (plain
+  identifiers are still accepted by the editor).
+- Plugin store: the admin's **Plugin store** page and `manage.py mcms_plugins
+  install-store` install reviewed plugins from
+  `7th-Pixel-Studio/mcms-plugin-store`: the pinned commit is downloaded from
+  GitHub and installed only if its identifier, version and files' digest match
+  the index. Settings `MCMS_PLUGIN_STORE_URL`, `MCMS_PLUGIN_STORE_TIMEOUT`,
+  `MCMS_PLUGIN_STORE_CACHE`.
+- `manage.py mcms_plugins` (list, check, install, store, install-store,
+  activate, deactivate, remove, allow-editor); `check` prints a package's
+  digest for store listings.
+- `PluginInstaller.install` takes `subdirectory` (a plugin in a folder of a
+  repository) and `verify`.
+- Plugins: `MCMS_PLUGINS_ROOT` (where installed plugins live, outside the
+  code) and `MCMS_PLUGINS_MAX_UPLOAD_SIZE`; system checks
+  `mcms_plugins.I001`, `E001`, `W001`.
+- Plugins: the upload page asks the superuser to accept that uploaded plugins
+  are not reviewed; refused packages are explained.
+- Plugins: package checks (only declared files, extensions, UTF-8, valid
+  templates); ZIPs wrapped in one folder are accepted.
+- Plugins: dependencies are enforced; unreviewed plugins' editor scripts and
+  styles need a superuser's permission ("Allow editor scripts").
+- Plugins: styles are loaded (site `<head>` and editor); `mcms/page.html` has a
+  `styles` variable.
 - Page and layout editor: edit text on the canvas (double-click, Enter or F2;
   Escape cancels); breadcrumbs above the canvas; an "Insert data…" menu for
   text and link fields that lists the data expressions the node can use; theme
@@ -113,6 +145,11 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- Plugin scripts and styles are served from the plugin's folder at
+  `/_mcms/plugins/…` (in `mcms.urls`) instead of being copied into the code's
+  static folders. `PluginAssetResolver` and `MCMSRuntime.ensure_plugin_assets`
+  are removed; `PluginInstaller.install` returns an `InstalledPackage` and no
+  longer writes to the database (`PluginManager.install` does).
 - The editors' JavaScript is a set of native ES modules (`core/`, `page/`,
   `theme/`, `widgets/`) with JSDoc types, replacing `page_editor.js`,
   `theme_editor.js` and `object_editor.js`. Plugin editor scripts are loaded
@@ -162,6 +199,14 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- Removing a plugin that another active plugin needs showed "deleted
+  successfully" although nothing was removed; it is now refused before the
+  confirmation page.
+- Uploaded plugins were installed inside the MCMS package, and the upload was
+  written next to the code under the browser's file name; installed plugins
+  were not loaded again after a restart.
+- A refused plugin upload gave a server error; a second version of an
+  installed plugin failed with a database error.
 - Page editor: changes to a heading's level, check boxes and other fields
   that are not the text, style or an attribute were not saved; choice values
   were sent as text.

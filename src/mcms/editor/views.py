@@ -17,7 +17,6 @@ changes are validated on a copy before anything is saved
 from __future__ import annotations
 
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -64,26 +63,52 @@ from mcms.sites.services import can_edit_site, editable_site_ids
 
 
 def get_editor_plugins() -> list[str]:
-    """Return the editor scripts of every plugin, relative to the editor's static files."""
-    runtime = get_runtime()
-    # Plugin assets are prepared on first use (not at start-up); the editor
-    # may be the first thing to need them.
-    runtime.ensure_plugin_assets()
-    return list(
-        runtime.plugin_manager.load_js_file_list(
-            is_editor=True,
-            is_static=False,
-            is_relative=True,
-            relative_to=Path(apps.get_app_config("mcms_editor").path) / "static",
+    """Return the URLs of the editor scripts of the plugins that are on (and allowed)."""
+    return get_runtime().plugin_manager.asset_urls("editor_js")
+
+
+def get_editor_plugin_styles() -> list[str]:
+    """Return the URLs of the editor styles of the plugins that are on (and allowed)."""
+    return get_runtime().plugin_manager.asset_urls("editor_css")
+
+
+class EditorTemplates:
+    """
+    The templates the editor offers: the built-in ones, then those of the
+    plugins that are on (``<plugin>/<template>``).
+    """
+
+    def __init__(self, registry: Any, plugin_templates: dict[str, Any]) -> None:
+        """Combine the template registry and the plugins' templates."""
+        self.registry = registry
+        self.plugin_templates = plugin_templates
+
+    def get(self, name: str, /) -> Any:
+        """Return a template by name; raise KeyError if there is none."""
+        if name in self.plugin_templates:
+            return self.plugin_templates[name]
+        return self.registry.get(name)
+
+    def choices(self) -> list[dict[str, str]]:
+        """Return ``{"id", "name", "plugin"}`` for each template, for the editor."""
+        choices = [
+            {"id": key, "name": template.name, "plugin": ""}
+            for key, template in self.registry.items()
+        ]
+        choices.extend(
+            {"id": key, "name": template.name, "plugin": key.split("/", 1)[0]}
+            for key, template in sorted(self.plugin_templates.items())
         )
-    )
+        return choices
 
 
-def _template_registry() -> Any:
-    """Return the template registry (an attribute added in the app's ready())."""
+def _template_registry() -> EditorTemplates:
+    """Return the templates the editor offers (built-in and from plugins)."""
     # Typed as Any: Django's AppConfig does not declare attributes set in ready().
     templates_app: Any = apps.get_app_config("mcms_templates")
-    return templates_app.template_registry
+    return EditorTemplates(
+        templates_app.template_registry, get_runtime().plugin_manager.templates()
+    )
 
 
 def _not_found(what: str) -> EndpointError:
@@ -491,8 +516,9 @@ def editor_page_context(
         # Only the fields each source allows: the editor offers nothing a
         # page could not read.
         "data_mapping": runtime.data_registry.describe(),
-        "templates": [template for template, _ in templates.items()],
+        "templates": templates.choices(),
         "editor_plugins": get_editor_plugins(),
+        "editor_plugin_styles": get_editor_plugin_styles(),
         "data_context_types": [
             ["None", "None"],
             *[[context, context] for context in DataContextType],

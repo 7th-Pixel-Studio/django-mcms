@@ -1,5 +1,6 @@
 """Tests for MCMS plugin installation."""
 
+import json
 import stat
 import zipfile
 from pathlib import Path
@@ -33,20 +34,18 @@ def create_zip_from_directory(source, destination):
                 )
 
 
-@pytest.mark.django_db
 def test_install_directory(plugin_directory, tmp_path):
     """Install a plugin from a directory."""
 
     root = tmp_path / "installed"
 
-    plugin = PluginInstaller(root).install(plugin_directory)
+    plugin = PluginInstaller(root).install(plugin_directory).plugin
 
     assert plugin.identifier == "example"
 
     assert (root / "example" / "1.0.0" / "plugin.json").is_file()
 
 
-@pytest.mark.django_db
 def test_install_zip(plugin_directory, tmp_path):
     """Install a plugin from a ZIP archive."""
 
@@ -59,14 +58,13 @@ def test_install_zip(plugin_directory, tmp_path):
 
     root = tmp_path / "installed"
 
-    plugin = PluginInstaller(root).install(archive_path)
+    plugin = PluginInstaller(root).install(archive_path).plugin
 
     assert plugin.identifier == "example"
 
     assert (root / "example" / "1.0.0" / "templates" / "example.json").is_file()
 
 
-@pytest.mark.django_db
 def test_reject_duplicate_installation(
     plugin_directory,
     tmp_path,
@@ -211,7 +209,7 @@ def test_failed_installation_leaves_no_plugin(
 
     assert not (root / "invalid").exists()
 
-    assert not list(root.glob(".mcms-install-*"))
+    assert not list((root / ".staging").iterdir())
 
 
 def test_reject_directory_symlink(
@@ -263,3 +261,152 @@ def test_interrupted_publish_does_not_leave_version(
     assert not (installer.root / "example" / "1.0.0").exists()
 
     assert not list(installer.root.glob("example/*.installing"))
+
+
+# --- M6a: package checks, wrapped ZIPs, reserved identifiers, removal ------------
+
+from mcms.plugins.exceptions import PluginPackageError  # noqa: E402
+from tests.plugins.conftest import write_plugin, zip_directory  # noqa: E402
+
+
+def test_install_returns_a_summary_with_a_stable_digest(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    first = PluginInstaller(tmp_path / "a").install(source)
+    second = PluginInstaller(tmp_path / "b").install(
+        zip_directory(source, tmp_path / "p.zip")
+    )
+
+    assert first.summary.files == 4
+    assert first.summary.digest == second.summary.digest
+    assert first.path == (tmp_path / "a" / "example" / "1.0.0").resolve()
+
+
+def test_a_zip_wrapped_in_one_folder_is_unwrapped(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    archive = zip_directory(source, tmp_path / "wrapped.zip", prefix="example-main/")
+
+    installed = PluginInstaller(tmp_path / "root").install(archive)
+
+    assert (installed.path / "plugin.json").is_file()
+    assert installed.plugin.identifier == "example"
+
+
+def test_macos_clutter_is_left_out(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    archive = zip_directory(source, tmp_path / "mac.zip")
+    with zipfile.ZipFile(archive, "a") as zipped:
+        zipped.writestr("__MACOSX/._plugin.json", "junk")
+        zipped.writestr(".DS_Store", "junk")
+        zipped.writestr("js/.DS_Store", "junk")
+
+    installed = PluginInstaller(tmp_path / "root").install(archive)
+
+    assert not (installed.path / "__MACOSX").exists()
+    assert not (installed.path / ".DS_Store").exists()
+
+
+def test_undeclared_files_are_refused(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    (source / "js" / "hidden.js").write_text("// not declared")
+
+    with pytest.raises(PluginPackageError, match="hidden.js' is not declared"):
+        PluginInstaller(tmp_path / "root").install(source)
+    assert not (tmp_path / "root" / "example").exists()
+
+
+@pytest.mark.parametrize("name", ["setup.py", "server/app.py", "index.html", "run.sh"])
+def test_code_and_other_files_are_refused(tmp_path, name):
+    source = write_plugin(tmp_path / "src")
+    (source / name).parent.mkdir(parents=True, exist_ok=True)
+    (source / name).write_text("print('hi')")
+
+    with pytest.raises(PluginPackageError, match="not declared"):
+        PluginInstaller(tmp_path / "root").install(source)
+
+
+def test_documentation_files_are_allowed(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    for name in ("README.md", "LICENSE", "CHANGELOG.md"):
+        (source / name).write_text("text")
+
+    installed = PluginInstaller(tmp_path / "root").install(source)
+
+    assert installed.summary.files == 7
+
+
+def test_scripts_must_be_utf8(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    (source / "js" / "example.js").write_bytes(b"\xff\xfe\x00bad")
+
+    with pytest.raises(PluginPackageError, match="not UTF-8"):
+        PluginInstaller(tmp_path / "root").install(source)
+
+
+def test_templates_must_be_valid_mcms_templates(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    (source / "templates" / "example.json").write_text('{"name": "no tree"}')
+
+    with pytest.raises(PluginPackageError, match="not a valid MCMS template"):
+        PluginInstaller(tmp_path / "root").install(source)
+
+
+def test_resources_must_have_the_right_extension(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    (source / "js" / "example.py").write_text("print(1)")
+    manifest = json.loads((source / "plugin.json").read_text())
+    manifest["js"] = ["example.py"]
+    (source / "plugin.json").write_text(json.dumps(manifest))
+    (source / "js" / "example.js").unlink()
+
+    with pytest.raises(PluginInstallationError, match="must end with .js"):
+        PluginInstaller(tmp_path / "root").install(source)
+
+
+def test_reserved_identifiers_are_refused(tmp_path):
+    source = write_plugin(tmp_path / "src", identifier="mcms_popup")
+
+    with pytest.raises(PluginInstallationError, match="ships with MCMS"):
+        PluginInstaller(tmp_path / "root", reserved={"mcms_popup"}).install(source)
+
+
+def test_a_zip_without_plugin_json_is_explained(tmp_path):
+    archive = tmp_path / "empty.zip"
+    with zipfile.ZipFile(archive, "w") as zipped:
+        zipped.writestr("a/README.md", "x")
+        zipped.writestr("b/README.md", "x")
+
+    with pytest.raises(PluginInstallationError, match="no plugin.json"):
+        PluginInstaller(tmp_path / "root").install(archive)
+
+
+def test_remove_one_version_or_all(tmp_path):
+    installer = PluginInstaller(tmp_path / "root")
+    installer.install(write_plugin(tmp_path / "v1"))
+    installer.install(write_plugin(tmp_path / "v2", version="1.1.0"))
+
+    installer.remove("example", "1.0.0")
+    assert not (installer.root / "example" / "1.0.0").exists()
+    assert (installer.root / "example" / "1.1.0").exists()
+
+    installer.remove("example")
+    assert not (installer.root / "example").exists()
+    installer.remove("example")  # nothing left: no error
+
+
+@pytest.mark.parametrize(
+    ("identifier", "version"), [("../x", None), ("example", "../../x"), ("Ex", None)]
+)
+def test_remove_refuses_paths_outside_the_root(tmp_path, identifier, version):
+    with pytest.raises(PluginInstallationError):
+        PluginInstaller(tmp_path / "root").remove(identifier, version)
+
+
+def test_remove_refuses_links(tmp_path):
+    installer = PluginInstaller(tmp_path / "root")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (installer.root / "example").symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(PluginInstallationError, match="link"):
+        installer.remove("example")
+    assert outside.exists()

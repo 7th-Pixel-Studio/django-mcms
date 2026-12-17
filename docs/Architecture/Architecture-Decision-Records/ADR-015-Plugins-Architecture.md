@@ -1,8 +1,46 @@
 # ADR: MCMS Plugin System
 
-- **Status:** Proposed
+- **Status:** Accepted; amended 2026-12-17 (see "Amendment 1" below, which takes precedence)
 - **Date:** 16 November 2026
 - **Package:** `mcms.plugins`
+
+## Amendment 1 (2026-12-17, M6a)
+
+These decisions replace the parts of the ADR below that they contradict.
+
+1. **Two kinds of add-on.** Built-in extensions, which may contain Python, live
+   in `mcms.contrib` and are installed as Django apps. Plugins stay
+   declarative: no Python, no Django templates, no HTML.
+2. **Where plugins come from.** Bundled plugins ship with MCMS
+   (`mcms/plugins/bundled`, always on). Other plugins come from the
+   7th Pixel Studio plugin store (reviewed by organisation members; M6b) or
+   are uploaded as a ZIP by a superuser, at their own risk.
+3. **Setting.** The installation root is `MCMS_PLUGINS_ROOT` (not
+   `BASE_DIR / "mcms.plugins"`). It must be outside the code. Unset, plugins
+   cannot be installed; bundled plugins still work.
+4. **Assets are served, not copied.** §7.3–7.4 are withdrawn: nothing is
+   copied into the static folders of `mcms` or `mcms.editor` (packages may be
+   read-only, and copies went stale). `mcms.plugins.views.plugin_asset` serves
+   declared scripts and styles from the plugin's folder at a URL holding the
+   version and a checksum, so they can be cached for a year.
+   `PluginAssetResolver` is removed.
+5. **Package contents.** A package may only hold `plugin.json`, the declared
+   resources and README, LICENSE or CHANGELOG files. Resource extensions are
+   fixed per list; scripts and styles must be UTF-8; templates must be valid
+   MCMS templates. ZIPs wrapped in a single folder are accepted.
+6. **Database and admin.** Installed plugins have a record (source, reviewed,
+   active, editor scripts allowed, checksum, installer). Which plugins are on
+   is read from the database, so all processes agree. The admin (superusers
+   only) uploads, turns on and off, and removes plugins.
+7. **Dependencies are enforced** (§4.3, §10): a plugin is turned on only when
+   its dependencies are on, and cannot be turned off or removed while an
+   active plugin depends on it. Scripts load in dependency order.
+8. **Editor assets of unreviewed plugins** load only when a superuser allows
+   them for that plugin.
+9. **Versions (M6c).** Installing another version updates a plugin; its
+   history is recorded (`PluginVersionModel`) and the newest three versions
+   keep their files, so a superuser can roll back. Templates of plugins that
+   are on are offered in the editor as `<plugin>/<template>`.
 
 ## 1. Context
 

@@ -1,24 +1,33 @@
+"""The plugins that ship with MCMS (``mcms/plugins/bundled``)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
 from mcms.plugins.manifest import PluginManifestLoader
 from mcms.plugins.registry import PluginRegistry
+from mcms.plugins.settings import BUNDLED_ROOT
 
 
-def register_builtin_plugins(plugin_manager):
+def register_builtin_plugins(
+    registry: PluginRegistry, root: Path = BUNDLED_ROOT
+) -> None:
+    """
+    Register every bundled plugin found in ``root``.
 
-    manifest_loader: PluginManifestLoader = (
-        plugin_manager.plugin_installer.manifest_loader
-    )
-    plugin_registry: PluginRegistry = plugin_manager.plugin_registry
-
-    popup_plugin = manifest_loader.load(
-        plugin_manager.root_plugin_dir / "mcms_popup" / "1.0.0"
-    )
-    form_plugin = manifest_loader.load(
-        plugin_manager.root_plugin_dir / "mcms_form" / "1.0.0"
-    )
-    navigation_plugin = manifest_loader.load(
-        plugin_manager.root_plugin_dir / "mcms_navigation" / "1.0.0"
-    )
-
-    plugin_registry.register(popup_plugin)
-    plugin_registry.register(form_plugin)
-    plugin_registry.register(navigation_plugin)
+    Each is in ``<root>/<identifier>/<version>/``; a bundled plugin has one
+    version. A bundled plugin that is invalid is a bug in MCMS, so the error
+    is raised.
+    """
+    loader = PluginManifestLoader()
+    for plugin_directory in sorted(root.iterdir()):
+        if not plugin_directory.is_dir() or plugin_directory.name.startswith(
+            (".", "_")
+        ):
+            continue
+        versions = sorted(path for path in plugin_directory.iterdir() if path.is_dir())
+        if len(versions) != 1:
+            raise RuntimeError(
+                f"Bundled plugin {plugin_directory.name} must have exactly one version."
+            )
+        registry.register(loader.load(versions[0]))

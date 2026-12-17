@@ -1,0 +1,83 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'mcms_plugins/admin/plugin_upload.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_plugins_pluginmodel_changelist' %}">Plugins</a>
+    &rsaquo; Plugin store
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-plugin-store">
+    <p>
+      Plugins in the 7th Pixel Studio store are reviewed: each release is a fixed commit of the plugin's repository,
+      approved by the studio, and MCMS checks that what it downloads is exactly what was reviewed.
+      They are installed turned off. Updating keeps the previous version, so you can roll back from the plugin's page.
+      <a href="?refresh=1">Refresh the list</a>.
+    </p>
+
+    {% if not configured %}
+      <p class="errornote">
+        Plugins cannot be installed on this site: set <code>MCMS_PLUGINS_ROOT</code> in the settings.
+      </p>
+    {% endif %}
+
+    {% if error %}
+      <p class="errornote">The store could not be read: {{ error }}</p>
+    {% elif not rows %}
+      <p>The store has no plugins yet.</p>
+    {% else %}
+      <table class="mcms-plugin-store__table">
+        <thead>
+          <tr>
+            <th scope="col">Plugin</th>
+            <th scope="col">Author</th>
+            <th scope="col">Version</th>
+            <th scope="col">Source</th>
+            <th scope="col"><span class="visually-hidden">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <td>
+                <strong>{{ row.plugin.name }}</strong> <code>{{ row.plugin.identifier }}</code>
+                <div class="help">{{ row.plugin.description }}</div>
+              </td>
+              <td>{{ row.plugin.author }}</td>
+              <td>{{ row.latest.version }}</td>
+              <td><a href="{{ row.latest.source_url }}" rel="noopener noreferrer" target="_blank">{{ row.latest.repository }}@{{ row.latest.commit|slice:":7" }}</a></td>
+              <td>
+                {% if row.bundled %}
+                  Ships with MCMS
+                {% elif row.installed and row.update %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="identifier" value="{{ row.plugin.identifier }}" />
+                    <input type="submit" value="Update {{ row.installed.version }} to {{ row.update }}" class="default" />
+                  </form>
+                {% elif row.installed %}
+                  Installed ({{ row.installed.version }})
+                {% elif configured %}
+                  <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="identifier" value="{{ row.plugin.identifier }}" />
+                    <input type="submit" value="Install" class="default" />
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -158,8 +158,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M4c | Six baseline themes, typing of design | Done (17 Dec 2026) |
 | M5a | Editor JavaScript split into ES modules, JSDoc types, Node tests, editor bug fixes | Done (17 Dec 2026) |
 | M5b | Save queue, saving indicator, leave warning, undo/redo, duplicate/copy/paste | Done (17 Dec 2026) |
-| M5c | In-place canvas updates, inline text editing, breadcrumbs, data and token pickers, shortcuts | Delivered, awaiting your checks |
-| M6 | Plugin store, GitHub sources, ZIP upload with warning and safety checks | Not started |
+| M5c | In-place canvas updates, inline text editing, breadcrumbs, data and token pickers, shortcuts | Done (17 Dec 2026) |
+| M6a | Plugin format and package checks, files outside the code, ZIP upload, dependencies, serving assets, typing of plugins | Done (17 Dec 2026) |
+| M6b | Plugin store and installs from GitHub (pinned commits, reviewed), `mcms_plugins` command | Done (17 Dec 2026) |
+| M6c | Updates and rollback, plugin templates in the editor, admin polish | Delivered, awaiting your checks |
 | M7 | Guides, API reference, all docs current, first PyPI release | Not started |
 
 ### M0: Restructure and tooling
@@ -277,18 +279,30 @@ M5c (editing in place and pickers).
 - [x] M5c: Breadcrumbs above the canvas
 - [x] M5c: Data picker for text and link fields; token picker for style values
 - [x] M5c: Shortcuts Delete, Escape, Alt+↑/↓, Enter/F2, ? (shortcuts dialog)
-- [ ] M5c: Checks pass on your machine
+- [x] M5c: Checks pass on your machine (17 Dec 2026)
 - [x] Render tree panel unchanged (M5b added duplicate and copy buttons to its rows)
 
 ### M6: Plugins
 
-- [ ] Plugin store index in `7th-Pixel-Studio/mcms-plugin-store`; install pinned commits
-- [ ] Updates and rollback
-- [ ] ZIP upload for superusers, with an at-your-own-risk warning
-- [ ] Install checks: allowed file types, no code, size limits, manifest schema
-- [ ] Unreviewed plugins cannot ship editor scripts unless a superuser allows it
-- [ ] Plugin templates registered and plugin CSS loaded; files stored outside the package
-- [ ] `mcms.plugins` fully typed and tested
+M6 is delivered in three parts: M6a (format, checks, upload), M6b (store)
+and M6c (updates, rollback, templates).
+
+- [x] M6a: ZIP upload for superusers, with an at-your-own-risk warning to accept
+- [x] M6a: Install checks: only declared files (plus README/LICENSE/CHANGELOG), right extensions, UTF-8 scripts and styles, valid templates, no links, size and compression limits, manifest schema; ZIPs wrapped in one folder accepted
+- [x] M6a: Unreviewed plugins' editor scripts and styles load only if a superuser allows it
+- [x] M6a: Files stored outside the package (`MCMS_PLUGINS_ROOT`) and served by `mcms.plugins.views.plugin_asset`; nothing copied into static folders
+- [x] M6a: Plugin CSS loaded (site and editor); active plugins read from the database (all processes agree)
+- [x] M6a: Dependencies enforced when turning on, off and removing
+- [x] M6a: `mcms.plugins` fully typed, documented and tested
+- [x] M6a: Checks pass on your machine (17 Dec 2026)
+- [x] M6b: Plugin store index in `7th-Pixel-Studio/mcms-plugin-store` (format 1); install pinned commits, verified by digest (reviewed)
+- [x] M6b: Store page in the admin; `manage.py mcms_plugins` (list, check, install, store, install-store, activate, deactivate, remove, allow-editor)
+- [x] M6b: The store repository: index, schema, checker (same digest as MCMS), CI, CODEOWNERS, review guide
+- [x] M6b: Checks pass on your machine (17 Dec 2026)
+- [x] M6c: Updates (upload, command or store; on/off kept, dependencies checked) and rollback; version history; newest 3 versions kept
+- [x] M6c: Plugin templates offered in the editor (`<plugin>/<template>`)
+- [x] M6c: Admin: update column and buttons, versions table with rollback, removal refused before confirming when needed
+- [ ] M6c: Checks pass on your machine
 
 ### M7: Documentation and first release
 
@@ -377,6 +391,8 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C34 | The canvas lost the selection outline after every change | Fixed M5b |
 | C35 | Page editor: changes to fields other than the text, style and non-boolean attributes (a heading's level, check boxes, variants…) were shown but never saved; choice values were sent as text (`"2"`), which the server refuses for numbers | Fixed M5c |
 | C36 | Page editor: every answer from the server reloaded the canvas and redrew the Properties panel, losing the scroll position and the focus while typing | Fixed M5c |
+| C37 | Uploaded plugins were installed inside the MCMS package (`plugins/bundled`), the upload was written to `plugins/static/temp` under the browser's file name, and an installed plugin was not loaded again after a restart | Fixed M6a |
+| C38 | A refused plugin upload gave a server error page; a second version of an installed plugin failed with a database error | Fixed M6a |
 
 ### Robustness and production
 
@@ -385,8 +401,8 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | R1–R6 | One bad node stops the page; renderer and editor errors not contained; failed operations still saved | Fixed M2 |
 | R7–R8 | Plugin, layout and demo loading hide every error | Fixed M1a |
 | P1 | Event collectors shared by all users and never cleared | Fixed M2 |
-| P2 | Layouts and plugins cached per process | Layouts fixed M1a; plugins M6 |
-| P3 | Runtime writes to the database on start-up; plugins copy files into the package | Database part fixed M1a; files M6 |
+| P2 | Layouts and plugins cached per process | Layouts fixed M1a; plugins fixed M6a |
+| P3 | Runtime writes to the database on start-up; plugins copy files into the package | Database part fixed M1a; files fixed M6a |
 | P4 | Theme CSS compiled on every request | M3 |
 | P5 | No catch-all page route; missing pages give a 500 | 404 fixed M1a; route M3b |
 | P6 | `demotest` view writes a file on every request | Fixed M1a (view removed) |
