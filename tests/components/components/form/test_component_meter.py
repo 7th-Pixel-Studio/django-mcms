@@ -43,6 +43,7 @@ def test_meter_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
+        "no_translate",
         "value",
         "min",
         "max",

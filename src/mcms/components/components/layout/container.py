@@ -18,6 +18,7 @@ CONTAINER = Component(
         label="Container",
         description="A generic container for grouping components.",
         category="layout",
+        variants=("narrow", "wide"),
     ),
     html_tag="div",
 )

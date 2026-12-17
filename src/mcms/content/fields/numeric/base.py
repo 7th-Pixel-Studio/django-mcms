@@ -21,7 +21,7 @@ class BaseNumericField(Field):
         name: str,
         label: str | None = None,
         required: bool = False,
-        default: str | None = None,
+        default: object = None,
         unique: bool = False,
         help_text: str = "",
         minimum: int | float | None = None,

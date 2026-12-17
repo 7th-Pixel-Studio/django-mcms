@@ -42,6 +42,7 @@ def test_fieldset_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
+        "no_translate",
         "form",
         "disabled",
     }

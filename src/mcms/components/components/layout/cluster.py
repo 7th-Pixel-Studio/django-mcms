@@ -1,3 +1,5 @@
+"""Cluster component (built in)."""
+
 from mcms.components.component import Component
 from mcms.components.metadata import ComponentMetadata
 

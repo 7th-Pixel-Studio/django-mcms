@@ -19,6 +19,7 @@ LINK = Component(
         label="Link",
         description="A hyperlink to another resource.",
         category="content",
+        variants=("button", "subtle"),
     ),
     html_tag="a",
     fields={

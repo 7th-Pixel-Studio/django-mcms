@@ -43,6 +43,8 @@ def test_button_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
+        "no_translate",
+        "variant",
         "content",
         "type",
         "disabled",

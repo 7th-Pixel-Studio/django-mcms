@@ -30,6 +30,11 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Component variants: components declare `variants`; the editor offers them and
+  the element gets the class `<component>--<variant>` (e.g. `button--ghost`).
+  Built-in variants for button, link, section, article, container, alert,
+  toast and badge, styled in the default and demo themes.
+- "Do not translate" on every component (`no_translate` → `translate="no"`).
 - Theme checker (`mcms.design.checker`) and `manage.py mcms_theme check`;
   importing a theme with errors is refused (`ThemeCheckError`).
 - `clamp()` lengths in themes; keyframe animations are compiled.

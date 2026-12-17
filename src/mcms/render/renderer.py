@@ -33,6 +33,7 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 
 from mcms.components.component import Component
+from mcms.components.global_fields import NO_TRANSLATE_FIELD, VARIANT_FIELD
 from mcms.content.fields.base import Field
 from mcms.content.fields.string.base import BaseStringField
 from mcms.core.event_codes import EventCode
@@ -473,7 +474,13 @@ class Renderer:
             if rendered:
                 rendered_attributes.append(rendered)
 
-        rendered_attributes.append(f'class="{component.metadata.identifier}"')
+        classes = component.metadata.identifier
+        variant = values.get(VARIANT_FIELD)
+        if variant and variant in component.metadata.variants:
+            classes += f" {component.metadata.identifier}--{variant}"
+        rendered_attributes.append(f'class="{escape(classes, quote=True)}"')
+        if values.get(NO_TRANSLATE_FIELD) is True:
+            rendered_attributes.append('translate="no"')
 
         if design_context is not None and style:
             compiled_style = self._compile_style(

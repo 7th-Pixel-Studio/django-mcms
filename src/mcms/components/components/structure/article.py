@@ -16,6 +16,7 @@ ARTICLE = Component(
         label="Article",
         description="A self-contained piece of content.",
         category="structure",
+        variants=("card",),
     ),
     html_tag="article",
 )

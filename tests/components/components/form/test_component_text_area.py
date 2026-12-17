@@ -49,6 +49,7 @@ def test_textarea_defines_all_expected_fields() -> None:
     """
     expected_fields = {
         "id",
+        "no_translate",
         "content",
         "name",
         "placeholder",

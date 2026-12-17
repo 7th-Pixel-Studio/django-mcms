@@ -80,6 +80,7 @@ def test_input_defines_all_expected_fields() -> None:
         "width",
         # Miscellaneous
         "id",
+        "no_translate",
         "dirname",
         "size",
         "enterkeyhint",

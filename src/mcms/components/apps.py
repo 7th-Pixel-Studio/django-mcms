@@ -18,4 +18,5 @@ class MCMSComponentsConfig(AppConfig):
     component_registry: ComponentRegistry = ComponentRegistry()
 
     def ready(self) -> None:
+        """Create the component registry with the built-in components."""
         register_builtin_components(self.component_registry)

@@ -112,7 +112,7 @@ class Component:
     content_field: str | None = None
 
     def serialize(self) -> dict[str, Any]:
-
+        """Describe the component for the editor (fields, tag, attributes)."""
         fields = {key: val.defn_serialize() for key, val in self.fields.items()}
         return {
             "metadata": self.metadata.serialize(),
@@ -141,7 +141,7 @@ class Component:
         mcms.content. This class does not attempt to duplicate or wrap
         their behavior.
         """
-        global_fields = get_global_fields()
+        global_fields = get_global_fields(self.metadata.variants)
         object.__setattr__(
             self,
             "fields",
@@ -283,8 +283,8 @@ class Component:
                         field_class.validate(None)
                     except FieldValidationError:
                         raise ComponentValidationError(
-                            f"'{field_class.name} is required for Component '{self.name}'"
-                        )
+                            f"'{field_class.name}' is required for component '{self.name}'."
+                        ) from None
 
                 continue
 

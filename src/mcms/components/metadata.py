@@ -41,6 +41,10 @@ class ComponentMetadata:
 
     tags:
         Optional searchable tags associated with the component.
+
+    variants:
+        Named looks of the component (``("secondary", "ghost")``). The editor
+        offers them; the element gets the class ``<identifier>--<variant>``.
     """
 
     identifier: str
@@ -55,7 +59,10 @@ class ComponentMetadata:
 
     tags: tuple[str, ...] = ()
 
+    variants: tuple[str, ...] = ()
+
     def serialize(self) -> dict[str, Any]:
+        """Describe the component for the editor."""
         return {
             "identifier": self.identifier,
             "label": self.label,
@@ -63,4 +70,5 @@ class ComponentMetadata:
             "category": self.category,
             "icon": self.icon,
             "tags": list(self.tags),
+            "variants": list(self.variants),
         }

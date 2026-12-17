@@ -1,3 +1,5 @@
+"""Registration of the built-in components."""
+
 from mcms.components.components.content.abbreviation import ABBREVIATION
 from mcms.components.components.content.blockquote import BLOCKQUOTE
 from mcms.components.components.content.break_component import BREAK

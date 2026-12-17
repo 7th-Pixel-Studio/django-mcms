@@ -25,6 +25,7 @@ BUTTON = Component(
         label="Button",
         description="A clickable button control.",
         category="form",
+        variants=("secondary", "ghost", "danger"),
     ),
     html_tag="button",
     fields={

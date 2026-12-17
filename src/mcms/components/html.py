@@ -51,6 +51,7 @@ class HTMLTagMap:
     values: dict[Any, str]
 
     def serialize(self) -> dict[str, Any]:
+        """Describe the tag choice for the editor."""
         return {self.field: dict(self.values)}
 
     def resolve(

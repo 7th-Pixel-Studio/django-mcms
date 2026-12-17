@@ -1145,6 +1145,180 @@
         "border-bottom-style": "solid",
         "border-bottom-color": "var(--color-border)"
       }
+    },
+    "button--secondary": {
+      "properties": {
+        "background-color": "var(--color-surface)",
+        "color": "var(--color-text)",
+        "border-color": "var(--color-border-strong)"
+      },
+      "states": {
+        "hover": {
+          "properties": {
+            "background-color": "var(--color-surface-alt)"
+          }
+        }
+      }
+    },
+    "button--ghost": {
+      "properties": {
+        "background-color": "transparent",
+        "color": "var(--color-accent)",
+        "border-color": "transparent"
+      },
+      "states": {
+        "hover": {
+          "properties": {
+            "background-color": "var(--color-surface-alt)"
+          }
+        }
+      }
+    },
+    "button--danger": {
+      "properties": {
+        "background-color": "var(--color-danger)",
+        "border-color": "var(--color-danger)",
+        "color": "var(--color-on-accent)"
+      },
+      "states": {
+        "hover": {
+          "properties": {
+            "background-color": "var(--color-danger)",
+            "opacity": "0.9"
+          }
+        }
+      }
+    },
+    "link--button": {
+      "properties": {
+        "display": "inline-flex",
+        "align-items": "center",
+        "min-height": "var(--size-control-height)",
+        "padding-inline": "var(--space-md)",
+        "background-color": "var(--color-accent)",
+        "color": "var(--color-on-accent)",
+        "border-radius": "var(--radius-md)",
+        "text-decoration": "none",
+        "font-weight": "var(--font-weight-bold)"
+      },
+      "states": {
+        "hover": {
+          "properties": {
+            "background-color": "var(--color-accent-hover)",
+            "color": "var(--color-on-accent)"
+          }
+        }
+      }
+    },
+    "link--subtle": {
+      "properties": {
+        "color": "var(--color-text-muted)"
+      },
+      "states": {
+        "hover": {
+          "properties": {
+            "color": "var(--color-text)"
+          }
+        }
+      }
+    },
+    "section--alt": {
+      "properties": {
+        "background-color": "var(--color-surface-alt)"
+      }
+    },
+    "section--inverse": {
+      "properties": {
+        "background-color": "var(--color-text)",
+        "color": "var(--color-text-inverse)"
+      }
+    },
+    "article--card": {
+      "properties": {
+        "background-color": "var(--color-surface)",
+        "border": "var(--border-width) solid var(--color-border)",
+        "border-radius": "var(--radius-md)",
+        "padding": "var(--space-lg)",
+        "box-shadow": "var(--shadow-sm)"
+      }
+    },
+    "container--narrow": {
+      "properties": {
+        "max-width": "var(--layout-reading-width)"
+      }
+    },
+    "container--wide": {
+      "properties": {
+        "max-width": "none"
+      }
+    },
+    "alert--info": {
+      "properties": {
+        "border-color": "var(--color-info)",
+        "border-inline-start-width": "4px"
+      }
+    },
+    "toast--info": {
+      "properties": {
+        "border-inline-start": "4px solid var(--color-info)"
+      }
+    },
+    "alert--success": {
+      "properties": {
+        "border-color": "var(--color-success)",
+        "border-inline-start-width": "4px"
+      }
+    },
+    "toast--success": {
+      "properties": {
+        "border-inline-start": "4px solid var(--color-success)"
+      }
+    },
+    "alert--warning": {
+      "properties": {
+        "border-color": "var(--color-warning)",
+        "border-inline-start-width": "4px"
+      }
+    },
+    "toast--warning": {
+      "properties": {
+        "border-inline-start": "4px solid var(--color-warning)"
+      }
+    },
+    "alert--danger": {
+      "properties": {
+        "border-color": "var(--color-danger)",
+        "border-inline-start-width": "4px"
+      }
+    },
+    "toast--danger": {
+      "properties": {
+        "border-inline-start": "4px solid var(--color-danger)"
+      }
+    },
+    "badge--accent": {
+      "properties": {
+        "background-color": "var(--color-accent)",
+        "color": "var(--color-on-accent)"
+      }
+    },
+    "badge--success": {
+      "properties": {
+        "background-color": "var(--color-success)",
+        "color": "var(--color-on-accent)"
+      }
+    },
+    "badge--warning": {
+      "properties": {
+        "background-color": "var(--color-warning)",
+        "color": "var(--color-on-accent)"
+      }
+    },
+    "badge--danger": {
+      "properties": {
+        "background-color": "var(--color-danger)",
+        "color": "var(--color-on-accent)"
+      }
     }
   },
   "animations": {

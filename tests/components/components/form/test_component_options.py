@@ -42,6 +42,7 @@ def test_option_defines_expected_fields() -> None:
     """
     expected_fields = {
         "id",
+        "no_translate",
         "content",
         "value",
         "selected",
