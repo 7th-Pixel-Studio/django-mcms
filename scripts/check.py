@@ -90,10 +90,12 @@ def build_checks(postgres: bool) -> list[Check]:
             )
         )
 
-    js = Check("js", ["node", "--test", str(JS_TEST_DIR)])
+    # Node's runner takes files (a folder is not accepted by every version).
+    js_tests = sorted(str(path) for path in JS_TEST_DIR.glob("*.test.mjs"))
+    js = Check("js", ["node", "--test", *js_tests])
     if shutil.which("node") is None:
         js.skipped_reason = "Node.js is not installed"
-    elif not JS_TEST_DIR.exists():
+    elif not js_tests:
         js.skipped_reason = "no JavaScript tests yet"
     checks.append(js)
     return checks

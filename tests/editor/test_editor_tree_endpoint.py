@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -21,6 +21,7 @@ from django.test import Client
 from django.urls import reverse
 
 from mcms.core.permissions import EDITORS_GROUP_NAME
+from mcms.editor.operations import tree_state
 from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
 from mcms.render.node import RenderNode
@@ -245,3 +246,117 @@ def test_unknown_theme_sections_are_422(editor_client: Client) -> None:
     )
 
     assert status == 422
+
+
+# --- M5b: the state carries the tree; duplicate, paste and restore ---------------
+
+
+@pytest.mark.django_db
+def test_the_state_has_the_tree_and_the_created_node(
+    editor_client: Client, site: Site
+) -> None:
+    child = RenderNode(component_id="paragraph", values={"content": "Hi"})
+    page = _store(site, child)
+
+    status, data = _post(
+        editor_client, page.id, {"operation": "duplicate", "nodeId": str(child.id)}
+    )
+
+    assert status == 200
+    created = data["created_node"]
+    assert created not in (None, str(child.id))
+    assert data["children_mapping"][str(page.render_tree.root_id)] == [
+        str(child.id),
+        created,
+    ]
+    assert data["tree"]["version"] == 1
+    assert data["tree"]["tree"]["id"] == str(page.render_tree.root_id)
+    assert len(_stored_tree(page).get_children(page.render_tree.root_id)) == 2
+
+
+@pytest.mark.django_db
+def test_operations_that_add_nothing_report_no_created_node(
+    editor_client: Client, site: Site
+) -> None:
+    child = RenderNode(component_id="paragraph", values={"content": "Hi"})
+    page = _store(site, child)
+
+    status, data = _post(
+        editor_client, page.id, {"operation": "remove", "nodeId": str(child.id)}
+    )
+
+    assert status == 200
+    assert data["created_node"] is None
+
+
+@pytest.mark.django_db
+def test_undo_restores_and_saves_the_earlier_tree(
+    editor_client: Client, site: Site
+) -> None:
+    child = RenderNode(component_id="paragraph", values={"content": "Hi"})
+    page = _store(site, child)
+    _status, before = _post(
+        editor_client,
+        page.id,
+        {"operation": "reorder", "nodeId": str(child.id), "index": 0},
+    )
+    _post(editor_client, page.id, {"operation": "remove", "nodeId": str(child.id)})
+
+    status, data = _post(
+        editor_client, page.id, {"operation": "restore", "tree": before["tree"]}
+    )
+
+    assert status == 200
+    assert str(child.id) in data["nodes"]
+    stored = _stored_tree(page)
+    assert [node.id for node in stored.get_children(stored.root_id)] == [child.id]
+
+
+@pytest.mark.django_db
+def test_paste_from_another_page(editor_client: Client, site: Site) -> None:
+    child = RenderNode(component_id="paragraph", values={"content": "Copied"})
+    source = _store(site, child)
+    target = _store_other(site)
+
+    status, data = _post(
+        editor_client,
+        target.id,
+        {
+            "operation": "paste",
+            "parentId": str(target.render_tree.root_id),
+            "tree": tree_state(source.render_tree.subtree(child.id)),
+        },
+    )
+
+    assert status == 200
+    pasted = _stored_tree(target).get_node(UUID(data["created_node"]))
+    assert pasted.values["content"] == "Copied"
+    assert pasted.id != child.id
+
+
+@pytest.mark.django_db
+def test_the_preview_section_returns_css(editor_client: Client) -> None:
+    runtime = get_runtime()
+    theme, _model = runtime.theme_repository.create(runtime.default_theme)
+    exported = runtime.design_manager.exporter.export_dict(theme)
+
+    status, data = _theme_post(
+        editor_client, theme.id, {"section": "preview", "theme": exported}
+    )
+
+    assert status == 200
+    assert isinstance(data["css"], str)
+
+
+def _store_other(site: Site) -> Page:
+    page, _model = PageRepository().create(
+        Page(
+            identifier="contact",
+            title="Contact",
+            slug="contact",
+            path="/contact/",
+            render_tree=RenderTree(root=RenderNode(component_id="container")),
+            site_id=site.id,
+        )
+    )
+    return page

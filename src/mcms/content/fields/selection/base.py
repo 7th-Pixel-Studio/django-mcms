@@ -73,6 +73,13 @@ class BaseSelectionField(
         self.maximum_items = maximum_items
 
     def defn_serialize(self) -> dict[str, Any]:
+        """
+        Describe the field for the editor.
+
+        ``choices`` maps each value to its label; JSON object keys are always
+        text, so ``values`` also lists the values with their own types (e.g.
+        the numbers of a heading's ``level``), for the editor to send back.
+        """
         return {
             **super().defn_serialize(),
             "choices": {
@@ -80,6 +87,7 @@ class BaseSelectionField(
                 for choice in self.choices
                 for key, value in choice.serialize().items()
             },
+            "values": [choice.value for choice in self.choices],
         }
 
     @property

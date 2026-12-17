@@ -26,8 +26,10 @@ from mcms.editor.endpoints import EndpointError
 from mcms.editor.operations import (
     apply_theme_operation,
     apply_validated_tree_operation,
+    created_root,
     theme_section_name,
     tree_operation_name,
+    tree_state,
 )
 from mcms.render.node import RenderNode
 from mcms.render.tree import RenderTree
@@ -73,7 +75,7 @@ def _tree() -> RenderTree:
     return tree
 
 
-def _apply(tree: RenderTree, operation: str, **data: Any) -> RenderTree:
+def _apply(tree: RenderTree, operation: str, /, **data: Any) -> RenderTree:
     return apply_validated_tree_operation(
         tree,
         operation,
@@ -83,7 +85,7 @@ def _apply(tree: RenderTree, operation: str, **data: Any) -> RenderTree:
     )
 
 
-def _rejected(tree: RenderTree, operation: str, **data: Any) -> EndpointError:
+def _rejected(tree: RenderTree, operation: str, /, **data: Any) -> EndpointError:
     before = tree.clone(deep_copy=True)
     with pytest.raises(EndpointError) as caught:
         _apply(tree, operation, **data)
@@ -295,3 +297,120 @@ def test_importer_errors_become_422() -> None:
 def test_unknown_theme_sections_are_rejected() -> None:
     with pytest.raises(EndpointError):
         theme_section_name({"section": "delete_everything"})
+
+
+# --- Duplicate, paste and restore (M5b) -----------------------------------------
+
+
+def test_duplicate_inserts_a_copy_with_new_ids_after_the_original() -> None:
+    tree = _tree()
+    tree.add_child(ROOT, RenderNode("text", {"content": "Last"}))
+
+    result = _apply(tree, "duplicate", nodeId=str(CHILD))
+
+    children = list(result.children_mapping[ROOT])
+    assert len(children) == 3
+    assert children[0] == CHILD
+    copy_id = children[1]
+    assert copy_id != CHILD
+    assert result.get_node(copy_id).values["content"] == "Hello"
+    assert created_root(tree, result) == copy_id
+
+
+def test_duplicate_copies_the_whole_branch() -> None:
+    tree = _tree()
+    with_card = _apply(tree, "add_template", parentId=str(ROOT), template="card")
+    card = created_root(tree, with_card)
+    assert card is not None
+
+    result = _apply(with_card, "duplicate", nodeId=str(card))
+
+    copy_id = created_root(with_card, result)
+    assert copy_id is not None
+    copy_children = result.get_children(copy_id)
+    assert [child.values["content"] for child in copy_children] == ["Card"]
+
+
+def test_the_root_cannot_be_duplicated() -> None:
+    error = _rejected(_tree(), "duplicate", nodeId=str(ROOT))
+    assert "root" in error.message
+
+
+def test_paste_inserts_a_copied_tree_with_new_ids() -> None:
+    tree = _tree()
+    copied = tree_state(tree.subtree(CHILD))
+
+    result = _apply(tree, "paste", parentId=str(ROOT), tree=copied, index=0)
+
+    children = list(result.children_mapping[ROOT])
+    assert len(children) == 2
+    assert children[1] == CHILD
+    assert children[0] != CHILD
+    assert result.get_node(children[0]).values["content"] == "Hello"
+
+
+def test_paste_validates_the_pasted_nodes() -> None:
+    tree = _tree()
+    fragment = RenderTree(root=RenderNode("text", {"content": 5}))
+
+    error = _rejected(tree, "paste", parentId=str(ROOT), tree=tree_state(fragment))
+
+    assert "invalid values" in error.message
+
+
+def test_paste_refuses_unknown_components_and_bad_data() -> None:
+    tree = _tree()
+    unknown = tree_state(RenderTree(root=RenderNode("no-such-component")))
+
+    _rejected(tree, "paste", parentId=str(ROOT), tree=unknown)
+    _rejected(tree, "paste", parentId=str(ROOT), tree={"version": 1})
+    _rejected(tree, "paste", parentId=str(ROOT), tree=tree_state(tree), index=-1)
+
+
+def test_restore_brings_back_an_earlier_tree() -> None:
+    tree = _tree()
+    earlier = tree_state(tree)
+    changed = _apply(tree, "remove", nodeId=str(CHILD))
+
+    restored = _apply(changed, "restore", tree=earlier)
+
+    assert restored == tree
+    assert restored.get_node(CHILD).values["content"] == "Hello"
+
+
+def test_restore_must_keep_the_root() -> None:
+    other = RenderTree(root=RenderNode("container"))
+
+    error = _rejected(_tree(), "restore", tree=tree_state(other))
+
+    assert "same root" in error.message
+
+
+def test_restore_validates_changed_nodes_only() -> None:
+    tree = _tree()
+    # An old problem: the stored node already has an invalid value.
+    tree.get_node(CHILD).values["content"] = 5
+    unchanged = tree_state(tree)
+    assert (
+        _apply(tree, "restore", tree=unchanged).get_node(CHILD).values["content"] == 5
+    )
+
+    tree.get_node(CHILD).values["content"] = "Fine"
+    error = _rejected(tree, "restore", tree=unchanged)
+    assert "invalid values" in error.message
+
+
+def test_created_root_is_none_when_nothing_was_added() -> None:
+    tree = _tree()
+    assert created_root(tree, _apply(tree, "remove", nodeId=str(CHILD))) is None
+
+
+def test_the_preview_section_changes_nothing() -> None:
+    theme = Mock()
+    save = Mock()
+
+    apply_theme_operation(theme, "preview", {}, importer=Mock(), save=save)
+
+    assert theme.mock_calls == []
+    save.assert_not_called()
+    assert theme_section_name({"section": "preview"}) == "preview"

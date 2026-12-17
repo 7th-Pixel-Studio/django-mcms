@@ -604,3 +604,152 @@ body {
 .add-token button {
   background-color: var(--body-quiet-color);
 }
+
+/* --------------------------------------------------------------------------
+ * Save status, undo and redo, paste (M5b)
+ * -------------------------------------------------------------------------- */
+
+.editor-actions {
+  align-items: center;
+}
+
+.editor-actions button:disabled,
+.panel-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.save-status {
+  max-width: 24em;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-status[data-state="error"] {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--message-error-bg, #ffefef);
+  color: var(--error-fg, #ba2121);
+  font-weight: 600;
+}
+
+.editer-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-action {
+  padding: 2px 8px;
+  font-size: 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+ * Breadcrumbs, pickers, shortcuts dialog (M5c)
+ * -------------------------------------------------------------------------- */
+
+.canvas-breadcrumbs {
+  min-height: 1.75rem;
+  margin: 8px 0;
+  font-size: 0.8125rem;
+}
+
+.canvas-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.canvas-breadcrumbs li {
+  display: flex;
+  align-items: center;
+  max-width: 14em;
+}
+
+.canvas-breadcrumbs li + li::before {
+  content: "›";
+  padding: 0 6px;
+  opacity: 0.6;
+}
+
+.canvas-breadcrumbs button,
+.canvas-breadcrumbs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-breadcrumbs button {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--link-fg, #2563eb);
+  font: inherit;
+  cursor: pointer;
+}
+
+.canvas-breadcrumbs button:hover,
+.canvas-breadcrumbs button:focus-visible {
+  text-decoration: underline;
+}
+
+.canvas-breadcrumbs [aria-current] {
+  padding: 2px 4px;
+  font-weight: 600;
+}
+
+.mcms-data-picker {
+  margin-top: 4px;
+  font-size: 0.75rem;
+}
+
+.mcms-shortcuts {
+  max-width: 34rem;
+  padding: 0;
+  border: 1px solid var(--hairline-color, #ccc);
+  border-radius: 8px;
+  background: var(--body-bg, #fff);
+  color: var(--body-fg, #222);
+}
+
+.mcms-shortcuts::backdrop {
+  background: #00000066;
+}
+
+.mcms-shortcuts-body {
+  padding: 16px 20px;
+}
+
+.mcms-shortcuts h2 {
+  margin-top: 0;
+}
+
+.mcms-shortcuts table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+
+.mcms-shortcuts td {
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+
+.mcms-shortcuts kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--hairline-color, #ccc);
+  border-radius: 4px;
+  font-family: var(--font-family-monospace, monospace);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.mcms-code-field {
+  font-family: var(--font-family-monospace, monospace);
+}

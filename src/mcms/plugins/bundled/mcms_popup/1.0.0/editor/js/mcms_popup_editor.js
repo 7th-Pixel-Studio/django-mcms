@@ -4,7 +4,7 @@
  * Reveals a popup while it or one of its descendants is selected.
  * Hides all other popups while editing.
  *
- * This plugin does not modify page_editor.js or the editor's
+ * This plugin does not modify the page editor or the editor's
  * existing selection and border implementation.
  */
 (() => {

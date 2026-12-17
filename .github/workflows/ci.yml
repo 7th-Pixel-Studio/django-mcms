@@ -87,8 +87,8 @@ jobs:
       # Uses Node's built-in test runner: no npm packages are installed.
       - name: Run tests
         run: |
-          if [ -d tests/editor/js ]; then
-            node --test tests/editor/js
+          if ls tests/editor/js/*.test.mjs >/dev/null 2>&1; then
+            node --test tests/editor/js/*.test.mjs
           else
             echo "No JavaScript tests yet."
           fi

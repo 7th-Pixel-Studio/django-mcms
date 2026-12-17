@@ -41,11 +41,14 @@ from mcms.editor.endpoints import (
     may_see_tracebacks,
 )
 from mcms.editor.operations import (
+    CREATING_OPERATIONS,
     apply_theme_operation,
     apply_validated_tree_operation,
+    created_root,
     invalid,
     theme_section_name,
     tree_operation_name,
+    tree_state,
 )
 from mcms.layouts.layout import MCMSLayout
 from mcms.pages.enums import PageStatus
@@ -163,10 +166,19 @@ def serialize_editor_state(
     layout: str | None,
     published: bool,
     site_id: int | None,
+    created_node: UUID | None = None,
 ) -> dict[str, Any]:
-    """Return the state the page editor's JavaScript rebuilds itself from."""
+    """
+    Return the state the page editor's JavaScript rebuilds itself from.
+
+    ``tree`` is the whole tree in its stored form, which the editor keeps for
+    undo and copy. ``created_node`` is the root of the subtree an operation
+    added (``null`` otherwise), so the editor can select it.
+    """
     children_mapping, parent_mapping = tree_mappings(render_tree)
     return {
+        "tree": tree_state(render_tree),
+        "created_node": str(created_node) if created_node else None,
         "nodes": render_tree.nodes.serialize(),
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
@@ -201,6 +213,13 @@ def _succeeded(events: MCMSEventCollector, operation: str, message: str) -> None
 # ---------------------------------------------------------------------------
 
 
+def _created(operation: str, before: RenderTree, after: RenderTree) -> UUID | None:
+    """Return the root of the subtree a creating operation added, else ``None``."""
+    if operation not in CREATING_OPERATIONS:
+        return None
+    return created_root(before, after)
+
+
 @editor_endpoint("page.tree")
 def perform_tree_operation(
     request: HttpRequest, call: EditorRequest, page_id: str
@@ -223,8 +242,9 @@ def perform_tree_operation(
         if layout is not None and runtime.get_layout(str(layout), page.site_id) is None:
             raise invalid(f"Layout {layout!r} does not exist on this site.")
 
+    old_tree = page.render_tree
     new_tree = apply_validated_tree_operation(
-        page.render_tree,
+        old_tree,
         operation,
         call.data,
         component_registry=runtime.component_registry,
@@ -248,6 +268,7 @@ def perform_tree_operation(
         layout=page.layout,
         published=published,
         site_id=page.site_id,
+        created_node=_created(operation, old_tree, new_tree),
     )
 
 
@@ -261,8 +282,9 @@ def perform_layout_operation(
     _check_site(request.user, layout.site_id)
 
     operation = tree_operation_name(call.data)
+    old_tree = layout.render_tree
     layout.render_tree = apply_validated_tree_operation(
-        layout.render_tree,
+        old_tree,
         operation,
         call.data,
         component_registry=runtime.component_registry,
@@ -278,6 +300,7 @@ def perform_layout_operation(
         layout=None,
         published=True,
         site_id=layout.site_id,
+        created_node=_created(operation, old_tree, layout.render_tree),
     )
 
 
@@ -459,6 +482,7 @@ def editor_page_context(
     return {
         "html": render_canvas(runtime, render_tree, events, site_id=site_id),
         "nodes": render_tree.nodes.serialize(),
+        "tree": tree_state(render_tree),
         "components": runtime.component_registry.serialize(),
         "theme_css": runtime.design_context(site_id=site_id).compile(),
         "children_mapping": children_mapping,

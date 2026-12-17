@@ -14,6 +14,7 @@ shows a clear message instead of a 500.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Mapping
 from typing import Any, Protocol
 from uuid import UUID
@@ -36,14 +37,20 @@ TREE_OPERATIONS = frozenset(
         "remove",
         "move",
         "reorder",
+        "duplicate",
+        "paste",
+        "restore",
         "save",
         "publish",
     }
 )
 
+#: Tree operations that create a new subtree; the endpoint reports its root.
+CREATING_OPERATIONS = frozenset({"add_child", "add_template", "duplicate", "paste"})
+
 #: Theme operations ("sections") the editor may send.
 THEME_SECTIONS = frozenset(
-    {"token", "token_add", "breakpoint", "style", "style_add", "save"}
+    {"token", "token_add", "breakpoint", "style", "style_add", "preview", "save"}
 )
 
 
@@ -90,6 +97,108 @@ def require_mapping(data: Mapping[str, Any], key: str) -> Mapping[str, Any]:
     if not isinstance(value, Mapping):
         raise invalid(f"'{key}' must be an object.")
     return value
+
+
+def optional_index(data: Mapping[str, Any]) -> int | None:
+    """Return the optional ``index`` key: a whole number of at least 0, or ``None``."""
+    index = data.get("index")
+    if index is None:
+        return None
+    if not isinstance(index, int) or isinstance(index, bool) or index < 0:
+        raise invalid("'index' must be a whole number of at least 0.")
+    return index
+
+
+def read_tree(data: Mapping[str, Any]) -> RenderTree:
+    """
+    Read a serialized tree sent by the editor (the format of :func:`tree_state`).
+
+    Raises
+    ------
+    EndpointError
+        422 if the data is not a valid tree.
+    """
+    try:
+        return _serializer.deserialize(data)
+    except (MCMSError, ValueError, TypeError, KeyError) as error:
+        raise invalid(f"The tree is not valid: {error}") from error
+
+
+def tree_state(tree: RenderTree) -> dict[str, Any]:
+    """
+    Return ``tree`` in the serialized form the editor keeps for undo and copy.
+
+    It is the format pages are stored in, so :func:`read_tree` reads it back.
+    """
+    return _serializer.serialize(tree)
+
+
+def created_root(before: RenderTree, after: RenderTree) -> UUID | None:
+    """
+    Return the root of the subtree that ``after`` has and ``before`` lacks.
+
+    That is the new node whose parent already existed; ``None`` if nothing
+    was added.
+    """
+    for node_id, parent_id in after.parent_mapping.items():
+        if node_id in before.parent_mapping:
+            continue
+        if parent_id is None or parent_id in before.parent_mapping:
+            return node_id
+    return None
+
+
+def _node_fingerprint(node: RenderNode) -> tuple[str, str]:
+    """Return what a node holds (without its id) in a comparable form."""
+    values = {key: value for key, value in node.values.items() if key != "id"}
+    data_context = node.data_context.serialize() if node.data_context else None
+    return (
+        node.component_id,
+        json.dumps(
+            [values, _serializer.serialize_style(node.style), data_context],
+            sort_keys=True,
+            default=str,
+        ),
+    )
+
+
+def restore_tree(
+    tree: RenderTree,
+    data: Mapping[str, Any],
+    *,
+    component_registry: ComponentLookup,
+) -> RenderTree:
+    """
+    Return the tree in ``data["tree"]`` to replace ``tree`` (undo and redo).
+
+    The new tree must keep the current root. Nodes that are new, or hold
+    something different from the current tree, are validated against their
+    components, as if they had been edited one by one; unchanged nodes are
+    not, so an old problem does not block undo.
+
+    Raises
+    ------
+    EndpointError
+        422 if the tree is not valid, has another root or has invalid values.
+    """
+    restored = read_tree(require_mapping(data, "tree"))
+    if restored.root_id != tree.root_id:
+        raise invalid("The restored tree must keep the same root node.")
+
+    for node_id in restored.parent_mapping:
+        node = restored.get_node(node_id)
+        if node_id in tree.parent_mapping and _node_fingerprint(
+            node
+        ) == _node_fingerprint(tree.get_node(node_id)):
+            continue
+        try:
+            restored.validate_values(component_registry, [node_id])
+        except (MCMSError, ValueError, TypeError, KeyError) as error:
+            raise invalid(
+                f"'{node.component_id}' would have invalid values: {error}",
+                node_id=node_id,
+            ) from error
+    return restored
 
 
 def tree_operation_name(data: Mapping[str, Any]) -> str:
@@ -187,6 +296,27 @@ def apply_tree_operation(
         tree.reorder(node_id=require_uuid(data, "nodeId"), index=index)
         return []
 
+    if operation == "duplicate":
+        node_id = require_uuid(data, "nodeId")
+        parent = tree.get_parent(node_id)
+        if parent is None:
+            raise invalid("The root node cannot be duplicated.", node_id=node_id)
+        position = tree.children_mapping[parent.id].index(node_id) + 1
+        root = tree.insert_tree(parent.id, tree.subtree(node_id), index=position)
+        return tree.subtree_ids(root.id)
+
+    if operation == "paste":
+        fragment = read_tree(require_mapping(data, "tree"))
+        root = tree.insert_tree(
+            require_uuid(data, "parentId"),
+            fragment,
+            index=optional_index(data),
+        )
+        return tree.subtree_ids(root.id)
+
+    if operation == "restore":
+        raise invalid("'restore' replaces the whole tree; use the endpoint.")
+
     if operation in ("save", "publish"):
         return []
 
@@ -215,6 +345,9 @@ def apply_validated_tree_operation(
         422 ``editor.operation_invalid`` if the input is bad or the result
         would be invalid; the message says why.
     """
+    if operation == "restore":
+        return restore_tree(tree, data, component_registry=component_registry)
+
     working = tree.clone(deep_copy=True)
     touched: list[UUID] = []
     try:
@@ -264,8 +397,9 @@ def apply_theme_operation(
     """
     Apply one theme editor operation to ``theme`` (the editor's working copy).
 
-    Only ``save`` stores anything: it passes the theme to ``save``. The other
-    sections change the working copy so the editor can preview it.
+    Only ``save`` stores anything: it passes the theme to ``save``. ``preview``
+    changes nothing (the editor sends it after undo and redo to get the CSS);
+    the other sections change the working copy so the editor can preview it.
 
     Raises
     ------
@@ -273,7 +407,7 @@ def apply_theme_operation(
         422 if the input is bad or the importer rejects it.
     """
     identifier = ""
-    if section != "save":
+    if section not in ("save", "preview"):
         identifier = require(data, "identifier")
         if not isinstance(identifier, str) or not identifier:
             raise invalid("'identifier' must be a non-empty string.")
@@ -295,6 +429,8 @@ def apply_theme_operation(
             theme.styles.update(identifier, importer.import_style(data.get("style")))
         elif section == "style_add":
             theme.styles.register(identifier, importer.import_style(data.get("style")))
+        elif section == "preview":
+            pass  # Only compile the working copy (used after undo and redo).
         elif section == "save":
             save(theme)
         else:

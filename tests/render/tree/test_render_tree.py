@@ -17,7 +17,7 @@ Structural mutation operations such as moving, removing and reordering
 nodes are intentionally tested separately once those APIs are implemented.
 """
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -1356,3 +1356,45 @@ def test_render_tree_insert_tree_does_not_share_nodes() -> None:
 
     assert inserted_root is not source_root
     assert inserted_root.id != source_root.id
+
+
+def test_render_tree_insert_tree_at_an_index() -> None:
+    main_tree = RenderTree(root=RenderNode(component_id="container"))
+    first = RenderNode(component_id="text")
+    second = RenderNode(component_id="text")
+    main_tree.add_child(main_tree.root_id, first)
+    main_tree.add_child(main_tree.root_id, second)
+    source = RenderTree(root=RenderNode(component_id="image"))
+
+    inserted = main_tree.insert_tree(main_tree.root_id, source, index=1)
+
+    assert main_tree.children_mapping[main_tree.root_id] == [
+        first.id,
+        inserted.id,
+        second.id,
+    ]
+
+
+def test_render_tree_subtree_copies_a_branch_with_its_ids() -> None:
+    tree = RenderTree(root=RenderNode(component_id="container"))
+    section = RenderNode(component_id="container", values={"label": "Section"})
+    heading = RenderNode(component_id="text", values={"content": "Title"})
+    other = RenderNode(component_id="text")
+    tree.add_child(tree.root_id, section)
+    tree.add_child(section.id, heading)
+    tree.add_child(tree.root_id, other)
+
+    branch = tree.subtree(section.id)
+
+    assert branch.root_id == section.id
+    assert list(branch.children_mapping[section.id]) == [heading.id]
+    assert other.id not in branch.parent_mapping
+    branch.get_node(heading.id).values["content"] = "Changed"
+    assert tree.get_node(heading.id).values["content"] == "Title"
+
+
+def test_render_tree_subtree_of_an_unknown_node_fails() -> None:
+    tree = RenderTree(root=RenderNode(component_id="container"))
+
+    with pytest.raises(RenderTreeValidationError):
+        tree.subtree(uuid4())

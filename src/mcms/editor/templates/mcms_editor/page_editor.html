@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="{% static 'mcms_files/picker.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
     <link rel="stylesheet" href="{% static 'mcms_editor/object_editor.css' %}" />
-    <script src="{% static 'mcms_editor/object_editor.js' %}" defer></script>
     <script src="{% static 'mcms_files/picker.js' %}"></script>
   </head>
 
@@ -29,6 +28,10 @@
       </div>
 
       <div class="editor-actions">
+        <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+        <button type="button" id="action-undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="action-redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+        <button type="button" id="action-shortcuts" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
         <p>Select Layout: </p>
         <select id="layout-selector">
           <option value=null>None</option>
@@ -43,6 +46,7 @@
       <aside class="editor-tree-panel editor-sidebar-left">
         <div class="editer-panel-header">
           <h2>Structure</h2>
+          <button type="button" id="action-paste" class="panel-action" title="Paste after the selected element (Ctrl+V)" disabled>Paste</button>
         </div>
         <div class="render-tree">
           <!-- Tree will be rendered here -->
@@ -57,6 +61,7 @@
 
           <button type="button" data-viewport="mobile" class="toolbar-btn">Mobile</button>
         </div>
+        <nav id="mcms-breadcrumbs" class="canvas-breadcrumbs" aria-label="Selected element"></nav>
         <div class="canvas-viewport">
           <iframe id="mcms-editor-canvas" class="canvas-page"></iframe>
         </div>
@@ -83,6 +88,29 @@
       </aside>
     </main>
 
+    <dialog id="mcms-shortcuts" class="mcms-shortcuts" aria-labelledby="mcms-shortcuts-title">
+      <div class="mcms-shortcuts-body">
+        <h2 id="mcms-shortcuts-title">Keyboard shortcuts</h2>
+        <p>On macOS, use Cmd instead of Ctrl.</p>
+        <table>
+          <tbody>
+            <tr><td><kbd>Ctrl+Z</kbd></td><td>Undo</td></tr>
+            <tr><td><kbd>Ctrl+Shift+Z</kbd></td><td>Redo</td></tr>
+            <tr><td><kbd>Ctrl+S</kbd></td><td>Save</td></tr>
+            <tr><td><kbd>Ctrl+C</kbd></td><td>Copy the selected element</td></tr>
+            <tr><td><kbd>Ctrl+V</kbd></td><td>Paste after the selected element</td></tr>
+            <tr><td><kbd>Ctrl+D</kbd></td><td>Duplicate the selected element</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>Delete the selected element</td></tr>
+            <tr><td><kbd>Escape</kbd></td><td>Select the parent element</td></tr>
+            <tr><td><kbd>Alt+↑ / Alt+↓</kbd></td><td>Move the selected element up or down</td></tr>
+            <tr><td><kbd>Enter, F2 or double-click</kbd></td><td>Edit the text on the canvas (Enter or leaving the text finishes, Escape cancels)</td></tr>
+            <tr><td><kbd>?</kbd></td><td>Show this list</td></tr>
+          </tbody>
+        </table>
+        <button type="button" data-close>Close</button>
+      </div>
+    </dialog>
+
     <form id="mcms-editor-csrf">
       {% csrf_token %}
     </form>
@@ -91,6 +119,7 @@
 
     {{ page_id|json_script:'mcms-page-id' }}
     {{ nodes|json_script:'mcms-editor-nodes' }}
+    {{ tree|json_script:'mcms-editor-tree' }}
     {{ components|json_script:'mcms-editor-components' }}
     {{ theme_css|json_script:'mcms-editor-theme' }}
     {{ html|json_script:'mcms-editor-html' }}
@@ -104,14 +133,16 @@
     {{ data_context_types|json_script:'mcms-data-context-types' }}
     {{ layout_options|json_script:'mcms-layout-options' }}
     {{ selected_layout|json_script:'mcms-selected-layout' }}
-    <script src="{% static 'mcms_editor/page_editor.js' %}"></script>
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
+    {# The editor is a set of ES modules; module scripts run after the page is parsed. #}
+    <script type="module" src="{% static 'mcms_editor/page/main.js' %}"></script>
     <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
-    {# Load plugin-specific editor integrations. #}
+    {# Plugin editor scripts run after the editor (deferred scripts keep their order), #}
+    {# so window.MCMS_EDITOR exists when they start. #}
     {% for plugin in editor_plugins %}
-      <script src="{% static plugin %}"></script>
+      <script src="{% static plugin %}" defer></script>
     {% endfor %}
   </body>
 </html>

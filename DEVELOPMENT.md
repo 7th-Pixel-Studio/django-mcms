@@ -155,8 +155,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M3c | Site search and form handlers | Done (17 Dec 2026) |
 | M4a | ADR-008 amendment, 51 role tokens, theme checker and `mcms_theme check`, animations and breakpoints, themes converted | Done (17 Dec 2026) |
 | M4b | Component variants, "do not translate", typing of components | Done (17 Dec 2026) |
-| M4c | Six baseline themes, typing of design | Delivered, awaiting your checks |
-| M5 | Editor JavaScript split into ES modules, then editor usability improvements | Not started |
+| M4c | Six baseline themes, typing of design | Done (17 Dec 2026) |
+| M5a | Editor JavaScript split into ES modules, JSDoc types, Node tests, editor bug fixes | Done (17 Dec 2026) |
+| M5b | Save queue, saving indicator, leave warning, undo/redo, duplicate/copy/paste | Done (17 Dec 2026) |
+| M5c | In-place canvas updates, inline text editing, breadcrumbs, data and token pickers, shortcuts | Delivered, awaiting your checks |
 | M6 | Plugin store, GitHub sources, ZIP upload with warning and safety checks | Not started |
 | M7 | Guides, API reference, all docs current, first PyPI release | Not started |
 
@@ -256,15 +258,27 @@ and M4c (baseline themes).
 - [x] M4b: `mcms.components` fully typed and documented
 - [x] M4b: Checks pass on your machine (17 Dec 2026)
 - [x] M4c: `mcms.design` fully typed, documented and tested
-- [ ] M4c: Checks pass on your machine
+- [x] M4c: Checks pass on your machine (17 Dec 2026)
 
 ### M5: Editor
 
-- [ ] JavaScript split into ES modules (`core/`, `shared/`, `page/`, `theme/`, `widgets/`), behaviour unchanged
-- [ ] JSDoc types with `// @ts-check`; Node tests for non-DOM modules
-- [ ] Save queue, saving indicator, leave warning, undo/redo, duplicate/copy/paste
-- [ ] In-place canvas updates, inline text editing, breadcrumbs, data and token pickers, shortcuts
-- [ ] Render tree panel unchanged
+M5 is delivered in three parts: M5a (modules), M5b (saving and history) and
+M5c (editing in place and pickers).
+
+- [x] M5a: JavaScript split into ES modules (`core/`, `page/`, `theme/`, `widgets/`), behaviour unchanged (checked in headless Chrome: the same requests for the same actions)
+- [x] M5a: JSDoc types with `// @ts-check` (no `tsc --checkJs` errors); Node tests for non-DOM modules
+- [x] M5a: Checks pass on your machine (17 Dec 2026)
+- [x] M5b: Save queue, saving indicator, leave warning, undo/redo, duplicate/copy/paste (both editors; duplicate, copy and paste in the page and layout editor)
+- [x] M5b: Server operations `duplicate`, `paste`, `restore` and theme `preview`; the state carries `tree` and `created_node`
+- [x] M5b: Shortcuts for undo, redo, save, copy, paste and duplicate (the rest in M5c)
+- [x] M5b: Checks pass on your machine (17 Dec 2026)
+- [x] M5c: In-place canvas updates (same document, scroll kept); the panel is not redrawn by its own edits
+- [x] M5c: Inline text editing on the canvas (double-click, Enter or F2; Escape cancels)
+- [x] M5c: Breadcrumbs above the canvas
+- [x] M5c: Data picker for text and link fields; token picker for style values
+- [x] M5c: Shortcuts Delete, Escape, Alt+↑/↓, Enter/F2, ? (shortcuts dialog)
+- [ ] M5c: Checks pass on your machine
+- [x] Render tree panel unchanged (M5b added duplicate and copy buttons to its rows)
 
 ### M6: Plugins
 
@@ -343,7 +357,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C12–C13 | Adding a layout in the admin crashes; `LayoutManager.create_new` shares a default tree | Fixed M1a |
 | C17 | Page, layout and theme repositories raised `DoesNotExist`/`AttributeError` instead of their documented errors | Fixed M1a |
 | C18 | Adding a theme in the admin needed `default-theme.json`, which did not exist | Fixed M1a |
-| C14 | Page editor: selected layout stored under the wrong key; `initializeCanvas` defined twice | M5 |
+| C14 | Page editor: selected layout stored under the wrong key; `initializeCanvas` defined twice | Fixed M5a |
 | C15–C16 | Animations not compiled; custom breakpoints ignored and `sm`/`md` overlap | Fixed M4a |
 | C19 | `mcms.core.checks` used three check ids that did not exist, so a bad setting crashed the system checks | Fixed M1b |
 | C20 | The page editor failed to open in a fresh process (plugin assets not prepared), introduced in M1a | Fixed M1b |
@@ -355,6 +369,14 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C26 | `RenderTree()` without a root shared one root node between all such trees | Fixed M2 |
 | C27 | Comparing a `RenderTree` with another type raised instead of returning `False` | Fixed M2 |
 | C28 | Page editor endpoints failed when the request had no `layout` key; editor pages with a malformed id gave 500 | Fixed M2 |
+| C29 | `page_editor.js` had a syntax error (`=is string(…)`), so the page editor did not start | Fixed M5a |
+| C30 | Page editor: data context query edits were parsed as JSON text and always rejected; the root's tree controls got the wrong arguments | Fixed M5a |
+| C31 | Theme editor: editing a colour token raised a `ReferenceError`; a missing responsive type crashed the "add property" dialog; token names like `space.2xl` were rejected | Fixed M5a |
+| C32 | Both editors relied on implicit globals and Python-style `f(x = 1)` calls, which fail in modules and strict mode | Fixed M5a |
+| C33 | Editor requests could overtake each other, so a slower answer could undo a newer change; theme previews sent in parallel could drop each other's change, and saving the theme within half a second of an edit saved it without that edit | Fixed M5b |
+| C34 | The canvas lost the selection outline after every change | Fixed M5b |
+| C35 | Page editor: changes to fields other than the text, style and non-boolean attributes (a heading's level, check boxes, variants…) were shown but never saved; choice values were sent as text (`"2"`), which the server refuses for numbers | Fixed M5c |
+| C36 | Page editor: every answer from the server reloaded the canvas and redrew the Properties panel, losing the scroll position and the focus while typing | Fixed M5c |
 
 ### Robustness and production
 
@@ -421,7 +443,12 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
   packages at runtime.
 - Each file starts with `// @ts-check` and uses JSDoc for types.
 - No new globals. Modules export what they share.
-- Tests use Node's built-in runner (`node --test tests/editor/js`).
+- Tests use Node's built-in runner (`node --test tests/editor/js/*.test.mjs`).
+- `core/` holds code without the DOM, so it can be tested in Node.
+- `shared/` holds DOM code used by both editors.
+- Plugin editor scripts load with `defer` after the editor and use only
+  `window.MCMS_EDITOR`, `window.MCMS_THEME_EDITOR`, `window.ObjectEditor` and
+  `window.MCMSEventConsole`.
 
 ### Typing and linting ratchets
 

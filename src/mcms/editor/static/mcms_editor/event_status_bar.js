@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * MCMS Editor Event Console.
  *
@@ -173,7 +174,7 @@
 
     const severity = normalizeSeverity(latest.severity);
 
-    elements.statusMessage.textContent = latest.message;
+    elements.statusMessage.textContent = String(latest.message ?? "");
     elements.statusMessage.classList.add(`severity-${severity}`);
 
     elements.statusIndicator.classList.add(`severity-${severity}`);
@@ -327,7 +328,7 @@
     renderStatusBar();
 
     // Keep the open console current if events arrive while it is open.
-    if (elements.dialog.open) {
+    if (/** @type {HTMLDialogElement} */ (elements.dialog).open) {
       renderConsole();
     }
   }
@@ -338,8 +339,8 @@
   function openConsole() {
     renderConsole();
 
-    if (!elements.dialog.open) {
-      elements.dialog.showModal();
+    if (!(/** @type {HTMLDialogElement} */ (elements.dialog).open)) {
+      /** @type {HTMLDialogElement} */ (elements.dialog).showModal();
     }
   }
 
@@ -347,8 +348,8 @@
    * Close the console modal.
    */
   function closeConsole() {
-    if (elements.dialog.open) {
-      elements.dialog.close();
+    if (/** @type {HTMLDialogElement} */ (elements.dialog).open) {
+      /** @type {HTMLDialogElement} */ (elements.dialog).close();
     }
   }
 

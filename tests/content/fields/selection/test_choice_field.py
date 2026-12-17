@@ -74,3 +74,16 @@ def test_labels():
         "Draft",
         "Published",
     )
+
+
+def test_editor_description_keeps_the_values_types():
+    field = ChoiceField(
+        name="level",
+        choices=[Choice(value=2, label="Two"), Choice(value=1, label="One")],
+    )
+
+    described = field.defn_serialize()
+
+    assert described["type"] == "choice"
+    assert described["choices"] == {2: "Two", 1: "One"}
+    assert described["values"] == [2, 1]

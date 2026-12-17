@@ -30,6 +30,24 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Page and layout editor: edit text on the canvas (double-click, Enter or F2;
+  Escape cancels); breadcrumbs above the canvas; an "Insert data…" menu for
+  text and link fields that lists the data expressions the node can use; theme
+  token suggestions (`var(--…)`) for style values; shortcuts Delete, Escape
+  (select parent), Alt+↑/↓ (move), and a shortcuts list (? button or key).
+- Choice fields describe their typed `values` for the editor.
+- Editor: a save queue sends changes one at a time, in order; a status line
+  shows "Unsaved changes", "Saving…", "All changes saved" or why a change was
+  not saved; the browser asks before leaving with unsaved changes.
+- Editor: undo and redo (buttons and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y) in
+  the page, layout and theme editors, through the new `restore` tree
+  operation and theme `preview` section.
+- Page and layout editor: duplicate, copy and paste elements (tree buttons,
+  a Paste button, Ctrl/Cmd+D, C, V), also between pages and layouts; new tree
+  operations `duplicate` and `paste`. Ctrl/Cmd+S saves.
+- The editor state includes `tree` (the stored form) and `created_node`; a
+  node just added is selected.
+- `RenderTree.subtree()`; `RenderTree.insert_tree()` takes an `index`.
 - Six baseline themes as built-in seed bundles: `baseline-business`,
   `baseline-editorial`, `baseline-portfolio`, `baseline-product`,
   `baseline-community` and `baseline-minimal`, each with a sample layout and
@@ -95,6 +113,13 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- The editors' JavaScript is a set of native ES modules (`core/`, `page/`,
+  `theme/`, `widgets/`) with JSDoc types, replacing `page_editor.js`,
+  `theme_editor.js` and `object_editor.js`. Plugin editor scripts are loaded
+  with `defer` after the editor; `window.MCMS_EDITOR`, `window.ObjectEditor`
+  and `window.MCMSEventConsole` remain available to them.
+- `scripts/check.py` and CI run the editor's Node tests
+  (`tests/editor/js/*.test.mjs`).
 - **Themes use 51 shared role tokens** (ADR-008 Amendment 1), e.g.
   `--color-accent`, `--space-md`, `--radius-md`, instead of per-component
   tokens. The default and demo themes were converted; themes made for earlier
@@ -137,6 +162,22 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- Page editor: changes to a heading's level, check boxes and other fields
+  that are not the text, style or an attribute were not saved; choice values
+  were sent as text.
+- Page editor: each change reloaded the canvas (losing the scroll position)
+  and redrew the Properties panel (losing the focus while typing). The canvas
+  is now updated in place.
+- Editor requests could overtake each other; theme previews sent together
+  could drop a change; saving a theme right after an edit could leave the
+  edit out.
+- The canvas kept the selection outline only until the next change.
+- The page editor did not start: `page_editor.js` had a syntax error.
+- Page editor: data context query edits were always rejected; the layout
+  returned after an operation was stored under the wrong key.
+- Theme editor: editing a colour token raised an error; the "add property"
+  dialog crashed when the responsive type was missing; token names such as
+  `space.2xl` were refused.
 - Lengths, durations and angles were never validated (their check was
   skipped); units given as text are converted and checked.
 - Creating a theme in the admin without cloning failed; cloning dropped the

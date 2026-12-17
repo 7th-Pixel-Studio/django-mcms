@@ -188,7 +188,11 @@ class RenderTree:
         return cloned_tree
 
     def insert_tree(
-        self, parent_id: UUID, tree: RenderTree, deep_copy: bool = False
+        self,
+        parent_id: UUID,
+        tree: RenderTree,
+        deep_copy: bool = False,
+        index: int | None = None,
     ) -> RenderNode:
         """
         Insert a clone of another render tree beneath a node in this tree.
@@ -210,7 +214,10 @@ class RenderTree:
                 RenderTree whose contents should be inserted.
 
             deep_copy:
-                MAintains original IDs if true
+                Keep the original ids if true.
+
+            index:
+                Position among the parent's children; ``None`` appends.
 
         Returns:
             Root Node of Tree
@@ -231,9 +238,10 @@ class RenderTree:
 
         # The root of the cloned tree will become the direct child of the
         # requested parent.
-        self.add_child(
+        self.insert(
             parent_id=parent_id,
             child=cloned_tree.root,
+            index=index,
         )
 
         def insert_children(original_parent_id: UUID) -> None:
@@ -579,6 +587,33 @@ class RenderTree:
         """
         self._ensure_node_exists(node_id)
         return self._collect_subtree(node_id)
+
+    def subtree(self, node_id: UUID) -> RenderTree:
+        """
+        Return a new tree holding copies of ``node_id`` and its descendants.
+
+        The copies keep their ids, so the result can be compared with, or
+        inserted (with new ids, see :meth:`insert_tree`) into, another tree.
+        This tree is not changed.
+
+        Raises
+        ------
+        RenderTreeValidationError
+            If the node is not in this tree.
+        """
+        self._ensure_node_exists(node_id)
+        ids = self._collect_subtree(node_id)
+        copies = {
+            current: self._nodes.get_node(current).clone(deep_copy=True)
+            for current in ids
+        }
+        result = RenderTree(root=copies[node_id])
+        # Depth-first order lists every parent before its children.
+        for current in ids[1:]:
+            parent_id = self._parent[current]
+            if parent_id is not None:  # only the root has no parent
+                result.add_child(parent_id=parent_id, child=copies[current])
+        return result
 
     def _collect_subtree(
         self,
