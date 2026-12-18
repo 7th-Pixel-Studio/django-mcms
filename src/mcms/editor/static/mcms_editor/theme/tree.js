@@ -6,7 +6,7 @@
  */
 
 import { getIdentifierLabel } from "../core/values.js";
-import { theme } from "./context.js";
+import { currentTheme } from "./context.js";
 import { openCreateStyleModal, openCreateTokenModal } from "./create.js";
 import { displayThemeItemProperties, getRegistryItem } from "./properties.js";
 import { state } from "./state.js";
@@ -33,7 +33,7 @@ export function renderThemeTree() {
     createThemeTreeBranch(
       "Breakpoints",
       "breakpoints",
-      Object.keys(theme.breakpoints ?? {}),
+      Object.keys(currentTheme().breakpoints ?? {}),
     ),
   );
 
@@ -41,14 +41,14 @@ export function renderThemeTree() {
     createThemeTreeBranch(
       "Tokens",
       "tokens",
-      Object.keys(theme.tokens ?? {}),
+      Object.keys(currentTheme().tokens ?? {}),
       true,
     ),
   );
 
   const themeTokenDatalist = document.getElementById("theme-tokens");
-  Object.keys(theme.tokens ?? {}).forEach((tokenIdentifier) => {
-    const token = getRegistryItem(theme.tokens, tokenIdentifier);
+  Object.keys(currentTheme().tokens ?? {}).forEach((tokenIdentifier) => {
+    const token = getRegistryItem(currentTheme().tokens, tokenIdentifier);
     Object.entries(token).forEach(([key, valueType]) => {
       const split_key = key.replaceAll(".", "-");
       const full_identifier = `var(--${tokenIdentifier}-${split_key})`;
@@ -71,7 +71,11 @@ export function renderThemeTree() {
   root.appendChild(tknBtnDiv);
 
   root.appendChild(
-    createThemeTreeBranch("Styles", "styles", Object.keys(theme.styles ?? {})),
+    createThemeTreeBranch(
+      "Styles",
+      "styles",
+      Object.keys(currentTheme().styles ?? {}),
+    ),
   );
 
   const StyleBtnDiv = document.createElement("div");

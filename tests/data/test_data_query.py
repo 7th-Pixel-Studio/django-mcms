@@ -12,7 +12,7 @@ from django.test import RequestFactory
 from mcms.data.contexts.runtime import RuntimeDataContext
 from mcms.data.exceptions import DataQueryError
 from mcms.data.pagination import PaginatedData
-from mcms.data.query import Condition, PageSpec, Query
+from mcms.data.query import Condition, PageSpec, Query, unknown_query_keys
 
 ITEMS: list[dict[str, Any]] = [
     {"title": "Charlie", "year": 2021, "tag": "web"},
@@ -58,7 +58,6 @@ def test_full_query_parses() -> None:
 @pytest.mark.parametrize(
     "data",
     [
-        {"where": {}},
         {"filter": [{"field": "tag", "op": "like", "value": "x"}]},
         {"filter": [{"field": "_secret", "value": "x"}]},
         {"filter": "tag=web"},
@@ -72,6 +71,14 @@ def test_full_query_parses() -> None:
 def test_malformed_queries_are_rejected(data: dict[str, Any]) -> None:
     with pytest.raises(DataQueryError):
         Query.parse(data)
+
+
+def test_keys_mcms_does_not_use_are_ignored_and_listed() -> None:
+    data = {"limit": 2, "where": {}, "note": "for my resolver"}
+
+    assert Query.parse(data).limit == 2
+    assert unknown_query_keys(data) == ["note", "where"]
+    assert unknown_query_keys(None) == []
 
 
 # --- In-memory data --------------------------------------------------------------------

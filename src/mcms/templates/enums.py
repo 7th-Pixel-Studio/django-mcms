@@ -25,8 +25,13 @@ class TemplateKind(StrEnum):
     PAGE
         A reusable composition intended to serve as the starting
         structure of a complete page.
+
+    LAYOUT
+        A part only layouts use (the page content node); the page editor
+        does not offer it.
     """
 
     COMPONENT = "component"
     SECTION = "section"
     PAGE = "page"
+    LAYOUT = "layout"

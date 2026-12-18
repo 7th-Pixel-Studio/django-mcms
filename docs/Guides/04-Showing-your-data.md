@@ -65,9 +65,10 @@ Create a page with the path `/blog/` and open it in the editor.
 
 1. Add a **Section** and, inside it, an **Article** with a **Heading** and a
    **Paragraph**.
-2. Select the article. Under **Data Context**, set **Type** `Internal`,
-   **Source** `posts` and **Context** `post`. Under **Query**, use
-   **+ Add property** for `limit`, type *Number*, value `10`.
+2. Select the article. Under **Data Context**, set **Type** `Internal` and
+   choose the **Source** `posts` from the list; **Context** is filled in with
+   the source's name: change it to `post`. Under **Query**, click
+   **+ Limit** and enter `10`.
 3. The article is now drawn once per post. In the heading's text, use
    **Insert data…** to put `--post.title--`; in the paragraph,
    `--post.summary--`.
@@ -89,12 +90,14 @@ Give its main element a data context: **Type** `Internal`, **Source**
 {"lookup": {"field": "slug", "value": "--url.slug--"}, "required": true}
 ```
 
-In the **Query** editor that is a property `lookup` of type *Object* (with
-`field` = `slug` and `value` = `--url.slug--` inside it) and a property
-`required` of type *Boolean*, ticked.
+In the **Query** editor, click **+ Lookup**, choose the field `slug` (only
+the source's `lookup_fields` are offered) and pick `--url.slug--` from
+**Insert data…** next to the value (group *URL*). Then click **+ Required**.
 
-With `required`, a slug that matches no post is a 404. Inside, use
-`--post.title--`, `--post.body--` and so on.
+With `required`, a slug that matches no post, or a lookup that fails, is a
+404 (see [the 404 page](#the-404-page)). Inside, use `--post.title--`,
+`--post.body--` and so on. The editor has no URL to look the post up with,
+so its canvas shows the first post instead.
 
 Pages with parameters are not listed in the sitemap.
 
@@ -110,25 +113,39 @@ A query can also filter and order:
 }
 ```
 
-`filter` and `order` are lists: in the **Query** editor, give them the type
-*List* and type the list as JSON. The box is outlined in red, and nothing is
-saved, until the JSON is a valid list.
+In the **Query** editor, **+ Filter** and **+ Order** add a row each (and
+**+ Add condition** / **+ Add field** add more): a field from the source, then an
+operator and a value, or a direction. Anything else a resolver of yours
+understands goes under **Other properties**, typed as an object.
 
 For pages of results, load the data once on an outer element and repeat an
 inner one:
 
 1. On the outer element (a **Container**): type `Internal`, source `posts`,
-   context `posts`, then tick **Pagination**. **Key** (default: the context's
-   name, `posts`) and **Per Page** appear. The context now holds `items` and
-   `pagination`.
-2. On the article inside it: type `Context`, source `--posts.items--`,
-   context `post`. The article is drawn once per post of the current page.
-3. Add the **Page Navigation** template inside the outer element. Set its
-   buttons' `data-key` to `posts` and `data-total` to
-   `--posts.pagination.pages--`.
+   context `posts`, then click **+ Pagination**. **Key** (default: the
+   context's name, `posts`) and **Per page** appear. The context now holds
+   `items` and `pagination`.
+2. On the article inside it: type `Context`, and choose the source
+   `posts › items (this page)` (`--posts.items--`); context `post`. The
+   article is drawn once per post of the current page, and **Insert data…**
+   offers the posts' fields.
+3. Add the **Page Navigation** template inside the outer element. On each
+   button, choose `posts` in the menu next to `data-key`, and pick
+   `--posts.pagination.pages--` from **Insert data…** for `data-total` (a
+   number field takes a number or a data expression).
 
 The page number comes from the URL: `/blog/?posts_page=2`. All operators
 and options are in [mcms.data](../Packages/data.md#queries).
+
+## The 404 page
+
+A missing page, or a required data context that finds nothing, answers with
+status 404 and a page in the site's theme. By default it is a short "Page not
+found" page with a link home. To use your own, create and publish a page (for
+example `/not-found/`), then choose it as the **404 page** in the admin's
+**Site settings**. It is shown at the address the visitor asked for, not
+redirected to, and it is left out of the sitemap. For URLs MCMS does not
+serve, add `handler404 = "mcms.views.not_found"` to your root URLconf.
 
 ## Data from a JSON file
 

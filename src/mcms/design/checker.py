@@ -52,6 +52,25 @@ FORBIDDEN_FUNCTIONS = re.compile(
 )
 #: Characters that could end a declaration or rule.
 FORBIDDEN_CHARACTERS = re.compile(r"[;{}<>\\]")
+#: The states (CSS pseudo-classes) a style may have, in the order the editor
+#: offers them. A state's name becomes part of a CSS selector, so only these
+#: are allowed.
+STATES: tuple[str, ...] = (
+    "hover",
+    "focus",
+    "focus-visible",
+    "focus-within",
+    "active",
+    "visited",
+    "disabled",
+    "checked",
+    "invalid",
+    "placeholder-shown",
+    "first-child",
+    "last-child",
+    "empty",
+    "target",
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +96,10 @@ class ThemeCheck:
         self.styles: set[str] = set()
         self.breakpoints: set[str] = set()
         self.animations: set[str] = set()
+        #: Checking one element's own style, without its theme: tokens,
+        #: breakpoints and ``extends`` are not known, so they are not checked
+        #: (an unknown one simply has no effect).
+        self.element = False
 
     def error(self, path: str, message: str) -> None:
         """Record an error."""
@@ -183,7 +206,7 @@ class ThemeCheck:
             self.error(path, "A style must be an object.")
             return
         extends = style.get("extends")
-        if extends is not None and extends not in self.styles:
+        if extends is not None and not self.element and extends not in self.styles:
             self.error(f"{path}.extends", f"Style '{extends}' does not exist.")
         properties = style.get("properties") or {}
         if not isinstance(properties, Mapping):
@@ -197,7 +220,20 @@ class ThemeCheck:
                 self.error(f"{path}.{kind}", f"'{kind}' must be an object.")
                 continue
             for key, child in nested.items():
-                if kind == "responsive" and key not in self.breakpoints:
+                if kind == "states" and key not in STATES:
+                    self.error(
+                        f"{path}.states.{key}",
+                        f"'{key}' is not a state. States: {', '.join(STATES)}.",
+                    )
+                    continue
+                if kind == "responsive" and self.element:
+                    if not IDENTIFIER.fullmatch(str(key)):
+                        self.error(
+                            f"{path}.responsive.{key}",
+                            f"'{key}' is not a breakpoint name.",
+                        )
+                        continue
+                elif kind == "responsive" and key not in self.breakpoints:
                     self.error(
                         f"{path}.responsive.{key}",
                         f"Breakpoint '{key}' is not declared.",
@@ -222,7 +258,7 @@ class ThemeCheck:
             )
             self.error(path, f"{function.group(1)}() is not allowed.{hint}")
         for match in VARIABLE.finditer(text):
-            if match.group(1) not in self.variables:
+            if not self.element and match.group(1) not in self.variables:
                 self.error(path, f"{match.group(1)} is not a token of this theme.")
         for color in re.findall(r"#[0-9a-zA-Z]+", text):
             if not HEX_COLOR.fullmatch(color):
@@ -308,6 +344,20 @@ def check_value(kind: str, value: object) -> str | None:
 def check_theme(data: object) -> list[Problem]:
     """Return the problems of a theme's JSON data (errors and warnings)."""
     return ThemeCheck(data).run()
+
+
+def check_element_style(style: object) -> list[Problem]:
+    """
+    Return the problems of one element's own style (``RenderNode.style``).
+
+    The same rules as a theme's styles: property names, values without
+    ``; { } < > \\`` or ``url()``, known states. Tokens, breakpoints and
+    ``extends`` are not checked, because the theme is not known here.
+    """
+    check = ThemeCheck(None)
+    check.element = True
+    check._style("style", style)
+    return check.problems
 
 
 def errors(problems: Iterable[Problem]) -> list[Problem]:

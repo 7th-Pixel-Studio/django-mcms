@@ -27,6 +27,11 @@ class SiteSettings(models.Model):
         Users who may edit this site's pages and layouts. They must also be
         MCMS editors (staff in the "MCMS Editors" group); superusers may edit
         every site without being listed.
+    not_found_path:
+        The path of the site's page shown, with status 404, for a path that
+        has no page. Empty means MCMS's default "Page not found" page. A
+        path, not a link to the page, because pages belong to a higher layer
+        than sites (docs/Architecture/04-Package-Architecture.md).
     """
 
     site = models.OneToOneField(
@@ -48,6 +53,16 @@ class SiteSettings(models.Model):
         blank=True,
         related_name="mcms_sites",
         help_text="Editors who may change this site's pages and layouts.",
+    )
+    not_found_path = models.CharField(
+        "404 page",
+        max_length=255,
+        blank=True,
+        default="",
+        help_text=(
+            "The page shown when a path has no page (answered with status 404). "
+            "It must be published. Empty: MCMS's default 'Page not found' page."
+        ),
     )
 
     class Meta:

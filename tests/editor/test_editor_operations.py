@@ -289,9 +289,49 @@ def test_importer_errors_become_422() -> None:
 
     with pytest.raises(EndpointError) as caught:
         apply_theme_operation(
-            _theme(), "token", {"identifier": "x"}, importer=importer, save=Mock()
+            _theme(),
+            "token",
+            {"identifier": "x", "token": {"type": "color", "value": "#fff"}},
+            importer=importer,
+            save=Mock(),
         )
     assert "bad colour" in caught.value.message
+
+
+@pytest.mark.parametrize("value", ["#C2410C", "#c2410c", "#fff", "#ffff", "#11223344"])
+def test_valid_colour_tokens_are_applied(value: str) -> None:
+    theme = _theme()
+
+    apply_theme_operation(
+        theme,
+        "token",
+        {"identifier": "color.accent", "token": {"type": "color", "value": value}},
+        importer=Mock(),
+        save=Mock(),
+    )
+
+    theme.tokens.update.assert_called_once()
+
+
+@pytest.mark.parametrize("value", ["#C2", "red", "red; background: url(x)", 12])
+def test_invalid_tokens_are_refused_before_the_working_copy_changes(
+    value: object,
+) -> None:
+    """C72: a bad value used to enter the working copy and break later requests."""
+    theme = _theme()
+
+    with pytest.raises(EndpointError) as caught:
+        apply_theme_operation(
+            theme,
+            "token",
+            {"identifier": "color.accent", "token": {"type": "color", "value": value}},
+            importer=Mock(),
+            save=Mock(),
+        )
+
+    assert caught.value.status == 422
+    assert caught.value.message.startswith("color.accent: ")
+    theme.tokens.update.assert_not_called()
 
 
 def test_unknown_theme_sections_are_rejected() -> None:
@@ -414,3 +454,55 @@ def test_the_preview_section_changes_nothing() -> None:
     assert theme.mock_calls == []
     save.assert_not_called()
     assert theme_section_name({"section": "preview"}) == "preview"
+
+
+# --- Element styles are checked when saved (C57) --------------------------------
+
+
+@pytest.mark.parametrize(
+    ("style", "message"),
+    [
+        ({"properties": {"Margin Top": "1rem"}}, "not a CSS property name"),
+        ({"properties": {"color": "red; background: blue"}}, "may not contain"),
+        ({"properties": {"background": "url(https://x)"}}, "url() is not allowed"),
+        (
+            {"states": {"hover}body{x": {"properties": {"color": "#000"}}}},
+            "is not a state",
+        ),
+        (
+            {"responsive": {"md) {}": {"properties": {"padding": "1rem"}}}},
+            "not a breakpoint name",
+        ),
+        (
+            {"states": {"hover": {"properties": {"color": "</style><script>"}}}},
+            "may not contain",
+        ),
+    ],
+)
+def test_update_node_refuses_styles_that_are_not_allowed(
+    style: dict[str, Any], message: str
+) -> None:
+    error = _rejected(
+        _tree(), "update_node", nodeId=str(CHILD), nodeValues={}, style=style
+    )
+
+    assert message in error.message.lower() or message in error.message
+
+
+def test_update_node_accepts_states_responsive_and_unknown_tokens() -> None:
+    result = _apply(
+        _tree(),
+        "update_node",
+        nodeId=str(CHILD),
+        nodeValues={},
+        style={
+            "properties": {"margin-top": "var(--not-in-any-theme)"},
+            "states": {"focus-visible": {"properties": {"outline": "2px solid"}}},
+            "responsive": {"md": {"properties": {"padding": "2rem"}}},
+        },
+    )
+
+    style = result.get_node(CHILD).style
+    assert style is not None
+    assert set(style.states) == {"focus-visible"}
+    assert set(style.responsive) == {"md"}

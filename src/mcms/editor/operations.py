@@ -21,6 +21,7 @@ from uuid import UUID
 
 from mcms.core.event_codes import EventCode
 from mcms.core.exceptions import MCMSError
+from mcms.design.checker import check_element_style, check_value
 from mcms.design.theme import Theme
 from mcms.editor.endpoints import EndpointError
 from mcms.render.node import RenderNode
@@ -271,6 +272,18 @@ def apply_tree_operation(
             style = data["style"]
             if style is not None and not isinstance(style, Mapping):
                 raise invalid("'style' must be an object or null.", node_id=node_id)
+            if style:
+                # The same rules as theme styles: an element's states and
+                # responsive rules are written into a <style> element.
+                problems = [
+                    problem
+                    for problem in check_element_style(style)
+                    if problem.level == "error"
+                ]
+                if problems:
+                    first = problems[0]
+                    where = first.path.removeprefix("style.")
+                    raise invalid(f"Style {where}: {first.message}", node_id=node_id)
             node.style = _serializer.deserialize_style(style) if style else None
         if "dataContext" in data:
             node.data_context = _serializer.deserialize_data_context(
@@ -386,6 +399,22 @@ def theme_section_name(data: Mapping[str, Any]) -> str:
     return str(section)
 
 
+def _check_token(identifier: str, token: object) -> None:
+    """
+    Refuse a token value the theme checker would refuse (C72).
+
+    Checked here, before the working copy changes: a bad value used to be
+    accepted into the working copy and returned to the editor, and every
+    later request (which sends the working copy back) then failed with "The
+    theme is not valid", even for good values.
+    """
+    if not isinstance(token, Mapping):
+        raise invalid("'token' must be an object with 'type' and 'value'.")
+    problem = check_value(str(token.get("type") or "string"), token.get("value"))
+    if problem:
+        raise invalid(f"{identifier}: {problem}")
+
+
 def apply_theme_operation(
     theme: Theme,
     section: str,
@@ -411,6 +440,8 @@ def apply_theme_operation(
         identifier = require(data, "identifier")
         if not isinstance(identifier, str) or not identifier:
             raise invalid("'identifier' must be a non-empty string.")
+    if section in ("token", "token_add"):
+        _check_token(identifier, data.get("token"))
     try:
         if section == "token":
             theme.tokens.update(

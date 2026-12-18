@@ -42,6 +42,16 @@ Layouts**) with **Edit with MCMS**.
 | Properties (right) | Change the selected element's data context, its fields (text, links, images, variant) and its own style |
 | Status line | "All changes saved", or what went wrong |
 
+Choosing a layout under **Select Layout** saves it at once, and the canvas
+shows the page inside it; the layout's own elements are edited in the layout
+editor, not here.
+
+An element's own look is set under **Style** in its properties: **Properties**
+for the element itself (`margin-top` = `var(--space-xl)`), **States** for how
+it looks on hover or focus, and **Responsive** for larger screens. Each opens
+with a click; **+ Add property**, **+ Add state** and **+ Add breakpoint** add
+entries. Prefer the theme for anything that should look the same everywhere.
+
 Changes are saved as a **draft** as you work. Visitors see the page only
 after **Publish**; after publishing, keep editing the draft and publish
 again when it is ready.

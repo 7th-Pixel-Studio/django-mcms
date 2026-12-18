@@ -71,6 +71,6 @@ class DataRegistry(Registry[DataSource]):
             )
         super().register(name, source)
 
-    def describe(self) -> dict[str, dict[str, dict[str, str]]]:
+    def describe(self) -> dict[str, dict[str, dict[str, Any]]]:
         """Return each source's allowed fields and their types, for the editor."""
         return {name: source.describe() for name, source in self.items()}

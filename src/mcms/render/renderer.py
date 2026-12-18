@@ -25,6 +25,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from contextvars import ContextVar
+from dataclasses import replace
 from enum import StrEnum
 from html import escape
 from typing import Any
@@ -40,12 +41,21 @@ from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import MCMSEvent, Severity, format_exception_traceback
 from mcms.core.exceptions import RegistryItemNotFoundError
+from mcms.data.contexts.base import DataContext
 from mcms.data.contexts.executor import DataContextExecutor
 from mcms.data.contexts.runtime import RuntimeDataContext
-from mcms.data.exceptions import DataNotFoundError
+from mcms.data.exceptions import DataExpressionError, DataNotFoundError
 from mcms.data.expressions.resolver import DataValueResolver
+from mcms.data.query import unknown_query_keys
+from mcms.design.checker import check_element_style
 from mcms.design.context import DesignContext
 from mcms.design.styles.style import Style
+from mcms.render.element_styles import (
+    css_identifier,
+    element_rules,
+    needs_rules,
+    style_element,
+)
 from mcms.render.exceptions import (
     InvalidComponentReferenceError,
     RenderNodeValidationError,
@@ -104,6 +114,18 @@ def _debug_enabled() -> bool:
         return bool(getattr(settings, "DEBUG", False))
     except Exception:  # ImproperlyConfigured outside a Django project
         return False
+
+
+def _looks_up_request_data(context: DataContext) -> bool:
+    """Whether the lookup's value comes from the URL or the query string."""
+    lookup = (context.query or {}).get("lookup")
+    value = str(lookup.get("value", "")) if isinstance(lookup, dict) else ""
+    return "--url." in value or "--query." in value
+
+
+def _is_lookup(context: DataContext) -> bool:
+    """Whether ``context`` fetches one record by a lookup."""
+    return context.type == "Internal" and bool((context.query or {}).get("lookup"))
 
 
 def _emit(
@@ -226,6 +248,7 @@ class Renderer:
         )
         mode_token = _render_mode.set(mode)
         debug_token = _render_debug.set(mode is RenderMode.PUBLIC and _debug_enabled())
+        rules_token = element_rules.set({})
         try:
             # Structure only: node values are checked per node, inside each
             # node's error boundary, so one bad node cannot stop the page.
@@ -238,14 +261,18 @@ class Renderer:
                 {"url": dict(url_parameters or {}), "query": query}, request=request
             )
 
-            return self.render_node(
+            html = self.render_node(
                 tree.root,
                 tree,
                 design_context,
                 data_context,
                 event_collector=event_collector,
             )
+            # Element styles with states or responsive rules (see
+            # mcms.render.element_styles), after the elements they style.
+            return html + style_element(element_rules.get() or {})
         finally:
+            element_rules.reset(rules_token)
             _render_debug.reset(debug_token)
             _render_mode.reset(mode_token)
             _csrf_context.reset(csrf_token)
@@ -405,19 +432,58 @@ class Renderer:
         inherited_context: RuntimeDataContext | None,
         event_collector: MCMSEventCollector | None = None,
     ) -> tuple[RuntimeDataContext, ...]:
-        """Return the data contexts the node is rendered with (one per item)."""
-        if node.data_context is None:
-            return (inherited_context or RuntimeDataContext(),)
+        """
+        Return the data contexts the node is rendered with (one per item).
 
-        try:
-            result = self.data_context_executor.execute(
-                node.data_context,
-                inherited_context or RuntimeDataContext(),
+        - A data context without a source or a name yet (being set up in the
+          editor) loads nothing: the node is rendered with its inherited data.
+        - A *required* context that finds nothing, or whose query fails, makes
+          the page a 404 (``DataNotFoundError``); a failure is also reported,
+          so a misconfigured query can be found in the log (C59).
+        - On the editor canvas, a lookup that finds nothing (a page such as
+          ``/dest/<title>/`` has no URL parameters there) shows the source's
+          first record instead, so the page can be designed (C60).
+        """
+        inherited = inherited_context or RuntimeDataContext()
+        context = node.data_context
+        if (
+            context is None
+            or not str(context.source or "").strip()
+            or not str(context.context or "").strip()
+        ):
+            return (inherited,)
+
+        required = bool((context.query or {}).get("required"))
+        ignored = unknown_query_keys(context.query)
+        if ignored and _render_mode.get() is RenderMode.EDITOR:
+            # Kept for a project's own resolver; MCMS's queries skip them.
+            _emit(
+                event_collector,
+                severity=Severity.INFO,
+                code=EventCode.RENDER_QUERY_KEYS_IGNORED,
+                message=(
+                    f"The query's {', '.join(ignored)} "
+                    f"{'is' if len(ignored) == 1 else 'are'} not used by MCMS's "
+                    "data sources and was ignored."
+                ),
+                node=node,
             )
+        preview = _render_mode.get() is RenderMode.EDITOR and _is_lookup(context)
+        try:
+            result = self.data_context_executor.execute(context, inherited)
         except DataNotFoundError:
+            if preview:
+                return self._preview_first_record(context, inherited)
             # A required record is missing: the page is a 404, not a warning.
             raise
         except Exception as error:
+            if (
+                preview
+                and isinstance(error, DataExpressionError)
+                and _looks_up_request_data(context)
+            ):
+                # --url.title-- has no value on the canvas: expected, quiet.
+                return self._preview_first_record(context, inherited)
             _emit(
                 event_collector,
                 severity=Severity.WARNING,
@@ -426,9 +492,42 @@ class Renderer:
                 node=node,
                 error=error,
             )
-            return (inherited_context or RuntimeDataContext(),)
+            if preview:
+                # Reported above; the canvas still shows an example record.
+                return self._preview_first_record(context, inherited)
+            if required and _render_mode.get() is RenderMode.PUBLIC:
+                raise DataNotFoundError(
+                    f"The required data '{context.context}' could not be loaded."
+                ) from error
+            return (inherited,)
 
-        return tuple(result.contexts)
+        contexts = tuple(result.contexts)
+        if not contexts and preview:
+            return self._preview_first_record(context, inherited)
+        return contexts
+
+    def _preview_first_record(
+        self, context: DataContext, inherited: RuntimeDataContext
+    ) -> tuple[RuntimeDataContext, ...]:
+        """
+        Return the context with the source's first record, for the canvas.
+
+        The lookup is dropped and the first record (in the source's order) is
+        used; if even that fails, the node is shown without data.
+        """
+        query = {
+            key: value
+            for key, value in (context.query or {}).items()
+            if key not in {"lookup", "required", "pagination"}
+        }
+        query["limit"] = 1
+        try:
+            result = self.data_context_executor.execute(
+                replace(context, query=query), inherited
+            )
+        except Exception:
+            return (inherited,)
+        return tuple(result.contexts) or (inherited,)
 
     def _resolve_component(self, node: RenderNode) -> Component:
         """
@@ -483,6 +582,13 @@ class Renderer:
         if values.get(NO_TRANSLATE_FIELD) is True:
             rendered_attributes.append('translate="no"')
 
+        if design_context is not None and style is not None and needs_rules(style):
+            if self._collect_rules(
+                design_context, style, values, event_collector, node
+            ):
+                return " " + " ".join(rendered_attributes)
+            # Without rules (no id, or not allowed): the properties stay inline.
+
         if design_context is not None and style:
             compiled_style = self._compile_style(
                 design_context, style, event_collector, node
@@ -493,6 +599,69 @@ class Renderer:
                 )
 
         return " " + " ".join(rendered_attributes)
+
+    def _collect_rules(
+        self,
+        design_context: DesignContext,
+        style: Style,
+        values: Mapping[str, Any],
+        event_collector: MCMSEventCollector | None,
+        node: RenderNode | None,
+    ) -> bool:
+        """
+        Compile a style with states or responsive rules for the element's id.
+
+        Returns whether the rules were collected; if not (the element has no
+        plain id, or the style is not allowed), a warning is recorded and the
+        caller writes the properties inline.
+        """
+        # Every node's ``id`` value is its UUID (RenderNode enforces it).
+        element_id = values.get("id") or (str(node.id) if node is not None else None)
+        if not isinstance(element_id, str) or not element_id:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=(
+                    "The element's states and responsive styles need a fixed id; "
+                    "only its properties were applied."
+                ),
+                node=node,
+            )
+            return False
+        problems = [
+            problem
+            for problem in check_element_style(style.serialize())
+            if problem.level == "error"
+        ]
+        if problems:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=f"The element's style is not allowed: {problems[0].message}",
+                node=node,
+            )
+            return False
+        selector = f"#{css_identifier(element_id)}"
+        try:
+            css = design_context.compile_rules(style, selector)
+        except Exception as error:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=f"The node's style could not be compiled: {error}",
+                node=node,
+                error=error,
+            )
+            return False
+        rules = element_rules.get()
+        if rules is None:
+            # render_node called on its own: nowhere to write rules.
+            return False
+        rules[selector] = css
+        return True
 
     def _compile_style(
         self,

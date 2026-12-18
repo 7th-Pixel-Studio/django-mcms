@@ -12,8 +12,10 @@ description and a `RenderTree` (ADR-012).
 | `component` | A composed component (a card, a testimonial) |
 | `section` | A page section made of several components |
 | `page` | The starting structure of a whole page |
+| `layout` | A part only layouts use: offered (and accepted) only in the layout editor |
 
-The kind describes intent only; every template is added the same way.
+Apart from `layout`, the kind describes intent only; every template is added
+the same way.
 
 ## Built-in templates
 
@@ -33,11 +35,17 @@ The kind describes intent only; every template is added the same way.
 | `footer-basic` | Footer — Basic | section |
 | `landing-page` | Landing Page | page |
 | `page-navigation` | Page Navigation | section |
+| `layout-content` | Layout Data Content | layout |
 
 Every built-in template is checked against the built-in components (a test),
 so each can be added in the editor. After adding **Page Navigation**, set the
 buttons' `data-key` to the pagination key of the data context and bind
-`data-total` to its number of pages (`--posts.pagination.pages--`).
+`data-total` to its number of pages (`--posts.pagination.pages--`), and the
+**Current Page**'s `content` to, for example,
+`--posts.pagination.page-- of --posts.pagination.pages--`.
+
+**Layout Data Content** is an `empty` node with `layout-content` set: where
+pages go in a layout ([mcms.layouts](layouts.md#the-content-node)).
 
 Plugins add templates too; the editor lists them as `<plugin>/<template>`
 ([plugins](plugins.md#templates)).

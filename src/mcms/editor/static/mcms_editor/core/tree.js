@@ -58,6 +58,10 @@ export function nodeLabel(node, component, isRoot) {
   if (isRoot) {
     return "ROOT";
   }
+  if (node.values["layout-content"] === true) {
+    // Where pages go in a layout (it shows nothing on the canvas).
+    return "Page content";
+  }
   return (
     node.values.content ??
     component?.metadata?.label ??
@@ -219,59 +223,9 @@ export function inlineTextField(node, component, nodes, parentMapping) {
   return field;
 }
 
-/**
- * A data expression the editor offers, grouped by the data it reads.
- *
- * @typedef {{group: string, expression: string, label: string}} DataChoice
- */
-
-/**
- * The data expressions a node's values can use: for each data context on the
- * node or an ancestor (nearest first), its name and, for database sources,
- * its allowed fields.
- *
- * @param {string} nodeId
- * @param {Record<string, ContextNode>} nodes
- * @param {Record<string, string | null>} parentMapping
- * @param {Record<string, Record<string, {type?: string}>>} dataMapping
- *   Allowed fields of each database source (``data_mapping``).
- * @returns {DataChoice[]}
- */
-export function dataChoices(nodeId, nodes, parentMapping, dataMapping) {
-  /** @type {DataChoice[]} */
-  const choices = [];
-  const names = new Set();
-  for (const id of ancestorPath(parentMapping, nodeId).reverse()) {
-    const context = nodes[id]?.data_context;
-    const name = context?.context?.trim();
-    if (!context || !name || names.has(name) || !/^[A-Za-z_]\w*$/.test(name)) {
-      continue;
-    }
-    names.add(name);
-    const group = `${name} (${context.type ?? "data"}${context.source ? `: ${context.source}` : ""})`;
-    const add = (/** @type {string} */ path, /** @type {string} */ label) =>
-      choices.push({ group, expression: `--${path}--`, label });
-
-    const fields =
-      context.type === "Internal" ? dataMapping?.[context.source ?? ""] : null;
-    if (context.query?.pagination) {
-      add(`${name}.items`, "items (the records of this page)");
-      for (const key of ["page", "pages", "total", "per_page"]) {
-        add(`${name}.pagination.${key}`, `pagination.${key}`);
-      }
-    } else if (fields) {
-      for (const field of [
-        "pk",
-        ...Object.keys(fields).filter((f) => f !== "pk"),
-      ]) {
-        add(`${name}.${field}`, field);
-      }
-    } else {
-      add(name, name);
-    }
-  }
-  return choices;
-}
+// The data expressions a node can use live with the rest of the data
+// helpers; re-exported here for the modules that import them from tree.js.
+export { dataChoices } from "./data.js";
 
 /**
  * Insert ``text`` into ``value`` in place of the selection ``start``–``end``.

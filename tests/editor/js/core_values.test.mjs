@@ -10,6 +10,7 @@ import {
   isValidThemePropertyIdentifier,
   isValidThemeTokenIdentifier,
   normalizeColorValue,
+  numberFieldValue,
 } from "../../../src/mcms/editor/static/mcms_editor/core/values.js";
 
 test("formatPropertyName", () => {
@@ -59,4 +60,22 @@ test("choiceValue gives back the typed value of an option", () => {
   assert.equal(choiceValue("true", [true, false]), true);
   assert.equal(choiceValue("x", [1]), "x");
   assert.equal(choiceValue("x", undefined), "x");
+});
+
+test("number fields take a number or a data expression", () => {
+  assert.deepEqual(numberFieldValue(" 12 ", { integer: true }), {
+    valid: true,
+    value: 12,
+  });
+  assert.deepEqual(numberFieldValue("-3"), { valid: true, value: -3 });
+  assert.deepEqual(numberFieldValue("2.5"), { valid: true, value: 2.5 });
+  assert.deepEqual(numberFieldValue("--page.pages--", { integer: true }), {
+    valid: true,
+    value: "--page.pages--",
+  });
+  assert.deepEqual(numberFieldValue(""), { valid: true, value: null });
+  assert.equal(numberFieldValue("2.5", { integer: true }).valid, false);
+  assert.equal(numberFieldValue("ten").valid, false);
+  assert.equal(numberFieldValue("--").valid, false);
+  assert.equal(numberFieldValue("1e999").valid, false);
 });

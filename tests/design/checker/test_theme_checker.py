@@ -183,3 +183,37 @@ def test_import_accepts_the_default_theme_with_clamp() -> None:
 
 def _importer() -> JSONImporter:
     return design_manager().importer
+
+
+# --- States and element styles (C57) ------------------------------------------
+
+
+def test_element_styles_are_checked_without_a_theme() -> None:
+    from mcms.design.checker import check_element_style
+
+    assert (
+        check_element_style(
+            {
+                "properties": {"margin-top": "var(--anything)"},
+                "states": {"hover": {"properties": {"color": "#2563EB"}}},
+                "responsive": {"md": {"properties": {"padding": "2rem"}}},
+            }
+        )
+        == []
+    )
+    messages = [
+        problem.message
+        for problem in check_element_style(
+            {"states": {"glow": {}}, "properties": {"x": "a;b"}}
+        )
+    ]
+    assert any("is not a state" in message for message in messages)
+    assert any("may not contain" in message for message in messages)
+
+
+def test_theme_styles_may_only_use_known_states() -> None:
+    from mcms.design.checker import STATES
+
+    assert {"hover", "focus", "focus-visible", "active", "disabled", "invalid"} <= set(
+        STATES
+    )

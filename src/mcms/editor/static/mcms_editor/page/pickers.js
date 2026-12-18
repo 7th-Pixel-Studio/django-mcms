@@ -6,6 +6,7 @@
  * @module
  */
 
+import { paginationKeys } from "../core/data.js";
 import { dataChoices, insertAt } from "../core/tree.js";
 import { cssCustomProperties, tokenValues } from "../core/tokens.js";
 import { themeCSS } from "./canvas.js";
@@ -25,6 +26,7 @@ export function attachDataPicker(field, input, nodeId) {
     window.MCMS_EDITOR.nodes,
     window.MCMS_EDITOR.parentMapping,
     window.MCMS_EDITOR.dataMapping ?? {},
+    window.MCMS_EDITOR.pagePath ?? null,
   );
   if (choices.length === 0) {
     return;
@@ -81,6 +83,49 @@ export function attachDataPicker(field, input, nodeId) {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 
+  field.appendChild(select);
+}
+
+/**
+ * Offer the page's pagination keys for a navigation button's ``data-key``:
+ * the key is a name (``destinations``), not a data expression, so the Insert
+ * data menu would only offer wrong values.
+ *
+ * Choosing a key replaces the field's value.
+ *
+ * @param {HTMLElement} field The field's container.
+ * @param {HTMLInputElement} input
+ * @param {string} nodeId
+ */
+export function attachPaginationKeyPicker(field, input, nodeId) {
+  const keys = paginationKeys(
+    nodeId,
+    window.MCMS_EDITOR.nodes,
+    window.MCMS_EDITOR.parentMapping,
+  );
+
+  const select = document.createElement("select");
+  select.className = "mcms-data-picker";
+  select.setAttribute("aria-label", "Choose a pagination key");
+  select.appendChild(
+    new Option(
+      keys.length ? "Choose a paginated context…" : "No context is paginated",
+      "",
+    ),
+  );
+  for (const [key, label] of keys) {
+    select.appendChild(new Option(label, key));
+  }
+  select.disabled = keys.length === 0;
+  select.addEventListener("change", () => {
+    if (!select.value) {
+      return;
+    }
+    input.value = select.value;
+    select.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
   field.appendChild(select);
 }
 

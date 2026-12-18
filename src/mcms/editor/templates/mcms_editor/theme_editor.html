@@ -1,4 +1,4 @@
-{% load static %}
+{% load static mcms_assets %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -7,11 +7,12 @@
 
     <title>MCMS Editor</title>
 
+    {% mcms_import_map %}
     <link rel="stylesheet" href="{% static 'admin/css/base.css' %}" />
     <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_editor/object_editor.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_editor/editor.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_editor/event_status_bar.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_editor/object_editor.css' %}" />
   </head>
 
   <body class="mcms-editor">
@@ -48,6 +49,13 @@
           <button type="button" data-viewport="tablet" class="toolbar-btn">Tablet</button>
 
           <button type="button" data-viewport="mobile" class="toolbar-btn">Mobile</button>
+
+          <label class="canvas-preview-page">
+            Preview on
+            <select id="theme-preview-page" aria-label="Page to preview the theme on">
+              <option value="sample">Sample page (every component)</option>
+            </select>
+          </label>
         </div>
         <div class="canvas-viewport">
           <iframe id="mcms-editor-canvas" class="canvas-page"></iframe>
@@ -95,12 +103,14 @@
     {{ theme|json_script:'mcms-theme' }}
     {{ theme_id|json_script:'mcms-theme-id' }}
     {{ theme_update_link|json_script:'mcms-theme-preview' }}
+    {{ preview_pages|json_script:'mcms-theme-preview-pages' }}
+    {{ preview_page|json_script:'mcms-theme-preview-page' }}
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
     {# The theme editor is a set of ES modules (run after the page is parsed). #}
-    <script type="module" src="{% static 'mcms_editor/theme/main.js' %}"></script>
-    <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
+    <script type="module" src="{% mcms_asset 'mcms_editor/theme/main.js' %}"></script>
+    <script src="{% mcms_asset 'mcms_editor/event_status_bar.js' %}" defer></script>
 
     <div id="mcms-theme-modal-root" class="mcms-theme-modal-root"></div>
   </body>

@@ -5,7 +5,9 @@ Several websites from one MCMS installation. See
 
 ## Responsibilities
 
-- `SiteSettings`: per-site theme and editors (admin: superusers only).
+- `SiteSettings`: per-site theme, editors and **404 page**
+  (`not_found_path`: the path of one of the site's pages without parameters;
+  empty for MCMS's default page) (admin: superusers only).
 - `services`: find the current site (`current_site`), the default site
   (`default_site_id`, from `SITE_ID`), and who may edit a site
   (`can_edit_site`, `editable_site_ids`).

@@ -20,6 +20,9 @@ from django.urls import include, path
 
 from mcms_demo.views import receive_test_data
 
+#: Every 404 of the project shows the site's "Page not found" page.
+handler404 = "mcms.views.not_found"
+
 urlpatterns = [
     ## =================================
     # Do NOT REMOVE / EDIT these urls

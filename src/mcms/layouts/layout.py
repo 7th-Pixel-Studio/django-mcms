@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from uuid import UUID
 
+from mcms.layouts.exceptions import LayoutContentMissingError
+from mcms.render.node import RenderNode
 from mcms.render.tree import RenderTree
 
 #: Value that marks the node where a page's content goes.
@@ -11,6 +13,42 @@ CONTENT_MARKER = "layout-content"
 
 #: Components that can hold a page's content in a layout.
 CONTENT_COMPONENTS = frozenset({"primary", "empty"})
+
+
+def default_layout_tree() -> RenderTree:
+    """
+    Return the tree of a new layout: a frame holding only the page content.
+
+    The content node is an ``empty`` component (it renders no element of its
+    own) marked with ``layout-content``; headers and footers are added before
+    and after it.
+    """
+    tree = RenderTree(root=RenderNode("empty"))
+    tree.add_child(tree.root_id, RenderNode("empty", {CONTENT_MARKER: True}))
+    return tree
+
+
+def require_content_node(render_tree: RenderTree, identifier: str = "") -> None:
+    """
+    Check that a layout's tree has a node for the page content.
+
+    Raises
+    ------
+    LayoutContentMissingError
+        If it has none: a page could not be shown inside the layout.
+    """
+    if MCMSLayout.get_content_node(render_tree) is None:
+        raise content_missing_error(identifier)
+
+
+def content_missing_error(identifier: str = "") -> LayoutContentMissingError:
+    """Return the error for a layout without a page content node."""
+    name = f"The layout {identifier!r}" if identifier else "A layout"
+    return LayoutContentMissingError(
+        f"{name} needs a page content node: add the template "
+        "'Layout Data Content' (or tick 'layout-content' on a Primary element) "
+        "where pages should go."
+    )
 
 
 class MCMSLayout:

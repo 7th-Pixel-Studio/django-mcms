@@ -16,13 +16,17 @@ logs and alerts can match on them.
 | `render.attribute_unresolved` | warning | An attribute's data could not be resolved; the attribute is left out |
 | `render.attribute_unsafe` | warning | A URL attribute would run code; it is left out |
 | `render.content_unresolved` | warning | Content data could not be resolved; the content is empty |
-| `render.data_context_failed` | warning | A data context (query) failed; the element uses its parent's data |
+| `render.data_context_failed` | warning | A data context (query) failed; the element uses its parent's data (a *required* one makes the page a 404 for visitors) |
+| `render.layout_unusable` | warning | A page's layout could not be put around it (no content node, or rendering inside it failed); the page was rendered without it |
+| `render.query_keys_ignored` | info | A data context's query has keys MCMS's queries do not use; they were ignored (editor canvas only) |
+| `render.not_found_page_unusable` | warning | The site's chosen 404 page is not published, has parameters, or failed to render; the default "Page not found" page is used |
 | `editor.request_invalid` | error | A request to an editor endpoint was not a POST with a JSON object |
 | `editor.not_found` | error | The page, layout or theme does not exist |
 | `editor.forbidden` | error | Not logged in, or not an editor of this site |
 | `editor.operation_invalid` | error | The operation's input or result was invalid; nothing was saved |
 | `editor.operation_succeeded` | success | The operation was saved |
 | `editor.internal_error` | error | An unexpected error; nothing was saved |
+| `editor.layout_unusable` | warning | The page's layout is missing or has no content node; the canvas shows the page alone |
 | `form.handler_failed` | error | A form handler raised an exception |
 
 Warnings and errors are logged to the `mcms.events` logger with the event's

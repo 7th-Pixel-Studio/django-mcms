@@ -32,7 +32,11 @@ See [ADR-008](../Architecture/Architecture-Decision-Records/ADR-008-Theme-Defini
   required (the example shows two). CSS names are `--<group>-<name>`.
 - **Styles** are named after components (`button`, `card`, `heading`) and
   compiled to `.button { … }`. `extends` copies another style; `states`
-  become `:hover` etc.; `responsive` keys are breakpoint names.
+  become `:hover` etc.; `responsive` keys are breakpoint names. States are
+  limited to `mcms.design.checker.STATES` (hover, focus, focus-visible,
+  focus-within, active, visited, disabled, checked, invalid,
+  placeholder-shown, first-child, last-child, empty, target), because a
+  state's name becomes part of a CSS selector.
 - **Breakpoints** default to sm 40rem, md 48rem, lg 64rem, xl 80rem,
   2xl 96rem (min-width, mobile first).
 - **Values**: hex colours (`#RRGGBBAA` for transparency), lengths with units,
@@ -72,6 +76,11 @@ uv run python manage.py mcms_theme check studio-light --errors-only
 
 Importing a theme (admin, editor, seed bundles) runs the same checker and
 refuses themes with errors.
+
+An element's own style (set in the page editor) is checked with the same
+rules by `check_element_style()`, when it is saved and again when it is
+rendered; tokens, breakpoints and `extends` are not checked there, since the
+theme is not known (an unknown one has no effect).
 
 ## Development
 

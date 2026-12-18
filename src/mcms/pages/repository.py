@@ -323,6 +323,35 @@ class PageRepository:
 
         return page
 
+    def has_unpublished_changes(self, page_id: UUID | str) -> bool:
+        """
+        Whether the page's newest draft differs from its published version.
+
+        The editor shows its Publish button only then. A page never published
+        has unpublished changes; a page without a draft has none. (Publishing
+        keeps a draft copy of the published content, so a draft alone does not
+        mean there is anything to publish.)
+
+        Raises
+        ------
+        PageRepositoryError
+            If the page does not exist.
+        """
+        page_model = self._page_model(page_id)
+        versions = PageVersionModel.objects.filter(page=page_model).order_by(
+            "-version_number"
+        )
+        draft = versions.filter(status=PageStatus.DRAFT.value).first()
+        if draft is None:
+            return False
+        published = versions.filter(status=PageStatus.PUBLISHED.value).first()
+        if published is None:
+            return True
+        return bool(
+            draft.render_tree != published.render_tree
+            or draft.metadata != published.metadata
+        )
+
     @staticmethod
     def _page_model(page_id: UUID | str) -> PageModel:
         """Return the stored page with ``page_id`` or raise PageRepositoryError."""

@@ -308,3 +308,14 @@ test("insertAt replaces the selection and returns the caret", () => {
   });
   assert.deepEqual(insertAt("abc", "!", 99, 5), { value: "abc!", caret: 4 });
 });
+
+test("nodeLabel names a layout's page content node", () => {
+  assert.equal(
+    nodeLabel(
+      { values: { "layout-content": true } },
+      { metadata: { label: "Row" } },
+      false,
+    ),
+    "Page content",
+  );
+});

@@ -110,14 +110,20 @@ A five-minute check that nothing is badly broken.
 - [ ] **2.4 Path change redirects.** Publish *About* (see 3.25), then
   change its path to `/about-us/`. Open `/about/`: the browser ends at
   `/about-us/`. **MCMS Pages › Redirects** lists `/about/` → `/about-us/`.
-- [ ] **2.5 Search engine fields.** Give *About* a description and the
+  In the browser's developer tools (*Network*, *Preserve log*), the `/about/`
+  response is a 301 with `Cache-Control: max-age=3600`.
+- [ ] **2.5 Deleting a redirect.** Delete that redirect. In a private window
+  (which has not cached it), `/about/` answers 404. In the first window the
+  browser may still follow it from its cache for up to an hour; with the
+  developer tools open and *Disable cache* ticked, it answers 404 too.
+- [ ] **2.6 Search engine fields.** Give *About* a description and the
   language `fr`. Publish, open the page and view its source: `<html
   lang="fr">`, a `<meta name="description">` with your text, and a
   canonical link to the page.
-- [ ] **2.6 Noindex.** Tick **Noindex**, save. The page source has
+- [ ] **2.7 Noindex.** Tick **Noindex**, save. The page source has
   `<meta name="robots" content="noindex">`, and `/sitemap.xml` no longer
   lists it. Untick it again.
-- [ ] **2.7 Page title.** The browser tab shows *About | example.com* (or
+- [ ] **2.8 Page title.** The browser tab shows *About | example.com* (or
   the site's name set under **Sites**).
 
 ---
@@ -129,15 +135,20 @@ Open *About* (or a copy of a demo page) with **Edit with MCMS**.
 ### Layout of the editor
 
 - [ ] **3.1** The header shows the page title, **Undo** and **Redo**
-  (disabled), **?**, **Select Layout**, **Publish** and **Save**. The left
+  (disabled), **?**, **Select Layout** and **Save**; **Publish** shows only
+  when the page has changes that are not published yet (for a page just
+  published, it is hidden until you change something). The left
   panel shows **Structure**, the middle the canvas with **Desktop**,
   **Tablet** and **Mobile**, the right panel **Properties** and
   **Components**.
 - [ ] **3.2 Viewports.** **Tablet** and **Mobile** narrow the canvas and the
   page reflows; **Desktop** restores it.
 - [ ] **3.3 Layout.** Choose the layout `main` in **Select Layout**. The
-  canvas shows the page inside the layout's header and footer. Choose
-  *None*: the frame goes away.
+  status shows "All changes saved" and the canvas shows the page inside the
+  layout's header and footer. Hovering or clicking the layout's elements
+  outlines and selects nothing; the page's elements still select. Reload the
+  editor: **Select Layout** still shows `main`. Choose *None*: the frame
+  goes away.
 
 ### Selecting
 
@@ -156,10 +167,21 @@ Open *About* (or a copy of a demo page) with **Edit with MCMS**.
   container, is selected, and the status becomes "All changes saved".
 - [ ] **3.9 Add a template.** In **Components**, scroll to **Templates** and
   click **Pricing**. The pricing section appears and is selected.
+- [ ] **3.9a Find a component.** In **Components**, the components of each
+  category, and the templates, are in alphabetical order. Type `nav` in
+  **Search components…**: only matching components and templates (and their
+  categories) remain, e.g. **Navigation Button**. Type `zzz`: "No component
+  or template matches." shows. Clear the field: everything is back.
 - [ ] **3.10 Edit a field.** Change the heading's `content` in
   **Properties**. The canvas updates as you type, the cursor stays in the
   field, and the status shows "Unsaved changes", then "Saving…", then "All
   changes saved".
+- [ ] **3.10a Find a property.** Select the heading. Under its name,
+  **Search properties…**: type `lev`. Only `level` remains, with its list
+  (still usable); the **Data Context** box stays, whole. Type `sty`: only the
+  **Style** box remains, whole. Type `zzz`: "No property matches." Press
+  Escape in the field (or clear it): everything is back. Select another
+  element: the search starts empty.
 - [ ] **3.11 Choice fields.** Change the heading's `level` from 2 to 3. The
   canvas shows an `h3` (check with the browser's inspector).
 - [ ] **3.12 Inline editing.** Double-click a paragraph, change its text,
@@ -171,9 +193,23 @@ Open *About* (or a copy of a demo page) with **Edit with MCMS**.
   stored value is unchanged (reload the editor to check).
 - [ ] **3.14 Variant.** Select a button and change `variant`. The canvas
   shows the other look.
-- [ ] **3.15 Own style.** In the element's **Style**, add a property
-  `margin-top` with the value `var(--space-xl)`. The value field suggests
-  tokens while you type. The canvas shows the extra space.
+- [ ] **3.15 Own style.** Select a button. In its **Style**, the sections
+  **Properties** (open), **States** and **Responsive** are listed.
+  1. **Properties › + Add property**: `margin-top`, value `var(--space-xl)`.
+     The name field suggests property names and the value field suggests
+     tokens. The canvas shows the extra space; the element has a `style`
+     attribute (inspect it).
+  2. Open **States**, choose `:hover`, **+ Add state**; add `color` =
+     `#C2410C`. Hovering the button on the canvas turns its text orange.
+     **States** shows the count 1.
+  3. Open **Responsive**, choose `md`, **+ Add breakpoint**; add `padding`
+     = `2rem`. With **Desktop** the button has the larger padding; with
+     **Mobile** it does not.
+  4. Type the value `red; background: blue`: the field is outlined in red
+     and the status does not change (nothing is sent).
+  5. Remove `:hover` with its **×**. Publish; on the public page, the button
+     keeps its margin and padding, and the page source has one
+     `<style data-mcms-element-styles>` element.
 - [ ] **3.16 Image from the library.** Add an **Image**, click **Select
   image** next to `src`. The file library opens; pick a file (or upload
   one there). The canvas shows the image.
@@ -204,12 +240,14 @@ Open *About* (or a copy of a demo page) with **Edit with MCMS**.
   server again and change the field once more: it saves.
 - [ ] **3.24 Drafts are private.** Change the page without publishing. The
   public page still shows the published version.
-- [ ] **3.25 Publish.** Click **Publish**. The public page shows the change
-  after a reload.
+- [ ] **3.25 Publish.** Change something: **Publish** appears. Click it. The
+  button disappears, and the public page shows the change after a reload.
+  Reload the editor: **Publish** is still hidden. Change a field: it appears
+  again.
 - [ ] **3.26 Shortcuts dialog.** Press **?** (or the **?** button). The list
   of shortcuts opens; **Close** or Escape closes it.
 - [ ] **3.27 Failing data.** Give an element a data context with Type
-  *Internal* and the source `nothing`. The editor's event console shows a
+  *Json*, the source `nothing.json` and the Context `x`. The editor's event console shows a
   warning with an error id; the canvas still shows the element (without
   data). After publishing, the public page still renders. Set the data
   context's Type back to *None*.
@@ -221,37 +259,58 @@ Open *About* (or a copy of a demo page) with **Edit with MCMS**.
 Uses the demo's **destinations** source.
 
 - [ ] **4.1 List.** On a page, add a **Container** with an **Article**
-  holding a **Heading** and a **Paragraph**. On the article set **Data
-  Context**: Type *Internal*, Source *destinations*, Context *d*. The
-  article is drawn once per destination.
+  holding a **Heading** and a **Paragraph**. Select the article. In **Data
+  Context**, choose Type *Internal*: a **Source** list appears. Choose
+  *destinations*: **Context** is filled in as `destinations`; change it to
+  `d`. Without selecting anything else, the article is drawn once per
+  destination, and the event console shows no error. Select another element
+  and the article again: Type, Source and Context are as you set them.
 - [ ] **4.2 Insert data.** In the heading's `content`, use **Insert data…**
   and choose `--d.title--`; in the paragraph, `--d.summary--`. The canvas
   shows each destination's title and summary.
 - [ ] **4.3 Mixed text.** Set the heading to `Visit --d.title--`. Each
   heading reads "Visit Amboseli", and so on.
-- [ ] **4.4 Query.** In **Query**, **+ Add property** `limit`, type *Number*,
-  value `2`. Two destinations show. Add `order`, type *List*, value
-  `["-title"]`: the order reverses. Type `["title",` (invalid): the box is
-  outlined in red and the page does not change; finish it as `["title"]`.
-- [ ] **4.5 Pagination.** Move the data context to the **Container** (type
-  *Internal*, source *destinations*, context *dests*), tick **Pagination**:
-  **Key** (`dests`) and **Per Page** appear; set Per Page to `2`. Give the
-  article Type *Context*, Source `--dests.items--`, Context *d*. Two
-  destinations show. Add the **Page Navigation** template inside the
-  container; set its buttons' `data-key` to `dests` and `data-total` to
-  `--dests.pagination.pages--`. Publish. On the public page, the next button
-  goes to `?dests_page=2` and shows the third destination.
+- [ ] **4.4 Query.** Under **Query**, the buttons **+ Lookup**, **+ Required**,
+  **+ Filter**, **+ Order**, **+ Limit** and **+ Pagination** are shown, then
+  **Other properties**. Click **+ Limit** and enter `2`: two destinations
+  show. Click **+ Order**, choose `title` and *descending*: the order
+  reverses (each condition's and sort field's lists fill the panel's
+  width, one per line). Click **+ Filter**, choose `title`, *contains*, `a`:
+  only destinations with an "a" remain; remove the filter with its **×**.
+  Open **Other properties** and add a property of your own (`note`, *Text*):
+  the destinations stay on the canvas, the event console shows an
+  information message that `note` was ignored, and the property is saved
+  with the query (reload the editor to check); remove it.
+- [ ] **4.5 Pagination.** Move the data context to the **Container**: set
+  the article's Type to *None*, and give the container Type *Internal*,
+  Source *destinations*, Context `dests`. Click **+ Pagination**: **Key**
+  (`dests`) and **Per page** appear; set Per page to `2`. Give the article
+  Type *Context*: its **Source** list offers `dests › items (this page)`;
+  choose it and set Context `d`. Two destinations show. In the heading's
+  **Insert data…**, the `d` group lists the destination fields (`title`,
+  `summary`, …) and the `dests` group `items` and `pagination.…`. Add the
+  **Page Navigation** template inside the container. Select its **Current
+  Page** component and set its `content` to
+  `--dests.pagination.page-- of --dests.pagination.pages--`. Select a navigation
+  button: next to `data-key`, **Choose a paginated context…** offers `dests`;
+  choose it. In `data-total`, choose `--dests.pagination.pages--` from
+  **Insert data…** (typing `3` works too; typing `abc` outlines the field
+  in red and is not saved). Publish. On the public page, the next button
+  goes to `?dests_page=2` and shows the third destination, and the current
+  page reads "2 of 3" (with the demo's destinations).
 - [ ] **4.6 Pagination survives other edits.** After 4.5, change the
   container's **Context** name and back. Reload the editor: **Pagination**
-  is still ticked with your Key and Per Page, and the `limit`/`order` you
+  is still there with your Key and Per page, and the limit and order you
   set are still there.
 - [ ] **4.7 A page per record.** (The demo allows looking destinations up by
-  `title`.) Add a page with the path `/dest/<title>/`.
-  Give its container Type *Internal*, Source *destinations*, Context *d*,
-  and a query with `lookup` (*Object*: `field` = `title`, `value` =
-  `--url.title--`) and `required` (*Boolean*, ticked). Add a heading
-  `--d.summary--`. Publish. `/dest/Amboseli/` shows Amboseli's summary;
-  `/dest/Nowhere/` answers 404.
+  `title`.) Add a page with the path `/dests/<title>/`. Give its container
+  Type *Internal*, Source *destinations*, Context `d`. Click **+ Lookup**:
+  choose the field `title` (only fields that allow a lookup are offered) and,
+  in **Insert data…** next to the value, `--url.title--` (group *URL*).
+  Click **+ Required** and leave it ticked. Add a heading `--d.title--`. The
+  canvas shows the first destination (the editor has no URL to look up).
+  Publish. `/dests/Amboseli/` shows Amboseli; `/dests/Nowhere/` answers 404
+  with the "Page not found" page (see 8.8).
 - [ ] **4.8 Escaping.** Edit a destination's summary to
   `<b>bold</b><script>alert(1)</script>`. The public page shows the text
   literally; no bold, no alert.
@@ -265,37 +324,102 @@ Uses the demo's **destinations** source.
 ## 5. Layouts
 
 - [ ] **5.1** **MCMS Layouts › Layouts** › **Edit with MCMS** on `main`. The
-  layout editor opens with the same panels as the page editor. Layouts have
-  no drafts: each change is live once saved.
-- [ ] **5.2 Content node.** Select the node that holds page content. Its
-  `layout-content` property is ticked.
+  layout editor opens with the same panels as the page editor, but without
+  **Select Layout** and **Publish**: layouts have no drafts, so each change
+  is live once saved.
+- [ ] **5.2 Content node.** In **Structure**, the node where pages go is
+  labelled **Page content**; select it: its `layout-content` property is
+  ticked. In **Components**, **Templates** lists **Layout Data Content**
+  (the page editor does not).
+- [ ] **5.2a A layout keeps its content node.** Delete **Page content**: the
+  editor refuses ("needs a page content node…"), nothing is saved, and the
+  node stays. Untick its `layout-content`: refused the same way.
+- [ ] **5.2b A new layout.** In **MCMS Layouts › Layouts**, add a layout
+  `test`. Open it with **Edit with MCMS**: **Structure** already holds
+  **Page content**. Add a heading before it and a paragraph after it
+  (select the root, add, then drag into place). Give a page the layout
+  `test`: the page shows between the heading and the paragraph.
 - [ ] **5.3 Shared change.** Change the footer text and wait for "All
   changes saved". Every page using `main` shows the new footer on the
   public site (layouts take effect when saved).
 - [ ] **5.4 Copy between layout and page.** Copy an element in the layout
   (**Ctrl+C**) and paste it into a page.
+- [ ] **5.5 A broken layout never breaks a page.** Store the layout `test`
+  without a content node, as layouts made before this version could be: in
+  `python manage.py shell`,
+
+  ```python
+  from uuid import UUID
+  from mcms.layouts.repository import LayoutRepository
+
+  repository = LayoutRepository()
+  layout = repository.get("test")
+  node = layout.render_tree.get_node(UUID(layout.content_node))
+  node.values["layout-content"] = False
+  repository.update(layout)  # the repository does not check; the editor does
+  ```
+
+  A published page using `test` still answers 200 and shows its content,
+  without the layout; the server log has a `render.layout_unusable` warning.
+  Opening `test` in the layout editor shows a warning in the event console;
+  adding the **Layout Data Content** template (to the root) fixes it.
 
 ---
 
 ## 6. Themes
 
-- [ ] **6.1** **MCMS Design › Themes**: the active theme is marked. Click
-  **Clone** on it, give the copy a new identifier and name. The copy is
-  listed.
+- [ ] **6.1** **MCMS Design › Themes**: the column **Active (default)**
+  shows a tick on the active theme only, and **Chosen by sites** names the
+  sites whose Site settings choose each theme. Click **Clone** on the active
+  theme, give the copy a new identifier and name. The copy is listed (not
+  active).
+- [ ] **6.1a One active theme.** Open the copy, tick **Active (default
+  theme)**, save. In the list, only the copy is ticked; the original is not.
+  Tick the original again the same way: only it is ticked.
 - [ ] **6.2** **Edit with MCMS** on the copy. The left panel lists
-  breakpoints, tokens and styles; the preview shows components in the
-  theme, with **Desktop**, **Tablet** and **Mobile**.
-- [ ] **6.3 Token.** Change `color.accent` to `#C2410C`. The preview's
-  buttons and links change at once. The leave warning is on until **Save**.
-- [ ] **6.4 Not allowed values.** Set a token to `red; background:
-  url(x)`. It is refused with a message; the theme is unchanged.
-- [ ] **6.5 Style.** Open the `button` style, change `border-radius` to
-  `var(--radius-lg)`; the value field suggests radius tokens first.
+  breakpoints, tokens and styles; the preview, with **Desktop**, **Tablet**
+  and **Mobile**, shows the **Sample page (every component)**: each
+  category under its name, each component under its name, and one sample
+  per variant (link `variant: button`, heading `level: 1`–`6`, button
+  `variant: danger`, `disabled`, every input `type`, badges, alerts…), with
+  no layout around it.
+- [ ] **6.2a Preview page.** **Preview on** lists the sample page, then the
+  pages of the sites you may edit. Choose a page: the preview shows it
+  (inside its layout) in the theme as edited, unsaved changes included;
+  reload: the page is still chosen. Choose the sample page again.
+- [ ] **6.3 Token.** Open `color.accent` and type `#C2410C` one character at
+  a time, pausing: while the value is not a colour yet (`#C2`, `#C2410`) it
+  is outlined in red and nothing is sent; the status bar shows no error.
+  The preview's buttons and links change once it is complete. Pick a
+  colour with the colour picker: the text field shows it and the preview
+  changes; no error. The leave warning is on until **Save**.
+- [ ] **6.4 Not allowed values.** Set a `string` or `shadow` token to
+  `red; background: url(x)`. It is refused with a message naming the token;
+  the theme is unchanged, and the next change (a valid value) works.
+- [ ] **6.4a Find a token.** Open the `color` tokens: they are in
+  alphabetical order (`accent`, `accent-hover`, `border`…). Type `text mu`
+  in **Search tokens…**: only `text-muted` remains, with its type and value
+  (editable). Open another token group (`space`): the search is kept and
+  applies there; clear it.
+- [ ] **6.5 Style.** Open the `button` style: its properties are in
+  alphabetical order (`Align-Items`, `Background-Color`, …) under
+  **Properties** (and each state). Type `align` in **Search style
+  properties…**: only `Align-Items` remains, and only the groups that hold a
+  match. Clear the search, change `border-radius` to `var(--radius-lg)`; the
+  value field suggests radius tokens first.
+- [ ] **6.5a A mistake, then the fix.** In the `button` style, set
+  `border-radius` to `var(--radius-lfull)` (a token that does not exist).
+  The status says it was not saved, naming `--radius-lfull`. Correct it to
+  `var(--radius-full)`: the status becomes "Unsaved changes" and the
+  preview's buttons are fully rounded; change another property (`cursor`):
+  it applies too, and no error comes back.
 - [ ] **6.6 Undo.** **Ctrl+Z** undoes 6.5, then 6.3; **Ctrl+Shift+Z** redoes.
 - [ ] **6.7 Save and use.** **Save** (or **Ctrl+S**). In **MCMS Sites › Site
   settings**, choose the copy as the site's theme. Public pages use it.
-- [ ] **6.8 Add.** **Add Token** and **Add Style** create new entries that
-  can be edited and saved.
+- [ ] **6.8 Add.** **Add Token** and **Add Style** create new entries; each
+  appears in the tree and is selected once the server has applied it (an
+  empty new style too), can be edited, and is still there after **Save** and
+  a reload.
 - [ ] **6.9** Choose the original theme for the site again.
 
 ---
@@ -317,6 +441,11 @@ Uses the demo's **destinations** source.
   The message says "2 file(s) deleted." and opening their URLs answers 404.
 - [ ] **7.7 Picker upload.** In the page editor (3.16), upload an image from
   inside the picker. It is selected and appears in the library.
+- [ ] **7.8 Picker errors.** In the picker, upload `test.html`. The picker
+  shows "Upload failed: …" with the reason, above the files.
+- [ ] **7.9 Fresh assets.** In the browser's developer tools, *Network* tab,
+  reload the editor. Every `mcms_editor/…` and `mcms_files/…` script and style
+  is requested with `?v=…`.
 
 ---
 
@@ -328,7 +457,9 @@ Uses the demo's **destinations** source.
   sitemap.
 - [ ] **8.3 Trailing slash.** `/about-us` (no slash) redirects to
   `/about-us/`.
-- [ ] **8.4 Not found.** `/does-not-exist/` answers 404.
+- [ ] **8.4 Not found.** `/does-not-exist/` answers 404 with MCMS's
+  default "Page not found" page, in the site's theme, with a link to the
+  home page.
 - [ ] **8.5 Unpublished.** A page that was never published answers 404 to
   a logged-out visitor.
 - [ ] **8.6 Do not translate.** Tick an element's `no_translate`, publish.
@@ -336,6 +467,14 @@ Uses the demo's **destinations** source.
   alone.
 - [ ] **8.7 Responsive.** Narrow the browser window on a demo page. The
   layout follows the theme's breakpoints without horizontal scrolling.
+- [ ] **8.8 Your own 404 page.** Add a page *Not found* at `/not-found/`
+  with a heading "Lost?" and a link home; publish it. In the admin, open
+  **Site settings**, choose it as **404 page** (the list offers the site's
+  pages without parameters), save. `/does-not-exist/` and `/dests/Nowhere/`
+  now show "Lost?" with status 404 (the address stays as typed: it is not a
+  redirect; check the status in the browser's Network tab). `/sitemap.xml`
+  does not list `/not-found/`. Set the 404 page back to *MCMS default page*:
+  the default page shows again.
 
 ---
 

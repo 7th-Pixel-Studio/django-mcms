@@ -69,6 +69,20 @@ _PYTHON_OPERATORS: dict[str, Callable[[Any, Any], bool]] = {
 }
 
 _KEYS = frozenset({"filter", "order", "limit", "pagination", "lookup", "required"})
+
+
+def unknown_query_keys(data: Mapping[str, Any] | None) -> list[str]:
+    """
+    Return the keys of a query that MCMS's queries do not use, sorted.
+
+    They are kept in the stored query (a project's own resolver may read
+    them) and ignored by :meth:`Query.parse`.
+    """
+    if not isinstance(data, Mapping):
+        return []
+    return sorted(str(key) for key in set(data) - _KEYS)
+
+
 _resolver = DataValueResolver()
 
 
@@ -124,17 +138,15 @@ class Query:
         Raises
         ------
         DataQueryError
-            If a key is unknown or a part has the wrong shape.
+            If a part has the wrong shape.
+
+        Keys MCMS does not use are ignored (:func:`unknown_query_keys`): they
+        are for a project's own resolvers. The editor reports them.
         """
         if not data:
             return cls()
         if not isinstance(data, Mapping):
             raise DataQueryError("A query must be an object.")
-        unknown = set(data) - _KEYS
-        if unknown:
-            raise DataQueryError(
-                f"Unknown query keys: {sorted(unknown)}; use {sorted(_KEYS)}."
-            )
         return cls(
             filters=cls._parse_filters(data.get("filter")),
             order=cls._parse_order(data.get("order")),

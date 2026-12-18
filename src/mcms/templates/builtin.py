@@ -16,6 +16,7 @@ from mcms.templates.definitions.headers.header_basic import create_header_basic
 from mcms.templates.definitions.headers.header_hero import create_header_hero
 from mcms.templates.definitions.hero.hero_centered import create_hero_centered
 from mcms.templates.definitions.hero.hero_split import create_hero_split
+from mcms.templates.definitions.layout.layout_content import create_layout_content
 from mcms.templates.definitions.pages.landing_page import create_landing_page
 from mcms.templates.definitions.pagination.page_navigation import create_page_navigation
 from mcms.templates.registry import TemplateRegistry
@@ -37,3 +38,4 @@ def register_builtin_templates(template_registry: TemplateRegistry) -> None:
     template_registry.register_template(create_footer_basic())
     template_registry.register_template(create_landing_page())
     template_registry.register_template(create_page_navigation())
+    template_registry.register_template(create_layout_content())

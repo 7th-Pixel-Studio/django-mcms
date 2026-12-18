@@ -78,6 +78,12 @@ def theme_identifier_for_site(site_id: int) -> str | None:
     return str(found.theme.identifier)
 
 
+def not_found_path_for_site(site_id: int) -> str:
+    """Return the path of the site's 404 page, or ``""`` for MCMS's default."""
+    found = site_settings(site_id)
+    return str(found.not_found_path or "").strip() if found is not None else ""
+
+
 def can_edit_site(user: AbstractBaseUser | AnonymousUser | None, site_id: int) -> bool:
     """
     Return whether ``user`` may edit the pages and layouts of a site.

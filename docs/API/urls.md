@@ -16,6 +16,9 @@ urlpatterns = [
 ```
 
 - `mcms.urls` matches every path: put it **last**.
+- Optional: `handler404 = "mcms.views.not_found"` (in the root URLconf, next
+  to `urlpatterns`) shows the site's 404 page for every missing URL, also
+  those of your own views. MCMS's pages use it already.
 - The editor and files URLs may live under any prefix; MCMS finds them by
   name (`mcms_editor:…`, `mcms_files:…`). Put them before `admin/`, whose
   catch-all would otherwise answer them.
@@ -28,7 +31,7 @@ urlpatterns = [
 | `/robots.txt` | `mcms-robots` | Allows everything; points to the sitemap |
 | `/forms/<handler>/` | `mcms-form` | POST only: a form submission for a registered form handler |
 | `/_mcms/plugins/<identifier>/<version>/<path>` | `mcms-plugin-asset` | A declared script or style of a plugin that is on |
-| any other path | `mcms-page` | The published page, a redirect (301/302), or 404 |
+| any other path | `mcms-page` | The published page, a redirect (301/302), or the site's 404 page with status 404 |
 
 A page is found by, in order: exact path; a redirect from that path; paths
 with parameters, most specific first. A path without its trailing slash is

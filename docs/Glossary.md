@@ -212,7 +212,7 @@ A page also contains the metadata and other information required for its managem
 
 A reusable structural definition represented by a RenderTree that establishes the shared structure used by pages.
 
-A layout contains MCMS components and marks the place for page content with its **content node**: a `primary` or `empty` node whose `layout-content` value is true.
+A layout contains MCMS components and marks the place for page content with its **content node**: a `primary` or `empty` node whose `layout-content` value is true (the **Layout Data Content** template). Every layout must have one.
 
 Layout composition is performed by `mcms.layouts` (`LayoutManager.join_layout_to_content`), which places the page's tree inside the content node.
 

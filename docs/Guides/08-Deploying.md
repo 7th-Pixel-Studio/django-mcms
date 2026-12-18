@@ -34,6 +34,9 @@ MCMS_PLUGINS_ROOT = "/var/lib/example/plugins"
   recommended (`pip install "django-mcms[postgres]"`), and site search ranks
   results only on PostgreSQL.
 - **Secrets** come from the environment, never from the repository.
+- **404 page.** With `DEBUG = False`, add `handler404 = "mcms.views.not_found"`
+  to your root URLconf so that every missing URL shows the site's 404 page
+  (choose it in **Site settings**), not Django's plain one.
 - **Folders.** `MCMS_FILES_STORAGE_ROOT` and `MCMS_PLUGINS_ROOT` must be
   outside your code, writable by the application, and the same for every
   application server (a shared disk if you run several machines).
@@ -99,6 +102,10 @@ LOGGING = {
 The plugin store's index is kept in Django's cache for an hour. With
 several application servers, configure a shared cache (Redis, Memcached,
 the database) so they agree. Pages themselves are rendered on each request.
+
+Permanent (301) redirects are sent with `Cache-Control: max-age=3600`, so
+browsers check again after an hour. If a proxy or CDN in front of the site
+caches redirects, keep its lifetime as short.
 
 ## Backups
 

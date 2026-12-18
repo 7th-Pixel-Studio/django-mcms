@@ -8,7 +8,10 @@ redirects, and finding the page for a URL.
 A page (`PageModel`) has a site, title, path, layout, and search-engine
 fields. Its content is in versions (`PageVersionModel`): the editor works on
 the draft; visitors see the published version. `PageRepository` creates,
-saves and publishes them; `Page` is the domain object.
+saves and publishes them; `Page` is the domain object. Publishing keeps a
+draft copy of the published content; `has_unpublished_changes(page_id)` tells
+whether the draft differs from the published version (the editor shows
+**Publish** only then).
 
 | Field | Used for |
 | --- | --- |
@@ -41,6 +44,13 @@ Redirects to the old path are updated, so there are no chains, and a redirect
 from the new path is removed. Redirects can be added and edited in the admin
 (301 permanent or 302 temporary); the target may be a full URL.
 
+Redirects are read from the database on every request, so deleting or
+changing one takes effect at once on the server. Browsers keep a 301 without
+asking again unless told otherwise, so MCMS sends its 301s with
+`Cache-Control: max-age=3600`: a browser that followed a deleted redirect
+follows it for at most another hour. Search engines still treat it as
+permanent.
+
 ## Public URLs
 
 Include `mcms.urls` last in the project's URLs. It serves:
@@ -49,7 +59,10 @@ Include `mcms.urls` last in the project's URLs. It serves:
   which a project can override);
 - `/sitemap.xml`: published pages of the request's site, except "noindex"
   pages and paths with parameters;
-- `/robots.txt`: allows everything and points to the sitemap.
+- `/robots.txt`: allows everything and points to the sitemap;
+- for a path with no page, or a page whose *required* data is missing, the
+  site's 404 page (Site settings) or a default "Page not found" page, with
+  status 404. The chosen 404 page is left out of the sitemap.
 
 ## Site search
 

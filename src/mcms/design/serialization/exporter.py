@@ -148,12 +148,12 @@ class JSONExporter:
         Export theme styles.
         """
 
-        return self._remove_empty(
-            {
-                identifier: self._export_style(style)
-                for identifier, style in theme.styles.items()
-            }
-        )
+        # A style without properties yet is kept: it was just added in the
+        # theme editor ("Add Style"), and dropping it lost it (C75).
+        return {
+            identifier: self._export_style(style)
+            for identifier, style in theme.styles.items()
+        }
 
     def _export_style(
         self,

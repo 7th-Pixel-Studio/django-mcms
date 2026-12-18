@@ -16,6 +16,7 @@ from django.db import IntegrityError, transaction
 
 from mcms.design.exceptions import ThemeRepositoryError
 from mcms.design.models.theme import ThemeModel
+from mcms.layouts.exceptions import LayoutContentMissingError
 from mcms.pages.enums import PageStatus
 from mcms.pages.exceptions import PageRepositoryError
 from mcms.pages.page import Page
@@ -111,12 +112,15 @@ def _load_layouts(
         if runtime.get_layout(layout.identifier, site_id) is not None:
             report.skipped.append(f"layout '{layout.identifier}'")
             continue
-        runtime.layout_manager.create_new(
-            layout.name,
-            layout.identifier,
-            _read_tree(runtime, layout.file),
-            site_id=site_id,
-        )
+        try:
+            runtime.layout_manager.create_new(
+                layout.name,
+                layout.identifier,
+                _read_tree(runtime, layout.file),
+                site_id=site_id,
+            )
+        except LayoutContentMissingError as error:
+            raise SeedError(f"{layout.file}: {error}") from error
         report.created.append(f"layout '{layout.identifier}'")
 
 

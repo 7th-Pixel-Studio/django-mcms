@@ -248,6 +248,117 @@ def test_unknown_theme_sections_are_422(editor_client: Client) -> None:
     assert status == 422
 
 
+@pytest.mark.django_db
+def test_the_theme_preview_can_switch_pages(editor_client: Client, site: Site) -> None:
+    runtime = get_runtime()
+    theme, _model = runtime.theme_repository.create(runtime.default_theme)
+    exported = runtime.design_manager.exporter.export_dict(theme)
+    page = _store(site, RenderNode(component_id="paragraph", values={"content": "Hi"}))
+
+    _status, sample = _theme_post(
+        editor_client,
+        theme.id,
+        {"section": "preview", "page": "sample", "theme": exported},
+    )
+    _status, on_page = _theme_post(
+        editor_client,
+        theme.id,
+        {"section": "preview", "page": str(page.id), "theme": exported},
+    )
+    _status, plain = _theme_post(
+        editor_client, theme.id, {"section": "preview", "theme": exported}
+    )
+
+    assert "Theme sample page" in sample["html"]
+    assert "Hi" in on_page["html"] and "Theme sample page" not in on_page["html"]
+    assert "html" not in plain
+
+
+@pytest.mark.django_db
+def test_the_theme_editor_offers_the_sample_page_and_the_sites_pages(
+    editor_client: Client, site: Site
+) -> None:
+    runtime = get_runtime()
+    theme, _model = runtime.theme_repository.create(runtime.default_theme)
+    page = _store(site, RenderNode(component_id="paragraph", values={"content": "Hi"}))
+
+    html = editor_client.get(
+        reverse("mcms_editor:theme_edit", args=[str(theme.id)])
+    ).content.decode()
+
+    assert 'id="theme-preview-page"' in html
+    assert str(page.id) in html
+    assert "Theme sample page" in html
+
+
+@pytest.mark.django_db
+def test_a_half_typed_colour_does_not_break_later_theme_requests(
+    editor_client: Client,
+) -> None:
+    """C72: "#C2" used to enter the working copy; every later request failed."""
+    runtime = get_runtime()
+    theme, _model = runtime.theme_repository.create(runtime.default_theme)
+    exported = runtime.design_manager.exporter.export_dict(theme)
+
+    def token(value: str) -> tuple[int, dict[str, Any]]:
+        return _theme_post(
+            editor_client,
+            theme.id,
+            {
+                "section": "token",
+                "identifier": "color.accent",
+                "token": {"type": "color", "value": value},
+                "theme": exported,
+            },
+        )
+
+    status, data = token("#C2")
+    assert status == 422
+    assert "color.accent" in data["error"]
+
+    status, data = token("#C2410C")
+    assert status == 200
+    exported = data["theme"]
+    status, _data = _theme_post(
+        editor_client, theme.id, {"section": "preview", "theme": exported}
+    )
+    assert status == 200
+
+
+@pytest.mark.django_db
+def test_a_style_naming_a_missing_token_is_refused_and_the_next_change_works(
+    editor_client: Client,
+) -> None:
+    """C75: the bad value used to enter the working copy; corrections failed too."""
+    runtime = get_runtime()
+    theme, _model = runtime.theme_repository.create(runtime.default_theme)
+    exported = runtime.design_manager.exporter.export_dict(theme)
+    style = json.loads(json.dumps(exported["styles"]["button"]))
+
+    def send(radius: str) -> tuple[int, dict[str, Any]]:
+        style["properties"]["border-radius"] = radius
+        return _theme_post(
+            editor_client,
+            theme.id,
+            {
+                "section": "style",
+                "identifier": "button",
+                "style": style,
+                "theme": exported,
+            },
+        )
+
+    status, data = send("var(--radius-lfull)")
+    assert status == 422
+    assert "--radius-lfull" in data["error"]
+
+    status, data = send("var(--radius-full)")
+    assert status == 200
+    assert data["theme"]["styles"]["button"]["properties"]["border-radius"] == (
+        "var(--radius-full)"
+    )
+
+
 # --- M5b: the state carries the tree; duplicate, paste and restore ---------------
 
 

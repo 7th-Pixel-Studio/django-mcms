@@ -25,6 +25,7 @@ from django.http import (
     Http404,
     HttpRequest,
     HttpResponse,
+    HttpResponseNotFound,
     HttpResponsePermanentRedirect,
     HttpResponseRedirect,
 )
@@ -49,18 +50,36 @@ from mcms.layouts.layout import MCMSLayout
 from mcms.layouts.manager import LayoutManager
 from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
-from mcms.pages.routing import PageMatch, RedirectMatch, find_page
+from mcms.pages.routing import PageMatch, RedirectMatch, find_page, is_pattern
 from mcms.plugins.manager import PluginManager
 from mcms.render.exceptions import RenderTreeValidationError
+from mcms.render.node import RenderNode
 from mcms.render.renderer import Renderer, RenderMode
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.render.tree import RenderTree
-from mcms.sites.services import current_site, theme_identifier_for_site
+from mcms.sites.services import (
+    current_site,
+    not_found_path_for_site,
+    theme_identifier_for_site,
+)
 
 #: The theme used when no theme in the database is marked active.
 DEFAULT_THEME_PATH: Path = (
     Path(__file__).resolve().parent / "design" / "themes" / "default-theme.json"
 )
+
+#: How long browsers may keep a permanent (301) redirect, in seconds. Without
+#: a limit they keep it indefinitely, so deleting or changing a redirect (or
+#: publishing a page at the old path) had no effect for anyone who had
+#: followed it (C55). Search engines still treat the redirect as permanent.
+REDIRECT_MAX_AGE = 3600
+
+
+def permanent_redirect(location: str) -> HttpResponsePermanentRedirect:
+    """Return a 301 response that browsers re-check after an hour."""
+    response = HttpResponsePermanentRedirect(location)
+    response["Cache-Control"] = f"max-age={REDIRECT_MAX_AGE}"
+    return response
 
 
 class MCMSRuntime:
@@ -172,19 +191,36 @@ class MCMSRuntime:
             for layout in self.layout_manager.layout_repository.get_all(site_id)
         ]
 
-    def page_tree(self, page: Page) -> RenderTree:
+    def page_tree(
+        self, page: Page, event_collector: MCMSEventCollector | None = None
+    ) -> RenderTree:
         """
         Return the tree to render for ``page``: its content inside its layout.
 
         A page without a layout, or whose layout no longer exists, is rendered
-        on its own.
+        on its own. A layout that cannot hold the page (no content node, or
+        joining fails) never stops the page: the page is rendered on its own
+        and ``render.layout_unusable`` is reported.
         """
         if not page.layout:
             return page.render_tree
-        layout = self.get_layout(page.layout, page.site_id)
-        if layout is None:
+        try:
+            layout = self.get_layout(page.layout, page.site_id)
+            if layout is None:
+                return page.render_tree
+            return self.layout_manager.join_layout_to_content(layout, page.render_tree)
+        except Exception as error:
+            (event_collector or MCMSEventCollector()).emit(
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_LAYOUT_UNUSABLE,
+                message=(
+                    f"The page {page.path!r} is shown without its layout "
+                    f"{page.layout!r}: {error}"
+                ),
+                operation="render.layout",
+                traceback=format_exception_traceback(error),
+            )
             return page.render_tree
-        return self.layout_manager.join_layout_to_content(layout, page.render_tree)
 
     # --- Plugins ----------------------------------------------------------
 
@@ -264,16 +300,98 @@ class MCMSRuntime:
             If a required data context found nothing (answer 404).
         """
         design_context = self.design_context(site_id=page.site_id)
-        body = self.renderer.render(
-            self.page_tree(page),
-            design_context,
-            request,
-            event_collector=event_collector or MCMSEventCollector(),
-            csrf_context={"csrf_token": get_token(request)},
-            mode=mode,
-            url_parameters=url_parameters,
+        events = (
+            event_collector if event_collector is not None else MCMSEventCollector()
         )
+        tree = self.page_tree(page, events)
+
+        def render(tree: RenderTree) -> str:
+            return self.renderer.render(
+                tree,
+                design_context,
+                request,
+                event_collector=events,
+                csrf_context={"csrf_token": get_token(request)},
+                mode=mode,
+                url_parameters=url_parameters,
+            )
+
+        try:
+            body = render(tree)
+        except DataNotFoundError:
+            raise
+        except Exception as error:
+            if tree is page.render_tree:
+                raise
+            # The page inside its layout failed as a whole: show the page
+            # without the layout rather than an error page.
+            events.emit(
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_LAYOUT_UNUSABLE,
+                message=(
+                    f"The page {page.path!r} is shown without its layout "
+                    f"{page.layout!r}: {error}"
+                ),
+                operation="render.layout",
+                traceback=format_exception_traceback(error),
+            )
+            body = render(page.render_tree)
         return self.page_document(request, page, body, design_context.compile())
+
+    def not_found_response(
+        self,
+        request: HttpRequest,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> HttpResponse:
+        """
+        Return the "Page not found" response (status 404) for ``request``.
+
+        The site's 404 page (Site settings) when it is published at its path,
+        rendered like any page at the requested address; otherwise MCMS's
+        default page in the site's theme. A 404 page that cannot be used is
+        logged (``render.not_found_page_unusable``) and the default is shown.
+        """
+        events = (
+            event_collector if event_collector is not None else MCMSEventCollector()
+        )
+        try:
+            site = current_site(request)
+        except Http404:
+            return HttpResponseNotFound(NOT_FOUND_FALLBACK)
+
+        path = not_found_path_for_site(site.id)
+        if path:
+            found = find_page(path, site.id)
+            problem = f"No page is published at the 404 page's path {path!r}."
+            if isinstance(found, PageMatch) and not is_pattern(path):
+                try:
+                    return HttpResponseNotFound(
+                        self.render_page(request, found.page, event_collector=events)
+                    )
+                except Exception as error:
+                    problem = f"The 404 page at {path!r} could not be rendered: {error}"
+            events.emit(
+                severity=Severity.WARNING,
+                code=EventCode.NOT_FOUND_PAGE_UNUSABLE,
+                message=problem,
+                operation="render.not_found",
+            )
+
+        page = Page(
+            identifier="mcms-not-found",
+            title="Page not found",
+            slug="not-found",
+            path=request.path,
+            render_tree=default_not_found_tree(),
+            site_id=site.id,
+            noindex=True,
+        )
+        try:
+            return HttpResponseNotFound(
+                self.render_page(request, page, event_collector=events)
+            )
+        except Exception:
+            return HttpResponseNotFound(NOT_FOUND_FALLBACK)
 
     def find(self, request: HttpRequest) -> PageMatch | RedirectMatch:
         """
@@ -342,11 +460,11 @@ class MCMSRuntime:
                 if find_page(request.path + "/", site.id) is not None:
                     query = request.META.get("QUERY_STRING", "")
                     target = request.path + "/" + (f"?{query}" if query else "")
-                    return HttpResponsePermanentRedirect(target)
+                    return permanent_redirect(target)
             raise
         if isinstance(found, RedirectMatch):
             if found.permanent:
-                return HttpResponsePermanentRedirect(found.location)
+                return permanent_redirect(found.location)
             return HttpResponseRedirect(found.location)
         try:
             return HttpResponse(
@@ -377,6 +495,46 @@ class MCMSRuntime:
             return HttpResponse(
                 SERVER_ERROR_PAGE.format(error_id=escape(event.id)), status=500
             )
+
+
+#: Shown when even the default "Page not found" page cannot be rendered (an
+#: unknown domain, or a broken theme). Deliberately plain.
+NOT_FOUND_FALLBACK = (
+    "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+    "<title>Page not found</title></head><body>"
+    "<h1>Page not found</h1><p>There is no page at this address.</p>"
+    "<p><a href='/'>Go to the home page</a></p></body></html>"
+)
+
+
+def default_not_found_tree() -> RenderTree:
+    """
+    Return the tree of MCMS's default "Page not found" page.
+
+    Made of ordinary components, so the site's theme styles it.
+    """
+    tree = RenderTree(root=RenderNode("container"))
+    section = RenderNode("section")
+    tree.add_child(tree.root_id, section)
+    tree.add_child(
+        section.id, RenderNode("heading", {"level": 1, "content": "Page not found"})
+    )
+    tree.add_child(
+        section.id,
+        RenderNode(
+            "paragraph",
+            {
+                "content": (
+                    "There is no page at this address. It may have moved, or the "
+                    "link may be mistyped."
+                )
+            },
+        ),
+    )
+    tree.add_child(
+        section.id, RenderNode("link", {"href": "/", "content": "Go to the home page"})
+    )
+    return tree
 
 
 #: Shown to visitors when a page cannot be rendered. Deliberately plain: it

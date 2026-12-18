@@ -148,3 +148,13 @@
 .file-picker-field {
   width: 100%;
 }
+
+/* A request failed: shown above the files, until the next one succeeds. */
+.mcms-file-picker__error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--error-fg, #ba2121);
+  border-radius: 4px;
+  color: var(--error-fg, #ba2121);
+  background: var(--darkened-bg, #f8f8f8);
+}

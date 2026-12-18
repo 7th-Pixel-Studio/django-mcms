@@ -77,7 +77,7 @@ The field classes, their options and validation are in
 | --- | --- | --- |
 | `register_template(template)` | registry method | Validates and adds a template, keyed by its identifier |
 | `TemplateDefinition` | `mcms.templates.definition` | `identifier`, `name`, `kind`, `tree`, `description`; `instantiate()` returns a copy of the tree with new node ids |
-| `TemplateKind` | `mcms.templates.enums` | `COMPONENT`, `SECTION`, `PAGE` |
+| `TemplateKind` | `mcms.templates.enums` | `COMPONENT`, `SECTION`, `PAGE`, `LAYOUT` (layout editor only) |
 | `TemplateSerializer` | `mcms.templates.serialization` | `to_json(template)`, `from_json(text)` |
 
 ### Form handlers
@@ -117,6 +117,7 @@ from the apps' registries. Its public methods:
 | `page_response(request)` | What `mcms.urls` answers for `request.path`: an `HttpResponse` (page, redirect or 404) |
 | `find(request)` | `PageMatch(page, parameters)` or `RedirectMatch(location, permanent)` for `request.path` on the request's site; raises `Http404` when nothing matches |
 | `render_page(request, page, event_collector=None, mode=RenderMode.PUBLIC, url_parameters=None)` | The page as a complete HTML document (`str`) |
+| `not_found_response(request, event_collector=None)` | `HttpResponseNotFound` with the site's 404 page (Site settings), or the default "Page not found" page |
 | `active_theme(site_id=None)` | The site's `Theme` |
 
 `RenderMode` is in `mcms.render.renderer`; `PageMatch` and `RedirectMatch`

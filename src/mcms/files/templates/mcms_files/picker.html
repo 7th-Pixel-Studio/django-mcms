@@ -1,6 +1,7 @@
 <div id="mcms-file-picker" class="mcms-file-picker" hidden
      data-url="{% url 'mcms_files:file_picker' %}"
      data-upload-url="{% url 'mcms_files:file_picker_upload' %}">
+  {% csrf_token %}
   <div class="mcms-file-picker__backdrop" data-file-picker-close></div>
 
   <section class="mcms-file-picker__dialog" role="dialog" aria-modal="true" aria-labelledby="mcms-file-picker-title">
@@ -22,6 +23,8 @@
 
     <div class="mcms-file-picker__content" aria-live="polite">
       <div class="mcms-file-picker__grid"></div>
+
+      <div class="mcms-file-picker__error" role="alert" hidden></div>
 
       <div class="mcms-file-picker__empty" hidden>No files found.</div>
 

@@ -10,7 +10,7 @@
  */
 
 import { snapshot } from "../core/history.js";
-import { replaceCanvasThemeCSS } from "./canvas.js";
+import { renderCanvas, replaceCanvasThemeCSS } from "./canvas.js";
 import { csrfToken, previewUrl, themeId } from "./context.js";
 import {
   hasUnsavedChanges,
@@ -106,6 +106,24 @@ export async function compileThemePreview(operation) {
     sendThemeOperation(operation, { record: true }),
   );
   return result.ok ? result.value : undefined;
+}
+
+/**
+ * Preview the working copy on another page: a page id, or ``"sample"`` for
+ * the sample page with every component. Unsaved changes are kept.
+ *
+ * @param {string} page
+ * @returns {Promise<boolean>} Whether the preview was shown.
+ */
+export async function showPreviewPage(page) {
+  const result = await queue.enqueue(() =>
+    sendThemeOperation({ section: "preview", page }, { record: false }),
+  );
+  if (!result.ok || typeof result.value?.html !== "string") {
+    return false;
+  }
+  renderCanvas(result.value.html, result.value.css);
+  return true;
 }
 
 /* --------------------------------------------------------------------------

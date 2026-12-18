@@ -75,6 +75,16 @@ class DesignContext:
         resolved_style = self.resolver.resolve(style, self.theme)
         return self.compiler.compile_style(resolved_style, self.theme)
 
+    def compile_rules(self, style: Style, selector: str) -> str:
+        """
+        Resolve a style and compile it to CSS rules for ``selector``.
+
+        Used for an element's own style when it has states or responsive
+        rules, which an inline ``style`` attribute cannot express.
+        """
+        resolved_style = self.resolver.resolve(style, self.theme)
+        return self.compiler.compile_rules(resolved_style, self.theme, selector)
+
     def resolve_style(
         self,
         identifier: str,

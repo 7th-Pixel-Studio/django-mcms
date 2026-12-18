@@ -109,3 +109,33 @@ export function choiceValue(selected, values) {
   const match = (values ?? []).find((value) => String(value) === selected);
   return match === undefined ? selected : match;
 }
+
+/**
+ * Read what was typed into a number field: a number, or a data expression
+ * (``--page.pages--``) that gives one when the page renders.
+ *
+ * @param {string} text
+ * @param {{integer?: boolean}} [options] ``integer``: whole numbers only.
+ * @returns {{valid: boolean, value: number | string | null}} ``value`` is
+ *   ``null`` for an empty field, a number, or the expression (a string).
+ */
+export function numberFieldValue(text, options = {}) {
+  const trimmed = text.trim();
+  if (trimmed === "") {
+    return { valid: true, value: null };
+  }
+  if (/^--.+--$/.test(trimmed)) {
+    return { valid: true, value: trimmed };
+  }
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(trimmed)) {
+    return { valid: false, value: null };
+  }
+  const number = Number(trimmed);
+  if (
+    !Number.isFinite(number) ||
+    (options.integer && !Number.isInteger(number))
+  ) {
+    return { valid: false, value: null };
+  }
+  return { valid: true, value: number };
+}

@@ -158,6 +158,11 @@ export function updateEditorState(data, options = {}) {
   window.MCMS_EDITOR.parentMapping = data.parent_mapping;
   window.MCMS_EDITOR.rootNode = data.root_node;
   window.MCMS_EDITOR.published = data.published;
+  // Publish is offered only when there is something to publish.
+  const publishButton = document.getElementById("action-publish");
+  if (publishButton) {
+    publishButton.hidden = Boolean(data.published);
+  }
   window.MCMS_EDITOR.selectedLayout = data.selected_layout;
 
   renderTree();

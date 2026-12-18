@@ -33,6 +33,8 @@ from mcms.core.events import Severity
 from mcms.core.exceptions import MCMSError
 from mcms.core.permissions import EditorRequiredMixin
 from mcms.data.contexts.base import DataContextType
+from mcms.design.checker import STATES, Problem, check_theme
+from mcms.design.checker import errors as checker_errors
 from mcms.design.theme import Theme
 from mcms.editor.endpoints import (
     EditorRequest,
@@ -50,13 +52,16 @@ from mcms.editor.operations import (
     tree_operation_name,
     tree_state,
 )
-from mcms.layouts.layout import MCMSLayout
+from mcms.editor.theme_sample import theme_sample_tree
+from mcms.layouts.exceptions import LayoutManagerError
+from mcms.layouts.layout import MCMSLayout, content_missing_error
 from mcms.pages.enums import PageStatus
 from mcms.pages.page import Page
 from mcms.render.renderer import RenderMode
 from mcms.render.tree import RenderTree
 from mcms.runtime import MCMSRuntime, get_runtime
 from mcms.sites.services import can_edit_site, editable_site_ids
+from mcms.templates.enums import TemplateKind
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -79,36 +84,59 @@ class EditorTemplates:
     plugins that are on (``<plugin>/<template>``).
     """
 
-    def __init__(self, registry: Any, plugin_templates: dict[str, Any]) -> None:
-        """Combine the template registry and the plugins' templates."""
+    def __init__(
+        self,
+        registry: Any,
+        plugin_templates: dict[str, Any],
+        *,
+        for_layout: bool = False,
+    ) -> None:
+        """
+        Combine the template registry and the plugins' templates.
+
+        Templates of kind ``layout`` (the page content node) are offered only
+        with ``for_layout``: they mean nothing on a page.
+        """
         self.registry = registry
         self.plugin_templates = plugin_templates
+        self.for_layout = for_layout
+
+    def _offered(self, template: Any) -> bool:
+        return self.for_layout or getattr(template, "kind", None) != TemplateKind.LAYOUT
 
     def get(self, name: str, /) -> Any:
-        """Return a template by name; raise KeyError if there is none."""
+        """Return a template by name; raise KeyError if there is none here."""
         if name in self.plugin_templates:
-            return self.plugin_templates[name]
-        return self.registry.get(name)
+            template = self.plugin_templates[name]
+        else:
+            template = self.registry.get(name)
+        if not self._offered(template):
+            raise KeyError(name)
+        return template
 
     def choices(self) -> list[dict[str, str]]:
         """Return ``{"id", "name", "plugin"}`` for each template, for the editor."""
         choices = [
             {"id": key, "name": template.name, "plugin": ""}
             for key, template in self.registry.items()
+            if self._offered(template)
         ]
         choices.extend(
             {"id": key, "name": template.name, "plugin": key.split("/", 1)[0]}
             for key, template in sorted(self.plugin_templates.items())
+            if self._offered(template)
         )
         return choices
 
 
-def _template_registry() -> EditorTemplates:
+def _template_registry(*, for_layout: bool = False) -> EditorTemplates:
     """Return the templates the editor offers (built-in and from plugins)."""
     # Typed as Any: Django's AppConfig does not declare attributes set in ready().
     templates_app: Any = apps.get_app_config("mcms_templates")
     return EditorTemplates(
-        templates_app.template_registry, get_runtime().plugin_manager.templates()
+        templates_app.template_registry,
+        get_runtime().plugin_manager.templates(),
+        for_layout=for_layout,
     )
 
 
@@ -186,10 +214,39 @@ def render_canvas(
     *,
     site_id: int | None = None,
     theme: Theme | None = None,
+    layout: str | None = None,
 ) -> str:
-    """Render a tree for the editor canvas (failed nodes become placeholders)."""
+    """
+    Render a tree for the editor canvas (failed nodes become placeholders).
+
+    With ``layout`` (a page's layout identifier), the page is shown inside the
+    layout, as visitors see it (C56). The layout's own elements are not in the
+    page's nodes, so the canvas does not let them be selected; they are edited
+    in the layout editor. A layout that is missing or has no content node is
+    reported as a warning, and the page is shown alone.
+    """
+    tree = render_tree
+    if layout:
+        found = runtime.get_layout(layout, site_id)
+        if found is None:
+            events.emit(
+                severity=Severity.WARNING,
+                code=EventCode.EDITOR_LAYOUT_UNUSABLE,
+                message=f"The layout {layout!r} does not exist on this site.",
+                operation="editor.canvas",
+            )
+        else:
+            try:
+                tree = runtime.layout_manager.join_layout_to_content(found, render_tree)
+            except LayoutManagerError as error:
+                events.emit(
+                    severity=Severity.WARNING,
+                    code=EventCode.EDITOR_LAYOUT_UNUSABLE,
+                    message=str(error),
+                    operation="editor.canvas",
+                )
     return runtime.renderer.render(
-        render_tree,
+        tree,
         runtime.design_context(theme, site_id=site_id),
         event_collector=events,
         mode=RenderMode.EDITOR,
@@ -220,11 +277,18 @@ def serialize_editor_state(
         "nodes": render_tree.nodes.serialize(),
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
-        "html": render_canvas(runtime, render_tree, events, site_id=site_id),
+        "html": render_canvas(
+            runtime, render_tree, events, site_id=site_id, layout=layout
+        ),
         "root_node": str(render_tree.root_id),
         "published": published,
         "selected_layout": layout,
     }
+
+
+def theme_errors(theme_data: Mapping[str, Any]) -> list[Problem]:
+    """Return the errors (not warnings) the theme checker finds in ``theme_data``."""
+    return checker_errors(check_theme(theme_data))
 
 
 def serialize_theme_state(runtime: MCMSRuntime, theme: Theme) -> dict[str, Any]:
@@ -293,10 +357,10 @@ def perform_tree_operation(
     page.render_tree = new_tree
     page.layout = layout
     runtime.page_repository.update_version(page)
-    published = page.status is PageStatus.PUBLISHED
     if operation == "publish":
         page = runtime.page_repository.publish(page.id)
-        published = True
+    # The Publish button shows only when there is something to publish.
+    published = not runtime.page_repository.has_unpublished_changes(page.id)
 
     _succeeded(call.events, f"page.tree.{operation}", f"{operation} succeeded.")
     return serialize_editor_state(
@@ -321,13 +385,17 @@ def perform_layout_operation(
 
     operation = tree_operation_name(call.data)
     old_tree = layout.render_tree
-    layout.render_tree = apply_validated_tree_operation(
+    new_tree = apply_validated_tree_operation(
         old_tree,
         operation,
         call.data,
         component_registry=runtime.component_registry,
-        template_registry=_template_registry(),
+        template_registry=_template_registry(for_layout=True),
     )
+    if MCMSLayout.get_content_node(new_tree) is None:
+        # Pages could not be shown inside it: refused, nothing is saved.
+        raise invalid(str(content_missing_error(layout.identifier)))
+    layout.render_tree = new_tree
     runtime.layout_manager.update(layout)
 
     _succeeded(call.events, f"layout.tree.{operation}", f"{operation} succeeded.")
@@ -373,9 +441,32 @@ def perform_theme_operation(
         importer=importer,
         save=lambda working: runtime.theme_repository.update_theme(theme_uuid, working),
     )
+    if section not in ("save", "preview"):
+        # The answer becomes the editor's working copy, sent back with every
+        # later request: a change that makes the theme invalid (a token that
+        # does not exist, a forbidden value) is refused here, so one mistake
+        # cannot make every following request fail (C75).
+        problems = theme_errors(runtime.design_manager.exporter.export_dict(theme))
+        if problems:
+            raise invalid(
+                "Not applied: "
+                + "; ".join(
+                    f"{problem.path}: {problem.message}" for problem in problems
+                )
+            )
 
     _succeeded(call.events, f"theme.{section}", f"Theme {section} succeeded.")
-    return serialize_theme_state(runtime, theme)
+    state = serialize_theme_state(runtime, theme)
+    preview_page = call.data.get("page")
+    if section == "preview" and isinstance(preview_page, str):
+        # Another preview page was chosen: its rendering, in the working copy.
+        state["html"] = render_canvas(
+            runtime,
+            theme_preview_tree(runtime, preview_page, request.user),
+            call.events,
+            theme=theme,
+        )
+    return state
 
 
 # ---------------------------------------------------------------------------
@@ -397,9 +488,8 @@ class ThemeEditorView(EditorRequiredMixin, View):
             raise Http404("This theme does not exist.") from error
 
         events = MCMSEventCollector()
-        preview_tree = theme_preview_tree(
-            runtime, request.GET.get("page"), request.user
-        )
+        preview_page = request.GET.get("page") or SAMPLE_PAGE
+        preview_tree = theme_preview_tree(runtime, preview_page, request.user)
         html = render_canvas(runtime, preview_tree, events, theme=theme)
 
         return render(
@@ -414,6 +504,8 @@ class ThemeEditorView(EditorRequiredMixin, View):
                 "theme_update_link": operation_url_prefix(
                     "theme-operation", "theme_id", theme.id
                 ),
+                "preview_pages": theme_preview_pages(request.user),
+                "preview_page": preview_page,
                 "events": events.serialize(
                     include_traceback=may_see_tracebacks(request)
                 ),
@@ -436,13 +528,16 @@ class PageEditorView(EditorRequiredMixin, View):
         if page.site_id is None or not can_edit_site(request.user, page.site_id):
             raise PermissionDenied("You may not edit this site's pages.")
 
-        is_published = page.status == PageStatus.PUBLISHED
-        if is_published:
+        if page.status == PageStatus.PUBLISHED:
             page.status = PageStatus.DRAFT
             runtime.page_repository.save_version(page)
+        # Publish shows only when the draft differs from the published page.
+        is_published = not runtime.page_repository.has_unpublished_changes(page.id)
 
         events = MCMSEventCollector()
-        context = editor_page_context(runtime, page.render_tree, events, page.site_id)
+        context = editor_page_context(
+            runtime, page.render_tree, events, page.site_id, layout=page.layout
+        )
         return render(
             request,
             self.template_name,
@@ -487,8 +582,16 @@ class LayoutEditorView(EditorRequiredMixin, View):
             raise PermissionDenied("You may not edit this site's layouts.")
 
         events = MCMSEventCollector()
+        if layout.content_node is None:
+            # A layout stored before content nodes were required.
+            events.emit(
+                severity=Severity.WARNING,
+                code=EventCode.EDITOR_LAYOUT_UNUSABLE,
+                message=str(content_missing_error(layout.identifier)),
+                operation="editor.layout",
+            )
         context = editor_page_context(
-            runtime, layout.render_tree, events, layout.site_id
+            runtime, layout.render_tree, events, layout.site_id, for_layout=True
         )
         return render(
             request,
@@ -510,6 +613,9 @@ class LayoutEditorView(EditorRequiredMixin, View):
                 ),
                 "layout_options": [],
                 "selected_layout": None,
+                # Layouts have no layout and no drafts: no Select Layout, no
+                # Publish (each change is live once saved).
+                "is_layout_editor": True,
             },
         )
 
@@ -519,16 +625,34 @@ def editor_page_context(
     render_tree: RenderTree,
     events: MCMSEventCollector,
     site_id: int | None = None,
+    *,
+    layout: str | None = None,
+    for_layout: bool = False,
 ) -> dict[str, Any]:
-    """Return the template context shared by the page and layout editors."""
+    """
+    Return the template context shared by the page and layout editors.
+
+    ``for_layout``: the layout editor (it also offers layout templates).
+    """
     children_mapping, parent_mapping = tree_mappings(render_tree)
-    templates = _template_registry()
+    templates = _template_registry(for_layout=for_layout)
+    design_context = runtime.design_context(site_id=site_id)
     return {
-        "html": render_canvas(runtime, render_tree, events, site_id=site_id),
+        "html": render_canvas(
+            runtime, render_tree, events, site_id=site_id, layout=layout
+        ),
         "nodes": render_tree.nodes.serialize(),
         "tree": tree_state(render_tree),
         "components": runtime.component_registry.serialize(),
-        "theme_css": runtime.design_context(site_id=site_id).compile(),
+        "theme_css": design_context.compile(),
+        # The theme's breakpoints, smallest first, for an element's
+        # responsive styles in the style editor.
+        "breakpoints": [
+            {"identifier": identifier, "query": breakpoint.query}
+            for identifier, breakpoint in design_context.theme.breakpoints.items()
+        ],
+        # The states an element's style may have (mcms.design.checker).
+        "style_states": list(STATES),
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
         "root_node": str(render_tree.root_id),
@@ -545,30 +669,59 @@ def editor_page_context(
     }
 
 
+#: The value of ``?page=`` (and of the preview list) for the sample page.
+SAMPLE_PAGE = "sample"
+
+
+def theme_preview_pages(user: Any) -> list[dict[str, str]]:
+    """
+    Return the pages the theme editor can preview on, for its page list.
+
+    The pages of the sites the user may edit (``{"id", "label"}``), by site
+    and path; the sample page (every component) comes first in the editor.
+    """
+    from mcms.pages.models.pages import PageModel
+
+    pages = PageModel.objects.select_related("site").order_by("site__domain", "path")
+    site_ids = editable_site_ids(user)
+    if site_ids is not None:
+        pages = pages.filter(site_id__in=site_ids)
+    several_sites = site_ids is None or len(site_ids) > 1
+    return [
+        {
+            "id": str(page.pk),
+            "label": f"{page.title} ({page.path})"
+            + (f" — {page.site.domain}" if several_sites else ""),
+        }
+        for page in pages
+    ]
+
+
 def theme_preview_tree(
     runtime: MCMSRuntime, page_id: str | None, user: Any
 ) -> RenderTree:
     """
     Return the tree the theme editor previews the theme on.
 
-    Uses the page given by ``?page=<id>`` when there is one, otherwise the most
-    recently created page, otherwise an empty tree. Only pages of sites the
-    user may edit are used. The page's latest version is used, published or
-    not, so the preview works before anything is live.
+    Without ``page_id`` (or with ``"sample"``), the sample page: every
+    component in every variant, without a layout
+    (:mod:`mcms.editor.theme_sample`). Otherwise that page, inside its layout,
+    if it belongs to a site the user may edit; its latest version is used,
+    published or not, so the preview works before anything is live. A page
+    that cannot be used gives the sample page.
     """
     from mcms.pages.models.pages import PageModel
 
-    pages = PageModel.objects.order_by("-pk")
-    site_ids = editable_site_ids(user)
-    if site_ids is not None:
-        pages = pages.filter(site_id__in=site_ids)
-    if page_id is not None:
+    if page_id and page_id != SAMPLE_PAGE:
+        pages = PageModel.objects.all()
+        site_ids = editable_site_ids(user)
+        if site_ids is not None:
+            pages = pages.filter(site_id__in=site_ids)
         try:
-            pages = pages.filter(pk=UUID(page_id))
+            chosen = pages.filter(pk=UUID(page_id)).first()
         except ValueError:
-            return RenderTree()  # not a page id: preview on an empty tree
-    chosen = pages.first()
-    if chosen is None:
-        return RenderTree()
-    page = runtime.page_repository.get_by_id(page_id=chosen.pk, status=None)
-    return runtime.page_tree(page)
+            chosen = None
+        if chosen is not None:
+            page = runtime.page_repository.get_by_id(page_id=chosen.pk, status=None)
+            return runtime.page_tree(page)
+    return theme_sample_tree(runtime.component_registry.items())

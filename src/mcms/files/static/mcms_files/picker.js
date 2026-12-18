@@ -20,6 +20,14 @@ class FilePicker {
     this.url = options.url ?? this.root.dataset.url;
     this.uploadUrl = options.uploadUrl ?? this.root.dataset.uploadUrl;
 
+    if (!this.url || !this.uploadUrl) {
+      // picker.html and picker.js are from different versions (a cached copy).
+      console.error(
+        "MCMS File Picker: mcms_files/picker.html has no data-url. Reload the " +
+          "page without the cache (Ctrl+Shift+R).",
+      );
+    }
+
     this.grid = this.root.querySelector(".mcms-file-picker__grid");
 
     this.searchInput = this.root.querySelector(".mcms-file-picker__search");
@@ -33,6 +41,8 @@ class FilePicker {
     this.emptyState = this.root.querySelector(".mcms-file-picker__empty");
 
     this.loadingState = this.root.querySelector(".mcms-file-picker__loading");
+
+    this.errorState = this.root.querySelector(".mcms-file-picker__error");
 
     this.uploadButton = this.root.querySelector("[data-file-picker-upload]");
 
@@ -101,18 +111,20 @@ class FilePicker {
         },
       });
 
-      const data = await response.json();
+      const data = await this.readJson(response);
 
       if (!response.ok) {
         throw new Error(data.error ?? "The file could not be uploaded.");
       }
 
+      this.showError(null);
       const uploadedFile = data.file;
 
       this.addUploadedFile(uploadedFile);
       this.select(uploadedFile);
     } catch (error) {
       console.error("MCMS File Picker upload failed:", error);
+      this.showError(`Upload failed: ${error.message}`);
     } finally {
       this.setLoading(false);
       this.uploadInput.value = "";
@@ -226,20 +238,52 @@ class FilePicker {
 
     try {
       const response = await fetch(`${this.url}?${params}`);
+      const data = await this.readJson(response);
 
       if (!response.ok) {
-        throw new Error(`File picker request failed: ${response.status}`);
+        throw new Error(
+          data.error ?? `the server answered ${response.status}.`,
+        );
       }
 
-      const data = await response.json();
-
+      this.showError(null);
       this.renderFiles(data.results);
       this.renderPagination(data.pagination);
     } catch (error) {
-      console.error(error);
+      console.error("MCMS File Picker could not load files:", error);
+      this.showError(`Files could not be loaded: ${error.message}`);
     } finally {
       this.setLoading(false);
     }
+  }
+
+  /**
+   * Return the JSON body of a picker response.
+   *
+   * The picker's endpoints always answer JSON. An HTML page means the request
+   * went to the wrong address (most often an outdated, cached copy of this
+   * script, or the picker URLs missing from the URLconf) or the server failed.
+   */
+  async readJson(response) {
+    const type = response.headers.get("Content-Type") ?? "";
+
+    if (!type.includes("application/json")) {
+      throw new Error(
+        `the server answered ${response.status} with a web page instead of ` +
+          `file data (${response.url}). Reload the page without the cache ` +
+          "(Ctrl+Shift+R); if that does not help, check the server log.",
+      );
+    }
+    return response.json();
+  }
+
+  /** Show a message in the picker, or hide it with ``null``. */
+  showError(message) {
+    if (!this.errorState) {
+      return;
+    }
+    this.errorState.textContent = message ?? "";
+    this.errorState.hidden = !message;
   }
 
   renderFiles(files, preSelected = null) {
@@ -362,12 +406,20 @@ class FilePicker {
   }
 
   getCsrfToken() {
+    // picker.html carries the token, so uploads also work when the CSRF
+    // cookie cannot be read by scripts (CSRF_COOKIE_HTTPONLY,
+    // CSRF_USE_SESSIONS). The cookie is the fallback for older templates.
+    const field = this.root.querySelector("[name=csrfmiddlewaretoken]");
+    if (field?.value) {
+      return field.value;
+    }
+
     const cookie = document.cookie
       .split("; ")
       .find((row) => row.startsWith("csrftoken="));
 
     if (!cookie) {
-      throw new Error("CSRF token was not found.");
+      throw new Error("CSRF token was not found. Reload the page.");
     }
 
     return decodeURIComponent(cookie.split("=")[1]);

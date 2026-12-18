@@ -141,11 +141,19 @@ class DataSource:
         """Return ``instance`` as a :class:`Record` showing the allowed fields."""
         return Record(instance, self.readable)
 
-    def describe(self) -> dict[str, dict[str, str]]:
-        """Describe the top-level allowed fields for the editor's data panel."""
-        described: dict[str, dict[str, str]] = {}
+    def describe(self) -> dict[str, dict[str, Any]]:
+        """
+        Describe the allowed fields for the editor's data panel.
+
+        Each field has its Django ``type`` and whether a query may ``lookup``
+        a record by it.
+        """
+        described: dict[str, dict[str, Any]] = {}
         for name in sorted(self.readable):
-            described[name] = {"type": self._field_type(name)}
+            described[name] = {
+                "type": self._field_type(name),
+                "lookup": name in self.lookup_fields,
+            }
         return described
 
     def _field_type(self, name: str) -> str:

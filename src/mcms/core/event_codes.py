@@ -50,6 +50,18 @@ class EventCode(StrEnum):
     EDITOR_OPERATION_SUCCEEDED = "editor.operation_succeeded"
     #: An unexpected error; nothing was saved. See the server log.
     EDITOR_INTERNAL_ERROR = "editor.internal_error"
+    #: The page's layout could not be shown around it on the editor canvas
+    #: (it no longer exists, or has no content node); the page is shown alone.
+    EDITOR_LAYOUT_UNUSABLE = "editor.layout_unusable"
+    #: The site's 404 page (Site settings) is not published at its path, or
+    #: failed to render; MCMS's default "Page not found" page was shown.
+    NOT_FOUND_PAGE_UNUSABLE = "render.not_found_page_unusable"
+    #: A page's layout could not be put around it (it has no content node, or
+    #: joining failed); the page was rendered without the layout.
+    RENDER_LAYOUT_UNUSABLE = "render.layout_unusable"
+    #: A data context's query has keys MCMS's queries do not use (kept for a
+    #: project's own resolver); they were ignored. Shown in the editor only.
+    RENDER_QUERY_KEYS_IGNORED = "render.query_keys_ignored"
 
     # --- Forms ---------------------------------------------------------------
     #: A form handler raised an error; the visitor saw a generic failure.

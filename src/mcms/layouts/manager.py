@@ -5,7 +5,12 @@ from __future__ import annotations
 from uuid import UUID
 
 from mcms.layouts.exceptions import LayoutManagerError
-from mcms.layouts.layout import MCMSLayout
+from mcms.layouts.layout import (
+    MCMSLayout,
+    content_missing_error,
+    default_layout_tree,
+    require_content_node,
+)
 from mcms.layouts.registry import LayoutRegistry
 from mcms.layouts.repository import LayoutRepository
 from mcms.render.tree import RenderTree
@@ -36,8 +41,8 @@ class LayoutManager:
         identifier:
             Unique identifier; pages refer to the layout by it.
         render_tree:
-            The layout's tree. A new empty tree is created when omitted (a
-            shared default tree would make every such layout the same object).
+            The layout's tree; it must have a page content node. When omitted,
+            a new tree holding only a content node is used.
         site_id:
             The layout's site; defaults to ``settings.SITE_ID``.
 
@@ -45,7 +50,11 @@ class LayoutManager:
         ------
         LayoutManagerError
             If a layout with this identifier already exists.
+        LayoutContentMissingError
+            If ``render_tree`` has no page content node.
         """
+        tree = render_tree if render_tree is not None else default_layout_tree()
+        require_content_node(tree, identifier)
         if self.layout_repository.get(identifier, site_id) is not None:
             raise LayoutManagerError(
                 f"A layout with the identifier '{identifier}' already exists."
@@ -54,7 +63,7 @@ class LayoutManager:
         layout: MCMSLayout = MCMSLayout(
             name=name,
             identifier=identifier,
-            render_tree=render_tree if render_tree is not None else RenderTree(),
+            render_tree=tree,
             site_id=site_id,
         )
         return self.layout_repository.create(layout)
@@ -72,7 +81,15 @@ class LayoutManager:
                 self.layout_registry.register_layout(layout)
 
     def update(self, layout: MCMSLayout) -> None:
-        """Store changes to a layout (and refresh the registry if it holds it)."""
+        """
+        Store changes to a layout (and refresh the registry if it holds it).
+
+        Raises
+        ------
+        LayoutContentMissingError
+            If the layout's tree has no page content node; nothing is stored.
+        """
+        require_content_node(layout.render_tree, layout.identifier)
         self.layout_repository.update(layout)
         if layout.identifier in self.layout_registry:
             self.layout_registry.update(layout.identifier, layout)
@@ -94,16 +111,12 @@ class LayoutManager:
 
         Raises
         ------
-        LayoutManagerError
+        LayoutContentMissingError
             If the layout has no content node.
         """
         new_render_tree = layout.render_tree.clone(deep_copy=True)
         content_node_id = MCMSLayout.get_content_node(new_render_tree)
-
         if content_node_id is None:
-            raise LayoutManagerError(
-                f"The layout {layout.identifier!r} has no content node, so a page "
-                "cannot be shown inside it."
-            )
+            raise content_missing_error(layout.identifier)
         new_render_tree.insert_tree(UUID(content_node_id), render_tree, deep_copy=True)
         return new_render_tree

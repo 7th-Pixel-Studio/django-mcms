@@ -59,6 +59,48 @@ export const selectedLayout = JSON.parse(
   document.getElementById("mcms-selected-layout").textContent,
 );
 
+/**
+ * Read a JSON script element, or return ``fallback`` if the page has none.
+ *
+ * @template T
+ * @param {string} id
+ * @param {T} fallback
+ * @returns {T}
+ */
+function readOptional(id, fallback) {
+  const element = document.getElementById(id);
+  return element
+    ? (JSON.parse(element.textContent ?? "null") ?? fallback)
+    : fallback;
+}
+
+/**
+ * The theme's breakpoints, smallest first, for responsive styles.
+ *
+ * @type {{identifier: string, query: string}[]}
+ */
+export const breakpoints = readOptional("mcms-editor-breakpoints", []);
+
+/**
+ * The states (pseudo-classes) a style may have, in the order to offer them.
+ *
+ * @type {string[]}
+ */
+export const styleStates = readOptional("mcms-editor-style-states", [
+  "hover",
+  "focus",
+  "focus-visible",
+  "active",
+]);
+
+/**
+ * The page's path (``/dests/<title>/``): its parameters are offered as data
+ * (``--url.title--``). Empty in the layout editor.
+ *
+ * @type {string}
+ */
+export const pagePath = readOptional("mcms-editor-page-path", "");
+
 export const csrfToken = /** @type {HTMLInputElement} */ (
   document.querySelector("[name=csrfmiddlewaretoken]")
 ).value;

@@ -14,6 +14,8 @@ import {
 import {
   html,
   initialThemeCSS,
+  previewPage,
+  previewPages,
   previewUrl,
   saveButton,
   saveUrl,
@@ -24,7 +26,7 @@ import { bindShortcutHelp, showShortcutHelp } from "../shared/help.js";
 import { bindShortcuts } from "../shared/shortcuts.js";
 import { redoButton, refreshThemeSaving, undoButton } from "./dirty.js";
 import { redoTheme, undoTheme } from "./history.js";
-import { saveTheme } from "./preview.js";
+import { saveTheme, showPreviewPage } from "./preview.js";
 import { state } from "./state.js";
 import { renderThemeTree } from "./tree.js";
 
@@ -33,7 +35,8 @@ export const searchButton = document.getElementById("theme-search");
 export const viewportButtons = document.querySelectorAll("[data-viewport]");
 
 window.MCMS_THEME_EDITOR = {
-  theme,
+  // A copy: the page's data stays the starting point (saved state).
+  theme: structuredClone(theme),
   selectedItem: null,
   isDirty: false,
   previewUrl,
@@ -52,6 +55,33 @@ renderThemeTree();
 renderCanvas(html, initialThemeCSS);
 
 initializeCanvas();
+
+/* The page the theme is previewed on: the sample page or a site page. */
+const previewSelect = /** @type {HTMLSelectElement | null} */ (
+  document.getElementById("theme-preview-page")
+);
+if (previewSelect) {
+  for (const page of previewPages) {
+    previewSelect.appendChild(new Option(page.label, page.id));
+  }
+  previewSelect.value = previewPage;
+  if (previewSelect.value !== previewPage) {
+    previewSelect.value = "sample";
+  }
+  previewSelect.addEventListener("change", async () => {
+    previewSelect.disabled = true;
+    try {
+      if (await showPreviewPage(previewSelect.value)) {
+        // A reload keeps the chosen page.
+        const url = new URL(window.location.href);
+        url.searchParams.set("page", previewSelect.value);
+        window.history.replaceState(null, "", url);
+      }
+    } finally {
+      previewSelect.disabled = false;
+    }
+  });
+}
 
 if (saveButton) {
   // saveButton.disabled = true;

@@ -2,275 +2,343 @@
 /**
  * The data context editor in the Properties panel.
  *
+ * A data context loads data for an element and its children:
+ *
+ * - **Type** says where the data comes from;
+ * - **Source** is chosen to suit the type: a database source from a list
+ *   (*Internal*), what an ancestor loaded from a list (*Context*), a file
+ *   path (*Json*) or the search words (*Search*);
+ * - **Context** names the data for expressions (``--post.title--``);
+ * - **Query** narrows it down, with a button for each known part
+ *   (``widgets/query_editor.js``).
+ *
+ * Every handler reads the element's *current* data context. Before C58 they
+ * used the one the panel was drawn with, which was ``null`` for an element
+ * without data: after choosing *Internal*, the source and context typed next
+ * were written nowhere, so nothing was saved until the element was selected
+ * again.
+ *
  * @module
  */
 
-import { ObjectEditor } from "../widgets/object_editor.js";
+import {
+  contextSourceChoices,
+  describeContexts,
+  lookupFields,
+  sourceFields,
+} from "../core/data.js";
+import { QueryEditor } from "../widgets/query_editor.js";
 import { dataContextTypes } from "./context.js";
 import { performTreeOperation, scheduleNodeUpdate } from "./operations.js";
+import { attachDataPicker } from "./pickers.js";
 
-export function renderDataContextEditor(panel, node) {
+/** Default source of a new *Search* context: the words of ``?q=``. */
+const SEARCH_SOURCE = "--query.q--";
+
+/** The "type an expression" choice of the Context source list. */
+const OTHER = "__other__";
+
+/**
+ * Draw the data context editor into ``panel``.
+ *
+ * @param {HTMLElement} panel
+ * @param {any} node The selected node (its ``data_context`` is edited).
+ * @param {{onStructureChange?: () => void}} [options]
+ *   ``onStructureChange`` redraws the rest of the panel when the data the
+ *   element offers changes (its Insert data menus).
+ */
+export function renderDataContextEditor(panel, node, options = {}) {
   const section = document.createElement("div");
   section.className = "property-section data-context-editor";
+  fill(section, node, options);
+  panel.appendChild(section);
+}
+
+/**
+ * Draw the editor's content into ``section`` (again after a type change).
+ *
+ * @param {HTMLElement} section
+ * @param {any} node
+ * @param {{onStructureChange?: () => void}} options
+ */
+function fill(section, node, options) {
+  const redraw = () => {
+    fill(section, node, options);
+    options.onStructureChange?.();
+  };
 
   const heading = document.createElement("h3");
   heading.textContent = "Data Context";
-
-  section.appendChild(heading);
-
-  const dataContext = node.data_context;
+  section.replaceChildren(heading);
 
   // Type
-  const typeField = document.createElement("div");
-  typeField.className = "property-field";
-
-  const typeLabel = document.createElement("label");
-  typeLabel.textContent = "Type";
-
   const typeInput = document.createElement("select");
-
-  const dataContextDiv = document.createElement("div");
-  dataContextDiv.className = "data-context-data-field";
-
-  if (!dataContext) {
-    dataContextDiv.classList.add("inactive");
+  typeInput.setAttribute("aria-label", "Data context type");
+  for (const [value, label] of dataContextTypes) {
+    typeInput.appendChild(
+      new Option(
+        label,
+        value,
+        false,
+        (node.data_context?.type ?? "None") === value,
+      ),
+    );
   }
-
-  dataContextTypes.forEach(([value, label]) => {
-    const option = document.createElement("option");
-
-    option.value = value;
-    option.textContent = label;
-    if (dataContext) {
-      option.selected = dataContext.type === value;
-    } else {
-      option.selected = value === "None";
-    }
-
-    typeInput.appendChild(option);
-  });
-
   typeInput.addEventListener("change", () => {
-    let currDataContext = node.data_context;
-
-    if (typeInput.value === "None") {
+    const type = typeInput.value;
+    if (type === "None") {
       node.data_context = null;
-      dataContextDiv.classList.add("inactive");
-      return updateDataContext(node, true);
     } else {
-      dataContextDiv.classList.remove("inactive");
-    }
-
-    if (currDataContext !== null) {
+      const previous = node.data_context;
       node.data_context = {
-        type: typeInput.value,
-        source: currDataContext.source,
-        context: currDataContext.context,
-        query: currDataContext.query,
-      };
-    } else {
-      node.data_context = {
-        type: typeInput.value,
-        source: "",
-        context: "",
-        query: {},
-      };
-      return updateDataContext(node, true);
-    }
-
-    updateDataContext(node);
-  });
-
-  typeField.appendChild(typeLabel);
-  typeField.appendChild(typeInput);
-  section.appendChild(typeField);
-
-  // Source
-  const sourceField = document.createElement("div");
-  sourceField.className = "property-field";
-
-  const sourceLabel = document.createElement("label");
-  sourceLabel.textContent = "Source";
-
-  const sourceInput = document.createElement("input");
-  sourceInput.type = "text";
-  sourceInput.value = dataContext?.source ?? "";
-  sourceInput.setAttribute("list", "mcms-data-sources");
-
-  sourceInput.addEventListener("input", () => {
-    dataContext.source = sourceInput.value;
-    updateDataContext(node);
-  });
-
-  sourceField.appendChild(sourceLabel);
-  sourceField.appendChild(sourceInput);
-  dataContextDiv.appendChild(sourceField);
-
-  // Context
-  const contextField = document.createElement("div");
-  contextField.className = "property-field";
-
-  const contextLabel = document.createElement("label");
-  contextLabel.textContent = "Context";
-
-  const contextInput = document.createElement("input");
-  contextInput.type = "text";
-  contextInput.value = dataContext?.context ?? "";
-
-  contextInput.addEventListener("input", () => {
-    dataContext.context = contextInput.value;
-    updateDataContext(node);
-  });
-
-  contextField.appendChild(contextLabel);
-  contextField.appendChild(contextInput);
-  dataContextDiv.appendChild(contextField);
-
-  // Query. Pagination has its own fields below, so the query editor shows
-  // the rest of the query; the node's query itself is never changed here
-  // (before C47, opening the panel removed the pagination from it, and the
-  // next edit of any other field saved the query without it).
-  const pagination = dataContext?.query?.pagination;
-  const queryWithoutPagination = { ...(dataContext?.query ?? {}) };
-  delete queryWithoutPagination.pagination;
-  const queryField = document.createElement("fieldset");
-
-  new ObjectEditor(queryField, "Query", {
-    value: queryWithoutPagination,
-    onChange: (updatedValue, immediate = false) => {
-      try {
-        // ObjectEditor passes the object itself (before M5 it was parsed as
-        // JSON text, which always failed, so query edits were never applied).
-        const current = dataContext.query?.pagination;
-        dataContext.query = structuredClone(updatedValue);
-
-        if (current) {
-          dataContext.query.pagination = current;
-        }
-
-        queryField.classList.remove("is-invalid");
-        updateDataContext(node, immediate);
-      } catch {
-        queryField.classList.add("is-invalid");
-      }
-    },
-    onError: (error) => {
-      console.error("Failed to update Query properties.", error);
-    },
-  });
-  dataContextDiv.appendChild(queryField);
-
-  // Pagination
-  const paginationField = document.createElement("div");
-  paginationField.className = "property-field";
-
-  const paginationLabel = document.createElement("label");
-  paginationLabel.textContent = "Pagination";
-
-  const paginationInput = document.createElement("input");
-  paginationInput.type = "checkbox";
-  paginationInput.checked = Boolean(pagination);
-
-  paginationInput.addEventListener("change", (e) => {
-    if (!(/** @type {HTMLInputElement} */ (e.target).checked)) {
-      delete dataContext.query.pagination;
-    } else {
-      // The page number is read from ?<key>_page=, so the context's name
-      // makes a readable default (?posts_page=2).
-      dataContext.query = {
-        ...dataContext.query,
-        pagination: { key: dataContext.context || "items", per_page: 10 },
+        type,
+        // A source means something else for another type.
+        source:
+          previous?.type === type
+            ? previous.source
+            : type === "Search"
+              ? SEARCH_SOURCE
+              : "",
+        context: previous?.context ?? "",
+        query: previous?.query ?? {},
       };
     }
     updateDataContext(node, true);
+    redraw();
+  });
+  section.appendChild(field("Type", typeInput));
 
-    // Show (or hide) the Key and Per Page fields at once.
-    const fresh = document.createElement("div");
-    renderDataContextEditor(fresh, node);
-    if (fresh.firstElementChild) {
-      section.replaceWith(fresh.firstElementChild);
+  const context = node.data_context;
+  if (!context) {
+    return;
+  }
+
+  // Source, to suit the type.
+  section.appendChild(field("Source", sourceControl(node, redraw)));
+
+  // Context name
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.value = context.context ?? "";
+  nameInput.placeholder = "e.g. post";
+  nameInput.spellcheck = false;
+  nameInput.setAttribute("aria-label", "Context name");
+  nameInput.addEventListener("input", () => {
+    node.data_context.context = nameInput.value.trim();
+    updateDataContext(node);
+  });
+  nameInput.addEventListener("change", () => options.onStructureChange?.());
+  const nameField = field("Context", nameInput);
+  if (!String(context.context ?? "").trim()) {
+    const hint = document.createElement("small");
+    hint.className = "property-hint";
+    hint.textContent =
+      "Name the data to use it in this element: --name.field--.";
+    nameField.appendChild(hint);
+  }
+  section.appendChild(nameField);
+
+  // Query
+  const fields =
+    context.type === "Internal"
+      ? sourceFields(window.MCMS_EDITOR.dataMapping, context.source)
+      : contextRecordFields(node);
+  const queryField = document.createElement("fieldset");
+  new QueryEditor(queryField, {
+    value: context.query ?? {},
+    fields,
+    lookupFields:
+      context.type === "Internal"
+        ? lookupFields(window.MCMS_EDITOR.dataMapping, context.source)
+        : fields,
+    defaultKey: context.context || "items",
+    attachDataPicker: (container, input) =>
+      attachDataPicker(container, input, node.id),
+    onChange: (query, immediate) => {
+      node.data_context.query = query;
+      updateDataContext(node, immediate);
+      if (immediate) {
+        // Pagination changes what children can read (items, pagination…).
+        options.onStructureChange?.();
+      }
+    },
+  });
+  section.appendChild(queryField);
+}
+
+/**
+ * The source input for the context's type.
+ *
+ * @param {any} node
+ * @param {() => void} redraw
+ * @returns {HTMLElement}
+ */
+function sourceControl(node, redraw) {
+  const context = node.data_context;
+  const type = context.type;
+
+  if (type === "Internal") {
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Data source");
+    select.appendChild(
+      new Option("Choose a source…", "", false, !context.source),
+    );
+    for (const name of Object.keys(
+      window.MCMS_EDITOR.dataMapping ?? {},
+    ).sort()) {
+      select.appendChild(
+        new Option(name, name, false, name === context.source),
+      );
     }
-  });
-
-  paginationField.appendChild(paginationLabel);
-  paginationField.appendChild(paginationInput);
-  dataContextDiv.appendChild(paginationField);
-
-  if (paginationInput.checked) {
-    const key = pagination?.key ?? "";
-    const per_page = pagination?.per_page ?? 10;
-
-    const paginationKeyField = document.createElement("div");
-    paginationKeyField.className = "property-field";
-    const paginationKeyLabel = document.createElement("label");
-    paginationKeyLabel.textContent = "Key";
-
-    const paginationKeyInput = document.createElement("input");
-    paginationKeyInput.type = "text";
-    paginationKeyInput.value = key;
-
-    paginationKeyInput.addEventListener("input", () => {
-      // Only the pagination changes; the rest of the query stays (before
-      // C47 the whole query was replaced by the pagination settings).
-      dataContext.query.pagination = {
-        ...dataContext.query.pagination,
-        key: paginationKeyInput.value,
-      };
-      updateDataContext(node);
+    if (
+      context.source &&
+      !(context.source in (window.MCMS_EDITOR.dataMapping ?? {}))
+    ) {
+      select.appendChild(
+        new Option(
+          `${context.source} (not registered)`,
+          context.source,
+          false,
+          true,
+        ),
+      );
+    }
+    select.addEventListener("change", () => {
+      node.data_context.source = select.value;
+      // A name to start with, so the data can be used at once.
+      if (select.value && !String(node.data_context.context ?? "").trim()) {
+        node.data_context.context = select.value;
+      }
+      updateDataContext(node, true);
+      redraw();
     });
-
-    paginationKeyField.appendChild(paginationKeyLabel);
-    paginationKeyField.appendChild(paginationKeyInput);
-    dataContextDiv.appendChild(paginationKeyField);
-
-    const paginationPerPageField = document.createElement("div");
-    paginationPerPageField.className = "property-field";
-    const paginationPerPageLabel = document.createElement("label");
-    paginationPerPageLabel.textContent = "Per Page";
-
-    const paginationPerPageInput = document.createElement("input");
-    paginationPerPageInput.type = "number";
-    paginationPerPageInput.value = per_page;
-
-    paginationPerPageInput.addEventListener("input", () => {
-      dataContext.query.pagination = {
-        ...dataContext.query.pagination,
-        per_page: parseInt(paginationPerPageInput.value, 10),
-      };
-      updateDataContext(node);
-    });
-
-    paginationPerPageField.appendChild(paginationPerPageLabel);
-    paginationPerPageField.appendChild(paginationPerPageInput);
-    dataContextDiv.appendChild(paginationPerPageField);
+    return select;
   }
 
-  section.appendChild(dataContextDiv);
+  if (type === "Context") {
+    const wrapper = document.createElement("div");
+    wrapper.className = "data-context-source";
+    const choices = contextSourceChoices(
+      describeContexts(
+        node.id,
+        window.MCMS_EDITOR.nodes,
+        window.MCMS_EDITOR.parentMapping,
+        window.MCMS_EDITOR.dataMapping ?? {},
+        { includeSelf: false },
+      ),
+    );
+    const known = choices.some(([value]) => value === context.source);
 
-  panel.appendChild(section);
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Data source");
+    select.appendChild(
+      new Option(
+        choices.length ? "Choose data from a parent…" : "No parent loads data",
+        "",
+        false,
+        !context.source,
+      ),
+    );
+    for (const [value, label] of choices) {
+      select.appendChild(
+        new Option(label, value, false, value === context.source),
+      );
+    }
+    select.appendChild(
+      new Option(
+        "Other expression…",
+        OTHER,
+        false,
+        Boolean(context.source) && !known,
+      ),
+    );
 
-  renderDataSourceSuggestions();
-}
+    const other = document.createElement("input");
+    other.type = "text";
+    other.placeholder = "--name.field--";
+    other.value = known ? "" : (context.source ?? "");
+    other.hidden = known || !context.source;
+    other.setAttribute("aria-label", "Source expression");
+    other.addEventListener("input", () => {
+      node.data_context.source = other.value.trim();
+      updateDataContext(node);
+    });
+    other.addEventListener("change", redraw);
 
-export function renderDataSourceSuggestions() {
-  let datalist = document.getElementById("mcms-data-sources");
-
-  if (!datalist) {
-    datalist = document.createElement("datalist");
-    datalist.id = "mcms-data-sources";
-    document.body.appendChild(datalist);
+    select.addEventListener("change", () => {
+      if (select.value === OTHER) {
+        other.hidden = false;
+        other.focus();
+        return;
+      }
+      node.data_context.source = select.value;
+      updateDataContext(node, true);
+      redraw();
+    });
+    wrapper.append(select, other);
+    return wrapper;
   }
 
-  datalist.innerHTML = "";
-
-  Object.keys(window.MCMS_EDITOR.dataMapping).forEach((source) => {
-    const option = document.createElement("option");
-    option.value = source;
-
-    datalist.appendChild(option);
+  // Json (a file path) and Search (the search words, an expression).
+  const input = document.createElement("input");
+  input.type = "text";
+  input.value = context.source ?? "";
+  input.placeholder = type === "Json" ? "site/data/team.json" : SEARCH_SOURCE;
+  input.spellcheck = false;
+  input.setAttribute("aria-label", "Data source");
+  input.addEventListener("input", () => {
+    node.data_context.source = input.value.trim();
+    updateDataContext(node);
   });
+  if (type === "Search") {
+    const wrapper = document.createElement("div");
+    wrapper.appendChild(input);
+    attachDataPicker(wrapper, input, node.id);
+    return wrapper;
+  }
+  return input;
 }
 
+/**
+ * The record fields a non-database context's query can use: those of the
+ * records it reads, when known (a Context source over a database source).
+ *
+ * @param {any} node
+ * @returns {string[] | null}
+ */
+function contextRecordFields(node) {
+  const own = describeContexts(
+    node.id,
+    window.MCMS_EDITOR.nodes,
+    window.MCMS_EDITOR.parentMapping,
+    window.MCMS_EDITOR.dataMapping ?? {},
+  ).find((info) => info.nodeId === node.id);
+  return own?.recordFields ?? null;
+}
+
+/**
+ * A labelled property field.
+ *
+ * @param {string} text
+ * @param {HTMLElement} control
+ * @returns {HTMLElement}
+ */
+function field(text, control) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "property-field";
+  const label = document.createElement("label");
+  label.textContent = text;
+  wrapper.append(label, control);
+  return wrapper;
+}
+
+/**
+ * Save the node's data context: at once (``immediate``) or after typing
+ * stops.
+ *
+ * @param {any} node
+ * @param {boolean} [immediate]
+ */
 export function updateDataContext(node, immediate = false) {
   if (immediate) {
     performTreeOperation({

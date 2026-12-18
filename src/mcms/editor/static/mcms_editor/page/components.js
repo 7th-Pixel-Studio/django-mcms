@@ -9,6 +9,13 @@ import { nonEditableComponents } from "./context.js";
 import { addNode, addTemplate } from "./operations.js";
 import { state } from "./state.js";
 
+/** The search words typed into the panel (kept when it is drawn again). */
+let searchText = "";
+
+/**
+ * Draw the Components panel: a search field, then the components by
+ * category and the templates, each in alphabetical order.
+ */
 export function renderComponentPanel() {
   const panel = document.querySelector(".component-list");
 
@@ -18,6 +25,20 @@ export function renderComponentPanel() {
 
   panel.innerHTML = "";
 
+  const search = document.createElement("input");
+  search.type = "search";
+  search.className = "component-search";
+  search.placeholder = "Search components…";
+  search.setAttribute("aria-label", "Search components and templates");
+  search.value = searchText;
+  panel.appendChild(search);
+
+  const empty = document.createElement("p");
+  empty.className = "component-search-empty";
+  empty.textContent = "No component or template matches.";
+  empty.hidden = true;
+
+  /** @type {Record<string, {identifier: string, component: any, label: string}[]>} */
   const categories = {};
 
   Object.entries(window.MCMS_EDITOR.componentRegister).forEach(
@@ -35,92 +56,166 @@ export function renderComponentPanel() {
       categories[category].push({
         identifier,
         component,
+        label:
+          component.metadata?.label ?? component.metadata?.name ?? identifier,
       });
     },
   );
 
-  Object.entries(categories).forEach(([category, components]) => {
-    const categoryElement = document.createElement("div");
-    categoryElement.className = "component-category";
+  Object.keys(categories)
+    .sort(byText)
+    .forEach((category) => {
+      const components = categories[category].sort((a, b) =>
+        byText(a.label, b.label),
+      );
+      const { element, grid } = categorySection(category);
 
-    const heading = document.createElement("h3");
-    heading.className = "component-category-title";
-    heading.textContent = category;
+      components.forEach(({ identifier, component, label }) => {
+        const item = document.createElement("button");
 
-    const grid = document.createElement("div");
-    grid.className = "component-category-grid";
+        item.type = "button";
+        item.className = "component-item";
+        item.dataset.componentId = identifier;
+        item.dataset.search = searchKey(
+          label,
+          identifier,
+          category,
+          component.metadata?.description,
+        );
 
-    components.forEach(({ identifier, component }) => {
-      const item = document.createElement("button");
+        item.addEventListener("click", () => {
+          addNode(state.selectedNode.id, identifier);
+        });
 
-      item.type = "button";
-      item.className = "component-item";
-      item.dataset.componentId = identifier;
+        const name = document.createElement("span");
+        name.className = "component-item-name";
+        name.textContent = label;
 
-      item.addEventListener("click", () => {
-        addNode(state.selectedNode.id, identifier);
+        item.appendChild(name);
+        grid.appendChild(item);
       });
 
-      const name = document.createElement("span");
-      name.className = "component-item-name";
-      name.textContent =
-        component.metadata?.label ?? component.metadata?.name ?? identifier;
-
-      item.appendChild(name);
-      grid.appendChild(item);
+      panel.appendChild(element);
     });
 
-    categoryElement.appendChild(heading);
-    categoryElement.appendChild(grid);
-    panel.appendChild(categoryElement);
-  });
+  if (window.MCMS_EDITOR.templates?.length) {
+    const { element, grid } = categorySection("Templates");
 
-  if (window.MCMS_EDITOR.templates) {
-    const categoryElement = document.createElement("div");
-    categoryElement.className = "component-category";
+    window.MCMS_EDITOR.templates
+      .map(templateChoice)
+      .sort((a, b) => byText(a.name, b.name))
+      .forEach((template) => {
+        const item = document.createElement("button");
 
-    const heading = document.createElement("h3");
-    heading.className = "component-category-title";
-    heading.textContent = "Templates";
+        item.type = "button";
+        item.className = "component-item";
+        item.dataset.templateId = template.id;
+        item.dataset.search = searchKey(
+          template.name,
+          template.id,
+          "templates",
+          template.plugin,
+        );
+        item.title = template.plugin
+          ? `${template.name} (from the ${template.plugin} plugin)`
+          : template.name;
 
-    const grid = document.createElement("div");
-    grid.className = "component-category-grid";
+        item.addEventListener("click", () => {
+          addTemplate(state.selectedNode.id, template.id);
+        });
 
-    window.MCMS_EDITOR.templates.forEach((entry) => {
-      const template = templateChoice(entry);
-      const item = document.createElement("button");
+        const name = document.createElement("span");
+        name.className = "component-item-name";
+        name.textContent = template.name;
 
-      item.type = "button";
-      item.className = "component-item";
-      item.dataset.templateId = template.id;
-      item.title = template.plugin
-        ? `${template.name} (from the ${template.plugin} plugin)`
-        : template.name;
+        item.appendChild(name);
 
-      item.addEventListener("click", () => {
-        addTemplate(state.selectedNode.id, template.id);
+        if (template.plugin) {
+          const source = document.createElement("small");
+          source.className = "component-item-source";
+          source.textContent = template.plugin;
+          item.appendChild(source);
+        }
+
+        grid.appendChild(item);
       });
 
-      const name = document.createElement("span");
-      name.className = "component-item-name";
-      name.textContent = template.name;
-
-      item.appendChild(name);
-
-      if (template.plugin) {
-        const source = document.createElement("small");
-        source.className = "component-item-source";
-        source.textContent = template.plugin;
-        item.appendChild(source);
-      }
-
-      grid.appendChild(item);
-    });
-
-    categoryElement.appendChild(heading);
-    categoryElement.appendChild(grid);
-    panel.appendChild(categoryElement);
+    panel.appendChild(element);
   }
+
+  panel.appendChild(empty);
+
+  const filter = () => {
+    searchText = search.value;
+    const visible = filterComponentItems(panel, searchText);
+    empty.hidden = visible > 0;
+  };
+  search.addEventListener("input", filter);
+  filter();
+}
+
+/**
+ * A category: its heading and the grid its items go into.
+ *
+ * @param {string} title
+ */
+function categorySection(title) {
+  const element = document.createElement("div");
+  element.className = "component-category";
+
+  const heading = document.createElement("h3");
+  heading.className = "component-category-title";
+  heading.textContent = title;
+
+  const grid = document.createElement("div");
+  grid.className = "component-category-grid";
+
+  element.append(heading, grid);
+  return { element, grid };
+}
+
+/**
+ * Show only the items whose words contain every word typed, and the
+ * categories that still have one.
+ *
+ * @param {Element} panel
+ * @param {string} text
+ * @returns {number} How many items are shown.
+ */
+export function filterComponentItems(panel, text) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  for (const category of panel.querySelectorAll(".component-category")) {
+    let inCategory = 0;
+    for (const item of category.querySelectorAll(".component-item")) {
+      const key = /** @type {HTMLElement} */ (item).dataset.search ?? "";
+      const match = words.every((word) => key.includes(word));
+      /** @type {HTMLElement} */ (item).hidden = !match;
+      inCategory += Number(match);
+    }
+    /** @type {HTMLElement} */ (category).hidden = inCategory === 0;
+    shown += inCategory;
+  }
+  return shown;
+}
+
+/**
+ * The text an item is found by (lower case).
+ *
+ * @param {...(string | undefined)} parts
+ */
+function searchKey(...parts) {
+  return parts.filter(Boolean).join(" ").replaceAll("_", " ").toLowerCase();
+}
+
+/**
+ * Alphabetical order, ignoring case.
+ *
+ * @param {string} a
+ * @param {string} b
+ */
+function byText(a, b) {
+  return a.localeCompare(b, undefined, { sensitivity: "base" });
 }
 
 /**

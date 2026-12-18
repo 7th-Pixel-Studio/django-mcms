@@ -1,4 +1,4 @@
-{% load static %}
+{% load static mcms_assets %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -7,16 +7,17 @@
 
     <title>MCMS Editor</title>
 
+    {% mcms_import_map %}
     <link rel="stylesheet" href="{% static 'admin/css/base.css' %}" />
     <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_editor/editor.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_files/picker.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_editor/event_status_bar.css' %}" />
-    <link rel="stylesheet" href="{% static 'mcms_editor/object_editor.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_editor/editor.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_files/picker.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_editor/event_status_bar.css' %}" />
+    <link rel="stylesheet" href="{% mcms_asset 'mcms_editor/object_editor.css' %}" />
     {% for style in editor_plugin_styles %}
       <link rel="stylesheet" href="{{ style }}" />
     {% endfor %}
-    <script src="{% static 'mcms_files/picker.js' %}"></script>
+    <script src="{% mcms_asset 'mcms_files/picker.js' %}"></script>
   </head>
 
   <body class="mcms-editor">
@@ -35,11 +36,13 @@
         <button type="button" id="action-undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button type="button" id="action-redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
         <button type="button" id="action-shortcuts" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-        <p>Select Layout: </p>
+        {% if not is_layout_editor %}
+        <label for="layout-selector">Select Layout:</label>
         <select id="layout-selector">
-          <option value=null>None</option>
+          <option value="">None</option>
         </select>
-        <button type="button" id="action-publish">Publish</button>
+        <button type="button" id="action-publish"{% if published %} hidden{% endif %}>Publish</button>
+        {% endif %}
         <button type="button" id="action-save">Save</button>
       </div>
     </header>
@@ -136,12 +139,15 @@
     {{ data_context_types|json_script:'mcms-data-context-types' }}
     {{ layout_options|json_script:'mcms-layout-options' }}
     {{ selected_layout|json_script:'mcms-selected-layout' }}
+    {{ breakpoints|json_script:'mcms-editor-breakpoints' }}
+    {{ style_states|json_script:'mcms-editor-style-states' }}
+    {{ page.path|default:''|json_script:'mcms-editor-page-path' }}
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>
     {# The editor is a set of ES modules; module scripts run after the page is parsed. #}
-    <script type="module" src="{% static 'mcms_editor/page/main.js' %}"></script>
-    <script src="{% static 'mcms_editor/event_status_bar.js' %}" defer></script>
+    <script type="module" src="{% mcms_asset 'mcms_editor/page/main.js' %}"></script>
+    <script src="{% mcms_asset 'mcms_editor/event_status_bar.js' %}" defer></script>
     {# Plugin editor scripts run after the editor (deferred scripts keep their order), #}
     {# so window.MCMS_EDITOR exists when they start. #}
     {% for plugin in editor_plugins %}

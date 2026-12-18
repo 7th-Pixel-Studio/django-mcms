@@ -32,11 +32,13 @@ if TYPE_CHECKING:
     from pytest_django.fixtures import SettingsWrapper
 
 
-def _write_tree(path: Path) -> None:
+def _write_tree(path: Path, *, layout: bool = False) -> None:
+    """Write a tree; a layout's has its page content node (C69)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    RenderTreeSerializer().to_file(
-        RenderTree(root=RenderNode(component_id="container")), path
-    )
+    tree = RenderTree(root=RenderNode(component_id="container"))
+    if layout:
+        tree.add_child(tree.root_id, RenderNode("empty", {"layout-content": True}))
+    RenderTreeSerializer().to_file(tree, path)
 
 
 def _manifest(**overrides: Any) -> dict[str, Any]:
@@ -69,7 +71,7 @@ def _make_bundle(root: Path, name: str = "starter", **overrides: Any) -> Path:
     theme = json.loads(DEFAULT_THEME_PATH.read_text(encoding="utf-8"))
     theme["metadata"]["identifier"] = f"{name}-theme"
     (bundle / "theme.json").write_text(json.dumps(theme), encoding="utf-8")
-    _write_tree(bundle / "layouts" / "main.json")
+    _write_tree(bundle / "layouts" / "main.json", layout=True)
     _write_tree(bundle / "pages" / "home.json")
     manifest = _manifest(**{"identifier": name, **overrides})
     (bundle / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
@@ -198,6 +200,17 @@ def test_a_failing_bundle_saves_nothing(tmp_path: Path) -> None:
         load_bundle(get_runtime(), bundle, site_id=1)
 
     assert not ThemeModel.objects.filter(identifier="starter-theme").exists()
+    assert not LayoutModel.objects.exists()
+
+
+@pytest.mark.django_db
+def test_a_layout_without_a_content_node_is_a_seed_error(tmp_path: Path) -> None:
+    root = _make_bundle(tmp_path)
+    _write_tree(root / "layouts" / "main.json")  # no content node
+    bundle = read_bundle(root)
+
+    with pytest.raises(SeedError, match="layouts/main.json.*page content node"):
+        load_bundle(get_runtime(), bundle, site_id=1)
     assert not LayoutModel.objects.exists()
 
 

@@ -55,6 +55,18 @@ class CSSCompiler:
         writer.properties(style.properties)
         return writer.render()
 
+    def compile_rules(self, style: Style, theme: Theme, selector: str) -> str:
+        """
+        Return CSS rules for one element's style: its properties, states
+        (``selector:hover``) and responsive rules (``@media``), in the order
+        theme styles are compiled.
+        """
+        writer = CSSWriter()
+        self._compile_style(
+            writer, selector=selector, style=style, breakpoints=theme.breakpoints
+        )
+        return writer.render()
+
     def _compile_tokens(
         self,
         writer: CSSWriter,

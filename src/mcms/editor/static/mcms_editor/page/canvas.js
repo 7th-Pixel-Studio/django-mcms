@@ -81,6 +81,7 @@ export function restoreCanvasSelection() {
   if (!canvasReady()) {
     return;
   }
+  markLayoutElements();
   if (state.pendingSelection) {
     const nodeId = state.pendingSelection;
     state.pendingSelection = null;
@@ -91,6 +92,38 @@ export function restoreCanvasSelection() {
   if (selectedId) {
     getCanvasNode(selectedId)?.classList.add("mcms-editor-selected");
   }
+}
+
+/**
+ * Mark the elements that belong to the page's layout, not to the page.
+ *
+ * The canvas shows a page inside its layout (C56). The layout's elements are
+ * not the page's nodes: they are edited in the layout editor, so here they
+ * are not outlined or selectable.
+ */
+function markLayoutElements() {
+  const nodes = window.MCMS_EDITOR.nodes;
+  state.canvasDocument
+    .querySelectorAll(".canvas-iframe [id]")
+    .forEach((element) => {
+      element.classList.toggle("mcms-editor-layout", !(element.id in nodes));
+    });
+}
+
+/**
+ * Return the page node's element at ``target``: the nearest element that
+ * is a node of the page (layout elements around it are skipped).
+ *
+ * @param {Element} target
+ * @returns {HTMLElement | null}
+ */
+function pageElementAt(target) {
+  const nodes = window.MCMS_EDITOR.nodes;
+  let element = target.closest("[id]");
+  while (element && !(element.id in nodes)) {
+    element = element.parentElement?.closest("[id]") ?? null;
+  }
+  return /** @type {HTMLElement | null} */ (element);
 }
 
 /**
@@ -120,6 +153,15 @@ function writeCanvasDocument(html) {
         .canvas-iframe [id].mcms-editor-selected {
           outline: 2px solid #2563eb;
           outline-offset: -2px;
+        }
+
+        /* The page's layout (edited in the layout editor). */
+        .canvas-iframe .mcms-editor-layout {
+          cursor: default !important;
+        }
+
+        .canvas-iframe .mcms-editor-layout:hover {
+          outline: none;
         }
 
         .canvas-iframe .mcms-editor-disabled {
@@ -297,7 +339,7 @@ export function initializeCanvas() {
       if (event.target.closest(".mcms-editor-editing")) {
         return;
       }
-      const element = event.target.closest("[id]");
+      const element = pageElementAt(event.target);
 
       if (!element || !canvas.contains(element)) {
         return;
@@ -312,7 +354,7 @@ export function initializeCanvas() {
 
   // Double-click edits the text on the canvas.
   canvas.addEventListener("dblclick", (event) => {
-    const element = event.target.closest("[id]");
+    const element = pageElementAt(event.target);
     if (element && canvas.contains(element)) {
       event.preventDefault();
       startInlineEdit(element.id);

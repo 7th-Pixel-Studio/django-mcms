@@ -31,7 +31,16 @@ change the editor's working copy) and `save`.
 | `duplicate` | `nodeId` | Copies the node and its children (new ids) right after it |
 | `paste` | `parentId`, `tree`, `index`? | Inserts a copied branch (new ids) under `parentId`, at `index` or at the end |
 | `restore` | `tree` | Replaces the whole tree (undo and redo); the root must stay the same |
-| `preview` (theme) | — | Changes nothing; returns the working copy's CSS |
+| `preview` (theme) | `page`? | Changes nothing; returns the working copy's CSS, and with `page` (a page id, or `"sample"`) also the `html` of that preview page |
+| `token`, `token_add` (theme) | `identifier`, `token` (`type`, `value`) | The value is checked as the theme checker does (a colour is `#RGB`, `#RGBA`, `#RRGGBB` or `#RRGGBBAA`) before the working copy changes; a bad one is a 422 naming the token |
+
+Every theme operation but `save` and `preview` is refused (422, naming each
+problem) when the working copy it produces has errors for the theme checker
+(a style naming a token that does not exist, a forbidden value), so the
+working copy the editor sends back is always valid. The theme editor never
+changes its working copy itself: the Properties panel edits a copy of the
+item and sends it, and added tokens and styles appear once the server's
+answer (the new working copy) arrives.
 
 Every tree answer carries the editor state: `nodes`, `children_mapping`,
 `parent_mapping`, `html`, `root_node`, `published`, `selected_layout`, plus
@@ -83,9 +92,9 @@ The editors are native ES modules (no build step), in
 
 | Folder | Contents |
 | --- | --- |
-| `core/` | Code without the DOM, tested with `node --test`: tree helpers and data expressions (`tree.js`), values (`values.js`), the save queue (`queue.js`), undo history (`history.js`), shortcuts (`keys.js`), status text (`status.js`), theme tokens (`tokens.js`) |
-| `shared/` | DOM code both editors use: status line and leave warning (`status.js`), the editor clipboard (`clipboard.js`), shortcuts (`shortcuts.js`), the shortcuts dialog (`help.js`) |
-| `widgets/` | Reusable controls (`object_editor.js`) |
+| `core/` | Code without the DOM, tested with `node --test`: tree helpers (`tree.js`), property search matching (`search.js`), what data an element can read (`data.js`: contexts, Insert data choices, Context sources, pagination keys, URL parameters), values (`values.js`), the save queue (`queue.js`), undo history (`history.js`), shortcuts (`keys.js`), status text (`status.js`), theme tokens (`tokens.js`) |
+| `shared/` | DOM code both editors use: the properties search (`panel_search.js`), status line and leave warning (`status.js`), the editor clipboard (`clipboard.js`), shortcuts (`shortcuts.js`), the shortcuts dialog (`help.js`) |
+| `widgets/` | Reusable controls (`object_editor.js`, `style_editor.js`, `query_editor.js`) |
 | `page/` | The page and layout editor; `main.js` is the entry point |
 | `theme/` | The theme editor; `main.js` is the entry point |
 
@@ -150,6 +159,89 @@ the panel or feature they handle.
 - Choice fields send their values with their own type (`level` 2, not
   `"2"`): the field description has `values` next to `choices`.
 
+### The style editor
+
+An element's own style is edited in the **Style** box of its properties, in
+three sections that open and close (`widgets/style_editor.js`):
+
+| Section | Holds | Stored as |
+| --- | --- | --- |
+| Properties | CSS properties of the element | `properties` |
+| States | Properties for `:hover`, `:focus-visible`… (**+ Add state**) | `states.<state>.properties` |
+| Responsive | Properties from a theme breakpoint up (**+ Add breakpoint**) | `responsive.<breakpoint>.properties` |
+
+Property names are suggested while typing; values suggest the theme's
+tokens. A name or value that is not allowed is outlined and not sent; the
+server checks the same rules (`check_element_style`). Empty states and
+breakpoints are not saved. Parts of a style the editor does not show
+(`extends`, a state inside a state) are kept.
+
+### The data context editor
+
+The **Data Context** box of an element's properties (`page/data_context.js`)
+edits its data context. Changing the Type, Source or a query part saves at
+once; typing saves after a pause.
+
+| Type | Source input |
+| --- | --- |
+| Internal | A list of the registered data sources (choosing one fills in an empty Context name) |
+| Context | A list of what the ancestors load (`--posts.items--` for a paginated one), or **Other expression…** |
+| Json | A path among the static files |
+| Search | An expression; default `--query.q--` |
+
+The **Query** (`widgets/query_editor.js`) has a button for each part MCMS
+knows, edited with its own inputs: **+ Lookup** (a field among the source's
+`lookup_fields`, a value with Insert data), **+ Required** (a checkbox),
+**+ Filter** (rows of field, operator, value), **+ Order** (rows of field,
+direction), **+ Limit** (a number) and **+ Pagination** (key, number per
+page). Any other key of the query is edited under **Other properties** (the
+object editor) and kept.
+
+Field menus in the properties:
+
+- **Insert data…** (text, URL and number fields) lists, for each data
+  context of the element and its ancestors, nearest first, its fields; a
+  record read through a *Context* source has the fields of the source it
+  comes from. A page with parameters (`/dests/<title>/`) adds `--url.title--`.
+- A navigation button's `data-key` offers the page's pagination keys.
+- Number fields take a number or a `--data expression--`; anything else is
+  outlined and not sent.
+
+The **Publish** button shows only when the page's draft differs from its
+published version (the `published` flag of each operation's answer).
+
+### Searching the properties
+
+Both properties panels start with a search field (`shared/panel_search.js`,
+matching in `core/search.js`: case, `-`, `_` and spaces do not matter, and
+every word typed must appear). It filters only the elements marked as
+properties (`data-search-label`), hiding or showing each whole, so a shown
+property keeps its value fields and menus:
+
+| Editor | Filtered by name | Always shown |
+| --- | --- | --- |
+| Page | The component's fields; the Style box (as "style") | The Data Context box (nothing inside it, or inside Style, is filtered) |
+| Theme, tokens | Each token of the group (`text`, `text-muted`) | |
+| Theme, styles | Each style property (`Display`, `Align-Items`); a group (Properties, a state) hides when none of its properties matches | The identifier |
+
+The page editor keeps the search while the same element is selected; the
+theme editor keeps it while items of the same kind are selected. The theme
+editor lists tokens and style properties alphabetically (only the order
+shown; the stored order is kept).
+
+### The theme preview
+
+The theme editor previews the working copy on the **sample page** by
+default: `mcms.editor.theme_sample.theme_sample_tree()` builds it from the
+component registry each time (so plugin components appear too), grouped by
+category, with one sample per value of each *variant-like* choice field
+(`variant`, `level`, `type`, `size`, `tone`, `direction`, `data-direction`,
+or the field that chooses the HTML tag) and a `disabled` sample where there
+is one. Parts (list items, table cells, options…) are shown inside their
+parents; containers get sample content. It is never stored and uses no
+layout. **Preview on** switches to a page of a site the user may edit
+(`?page=<id>` on the editor URL), shown inside its layout.
+
 ### Shortcuts
 
 Cmd instead of Ctrl on macOS. The **?** button (or the ? key) lists them.
@@ -182,6 +274,15 @@ when they run:
   `templates`, `selectedLayout`, …);
 - `window.MCMS_THEME_EDITOR` holds the theme editor's;
 - `window.ObjectEditor` and `window.MCMSEventConsole` are available.
+
+## Static files and browser caches
+
+The editor pages load MCMS scripts and styles with `{% mcms_asset %}`
+(`{% static %}` plus `?v=<hash of the file's content>`), and declare an
+import map (`{% mcms_import_map %}`) that gives each ES module of the editor
+its versioned URL. A browser therefore loads new code as soon as a file
+changes, also for modules imported by other modules, which a normal reload
+does not refresh. The tags live in `mcms.editor.templatetags.mcms_assets`.
 
 ## Development
 

@@ -51,8 +51,9 @@ that theme: a quick way to compare them.
 
 1. In the admin, **MCMS Design › Themes**, use **Clone** on the theme closest
    to what you want, and give the copy its own identifier and name.
-2. **Edit with MCMS** opens the theme editor. The preview shows real
-   components in the theme as you change it.
+2. **Edit with MCMS** opens the theme editor. The preview shows the theme as
+   you change it, on the **sample page** (every component in every variant)
+   or, chosen in **Preview on**, on any page of your sites.
 3. Change **tokens** first: the accent colour, the fonts, the base size.
    Because styles use tokens, a token change runs through the whole site.
 4. Change **styles** only where a component should look different from what
@@ -60,7 +61,8 @@ that theme: a quick way to compare them.
 5. **Save**. Until then, changes stay in the editor (undo works as on pages).
 
 Which theme a site uses: **MCMS Sites › Site settings › Theme**; empty means
-the theme marked **Active** in the themes list.
+the theme marked **Active** in the themes list (the **Active (default)**
+column; ticking **Active** on one theme unticks the others).
 
 Themes are shared by every site in the installation. To change one site's
 look only, clone the theme and choose the copy for that site.

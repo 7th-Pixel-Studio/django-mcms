@@ -8,6 +8,10 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Security
 
+- An element's own style is checked like a theme style when it is saved and
+  when it is rendered (property names, no `; { } < > \` or `url()`, known
+  states), so it can be written into a `<style>` element safely.
+
 - URL attributes (`href`, `src`, `action`, `formaction`, `poster`, `cite`,
   `data`, `srcset`) no longer render `javascript:`, `vbscript:` or `data:`
   URLs, however they are written and whether they come from an editor or from
@@ -36,6 +40,39 @@ All notable changes to django-mcms are recorded here. The format follows
 - Plugins can only be managed by superusers.
 
 ### Added
+
+- A search in the properties panels of the page and theme editors: it
+  filters properties by name (token names, style properties, component
+  fields), never their values; the page editor's Data Context box always
+  stays. The theme editor lists tokens and style properties alphabetically.
+- The theme editor's **Preview on** list: the sample page (every component,
+  in every variant, without a layout; `mcms.editor.theme_sample`) or any page
+  of the sites the user may edit. The theme operation `preview` takes a
+  `page` and then also returns the page's `html`.
+- Theme list columns **Active (default)** and **Chosen by sites**.
+- The template **Layout Data Content** (kind `layout`, offered only in the
+  layout editor): where pages go in a layout. `TemplateKind.LAYOUT`,
+  `default_layout_tree()`, `require_content_node()`,
+  `LayoutContentMissingError`, event codes `render.layout_unusable` and
+  `render.query_keys_ignored`, `mcms.data.query.unknown_query_keys()`.
+- A 404 page in the site's theme: choose one of the site's pages as the
+  **404 page** in Site settings, or MCMS shows a default "Page not found"
+  page. It is rendered with status 404 at the requested address;
+  `handler404 = "mcms.views.not_found"` uses it for every missing URL.
+  New: `SiteSettings.not_found_path`, `MCMSRuntime.not_found_response()`,
+  event code `render.not_found_page_unusable`.
+- The data context's query editor: buttons for lookup, required, filter,
+  order, limit and pagination, each with the right inputs, then **Other
+  properties** for anything else.
+- Insert data lists the fields of records read through a *Context* source
+  and the page's URL parameters (`--url.title--`); a navigation button's
+  `data-key` offers the page's pagination keys.
+- A search field in the editor's Components tab.
+- `PageRepository.has_unpublished_changes()`.
+- The page editor's **Style** box is a style editor: **Properties**, **States**
+  and **Responsive** open and close, with **+ Add property**, **+ Add state**
+  (`:hover`, `:focus-visible`…) and **+ Add breakpoint** (the theme's).
+  Property names are suggested as you type.
 
 - `TESTS.md`: manual tests in the browser for the admin, the editors and the
   public site, to run before every release.
@@ -165,6 +202,28 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- Ticking **Active** on a theme makes it the only active theme.
+- Theme token operations check the value (as the theme checker does) before
+  changing the working copy.
+- A layout must have a content node: new layouts start with one, and
+  `LayoutManager.create_new()`/`update()` and the layout editor refuse a
+  layout without one, and a seed bundle with such a layout is a
+  `SeedError` naming its file. The editor's Structure labels it **Page content**.
+- MCMS's queries ignore keys they do not use instead of failing (they stay
+  in the stored query for a project's own resolver).
+- Filter and order rows in the query editor use the panel's full width.
+- The editor shows **Publish** only when there are unpublished changes.
+- Components and templates are listed alphabetically.
+- A data context's Source is chosen from a list for *Internal* (the
+  registered sources) and *Context* (what the ancestors load) contexts.
+- Number fields take a number or a data expression.
+- A *required* data context whose query fails makes the page a 404.
+- The data mapping given to the editor describes each field as
+  `{"type": …, "lookup": …}`.
+- Theme and element styles may only use the states in
+  `mcms.design.checker.STATES`; a theme with another state no longer passes
+  the checker.
+
 - The editor, the file picker and the editor's login redirect find their URLs
   by name, so `mcms.editor.urls` and `mcms.files.urls` may be included under
   any prefix (before, they had to be under `admin/`).
@@ -233,6 +292,43 @@ All notable changes to django-mcms are recorded here. The format follows
 - The demo application moved to `mcms-demo/` and uses SQLite by default.
 
 ### Fixed
+
+- Theme editor: after a refused change (a style naming a missing token), the
+  corrected value no longer fails with the old error; refused operations
+  never enter the working copy, and a new, empty style is kept.
+- A half-typed colour in the theme editor no longer makes every later change
+  fail with "The theme is not valid"; the colour picker keeps the picked
+  colour.
+- A page whose layout has no content node (or fails to render around it) is
+  shown without the layout instead of an error page.
+- Adding a key under the query's **Other properties** no longer empties the
+  element's data on the canvas.
+- Choosing a data context's Type and then its Source for the first time
+  lost the Source ("'' is not registered").
+- `/dests/Nowhere/` (a required lookup that fails) answered 200 instead of
+  404.
+- The canvas of a page per record shows the source's first record instead
+  of nothing.
+- An element's states (`:hover`) and responsive rules are rendered; before,
+  only its properties were, and the rest was silently dropped.
+
+- The page editor's canvas shows the page inside its layout. Choosing a layout
+  saves it at once; *None* removes it (it was refused before), and the
+  selector shows the page's layout when the editor opens. The layout editor no
+  longer shows **Select Layout** and **Publish**.
+
+- Permanent (301) redirects are sent with `Cache-Control: max-age=3600`, so
+  browsers stop following a deleted or changed redirect within an hour
+  (before, they kept it indefinitely).
+
+- The editors' scripts, styles and ES modules are requested with a version that
+  follows their content (`?v=…` and an import map), so browsers no longer run
+  cached copies after an upgrade. A cached file picker script requested
+  `…/undefined` and showed no files.
+- The file picker shows its errors (a refused upload, a failed request)
+  instead of only logging them.
+- File picker uploads work when the CSRF cookie cannot be read by scripts
+  (`CSRF_COOKIE_HTTPONLY`, `CSRF_USE_SESSIONS`).
 
 - On PostgreSQL, site search now requires every word to match, as on other
   databases; before, a page matching only some of the words was found.

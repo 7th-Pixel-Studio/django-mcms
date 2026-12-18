@@ -6,8 +6,8 @@ from uuid import UUID
 
 import pytest
 
-from mcms.layouts.exceptions import LayoutManagerError
-from mcms.layouts.layout import MCMSLayout
+from mcms.layouts.exceptions import LayoutContentMissingError, LayoutManagerError
+from mcms.layouts.layout import MCMSLayout, default_layout_tree, require_content_node
 from mcms.layouts.manager import LayoutManager
 from mcms.layouts.registry import LayoutRegistry
 from mcms.render.node import RenderNode
@@ -69,7 +69,7 @@ def test_join_needs_a_content_node() -> None:
     layout, _content = _layout(marked=False)
     page, _text = _page()
 
-    with pytest.raises(LayoutManagerError, match="no content node"):
+    with pytest.raises(LayoutManagerError, match="page content node"):
         LayoutManager(LayoutRegistry()).join_layout_to_content(layout, page)
 
 
@@ -80,3 +80,23 @@ def test_registry_registers_by_identifier() -> None:
     registry.register_layout(layout)
 
     assert registry.get("main") is layout
+
+
+def test_a_new_layout_holds_only_a_content_node() -> None:
+    tree = default_layout_tree()
+
+    content = MCMSLayout.get_content_node(tree)
+    assert content is not None
+    assert content != str(tree.root_id)
+    assert tree.get_node(UUID(content)).component_id == "empty"
+
+
+def test_a_layout_without_a_content_node_is_refused() -> None:
+    layout, _content = _layout(marked=False)
+
+    with pytest.raises(LayoutContentMissingError, match="Layout Data Content"):
+        require_content_node(layout.render_tree, "main")
+    with pytest.raises(LayoutContentMissingError):
+        LayoutManager(LayoutRegistry()).create_new(
+            "Main", "main", render_tree=layout.render_tree
+        )

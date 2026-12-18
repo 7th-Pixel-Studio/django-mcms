@@ -69,6 +69,12 @@ The context's `query` (all keys optional):
   `has_next`, `has_previous`).
 - `lookup`: one record whose field equals the value (database sources: a
   `lookup_fields` field).
+- `required`: `true` makes the page a 404 when nothing is found or the query
+  fails.
+
+Other keys are kept in the stored query, for a project's own resolver, and
+ignored by MCMS's queries (`unknown_query_keys()` lists them; the editor
+reports them as `render.query_keys_ignored`).
 
 Values may be expressions. For database sources every field must be allowed,
 and values go to the ORM as parameters, never into SQL.

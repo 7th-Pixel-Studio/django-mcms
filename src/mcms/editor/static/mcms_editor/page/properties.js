@@ -5,11 +5,17 @@
  * @module
  */
 
-import { choiceValue } from "../core/values.js";
-import { ObjectEditor } from "../widgets/object_editor.js";
+import { choiceValue, numberFieldValue } from "../core/values.js";
+import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
+import { StyleEditor } from "../widgets/style_editor.js";
 import { updateCanvasNode } from "./canvas.js";
+import { breakpoints, styleStates } from "./context.js";
 import { renderDataContextEditor } from "./data_context.js";
-import { attachDataPicker, attachTokenPicker } from "./pickers.js";
+import {
+  attachDataPicker,
+  attachPaginationKeyPicker,
+  attachTokenPicker,
+} from "./pickers.js";
 import { state } from "./state.js";
 
 export const filePicker = new FilePicker({
@@ -21,8 +27,16 @@ export const filePicker = new FilePicker({
   },
 });
 
+/**
+ * What is typed in the panel's search, kept while the same element stays
+ * selected (the panel is drawn again after some changes).
+ */
+const search = { nodeId: "", text: "" };
+
 export function displayNodeProperties(node) {
-  const panel = document.querySelector(".properties-panel");
+  const panel = /** @type {HTMLElement | null} */ (
+    document.querySelector(".properties-panel")
+  );
 
   if (!panel) {
     return;
@@ -42,7 +56,15 @@ export function displayNodeProperties(node) {
 
   panel.appendChild(title);
 
-  renderDataContextEditor(panel, node);
+  // A data context change changes the data the fields can insert: redraw
+  // them (not the data context editor, which redraws itself).
+  renderDataContextEditor(panel, node, {
+    onStructureChange: () => {
+      if (state.selectedNode === node) {
+        refreshFieldPickers(panel, node);
+      }
+    },
+  });
 
   Object.entries(component.fields).forEach(([name, params]) => {
     const type = params.type;
@@ -61,8 +83,17 @@ export function displayNodeProperties(node) {
     input.addEventListener("input", () => {
       if (type === "boolean") {
         node.values[name] = /** @type {HTMLInputElement} */ (input).checked;
-      } else if (type === "integer") {
-        node.values[name] = input.value === "" ? null : Number(input.value);
+      } else if (NUMBER_TYPES.includes(type)) {
+        // A number, or a data expression that gives one.
+        const read = numberFieldValue(input.value, {
+          integer: type === "integer",
+        });
+        input.classList.toggle("mcms-invalid", !read.valid);
+        input.setAttribute("aria-invalid", String(!read.valid));
+        if (!read.valid) {
+          return;
+        }
+        node.values[name] = read.value;
       } else if (type === "choice") {
         node.values[name] = choiceValue(input.value, params.values);
       } else {
@@ -101,37 +132,110 @@ export function displayNodeProperties(node) {
 
     field.appendChild(input);
 
-    if (["text", "long_text", "url"].includes(type) && name !== "id") {
-      attachDataPicker(
-        field,
-        /** @type {HTMLInputElement | HTMLTextAreaElement} */ (input),
-        node.id,
-      );
-    }
+    attachFieldPicker(field, node, name, type, input);
+    // The search filters by the field's name; a shown field keeps its value
+    // and menus.
+    markSearchable(field, name);
 
     panel.appendChild(field);
   });
 
   const styleField = document.createElement("fieldset");
-  // styleField.className = "property-field";
 
-  const styleEditor = new ObjectEditor(styleField, "Style", {
-    value: node.style ?? {},
-
-    onChange: (updatedProperties, immediate = false) => {
-      // Keep your existing editor state synchronized.
-      node.style = updatedProperties;
+  // Properties, states and responsive rules in collapsible sections.
+  new StyleEditor(styleField, {
+    value: node.style ?? null,
+    states: styleStates,
+    breakpoints,
+    onChange: (style, immediate) => {
+      node.style = style;
       updateCanvasNode(node, "style", immediate);
-    },
-
-    onError: (error) => {
-      console.error("Failed to update style properties.", error);
     },
   });
 
   attachTokenPicker(styleField);
+  // The Style box is found as "style"; the search does not look inside it.
+  markSearchable(styleField, "style");
 
   panel.appendChild(styleField);
+
+  // Filters the component's fields by name. The Data Context box always
+  // stays, and nothing inside it or the Style box is filtered.
+  if (search.nodeId !== node.id) {
+    search.nodeId = node.id;
+    search.text = "";
+  }
+  addPanelSearch(panel, {
+    value: search.text,
+    placeholder: "Search properties…",
+    after: title,
+    onSearch: (text) => {
+      search.text = text;
+    },
+  });
+}
+
+/** Field types edited as a number (or a data expression). */
+const NUMBER_TYPES = ["integer", "float"];
+
+/**
+ * Add the menu that suits a field: the page's pagination keys for a
+ * navigation button's ``data-key``, Insert data for text and number fields.
+ *
+ * @param {HTMLElement} field
+ * @param {any} node
+ * @param {string} name
+ * @param {string} type
+ * @param {HTMLElement} input
+ */
+function attachFieldPicker(field, node, name, type, input) {
+  if (name === "id") {
+    return;
+  }
+  if (node.component_id === "navigation_button" && name === "data-key") {
+    attachPaginationKeyPicker(
+      field,
+      /** @type {HTMLInputElement} */ (input),
+      node.id,
+    );
+    return;
+  }
+  if (["text", "long_text", "url", ...NUMBER_TYPES].includes(type)) {
+    attachDataPicker(
+      field,
+      /** @type {HTMLInputElement | HTMLTextAreaElement} */ (input),
+      node.id,
+    );
+  }
+}
+
+/**
+ * Draw the fields' menus again (their choices depend on the data contexts).
+ *
+ * @param {HTMLElement} panel
+ * @param {any} node
+ */
+function refreshFieldPickers(panel, node) {
+  const component = window.MCMS_EDITOR.componentRegister[node.component_id];
+  for (const field of panel.querySelectorAll(":scope > .property-field")) {
+    const input = /** @type {HTMLElement | null} */ (
+      field.querySelector("[data-field]")
+    );
+    const name = input?.dataset.field;
+    if (!input || !name || !component?.fields[name]) {
+      continue;
+    }
+    field
+      .querySelectorAll(":scope > .mcms-data-picker")
+      .forEach((menu) => menu.remove());
+    attachFieldPicker(
+      /** @type {HTMLElement} */ (field),
+      node,
+      name,
+      component.fields[name].type,
+      input,
+    );
+  }
 }
 
 export function createFieldInput(component, name, type, value) {
@@ -176,9 +280,14 @@ export function createFieldInput(component, name, type, value) {
     return input;
   }
 
-  if (type === "integer") {
+  if (NUMBER_TYPES.includes(type)) {
+    // Text, not type=number: a data expression (--page.pages--) is fine too.
     const input = document.createElement("input");
-    input.type = "number";
+    input.type = "text";
+    input.inputMode = type === "integer" ? "numeric" : "decimal";
+    input.spellcheck = false;
+    input.autocomplete = "off";
+    input.placeholder = "A number or --data--";
     input.value = value ?? "";
 
     return input;

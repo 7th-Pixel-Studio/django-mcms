@@ -9,17 +9,35 @@ import {
   isValidThemePropertyIdentifier,
   isValidThemeTokenIdentifier,
 } from "../core/values.js";
-import { theme } from "./context.js";
+import { currentTheme } from "./context.js";
 import { markThemeDirty } from "./dirty.js";
 import {
   createThemeModalField,
   openThemeModal,
   showThemeModalFieldError,
 } from "./modal.js";
-import { schedulePreviewCompilation } from "./preview.js";
+import { compileThemePreview } from "./preview.js";
 import { formatPropertyName, getRegistryItem } from "./properties.js";
 import { createThemeTokenValueEditor } from "./token_editors.js";
 import { renderThemeTree, selectThemeItem } from "./tree.js";
+
+/**
+ * Send an addition to the server, then show the item from the working copy
+ * it returns (C75: the working copy is never changed here first). If the
+ * server refuses it, its message is in the status bar and nothing changes.
+ *
+ * @param {Record<string, any>} operation
+ * @param {string} type The tree branch (``tokens``, ``styles``).
+ * @param {string} identifier The item to select.
+ */
+async function addThenShow(operation, type, identifier) {
+  markThemeDirty();
+  const result = await compileThemePreview(operation);
+  if (result) {
+    renderThemeTree();
+    selectThemeItem(type, identifier);
+  }
+}
 
 /* --------------------------------------------------------------------------
  * Add style property modal
@@ -31,7 +49,9 @@ import { renderThemeTree, selectThemeItem } from "./tree.js";
  * @param {string} styleIdentifier
  */
 export function openAddStylePropertyModal(styleIdentifier) {
-  const style = getRegistryItem(theme.styles, styleIdentifier);
+  const stored = getRegistryItem(currentTheme().styles, styleIdentifier);
+  const style =
+    stored && typeof stored === "object" ? structuredClone(stored) : stored;
 
   if (!style || typeof style !== "object") {
     return;
@@ -188,14 +208,11 @@ export function openAddStylePropertyModal(styleIdentifier) {
         style[styleType][propertyName] = propertyValue;
       }
 
-      markThemeDirty();
-      renderThemeTree();
-      selectThemeItem("styles", styleIdentifier);
-      schedulePreviewCompilation(styleIdentifier, {
-        section: "style",
-        identifier: styleIdentifier,
-        style: style,
-      });
+      void addThenShow(
+        { section: "style", identifier: styleIdentifier, style },
+        "styles",
+        styleIdentifier,
+      );
 
       return true;
     },
@@ -292,7 +309,13 @@ export function openCreateTokenModal() {
         return false;
       }
 
-      if (Object.prototype.hasOwnProperty.call(theme.tokens, identifier)) {
+      const [group, ...rest] = identifier.split(".");
+      if (
+        Object.prototype.hasOwnProperty.call(
+          currentTheme().tokens?.[group] ?? {},
+          rest.join("."),
+        )
+      ) {
         showThemeModalFieldError(
           identifierField,
           "A token with this identifier already exists.",
@@ -311,24 +334,16 @@ export function openCreateTokenModal() {
 
       const splitIdentifier = identifier.split(".");
       const category = splitIdentifier[0];
-      const property = splitIdentifier.slice(1).join(".");
 
-      theme.tokens[category][property] = {
-        type: typeSelect.value,
-        value: value.value,
-      };
-
-      markThemeDirty();
-      renderThemeTree();
-      selectThemeItem("tokens", category);
-      schedulePreviewCompilation(identifier, {
-        section: "token_add",
-        identifier: identifier,
-        token: {
-          type: typeSelect.value,
-          value: value.value,
+      void addThenShow(
+        {
+          section: "token_add",
+          identifier,
+          token: { type: typeSelect.value, value: value.value },
         },
-      });
+        "tokens",
+        category,
+      );
 
       return true;
     },
@@ -396,16 +411,11 @@ export function openCreateStyleModal() {
         return false;
       }
 
-      theme.styles[identifier] = {};
-
-      markThemeDirty();
-      renderThemeTree();
-      selectThemeItem("styles", identifier);
-      schedulePreviewCompilation(identifier, {
-        section: "style_add",
-        identifier: identifier,
-        style: {},
-      });
+      void addThenShow(
+        { section: "style_add", identifier, style: {} },
+        "styles",
+        identifier,
+      );
 
       return true;
     },

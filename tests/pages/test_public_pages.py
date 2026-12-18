@@ -141,6 +141,7 @@ def test_a_missing_trailing_slash_is_redirected(site: Site) -> None:
 
     assert response.status_code == 301
     assert response["Location"] == "/about/?x=1"
+    assert response["Cache-Control"] == "max-age=3600"
 
 
 @pytest.mark.django_db
@@ -228,6 +229,18 @@ def test_changing_a_path_redirects_the_old_one(site: Site) -> None:
 
     assert response.status_code == 301
     assert response["Location"] == "/new/"
+    # Browsers re-check after an hour, so a deleted redirect stops (C55).
+    assert response["Cache-Control"] == "max-age=3600"
+
+
+@pytest.mark.django_db
+def test_a_deleted_redirect_stops_at_once(site: Site) -> None:
+    RedirectModel.objects.create(site=site, old_path="/gone/", new_path="/shop/")
+    assert Client().get("/gone/").status_code == 301
+
+    RedirectModel.objects.filter(old_path="/gone/").delete()
+
+    assert Client().get("/gone/").status_code == 404
 
 
 @pytest.mark.django_db

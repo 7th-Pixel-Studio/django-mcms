@@ -165,6 +165,16 @@ def test_export_styles():
     }
 
 
+def test_a_style_without_properties_is_kept() -> None:
+    """C75: a style just added in the theme editor ("Add Style") was dropped."""
+    theme = create_theme()
+    theme.styles.register("promo", Style())
+
+    data = create_exporter().export_dict(theme)
+
+    assert data["styles"]["promo"] == {}
+
+
 def test_export_nested_states():
     theme = create_theme()
 

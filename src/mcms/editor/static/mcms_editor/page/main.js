@@ -20,6 +20,7 @@ import {
   html,
   layoutOptions,
   nodes,
+  pagePath,
   parentMapping,
   published,
   rootNode,
@@ -60,23 +61,29 @@ window.MCMS_EDITOR = {
   treeOperationUrl: treeOperationUrl,
   dataMapping: dataMapping,
   selectedLayout: selectedLayout,
+  pagePath: pagePath,
 };
 
 export const layoutSelector = document.getElementById("layout-selector");
 
 if (layoutSelector) {
-  /** @type {HTMLInputElement} */ (layoutSelector).value = selectedLayout;
   layoutOptions.forEach((layoutOption) => {
-    let option = document.createElement("option");
+    const option = document.createElement("option");
     option.value = layoutOption;
     option.textContent = layoutOption;
     layoutSelector.appendChild(option);
   });
+  // After the options exist (before C56 the value was set first, so the
+  // selector showed "None" for a page with a layout).
+  /** @type {HTMLSelectElement} */ (layoutSelector).value =
+    selectedLayout ?? "";
 
   layoutSelector.addEventListener("change", (event) => {
-    window.MCMS_EDITOR.selectedLayout = /** @type {HTMLInputElement} */ (
-      event.target
-    ).value;
+    // "" is "None"; the server stores null.
+    window.MCMS_EDITOR.selectedLayout =
+      /** @type {HTMLSelectElement} */ (event.target).value || null;
+    // Save at once: the answer redraws the canvas inside the new layout.
+    void saveNow();
   });
 }
 
@@ -92,15 +99,17 @@ export const saveButton = document.getElementById("action-save");
 
 export const publishButton = document.getElementById("action-publish");
 
-/** @type {HTMLButtonElement} */ (publishButton).disabled =
-  window.MCMS_EDITOR.published;
+// The layout editor has no Publish button: layouts have no drafts.
+if (publishButton) {
+  // Shown only when the draft differs from the published page.
+  publishButton.hidden = Boolean(window.MCMS_EDITOR.published);
+  publishButton.addEventListener("click", () => {
+    publishNow();
+  });
+}
 
 saveButton.addEventListener("click", () => {
   saveNow();
-});
-
-publishButton.addEventListener("click", () => {
-  publishNow();
 });
 
 undoButton?.addEventListener("click", undo);

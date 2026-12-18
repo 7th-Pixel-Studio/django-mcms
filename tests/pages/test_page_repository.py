@@ -261,3 +261,26 @@ def test_publish_archives_previous_published_version() -> None:
     assert versions[1].status == PageStatus.ARCHIVED.value
     assert versions[2].status == PageStatus.PUBLISHED.value
     assert versions[3].status == PageStatus.DRAFT.value
+
+
+@pytest.mark.django_db
+def test_unpublished_changes_are_only_a_draft_that_differs() -> None:
+    """
+    A page has something to publish until it is published, and again once
+    its draft is changed: the draft copy kept after publishing is not a change.
+    """
+    repository = PageRepository()
+    page = create_page()
+    repository.create(page)
+
+    assert repository.has_unpublished_changes(page.id)
+
+    repository.publish(page_id=page.id)
+    assert not repository.has_unpublished_changes(page.id)
+
+    draft = repository.get_by_id(page_id=page.id, status=PageStatus.DRAFT)
+    draft.render_tree.add_child(
+        draft.render_tree.root_id, RenderNode(component_id="container")
+    )
+    repository.update_version(draft)
+    assert repository.has_unpublished_changes(page.id)

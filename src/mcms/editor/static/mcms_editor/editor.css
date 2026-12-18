@@ -41,7 +41,12 @@ body {
 
 .editor-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.editor-actions label {
+  white-space: nowrap;
 }
 
 .editor-actions button {
@@ -758,4 +763,64 @@ body {
   display: block;
   font-size: 0.6875rem;
   opacity: 0.7;
+}
+
+/* The Publish button shows only when there are unpublished changes. */
+#action-publish[hidden] {
+  display: none;
+}
+
+/* A field value that cannot be saved (e.g. not a number). */
+.properties-panel .mcms-invalid,
+.properties-panel input.is-invalid {
+  outline: 2px solid #c62828;
+  outline-offset: 1px;
+}
+
+/* Components panel search */
+.component-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.component-item[hidden],
+.component-category[hidden],
+.component-search-empty[hidden] {
+  display: none;
+}
+
+/* Theme editor: the page the theme is previewed on */
+.canvas-preview-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.canvas-preview-page select {
+  max-width: 320px;
+}
+
+/* Properties panel search (shared/panel_search.js) */
+.mcms-panel-search {
+  margin: 6px 0 10px;
+}
+
+.mcms-panel-search input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.mcms-panel-search-empty {
+  margin: 6px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.properties-panel [data-search-label][hidden],
+.properties-panel [data-search-group][hidden],
+.mcms-panel-search-empty[hidden] {
+  display: none !important;
 }

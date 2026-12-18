@@ -57,7 +57,9 @@ once, with `{% include "mcms_files/picker.html" %}`; the widget supports one
 picker field per page.
 
 The picker finds its endpoints by URL name, so `mcms.files.urls` may be
-included under any prefix.
+included under any prefix. Its template (`mcms_files/picker.html`) also carries the CSRF
+token for uploads. Errors (a refused upload, a failed request) are shown in
+the picker.
 
 ## API
 

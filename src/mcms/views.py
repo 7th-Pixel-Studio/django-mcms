@@ -26,13 +26,34 @@ from mcms.pages import forms
 from mcms.pages.enums import PageStatus
 from mcms.pages.routing import is_pattern
 from mcms.runtime import get_runtime
-from mcms.sites.services import current_site
+from mcms.sites.services import current_site, not_found_path_for_site
 
 
 @require_safe
 def page(request: HttpRequest) -> HttpResponse:
-    """Serve the published page (or redirect) for ``request.path``; else 404."""
-    return get_runtime().page_response(request)
+    """
+    Serve the published page (or redirect) for ``request.path``.
+
+    Otherwise the site's "Page not found" page, with status 404 (see
+    :meth:`~mcms.runtime.MCMSRuntime.not_found_response`).
+    """
+    runtime = get_runtime()
+    try:
+        return runtime.page_response(request)
+    except Http404:
+        return runtime.not_found_response(request)
+
+
+def not_found(request: HttpRequest, exception: Exception | None = None) -> HttpResponse:
+    """
+    Django's 404 handler showing the site's "Page not found" page.
+
+    MCMS pages already answer with it. To use it for every 404 of the project
+    (your own views, a missing form handler), set in your root URLconf::
+
+        handler404 = "mcms.views.not_found"
+    """
+    return get_runtime().not_found_response(request)
 
 
 @require_safe
@@ -55,9 +76,10 @@ def sitemap(request: HttpRequest) -> HttpResponse:
         .distinct()
         .order_by("path")
     )
+    not_found_page = not_found_path_for_site(site.id)
     entries: list[str] = []
     for model in models:
-        if is_pattern(model.path):
+        if is_pattern(model.path) or model.path == not_found_page:
             continue
         version = model.versions.filter(status=PageStatus.PUBLISHED.value).first()
         lastmod = ""

@@ -13,3 +13,7 @@ class LayoutRepositoryError(MCMSLayoutError):
 
 class LayoutManagerError(MCMSLayoutError):
     """Raised when a layout cannot be created, found, updated or joined to a page."""
+
+
+class LayoutContentMissingError(LayoutManagerError):
+    """Raised when a layout has no node for the page content (``layout-content``)."""

@@ -91,6 +91,16 @@ def test_describe_lists_only_allowed_fields() -> None:
     assert described["sites"]["name"]["type"] == "CharField"
 
 
+def test_describe_says_which_fields_allow_a_lookup() -> None:
+    described = _registry(
+        fields=["name", "domain"], lookup_fields=["domain"]
+    ).describe()
+
+    assert described["sites"]["domain"]["lookup"] is True
+    assert described["sites"]["pk"]["lookup"] is True
+    assert described["sites"]["name"]["lookup"] is False
+
+
 # --- Records -------------------------------------------------------------------------
 
 

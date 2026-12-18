@@ -11,6 +11,7 @@ import pytest
 
 from mcms.components.builtin import register_builtin_components
 from mcms.components.registry import ComponentRegistry
+from mcms.layouts.layout import MCMSLayout
 from mcms.render.node import RenderNode
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.render.tree import RenderTree
@@ -102,3 +103,10 @@ def test_not_json_and_not_an_object() -> None:
         TemplateSerializer().from_json("{")
     with pytest.raises(TemplateValidationError, match="JSON object"):
         TemplateSerializer().from_json("[]")
+
+
+def test_the_layout_content_template_is_a_content_node() -> None:
+    template = _builtin().get("layout-content")
+
+    assert template.kind is TemplateKind.LAYOUT
+    assert MCMSLayout.get_content_node(template.tree) == str(template.tree.root_id)

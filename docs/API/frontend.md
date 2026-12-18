@@ -41,15 +41,22 @@ Each element of a page is one HTML element:
 | `id` | The element's id (stable, so links like `#pricing` keep working) |
 | `class` | The component's identifier, plus `<identifier>--<variant>` for a variant: `button button--secondary` |
 | `translate="no"` | When the element's `no_translate` property is ticked |
-| `style` | Only when the element has its own style in the editor (compiled from the theme's tokens) |
+| `style` | Only when the element has its own style in the editor with properties only (compiled from the theme's tokens) |
 | others | The component's attribute fields (`href`, `src`, `alt`…), HTML-escaped |
 
 Text and attribute values are always escaped; URL attributes never carry
 `javascript:`, `vbscript:` or (except images) `data:` URLs.
 
+An element whose own style has states (`:hover`) or responsive rules gets no
+`style` attribute: its whole style is compiled to rules for its id
+(`#<id>:hover { … }`, `@media (min-width: 48rem) { #<id> { … } }`), written in
+one `<style data-mcms-element-styles>` element after the page's HTML. An id
+rule outranks the theme's class rules, as the attribute does.
+
 The theme's CSS is an inline `<style>` element, and an element's own style
-an inline `style` attribute. A Content-Security-Policy must therefore allow
-inline styles (`style-src 'self' 'unsafe-inline'`).
+an inline `style` attribute or rules in that `<style>` element. A
+Content-Security-Policy must therefore allow inline styles
+(`style-src 'self' 'unsafe-inline'`).
 
 ## Plugin scripts
 

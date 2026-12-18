@@ -5,8 +5,10 @@
  * @module
  */
 
+import { byName } from "../core/search.js";
 import { coerceValue, formatPropertyName } from "../core/values.js";
-import { theme } from "./context.js";
+import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
+import { currentTheme } from "./context.js";
 import { openAddStylePropertyModal } from "./create.js";
 import { markThemeDirty } from "./dirty.js";
 import { schedulePreviewCompilation } from "./preview.js";
@@ -15,14 +17,34 @@ import { schedulePreviewCompilation } from "./preview.js";
  * Properties
  * -------------------------------------------------------------------------- */
 
+/**
+ * What is typed in the panel's search, kept while items of the same type
+ * are selected (another token group, another style).
+ */
+const search = { type: "", text: "" };
+
+/** Search field placeholders, by item type. */
+const SEARCH_PLACEHOLDERS = {
+  tokens: "Search tokens…",
+  styles: "Search style properties…",
+  breakpoints: "Search breakpoints…",
+  general: "Search fields…",
+};
+
 export function displayThemeItemProperties(type, identifier) {
-  const panel = document.querySelector(".properties-panel");
+  const panel = /** @type {HTMLElement | null} */ (
+    document.querySelector(".properties-panel")
+  );
 
   if (!panel) {
     return;
   }
 
   panel.innerHTML = "";
+  if (search.type !== type) {
+    search.type = type;
+    search.text = "";
+  }
 
   const section = document.createElement("div");
   section.className = "property-section theme-property-editor";
@@ -43,6 +65,16 @@ export function displayThemeItemProperties(type, identifier) {
   }
 
   panel.appendChild(section);
+
+  // Filters the item's own properties (token names, style properties), not
+  // their values or the groups they are in.
+  addPanelSearch(panel, {
+    value: search.text,
+    placeholder: SEARCH_PLACEHOLDERS[type] ?? "Search properties…",
+    onSearch: (text) => {
+      search.text = text;
+    },
+  });
 }
 
 export function getPropertyHeading(type, identifier) {
@@ -58,32 +90,31 @@ export function getPropertyHeading(type, identifier) {
 }
 
 export function renderGeneralProperties(panel) {
-  renderTextProperty(panel, "Name", "name", theme.name);
-
-  renderTextProperty(
-    panel,
-    "Description",
-    "description",
-    theme.description,
-    true,
-  );
-
-  renderTextProperty(panel, "Version", "version", theme.version);
-
-  renderTextProperty(panel, "Author", "author", theme.author);
-
-  renderTextProperty(
-    panel,
-    "Identifier",
-    "identifier",
-    theme.identifier,
-    false,
-    true,
-  );
+  const theme = currentTheme();
+  const metadata = theme.metadata ?? theme;
+  /** @type {[string, string, any, boolean, boolean][]} */
+  const fields = [
+    ["Author", "author", metadata.author, false, false],
+    ["Description", "description", metadata.description, true, false],
+    ["Identifier", "identifier", metadata.identifier, false, true],
+    ["Name", "name", metadata.name, false, false],
+    ["Version", "version", metadata.version, false, false],
+  ];
+  for (const [label, name, value, longText, readOnly] of fields) {
+    const input = renderTextProperty(
+      panel,
+      label,
+      name,
+      value,
+      longText,
+      readOnly,
+    );
+    markSearchable(input.closest(".property-field"), label);
+  }
 }
 
 export function renderBreakpointProperties(panel, identifier) {
-  const breakpoint = getRegistryItem(theme.breakpoints, identifier);
+  const breakpoint = getRegistryItem(currentTheme().breakpoints, identifier);
 
   if (breakpoint === undefined) {
     renderEmptyProperty(panel, "Breakpoint not found.");
@@ -94,7 +125,7 @@ export function renderBreakpointProperties(panel, identifier) {
   let queryType = query.split(":")[0].trim();
   let breakpointValue = query.split(":")[1].trim();
 
-  renderTextProperty(
+  const breakpointInput = renderTextProperty(
     panel,
     "breakpoint [" + queryType + "]",
     identifier,
@@ -103,7 +134,6 @@ export function renderBreakpointProperties(panel, identifier) {
     false,
     (updated) => {
       let updated_value = `(${queryType}: ${updated})`;
-      theme.breakpoints[identifier] = updated_value;
       markThemeDirty();
       schedulePreviewCompilation(`breakpoint-${identifier}`, {
         section: "breakpoint",
@@ -112,10 +142,14 @@ export function renderBreakpointProperties(panel, identifier) {
       });
     },
   );
+  markSearchable(
+    breakpointInput.closest(".property-field"),
+    `${identifier} ${queryType}`,
+  );
 }
 
 export function renderTokenProperties(panel, identifier) {
-  const token = getRegistryItem(theme.tokens, identifier);
+  const token = getRegistryItem(currentTheme().tokens, identifier);
 
   if (token === undefined) {
     renderEmptyProperty(panel, "Token not found.");
@@ -134,11 +168,16 @@ export function renderTokenProperties(panel, identifier) {
    * Supporting both keeps the editor coupled to the existing serializer
    * rather than introducing a second theme representation.
    */
-  Object.entries(token).forEach(([key, valueType]) => {
+  // Alphabetical; the search filters by token name (``text-muted``).
+  const entries = /** @type {[string, any][]} */ (Object.entries(token)).sort(
+    ([a], [b]) => byName(a, b),
+  );
+  entries.forEach(([key, valueType]) => {
     const full_identifier = `${identifier}.${key}`;
 
     const fieldset = document.createElement("fieldset");
     fieldset.classList.add("property-field-set");
+    markSearchable(fieldset, key);
     const legend = document.createElement("legend");
     legend.textContent = key;
 
@@ -183,6 +222,7 @@ export function renderTokenProperties(panel, identifier) {
     }
     colorSelector.addEventListener("change", (event) => {
       const value = /** @type {HTMLInputElement} */ (event.target).value;
+      fieldInput.classList.remove("is-invalid");
 
       markThemeDirty();
       schedulePreviewCompilation(`token-${full_identifier}`, {
@@ -195,7 +235,8 @@ export function renderTokenProperties(panel, identifier) {
       });
 
       if (valueType.type == "color") {
-        updateColorValues(valueType.value);
+        // The picked colour (before C72 the old value was put back).
+        updateColorValues(value);
       }
     });
     colorSelector.className = "property-field";
@@ -237,6 +278,15 @@ export function renderTokenProperties(panel, identifier) {
       false,
       false,
       (value) => {
+        // A colour is sent only once it is one (#RGB, #RGBA, #RRGGBB,
+        // #RRGGBBAA): half-typed values are outlined, not sent (C72).
+        const invalid =
+          valueType.type == "color" && !isThemeColor(value.trim());
+        fieldInput.classList.toggle("is-invalid", invalid);
+        if (invalid) {
+          return;
+        }
+        value = value.trim();
         markThemeDirty();
         schedulePreviewCompilation(`token-${full_identifier}`, {
           section: "token",
@@ -253,8 +303,16 @@ export function renderTokenProperties(panel, identifier) {
     );
 
     function updateColorValues(value) {
-      fieldInput.value = value;
-      colorSelector.value = value;
+      if (fieldInput.value.trim() !== value) {
+        fieldInput.value = value;
+      }
+      // The native picker takes #rrggbb only.
+      const opaque = /^#[0-9a-fA-F]{6}$/.test(value)
+        ? value
+        : expandShortColor(value);
+      if (opaque) {
+        colorSelector.value = opaque.toLowerCase();
+      }
     }
 
     panel.appendChild(fieldset);
@@ -263,8 +321,36 @@ export function renderTokenProperties(panel, identifier) {
   });
 }
 
+/**
+ * Whether ``value`` is a theme colour: #RGB, #RGBA, #RRGGBB or #RRGGBBAA
+ * (``mcms.design.checker``).
+ *
+ * @param {string} value
+ * @returns {boolean}
+ */
+export function isThemeColor(value) {
+  return /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value);
+}
+
+/**
+ * The #rrggbb form of a #rgb colour, or ``null``.
+ *
+ * @param {string} value
+ * @returns {string | null}
+ */
+function expandShortColor(value) {
+  const match = /^#([0-9a-fA-F])([0-9a-fA-F])([0-9a-fA-F])$/.exec(value);
+  return match
+    ? `#${match[1]}${match[1]}${match[2]}${match[2]}${match[3]}${match[3]}`
+    : null;
+}
+
 export function renderStyleProperties(panel, identifier) {
-  const style = getRegistryItem(theme.styles, identifier);
+  // The panel edits its own copy of the style; each change sends the whole
+  // copy. The working copy changes only with the server's answer (C75).
+  const stored = getRegistryItem(currentTheme().styles, identifier);
+  const style =
+    stored && typeof stored === "object" ? structuredClone(stored) : stored;
 
   if (style === undefined) {
     renderEmptyProperty(panel, "Style not found.");
@@ -280,7 +366,6 @@ export function renderStyleProperties(panel, identifier) {
       false,
       false,
       (value) => {
-        theme.styles[identifier] = value;
         markThemeDirty();
         schedulePreviewCompilation(`style-${identifier}`, {
           section: "style",
@@ -297,7 +382,6 @@ export function renderStyleProperties(panel, identifier) {
   }
 
   renderObjectProperties(panel, style, (updated) => {
-    theme.styles[identifier] = updated;
     markThemeDirty();
     schedulePreviewCompilation(`style-${identifier}`, {
       section: "style",
@@ -317,7 +401,12 @@ export function renderStyleProperties(panel, identifier) {
 }
 
 export function renderObjectProperties(panel, object, onChange) {
-  Object.entries(object).forEach(([name, value]) => {
+  // The identifier first, then alphabetical (only the order shown: the
+  // stored order is kept).
+  const entries = Object.entries(object).sort(([a], [b]) =>
+    a === "identifier" ? -1 : b === "identifier" ? 1 : byName(a, b),
+  );
+  entries.forEach(([name, value]) => {
     if (name === "identifier") {
       renderTextProperty(
         panel,
@@ -333,6 +422,9 @@ export function renderObjectProperties(panel, object, onChange) {
     if (value !== null && typeof value === "object" && !Array.isArray(value)) {
       const subsection = document.createElement("div");
       subsection.className = "property-subsection";
+      // A group (properties, a state, a breakpoint): hidden by the search
+      // when none of its properties matches.
+      subsection.dataset.searchGroup = name;
 
       const heading = document.createElement("h4");
       heading.textContent = formatPropertyName(name);
@@ -349,7 +441,7 @@ export function renderObjectProperties(panel, object, onChange) {
     }
 
     if (Array.isArray(value)) {
-      renderTextProperty(
+      const listInput = renderTextProperty(
         panel,
         formatPropertyName(name),
         name,
@@ -365,11 +457,12 @@ export function renderObjectProperties(panel, object, onChange) {
           onChange(object);
         },
       );
+      markSearchable(listInput.closest(".property-field"), name);
 
       return;
     }
 
-    renderTextProperty(
+    const input = renderTextProperty(
       panel,
       formatPropertyName(name),
       name,
@@ -381,6 +474,7 @@ export function renderObjectProperties(panel, object, onChange) {
         onChange(object);
       },
     );
+    markSearchable(input.closest(".property-field"), name);
   });
 }
 
