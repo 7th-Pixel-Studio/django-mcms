@@ -107,7 +107,7 @@ A five-minute check that nothing is badly broken.
   save. The form shows "The path must begin with '/'." and nothing is saved.
 - [ ] **2.3 Duplicate path.** Add another page with the path `/about/`. The
   form refuses it.
-- [ ] **2.4 Path change redirects.** Publish *About* (see 3.20), then
+- [ ] **2.4 Path change redirects.** Publish *About* (see 3.25), then
   change its path to `/about-us/`. Open `/about/`: the browser ends at
   `/about-us/`. **MCMS Pages › Redirects** lists `/about/` → `/about-us/`.
 - [ ] **2.5 Search engine fields.** Give *About* a description and the

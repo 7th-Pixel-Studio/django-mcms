@@ -234,6 +234,12 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- Themes may use a bare `0` for lengths, durations and angles (`"margin": "0"`),
+  as CSS and the theme checker allow; the importer refused it, so four seed
+  bundles (`blog`, `minimal` in the demo; `baseline-minimal`,
+  `baseline-portfolio`) could not be loaded. It is stored as `0px`, `0ms` or
+  `0deg`.
+
 - The data context editor kept a query's pagination only until another field
   was edited, replaced the whole query when Key or Per Page changed, and
   showed those fields only after selecting the node again.

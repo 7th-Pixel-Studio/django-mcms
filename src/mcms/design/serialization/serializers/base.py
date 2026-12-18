@@ -75,6 +75,11 @@ class BaseValueSerializer[V: StyleValue]:
             If the text is not a number followed by a unit of ``unit_type``.
         """
         number, unit = self._split_units(value.strip())
+        if unit == "" and float(number) == 0:
+            # CSS allows a bare zero ("margin: 0"), and the theme checker
+            # accepts it, so the importer does too. It is stored with the
+            # unit type's first unit (px, ms, deg).
+            return 0, next(iter(unit_type))
         try:
             return (float(number) if "." in number else int(number)), unit_type(unit)
         except ValueError as error:
