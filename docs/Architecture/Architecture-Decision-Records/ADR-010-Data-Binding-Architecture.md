@@ -1,6 +1,11 @@
-# ADR: Declarative Component Data Binding Architecture
+# ADR-010: Declarative Component Data Binding Architecture
 
-- **Status:** Accepted
+> This record is kept for history. Its principles still hold (components do
+> not query data; data is resolved before rendering), but the value format
+> it describes (`{"type": "binding", "path": …}` values and data providers)
+> was replaced by data contexts and `--expression--` values in ADR-014.
+
+- **Status:** Superseded by [ADR-014](ADR-014-Data-Binding-and-Context-Architecture.md) (17 December 2026)
 - **Date:** 2026-08-05
 - **Decision Owners:** 7th Pixel Studio
 - **Scope:** `mcms.components`, future `mcms.data`, `mcms.render`

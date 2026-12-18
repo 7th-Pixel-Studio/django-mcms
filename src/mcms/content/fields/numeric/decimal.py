@@ -2,8 +2,10 @@
 Decimal field implementation.
 """
 
+from __future__ import annotations
+
 from decimal import Decimal
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from mcms.content.exceptions import FieldValidationError
 from mcms.content.fields.base import FieldDefinition
@@ -59,12 +61,17 @@ class DecimalField(BaseNumericField):
         self.max_digits = max_digits
         self.decimal_places = decimal_places
 
-    def _validate(self, value: Decimal) -> None:
+    def _validate(self, value: Any) -> None:
+        """Check the range, then the digits and decimal places."""
         super()._validate(value)
 
-        digits = value.as_tuple().digits
+        if value is None or (isinstance(value, str) and value.startswith("--")):
+            return
 
-        sign, digits, exponent = value.as_tuple()
+        number: Decimal = self.to_python(value)
+        _sign, digits, exponent = number.as_tuple()
+        if not number.is_finite() or not isinstance(exponent, int):
+            raise FieldValidationError(f"'{self.name}' must be a finite number.")
 
         decimal_places = max(-exponent, 0)
         total_digits = len(digits)

@@ -1,4 +1,4 @@
-# ADR: Template Architecture
+# ADR-012: Template Architecture
 
 **Status:** Accepted  
 **Date:** 2026-08-19  

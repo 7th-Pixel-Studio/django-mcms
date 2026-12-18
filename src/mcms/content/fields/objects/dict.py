@@ -2,7 +2,9 @@
 Dictionary field implementation.
 """
 
-from typing import Any, ClassVar
+from __future__ import annotations
+
+from typing import ClassVar
 
 from mcms.content.fields.base import Field, FieldDefinition
 
@@ -25,12 +27,5 @@ class DictField(Field):
 
     @staticmethod
     def datatype() -> str:
+        """The editor's name for the value type."""
         return "dict"
-
-    def _validate(
-        self,
-        value: Any,
-    ) -> None:
-        if not isinstance(value, dict):
-            # _validate_type() already handles this.
-            return

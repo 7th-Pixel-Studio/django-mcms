@@ -1,3 +1,7 @@
+"""Creating, storing and joining layouts."""
+
+from __future__ import annotations
+
 from uuid import UUID
 
 from mcms.layouts.exceptions import LayoutManagerError
@@ -8,7 +12,10 @@ from mcms.render.tree import RenderTree
 
 
 class LayoutManager:
+    """Create, store and delete layouts, and put pages inside them."""
+
     def __init__(self, layout_registry: LayoutRegistry) -> None:
+        """Create the manager with the registry of layouts read so far."""
         self.layout_registry = layout_registry
         self.layout_repository = LayoutRepository()
 
@@ -79,16 +86,24 @@ class LayoutManager:
     def join_layout_to_content(
         self, layout: MCMSLayout, render_tree: RenderTree
     ) -> RenderTree:
+        """
+        Return a new tree: the layout with ``render_tree`` inside its content node.
+
+        Neither tree is changed. The page's nodes keep their ids, so the
+        editor and data bindings still find them.
+
+        Raises
+        ------
+        LayoutManagerError
+            If the layout has no content node.
+        """
         new_render_tree = layout.render_tree.clone(deep_copy=True)
         content_node_id = MCMSLayout.get_content_node(new_render_tree)
 
-        if content_node_id:
-            new_render_tree.insert_tree(
-                UUID(content_node_id), render_tree, deep_copy=True
-            )
-        else:
+        if content_node_id is None:
             raise LayoutManagerError(
-                "Cannot Join Render Tree to Layout without a Content Node"
+                f"The layout {layout.identifier!r} has no content node, so a page "
+                "cannot be shown inside it."
             )
-
+        new_render_tree.insert_tree(UUID(content_node_id), render_tree, deep_copy=True)
         return new_render_tree

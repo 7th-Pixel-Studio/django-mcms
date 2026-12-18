@@ -37,8 +37,13 @@ def create_page_navigation() -> TemplateDefinition:
     previous_button = RenderNode(
         component_id="navigation_button",
         values={
-            "direction": "previous",
+            "data-direction": "previous",
             "content": "Previous",
+            # The pagination key of the data context to page through, and
+            # its number of pages (bind it: --posts.pagination.pages--).
+            "data-key": "posts",
+            "data-total": 1,
+            "disabled": False,
         },
     )
 
@@ -51,8 +56,13 @@ def create_page_navigation() -> TemplateDefinition:
     next_button = RenderNode(
         component_id="navigation_button",
         values={
-            "direction": "next",
+            "data-direction": "next",
             "content": "Next",
+            # The pagination key of the data context to page through, and
+            # its number of pages (bind it: --posts.pagination.pages--).
+            "data-key": "posts",
+            "data-total": 1,
+            "disabled": False,
         },
     )
 

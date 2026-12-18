@@ -18,7 +18,9 @@ their identifier (`.button`).
 A component lists named looks in its metadata:
 
 ```python
-ComponentMetadata(identifier="button", label="Button", variants=("secondary", "ghost", "danger"))
+ComponentMetadata(
+    identifier="button", label="Button", variants=("secondary", "ghost", "danger")
+)
 ```
 
 The editor offers them as a choice. The element gets an extra class,

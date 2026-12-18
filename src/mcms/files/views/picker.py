@@ -1,6 +1,12 @@
+"""The file picker's endpoints (editors only)."""
+
+from __future__ import annotations
+
+from typing import Any
+
 from django.apps import apps
 from django.core.paginator import Paginator
-from django.http import JsonResponse
+from django.http import HttpRequest, JsonResponse
 from django.utils.decorators import method_decorator
 from django.views import View
 
@@ -14,7 +20,8 @@ from mcms.files.validation import validate_upload
 
 def _file_manager() -> FileManager:
     """Return the file manager, looked up when a request arrives (not at import)."""
-    manager: FileManager = apps.get_app_config("mcms_files").file_manager
+    config: Any = apps.get_app_config("mcms_files")
+    manager: FileManager = config.file_manager
     return manager
 
 
@@ -24,9 +31,10 @@ class FilePickerView(View):
 
     page_size = 24
 
-    def get(self, request):
-        """Return files matching the supplied picker filters."""
-        queryset = FileModel.objects.order_by("-id")
+    def get(self, request: HttpRequest) -> JsonResponse:
+        """Return files matching the picker's filters, newest first."""
+        # Ids are random UUIDs: order by upload time to show the newest first.
+        queryset = FileModel.objects.order_by("-created_at", "name")
 
         search = request.GET.get("search", "").strip()
         category = request.GET.get("category", "").strip()
@@ -59,7 +67,7 @@ class FilePickerView(View):
         )
 
     @staticmethod
-    def serialize_file(file: FileModel) -> dict:
+    def serialize_file(file: FileModel) -> dict[str, str]:
         """Serialize a FileModel for the picker."""
 
         return {
@@ -74,7 +82,8 @@ class FilePickerView(View):
 class FilePickerUploadView(View):
     """Upload a file for use by the MCMS File Picker. Editors only."""
 
-    def post(self, request):
+    def post(self, request: HttpRequest) -> JsonResponse:
+        """Check and store one uploaded file (``file``); return it for the picker."""
         uploaded_file = request.FILES.get("file")
 
         if uploaded_file is None:
@@ -90,7 +99,7 @@ class FilePickerUploadView(View):
 
         file_manager = _file_manager()
         file = FileFactory().create(uploaded_file)
-        new_file = file_manager.create(file=file, content=uploaded_file.file)
+        new_file = file_manager.create(file=file, content=uploaded_file)
 
         return JsonResponse(
             {

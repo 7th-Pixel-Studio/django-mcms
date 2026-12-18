@@ -29,9 +29,9 @@ class CheckIDs:
     # Errors
     INVALID_SETTING: Final = "mcms.E001"
     UNKNOWN_SETTING: Final = "mcms.E002"
-    EMPTY_SITE_NAME: Final = "mcms.E003"
+    # mcms.E003 (empty site name) is retired; never reuse it.
     REQUIRED_SETTING: Final = "mcms.E004"
 
     # Warnings
-    CACHE_DISABLED: Final = "mcms.W001"
+    # mcms.W001 (cache disabled) is retired; never reuse it.
     DEPRECATED_SETTING: Final = "mcms.W002"

@@ -1,20 +1,21 @@
-from typing import Any
+"""The ``mcms_layouts`` application."""
+
+from __future__ import annotations
 
 from django.apps import AppConfig
 
-from mcms.layouts.registry import LayoutRegistry
-
 
 class MCMSLayoutsConfig(AppConfig):
+    """Layouts: shared page frames, per site."""
+
     default_auto_field = "django.db.models.BigAutoField"
     name = "mcms.layouts"
     label = "mcms_layouts"
     verbose_name = "MCMS Layouts"
 
-    def __init__(self, app_name: str, app_module: Any | None) -> None:
-        super().__init__(app_name, app_module)
-
     def ready(self) -> None:
+        """Create the layout manager."""
         from mcms.layouts.manager import LayoutManager
+        from mcms.layouts.registry import LayoutRegistry
 
         self.layout_manager: LayoutManager = LayoutManager(LayoutRegistry())

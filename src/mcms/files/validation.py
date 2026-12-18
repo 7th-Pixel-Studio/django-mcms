@@ -67,8 +67,15 @@ _EXTRA_MIME_TYPES: dict[str, str] = {
 class UploadLike(Protocol):
     """The parts of an uploaded file the checks need (Django's UploadedFile)."""
 
-    name: str | None
-    size: int | None
+    @property
+    def name(self) -> str | None:
+        """The file name the browser sent."""
+        ...
+
+    @property
+    def size(self) -> int | None:
+        """The size in bytes."""
+        ...
 
 
 def allowed_extensions() -> frozenset[str]:

@@ -294,18 +294,9 @@ class Component:
                 continue
             field_class.validate(values[name])
 
-        for name, field_name in expected_attribute_fields.items():
-            field = expected_fields[field_name]
-
-            if name not in values:
-                if field.required:
-                    field.validate(None)
-
-                continue
-
-            if _is_data_bound(values[name]):
-                continue
-            field.validate(values[name])
+        # Attribute fields name an HTML attribute and the field holding its
+        # value ({"accept-charset": "accept_charset"}); the value is stored
+        # under the field's name, so the loop above has checked it.
 
 
 def _is_data_bound(value: object) -> bool:

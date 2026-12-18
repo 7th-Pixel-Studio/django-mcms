@@ -2,6 +2,8 @@
 Boolean field implementation.
 """
 
+from __future__ import annotations
+
 from typing import Any, ClassVar
 
 from mcms.content.exceptions import FieldValidationError
@@ -26,6 +28,7 @@ class BooleanField(Field):
 
     @staticmethod
     def datatype() -> str:
+        """The editor's name for the value type."""
         return "boolean"
 
     def to_python(
@@ -67,5 +70,6 @@ class BooleanField(Field):
             f"'{self.name}' could not be converted to a boolean."
         )
 
-    def to_js(self, value):
+    def to_js(self, value: Any) -> bool | None:
+        """Return the value as a boolean (``None`` stays ``None``)."""
         return self.to_python(value)

@@ -2,7 +2,9 @@
 URL field implementation.
 """
 
-from typing import ClassVar
+from __future__ import annotations
+
+from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
@@ -60,9 +62,11 @@ class URLField(BaseStringField):
         )
         self.allow_relative_urls = allow_relative_urls
 
-    def _validate(self, value):
-        """Validates the url"""
+    def _validate(self, value: Any) -> None:
+        """Check that the text is a valid URL (relative ones if allowed)."""
         super()._validate(value)
+        if value is None or not isinstance(value, str):
+            return
 
         try:
             if value == "" and self.allow_blank:

@@ -34,7 +34,6 @@ document.addEventListener("click", (event) => {
 
   if (window.MCMSFilePicker === null) {
     window.MCMSFilePicker = new FilePicker({
-      url: "/admin/files/picker/",
       category: "image",
 
       onSelect(file) {

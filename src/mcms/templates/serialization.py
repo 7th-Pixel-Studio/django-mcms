@@ -9,11 +9,14 @@ to mcms_render's RenderTreeSerializer. mcms.templates therefore does not
 define or duplicate the JSON representation of a RenderTree.
 """
 
+import json
 from typing import Any
 
+from mcms.core.exceptions import MCMSError
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.templates.definition import TemplateDefinition
 from mcms.templates.enums import TemplateKind
+from mcms.templates.exceptions import TemplateValidationError
 
 
 class TemplateSerializer:
@@ -41,8 +44,6 @@ class TemplateSerializer:
         Returns:
             A JSON string representing the template.
         """
-        import json
-
         data: dict[str, Any] = {
             "identifier": template.identifier,
             "name": template.name,
@@ -57,29 +58,60 @@ class TemplateSerializer:
         """
         Deserialize a template definition from JSON.
 
-        The RenderTree contained within the serialized template is
-        reconstructed using RenderTreeSerializer.
-
-        Args:
-            data:
-                A JSON string representing a TemplateDefinition.
-
-        Returns:
-            A reconstructed TemplateDefinition.
+        ``tree`` may be the serialized RenderTree as a JSON string (what
+        :meth:`to_json` writes) or as an object.
 
         Raises:
-            ValueError:
-                If the JSON is invalid or contains invalid template
-                metadata.
+            TemplateValidationError:
+                If the JSON is invalid, a key is missing or has the wrong
+                type, or the tree is invalid. The message says which.
         """
-        import json
+        try:
+            payload = json.loads(data)
+        except (TypeError, ValueError) as error:
+            raise TemplateValidationError(
+                f"The template is not valid JSON: {error}"
+            ) from error
+        if not isinstance(payload, dict):
+            raise TemplateValidationError("A template must be a JSON object.")
 
-        payload: dict[str, Any] = json.loads(data)
+        for key in ("identifier", "name", "kind"):
+            if not isinstance(payload.get(key), str):
+                raise TemplateValidationError(
+                    f"The template's '{key}' must be a string."
+                )
+        description = payload.get("description", "")
+        if not isinstance(description, str):
+            raise TemplateValidationError(
+                "The template's 'description' must be a string."
+            )
+        try:
+            kind = TemplateKind(payload["kind"])
+        except ValueError as error:
+            allowed = ", ".join(kind.value for kind in TemplateKind)
+            raise TemplateValidationError(
+                f"The template's 'kind' must be one of: {allowed}."
+            ) from error
+
+        tree_data = payload.get("tree")
+        try:
+            if isinstance(tree_data, str):
+                tree = self.render_tree_serializer.from_json(tree_data)
+            elif isinstance(tree_data, dict):
+                tree = self.render_tree_serializer.deserialize(tree_data)
+            else:
+                raise TemplateValidationError("The template has no 'tree'.")
+        except TemplateValidationError:
+            raise
+        except (MCMSError, ValueError, TypeError, KeyError) as error:
+            raise TemplateValidationError(
+                f"The template's tree is invalid: {error}"
+            ) from error
 
         return TemplateDefinition(
             identifier=payload["identifier"],
             name=payload["name"],
-            kind=TemplateKind(payload["kind"]),
-            description=payload.get("description", ""),
-            tree=self.render_tree_serializer.from_json(payload["tree"]),
+            kind=kind,
+            description=description,
+            tree=tree,
         )

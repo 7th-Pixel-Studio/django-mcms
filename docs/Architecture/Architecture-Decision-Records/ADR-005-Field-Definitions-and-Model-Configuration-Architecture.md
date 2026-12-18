@@ -1,6 +1,6 @@
 # ADR-005: Canonical Field Definitions and Model Configuration Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted; see "Implementation notes" at the end
 - **Date:** 2026-07-15
 
 ## Context
@@ -306,3 +306,16 @@ MCMS derives field definitions by inspecting Django model fields and combining t
 This approach maintains a single, consistent representation of field semantics within MCMS while preserving Django's native ORM and migration functionality.
 
 It establishes a clean separation between the MCMS domain model and the underlying persistence implementation without recreating functionality already provided by Django or introducing unnecessary adapter and builder abstractions.
+
+## Implementation notes (0.1.0, 17 December 2026)
+
+- **Implemented:** the MCMS field types (`mcms.content.fields`), their
+  immutable metadata (`FieldDefinition`), validation and editor widgets.
+  Components use them for their values. There is no `NumberField`; numbers
+  are `IntegerField`, `FloatField` and `DecimalField`.
+- **Not implemented yet:** deriving field definitions from Django model
+  fields (the `MCMS` configuration class and `_meta` inspection). Data
+  sources (ADR-014) use an explicit field allow-list instead.
+- **Removed (18 December 2026):** builders that went the other way (an MCMS
+  field to a Django model field, `mcms.content.adapters.django`), which this
+  ADR argued against, were never used and were removed before 0.1.0.

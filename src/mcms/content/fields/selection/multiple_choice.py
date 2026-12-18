@@ -2,19 +2,16 @@
 Multiple choice field implementation.
 """
 
-from typing import Any, ClassVar, Generic, TypeVar
+from __future__ import annotations
+
+from typing import Any, ClassVar
 
 from mcms.content.exceptions import FieldValidationError
 from mcms.content.fields.base import FieldDefinition
-from mcms.content.fields.selection.base import BaseSelectionField, Choice
-
-T = TypeVar("T")
+from mcms.content.fields.selection.base import BaseSelectionField
 
 
-class MultipleChoiceField(
-    BaseSelectionField[T],
-    Generic[T],
-):
+class MultipleChoiceField[T](BaseSelectionField[T]):
     """
     Field representing multiple selectable values.
     """
@@ -33,6 +30,7 @@ class MultipleChoiceField(
 
     @staticmethod
     def datatype() -> str:
+        """The editor's name for the value type."""
         return "multiple_choice"
 
     def to_python(
@@ -56,37 +54,34 @@ class MultipleChoiceField(
 
         raise FieldValidationError(f"'{self.name}' must be a list of values.")
 
-    def _validate(
-        self,
-        value: list[T],
-    ) -> None:
-        """
-        Validate selected values.
-        """
+    def _validate(self, value: Any) -> None:
+        """Check each selected value, and how many there are."""
+        if value is None:
+            return
         for item in value:
             super()._validate(item)
+        count = len(value)
+        if self.minimum_items is not None and count < self.minimum_items:
+            raise FieldValidationError(
+                f"'{self.name}' needs at least {self.minimum_items} value(s)."
+            )
+        if self.maximum_items is not None and count > self.maximum_items:
+            raise FieldValidationError(
+                f"'{self.name}' allows at most {self.maximum_items} value(s)."
+            )
 
-    def _validate_type(
-        self,
-        value: Choice[T],
-    ) -> None:
-
-        if not self.choices:
-            return object
-
+    def _validate_type(self, value: Any) -> None:
+        """Check that the value is a list of values of the choices' type."""
         expected = self.python_type
 
         if not isinstance(value, list):
             if (not self.required) and value is None:
                 return
+            raise FieldValidationError(f"'{self.name}' must be a list of {expected}.")
 
-            raise FieldValidationError(
-                f"'{self.name}' must be of type list<{expected}>."
-            )
-        else:
-            for item in value:
-                if not isinstance(item, self.python_type):
-                    raise FieldValidationError(
-                        f"'{self.name}' must be of type "
-                        f"{expected}. Passed type is {type(value)}"
-                    )
+        for item in value:
+            if not isinstance(item, expected):
+                raise FieldValidationError(
+                    f"'{self.name}' must be a list of {expected}; "
+                    f"it holds a {type(item)}."
+                )

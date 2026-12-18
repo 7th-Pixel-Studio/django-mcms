@@ -29,6 +29,9 @@ class EventCode(StrEnum):
     RENDER_STYLE_FAILED = "render.style_failed"
     #: A data expression in an attribute could not be resolved.
     RENDER_ATTRIBUTE_UNRESOLVED = "render.attribute_unresolved"
+    #: A URL attribute would run code (``javascript:`` and the like); it was
+    #: left out.
+    RENDER_ATTRIBUTE_UNSAFE = "render.attribute_unsafe"
     #: A data expression in content could not be resolved.
     RENDER_CONTENT_UNRESOLVED = "render.content_unresolved"
     #: A node's data context (query) failed; the node used its parent's data.

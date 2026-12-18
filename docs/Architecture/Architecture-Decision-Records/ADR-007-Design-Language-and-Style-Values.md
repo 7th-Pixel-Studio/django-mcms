@@ -1,4 +1,4 @@
-# ADR: Design Language and Style Values
+# ADR-007: Design Language and Style Values
 
 - **Status:** Accepted
 - **Date:** 2026-07-15

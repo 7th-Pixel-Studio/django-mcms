@@ -2,6 +2,8 @@
 Text field implementation.
 """
 
+from __future__ import annotations
+
 from typing import ClassVar
 
 from mcms.content.fields.base import FieldDefinition

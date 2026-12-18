@@ -12,6 +12,17 @@ Turns a render tree (a page's or layout's components) into HTML.
 - `RenderTreeSerializer`: the versioned JSON format of trees, styles included.
 - `Renderer`: renders a tree with a design context, request data and CSRF token.
 
+## Safety
+
+- Text and attribute values are HTML-escaped, once, after data is resolved.
+- Attributes are always quoted.
+- URL attributes (`href`, `src`, `action`, `formaction`, `poster`, `cite`,
+  `data`, `srcset`) never get a `javascript:`, `vbscript:` or `data:` URL,
+  however it is written (`JaVa\tScript:`); `data:image/…` (not SVG) is
+  allowed where images load. The check (`mcms.render.safety`) runs after
+  data is resolved, so it covers values from the database too.
+- The CSRF token of forms belongs to one render call.
+
 ## When something fails
 
 The renderer does not stop at the first problem.
@@ -24,6 +35,7 @@ The renderer does not stop at the first problem.
 | A node raises while rendering | Left out | `render.node_failed` |
 | A style cannot be compiled | Node rendered without the style | `render.style_failed` |
 | An attribute's data cannot be resolved | Attribute left out | `render.attribute_unresolved` |
+| A URL attribute would run code (`javascript:`, `vbscript:`, `data:`) | Attribute left out | `render.attribute_unsafe` |
 | Content data cannot be resolved | Content left empty | `render.content_unresolved` |
 | A data context (query) fails | Parent's data used | `render.data_context_failed` |
 

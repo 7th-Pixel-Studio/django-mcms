@@ -1,4 +1,4 @@
-# ADR: Semantic Token-Based Theme Definition and Restricted CSS Values
+# ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
 
 - **Status:** Accepted; amended 2026-12-17 (see "Amendment 1" below, which takes precedence)
 - **Date:** 2026-07-22

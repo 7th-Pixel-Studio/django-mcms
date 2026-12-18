@@ -1,46 +1,47 @@
-# MCMS Core
+# mcms.core
 
-`mcms.core` provides shared infrastructure and foundational abstractions used across the Modular CMS packages. It is intended to contain cross-cutting primitives rather than features belonging to a specific CMS domain.
+Shared foundations every other MCMS package builds on. It depends on no
+other MCMS package.
 
-## Responsibilities
+| Part | Module | Contents |
+| --- | --- | --- |
+| Exceptions | `mcms.core.exceptions` | `MCMSError` and the shared categories (ADR-004) |
+| Registries | `mcms.core.registry` | `Registry[T]`, the base of every MCMS registry |
+| Events | `mcms.core.events`, `event_collector`, `event_codes` | Reporting problems without stopping |
+| Settings | `mcms.core.settings` | `mcms_settings`: typed access to `MCMS_*` settings |
+| Permissions | `mcms.core.permissions` | Who is an editor; view decorators |
+| System checks | `mcms.core.checks` | Checks of the `MCMS_*` settings |
+| Base models | `mcms.core.models` | Abstract models with UUID keys, timestamps, ordering, publishing |
 
-The ADRs establish the following shared concerns:
+## Exceptions
 
-- Common exception hierarchy.
-- Shared registry abstraction and its registration contract.
-- Foundational infrastructure used by higher-level packages.
+`MCMSError` is the base of every MCMS exception. The shared categories:
 
-Package-specific behaviour should remain in the package that owns that domain.
+| Exception | Purpose |
+| --- | --- |
+| `ConfigurationError` | Invalid or unusable configuration |
+| `RegistryError` | Registry misuse; `RegistryItemAlreadyRegisteredError`, `RegistryItemNotFoundError` |
+| `ValidationError` | Invalid input that is not a Django form or model error |
+| `SerializationError` | Data that cannot be read or written |
+| `DependencyError` | A missing or incompatible dependency |
 
-## Registry contract
+Each package adds its own (see [API: exceptions](../API/python.md#exceptions)).
 
-MCMS registries follow the shared registration convention:
+## Registries
 
 ```python
 registry.register(name, item)
+registry.get(name)
 ```
 
-A registry associates a name with an item. Package-specific registries may extend the common registry, but should not introduce incompatible registration conventions or assume singleton behaviour unless a separate decision explicitly establishes it.
-
-## Exception hierarchy
-
-The exception ADR defines `MCMSError` as the common MCMS exception base and identifies these categories:
-
-| Exception | Purpose |
-|---|---|
-| `MCMSError` | Base exception for MCMS errors |
-| `ConfigurationError` | Invalid or unusable configuration |
-| `RegistryError` | Registry-related failures |
-| `ValidationError` | Invalid domain or input data |
-| `SerializationError` | Serialization and deserialization failures |
-| `DependencyError` | Missing or invalid dependencies |
-
-Use the package's actual exported names and constructor signatures as defined by the implementation.
+A registry maps names to items. Registering a name twice and getting a
+missing name raise. Package registries add typed helpers
+(`register_component`, `register_template`) but keep this contract.
 
 ## Events
 
-An operation that can partly fail (rendering a page, an editor request) reports
-what happened as events instead of stopping at the first problem.
+An operation that can partly fail (rendering a page, an editor request)
+reports what happened as events instead of stopping at the first problem.
 
 - `MCMSEvent`: `severity`, `code`, `message`, `operation`, and a unique `id`
   (the *error id*); optionally `details`, `traceback`, `node_id`,
@@ -49,57 +50,26 @@ what happened as events instead of stopping at the first problem.
   records an event and logs warnings and errors to the `mcms.events` logger
   with the error id, so a problem shown in the editor can be found in the log.
   `serialize(include_traceback=...)` leaves tracebacks out unless asked.
-- `EventCode` (`mcms.core.event_codes`): every code MCMS uses, as
-  `area.problem`. Codes are never renamed or reused. Rendering codes are listed
-  in [render](render.md#when-something-fails), editor codes in
-  [editor](editor.md#the-contract-mcmseditorendpoints).
+- `EventCode`: every code MCMS uses, as `area.problem`. Codes are never
+  renamed or reused; the list is in [API: codes](../API/codes.md).
 
-## Architectural integrations
+## Settings
 
-`mcms.core` is a foundational package. Other MCMS packages may depend on it for shared abstractions such as registries and exceptions. It should not depend on higher-level packages such as the editor, pages, templates, or rendering implementation.
+`mcms_settings.PAGE_TITLE` reads `MCMS_PAGE_TITLE`, validated, with its
+default. Settings read this way are declared in `mcms.core.definitions`; an
+undeclared name raises `AttributeError`. (Packages with settings of their
+own, such as files and plugins, read them in their own `settings` or
+`validation` module.) All settings: [API: settings](../API/settings.md).
 
-```text
-Higher-level MCMS packages
-       |
-       v
-   mcms.core
-```
+## Permissions
 
-## Application configuration
-
-The ADRs do not define a global application setting or path for `mcms.core`. It should not require the host `apps/` directory merely to use its foundational Python abstractions. Add application-specific references only if the implementation introduces a documented integration.
-
-## Dependencies
-
-### Events
-
-An operation that can partly fail (rendering a page, an editor request) reports
-what happened as events instead of stopping at the first problem.
-
-- `MCMSEvent`: `severity`, `code`, `message`, `operation`, and a unique `id`
-  (the *error id*); optionally `details`, `traceback`, `node_id`,
-  `component_id`, `field`.
-- `MCMSEventCollector`: create **one per request or operation**. `emit()`
-  records an event and logs warnings and errors to the `mcms.events` logger
-  with the error id, so a problem shown in the editor can be found in the log.
-  `serialize(include_traceback=...)` leaves tracebacks out unless asked.
-- `EventCode` (`mcms.core.event_codes`): every code MCMS uses, as
-  `area.problem`. Codes are never renamed or reused. Rendering codes are listed
-  in [render](render.md#when-something-fails), editor codes in
-  [editor](editor.md#the-contract-mcmseditorendpoints).
-
-## Architectural integrations
-
-This package is intended to be a low-level dependency for other MCMS packages. Avoid introducing dependencies on domain-specific packages.
-
-### Python distribution dependencies
-
-All MCMS Packages rely on django
+`is_editor(user)`: active staff who are superusers or in the **MCMS
+Editors** group. `migrate` creates the group with the permissions editors
+need (`ensure_editors_group`). Per-site permission is in
+[mcms.sites](sites.md).
 
 ## Development
 
 ```bash
 uv run pytest tests/core
 ```
-
-Run Ruff and mypy using the repository's configured commands.

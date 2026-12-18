@@ -274,11 +274,14 @@ Changes to one concern should have minimal impact on the others.
 
 Documented public APIs shall follow semantic versioning.
 
-Breaking changes shall require:
+From version 1.0, breaking changes shall require:
 
 - A major version increment.
 - Appropriate documentation.
-- An accepted RFC.
+- An accepted ADR.
+
+Before 1.0, a minor version may change the documented API; the change and
+how to adapt to it shall be recorded in `CHANGELOG.md`.
 
 ---
 
@@ -345,7 +348,7 @@ Proposals satisfying these questions should generally be preferred.
 
 These principles are expected to remain stable.
 
-Changes to these principles represent significant architectural changes and shall require an accepted RFC.
+Changes to these principles represent significant architectural changes and shall require an accepted ADR.
 
 ---
 

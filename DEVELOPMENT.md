@@ -84,8 +84,9 @@ To try the demo on Postgres instead, set `MCMS_DEMO_DATABASE=postgres` and the
 src/mcms/        the django-mcms distribution; one sub-package per capability
 tests/           tests, one folder per sub-package; tests/settings.py for the suite
 mcms-demo/       demo application (never published)
-docs/            architecture, design records (ADRs), sub-package pages, guides
+docs/            guides, API reference, sub-package pages, architecture and ADRs
 scripts/         check.py (run all checks), new_subpackage.py
+TESTS.md         manual tests in the browser, run before every release
 .github/         CI and release workflows
 ```
 
@@ -97,24 +98,25 @@ The full layout and its rules are in
 ## Sub-packages
 
 Each sub-package is a Django app, labelled `mcms_<name>`. A sub-package imports only
-from its own layer or lower layers.
+from lower layers; `tests/test_layers.py` enforces it.
 
 | Sub-package | Layer | Responsible for | Docs |
 | --- | --- | --- | --- |
-| `mcms.core` | Foundation | Registries, settings, events, the exception hierarchy | [core](docs/Packages/core.md) |
-| `mcms.content` | Foundation | Field definitions layered on Django model fields | [content](docs/Packages/content.md) |
-| `mcms.design` | Foundation | Themes, design tokens, styles, CSS compiler | [design](docs/Packages/design.md) |
-| `mcms.components` | Presentation | The component library (about 80 components) | [components](docs/Packages/components.md) |
-| `mcms.data` | Presentation | Data sources, data contexts, `--expression--` binding | [data](docs/Packages/data.md) |
+| `mcms.core` | Foundation | Registries, settings, events, permissions, the exception hierarchy | [core](docs/Packages/core.md) |
+| `mcms.content` | Building blocks | Field types: validation and editor widgets | [content](docs/Packages/content.md) |
+| `mcms.data` | Building blocks | Data sources, data contexts, `--expression--` binding | [data](docs/Packages/data.md) |
+| `mcms.design` | Building blocks | Themes, design tokens, styles, CSS compiler | [design](docs/Packages/design.md) |
+| `mcms.sites` | Building blocks | Sites, per-site theme and editors | [sites](docs/Packages/sites.md) |
+| `mcms.files` | Building blocks | Media files and storage | [files](docs/Packages/files.md) |
+| `mcms.components` | Presentation | The component library (72 components) | [components](docs/Packages/components.md) |
 | `mcms.render` | Presentation | The render tree and HTML renderer | [render](docs/Packages/render.md) |
-| `mcms.templates` | Capability | Reusable section templates | [templates](docs/Packages/templates.md) |
-| `mcms.sites` | Capability | Sites, per-site theme and editors | [sites](docs/Packages/sites.md) |
-| `mcms.layouts` | Capability | Shared page layouts | [layouts](docs/Packages/layouts.md) |
-| `mcms.pages` | Capability | Pages, versions and publishing | [pages](docs/Packages/pages.md) |
-| `mcms.files` | Capability | Media files and storage | [files](docs/Packages/files.md) |
-| `mcms.plugins` | Capability | Declarative plugins and the bundled plugins | [plugins](docs/Packages/plugins.md) |
-| `mcms.editor` | Interaction | The visual page, layout and theme editors | [editor](docs/Packages/editor.md) |
-| `mcms` (runtime, seeds) | Runtime | `get_runtime()`, seed bundles, `mcms_seed`, `MCMS_APPS` | this file |
+| `mcms.templates` | Features | Reusable section templates | [templates](docs/Packages/templates.md) |
+| `mcms.layouts` | Features | Shared page layouts | [layouts](docs/Packages/layouts.md) |
+| `mcms.pages` | Features | Pages, versions, publishing, redirects, search, forms | [pages](docs/Packages/pages.md) |
+| `mcms.plugins` | Features | Declarative plugins and the bundled plugins | [plugins](docs/Packages/plugins.md) |
+| `mcms` (runtime) | Runtime | `get_runtime()`, public views and URLs, `MCMS_APPS` | [runtime](docs/Packages/runtime.md) |
+| `mcms.editor` | Tools | The visual page, layout and theme editors | [editor](docs/Packages/editor.md) |
+| `mcms.seeds` | Tools | Seed bundles and the `mcms_seed` loader | [seeds](docs/Packages/seeds.md) |
 
 The layers are defined in
 [docs/Architecture/04-Package-Architecture.md](docs/Architecture/04-Package-Architecture.md).
@@ -161,8 +163,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M5c | In-place canvas updates, inline text editing, breadcrumbs, data and token pickers, shortcuts | Done (17 Dec 2026) |
 | M6a | Plugin format and package checks, files outside the code, ZIP upload, dependencies, serving assets, typing of plugins | Done (17 Dec 2026) |
 | M6b | Plugin store and installs from GitHub (pinned commits, reviewed), `mcms_plugins` command | Done (17 Dec 2026) |
-| M6c | Updates and rollback, plugin templates in the editor, admin polish | Delivered, awaiting your checks |
-| M7 | Guides, API reference, all docs current, first PyPI release | Not started |
+| M6c | Updates and rollback, plugin templates in the editor, admin polish | Done (17 Dec 2026, with M7a) |
+| M7a | Typing, docstrings and tests of `mcms.content`, `mcms.templates`, `mcms.files`, `mcms.layouts`; ratchets emptied | Done (17 Dec 2026) |
+| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (18 Dec 2026); M7b-fix1 delivered, awaiting your checks |
+| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release | Not started |
 
 ### M0: Restructure and tooling
 
@@ -302,14 +306,18 @@ and M6c (updates, rollback, templates).
 - [x] M6c: Updates (upload, command or store; on/off kept, dependencies checked) and rollback; version history; newest 3 versions kept
 - [x] M6c: Plugin templates offered in the editor (`<plugin>/<template>`)
 - [x] M6c: Admin: update column and buttons, versions table with rollback, removal refused before confirming when needed
-- [ ] M6c: Checks pass on your machine
+- [x] M6c: Checks pass on your machine
 
 ### M7: Documentation and first release
 
-- [ ] Guides: installation, components, themes, data sources, plugins, deployment
-- [ ] API reference for every sub-package
-- [ ] All architecture docs and ADRs consistent with the code
-- [ ] mypy and ruff ratchet lists empty
+- [x] M7b: Guides: getting started, editing, themes, data, components, plugins, several sites, deploying
+- [x] M7b: API reference: settings, URLs, Python extension points, commands, page template, codes
+- [x] M7b: Architecture docs and ADRs consistent with the code; layer rule enforced by a test
+- [x] M7b: Checks pass on your machine
+- [x] M7b-fix1: `TESTS.md`, the manual browser tests; Django adapters removed from `mcms.content`
+- [ ] M7b-fix1: Checks pass on your machine
+- [x] M7a: mypy and ruff ratchet lists empty (`content`, `templates`, `files`, `layouts` fully typed, documented and tested)
+- [x] M7a: Checks pass on your machine
 - [ ] First release of `django-mcms` on PyPI
 
 ---
@@ -338,6 +346,9 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-16 | Demo content ships as seed bundles; the minimal theme's identifier became `stillform-minimal` (it clashed with the blog theme) | M1b |
 | 2026-12-16 | CI and releases through GitHub Actions; PyPI trusted publishing | `.github/workflows/` |
 | 2026-12-17 | 51 role tokens: the proposed 48 plus `color.info`, `size.control-height` and `size.icon`; M4 in three parts | ADR-008 Amendment 1 |
+| 2026-12-17 | Documentation stays Markdown in `docs/` (no documentation site) | M7b |
+| 2026-12-17 | The first release is 0.1.0, published at the end of M7c; until 1.0 a minor release may change the documented API | M7b, `docs/API/README.md` |
+| 2026-12-17 | The public API is what `docs/API/` documents; everything else is internal | M7b |
 
 ---
 
@@ -345,7 +356,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 
 Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 
-### Security (all fixed in M1a)
+### Security
 
 | ID | Issue | Status |
 | --- | --- | --- |
@@ -357,6 +368,8 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | S6 | JSON data sources can open any file on the server | Fixed M1a |
 | S7 | Renderer stores the request's CSRF token on a shared object | Fixed M1a |
 | S8 | The published-version lookup discarded its status filter, so unpublished drafts were shown on the public site | Fixed M1a |
+| S9 | The file library's bulk delete did not check the delete permission: a staff user allowed only to view files could delete them | Fixed M7a |
+| S10 | URL attributes (`href`, `src`, a form's `action`…) rendered `javascript:` URLs, from an editor or from data, so a link could run script with the visitor's (or an editor's) session | Fixed M7b |
 
 ### Wrong results
 
@@ -393,6 +406,16 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C36 | Page editor: every answer from the server reloaded the canvas and redrew the Properties panel, losing the scroll position and the focus while typing | Fixed M5c |
 | C37 | Uploaded plugins were installed inside the MCMS package (`plugins/bundled`), the upload was written to `plugins/static/temp` under the browser's file name, and an installed plugin was not loaded again after a restart | Fixed M6a |
 | C38 | A refused plugin upload gave a server error page; a second version of an installed plugin failed with a database error | Fixed M6a |
+| C39 | The "Page Navigation" template could not be added in the editor: its buttons had a `direction` value the component does not have, and lacked required values | Fixed M7a |
+| C40 | Selection fields compared `minimum_items`/`maximum_items` with the number of choices instead of the selected values; no choices crashed; decimal, URL and slug checks crashed on empty values | Fixed M7a |
+| C41 | The Django decimal builder made fields without digits (invalid for Django); the URL and slug builders were registered as "text"; the field registry knew only the text field | Fixed M7a |
+| C42 | The file picker listed files in random order (by UUID); a dead `files/storage.py` (with a broken import) sat beside the `storage` package; `InvalidFileInfoError` was not a `FileError` | Fixed M7a |
+| C43 | Template JSON with a missing key raised `KeyError`, and the tree had to be a JSON string | Fixed M7a |
+| C44 | The editor worked only with its URLs under `/admin/`: endpoint and file picker URLs and the login redirect were written into the code | Fixed M7b |
+| C45 | Three settings (`MCMS_SITE_NAME`, `MCMS_ENABLE_CACHE`, `MCMS_JSON_INDENT`) were declared and checked but never used; two empty system checks | Removed M7b |
+| C46 | An attribute whose field has another name (the form's `accept-charset` from `accept_charset`) dropped the whole element when set, and its value was validated under the wrong name | Fixed M7b |
+| C47 | The data context editor dropped a query's pagination when the panel opened (the next edit of any other field saved the query without it); changing Key or Per Page replaced the whole query; turning pagination on showed its fields only after selecting the node again | Fixed M7b-fix1 |
+| C48 | The query editor had no list type: a query's `filter` and `order` could not be entered, and editing any other property saved existing ones as text | Fixed M7b-fix1 |
 
 ### Robustness and production
 
@@ -416,6 +439,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | O2 | `tests/files/test_files_file_manager.py` gives `tmp_path` a default value, so pytest does not supply a temporary folder and files are written next to the test | Fixed M1a |
 | O3 | `uv.lock` must be regenerated after M0 (`uv sync` does this) | M0 |
 | O4 | Fixed: sorting imports in M0 reordered `__init__.py` files and caused circular imports in `mcms.design` and `mcms.data` | M0 |
+| O5 | `mcms.content.adapters.django` (builders from MCMS fields to Django model fields) was used by nothing and went against ADR-005 | Removed M7b-fix1 |
 
 ---
 
@@ -468,19 +492,12 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 
 ### Typing and linting ratchets
 
-The code inherited from before the overhaul does not yet meet the full rules, so
-two lists in `pyproject.toml` record the exceptions:
+Since M7a every sub-package of `mcms` is fully typed (mypy strict) and
+documented (`D1`). The only exceptions left in `pyproject.toml` are Django's
+generated migrations (mypy) and a few rules in tests and the demo (fixtures in
+argument defaults, unordered test models), which are deliberate.
 
-- `[[tool.mypy.overrides]]` lists the sub-packages not yet fully typed.
-- `[tool.ruff.lint.per-file-ignores]` lists the sub-packages that may still lack
-  docstrings (`D1`) and the existing lint findings per file.
-
-Done so far: `mcms.core`, `mcms.pages`, `mcms.sites`, `mcms.seeds`, `mcms.render`,
-`mcms.editor` (Python), `mcms.data`, `mcms.components`, `mcms.design` and the runtime
-are fully typed and documented.
-
-New code must pass with no exceptions. When a milestone rewrites a sub-package or
-file, it removes that entry. Both lists must be empty before the first release.
+New code must pass with no exceptions.
 
 ### Commits
 
@@ -502,6 +519,10 @@ Use short, imperative commit messages that name the sub-package, for example
 | migrations | `django makemigrations --check --dry-run` (a model changed without a migration) |
 | tests | `pytest` (SQLite) |
 | js | `node --test tests/editor/js` (skipped until there are JavaScript tests) |
+
+The automated checks do not replace using MCMS in a browser:
+[TESTS.md](TESTS.md) lists the manual tests of the admin, the editors and
+the public site, to run before every release and after changes to the UI.
 
 Options: `--postgres` also runs the tests on Postgres; `--only tests` runs one
 check. The full output goes to `check-report.txt`.
@@ -547,10 +568,12 @@ than Postgres-only fields, and keep raw SQL out of the framework.
 
 ### Each release
 
-1. Update the version in `pyproject.toml` and in `src/mcms/__init__.py`.
-2. Move the "Unreleased" entries in `CHANGELOG.md` under the new version and date.
-3. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
-4. The release workflow checks that the tag matches the version, builds, publishes
+1. Run the manual tests in [TESTS.md](TESTS.md) (all sections, in each
+   supported browser) and record the run in the release pull request.
+2. Update the version in `pyproject.toml` and in `src/mcms/__init__.py`.
+3. Move the "Unreleased" entries in `CHANGELOG.md` under the new version and date.
+4. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+5. The release workflow checks that the tag matches the version, builds, publishes
    to PyPI and creates a GitHub release with generated notes.
 
 Version numbers follow Semantic Versioning. Before 1.0.0, a minor version may

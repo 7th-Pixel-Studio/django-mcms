@@ -1,9 +1,10 @@
+"""Exceptions raised by the content (fields) app."""
+
 from mcms.core.exceptions import MCMSError
 
 
-# Content Errors
 class ContentError(MCMSError):
-    """Raised when a content cannot be loaded or initialized."""
+    """Raised when something goes wrong with content fields."""
 
 
 class FieldValidationError(ContentError):

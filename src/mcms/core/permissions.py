@@ -30,6 +30,7 @@ from django.contrib.auth.models import (
 )
 from django.db import DEFAULT_DB_ALIAS
 from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.urls import reverse
 
 #: Name of the group whose members may edit MCMS content.
 EDITORS_GROUP_NAME: str = "MCMS Editors"
@@ -102,7 +103,9 @@ class EditorRequiredMixin(UserPassesTestMixin):
     are not editors get a 403 response.
     """
 
-    login_url = "/admin/login/"
+    def get_login_url(self) -> str:
+        """Return the admin's login page, wherever the admin is included."""
+        return reverse("admin:login")
 
     def test_func(self) -> bool:
         """Return whether the requesting user is an editor."""

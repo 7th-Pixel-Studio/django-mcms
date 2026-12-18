@@ -23,3 +23,19 @@ test("convertValue between types", () => {
   assert.equal(ObjectEditor.convertValue(5, "string"), "5");
   assert.deepEqual(ObjectEditor.convertValue("x", "object"), {});
 });
+
+test("lists keep their type (C48)", () => {
+  assert.equal(ObjectEditor.detectType([1, 2]), "list");
+  assert.deepEqual(ObjectEditor.convertValue(["-title"], "list"), ["-title"]);
+  assert.deepEqual(ObjectEditor.convertValue('["a", 1]', "list"), ["a", 1]);
+  assert.deepEqual(ObjectEditor.convertValue("not json", "list"), []);
+});
+
+test("parseList accepts only JSON arrays", () => {
+  assert.deepEqual(ObjectEditor.parseList('[{"field": "title"}]'), [
+    { field: "title" },
+  ]);
+  assert.equal(ObjectEditor.parseList('{"a": 1}'), null);
+  assert.equal(ObjectEditor.parseList("[1,"), null);
+  assert.equal(ObjectEditor.parseList(""), null);
+});

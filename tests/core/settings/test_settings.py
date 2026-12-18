@@ -6,12 +6,12 @@ from mcms.core.settings import mcms_settings
 
 
 def test_default_value_is_returned() -> None:
-    assert mcms_settings.JSON_INDENT == 4
+    assert mcms_settings.PAGE_TITLE == "{title} | {site}"
 
 
-@override_settings(MCMS_JSON_INDENT=8)
+@override_settings(MCMS_PAGE_TITLE="{title} — {site}")
 def test_override_setting() -> None:
-    assert mcms_settings.JSON_INDENT == 8
+    assert mcms_settings.PAGE_TITLE == "{title} — {site}"
 
 
 def test_unknown_setting_returns_none() -> None:
@@ -19,7 +19,7 @@ def test_unknown_setting_returns_none() -> None:
         _ = mcms_settings.UNKNOWN_SETTING
 
 
-@override_settings(MCMS_ENABLE_CACHE="yes")
+@override_settings(MCMS_PAGE_TITLE=5)
 def test_invalid_setting_raises_exception() -> None:
     with pytest.raises(ImproperlyConfigured):
-        _ = mcms_settings.ENABLE_CACHE
+        _ = mcms_settings.PAGE_TITLE

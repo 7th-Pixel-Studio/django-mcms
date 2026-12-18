@@ -1,4 +1,14 @@
+"""
+The file library in the admin: a grid of files, uploads, details and deletion.
+
+Files are deleted through :class:`~mcms.files.manager.FileManager`, so their
+bytes go with their records.
+"""
+
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from django.contrib import admin, messages
@@ -6,13 +16,17 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
-from django.urls import URLPattern, reverse
+from django.urls import reverse
 
 from mcms.files.enums import FileCategory
+from mcms.files.exceptions import FileNotFoundError
 from mcms.files.factory import FileFactory
 from mcms.files.forms import FileUploadForm
 from mcms.files.manager import FileManager
 from mcms.files.models.file import FileModel
+
+#: The file detail page.
+CHANGE_FORM_TEMPLATE = "admin/mcms_files/filemodel/change_form.html"
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,8 +42,24 @@ class FileDetail:
     file_category: str
 
 
+if TYPE_CHECKING:
+    _ModelAdmin = admin.ModelAdmin[FileModel]
+else:
+    # ModelAdmin is only subscriptable for the type checker.
+    _ModelAdmin = admin.ModelAdmin
+
+
+def _file_manager() -> FileManager:
+    """Return the file manager of the files app."""
+    from django.apps import apps
+
+    config: Any = apps.get_app_config("mcms_files")
+    manager: FileManager = config.file_manager
+    return manager
+
+
 @admin.register(FileModel)
-class FileAdmin(admin.ModelAdmin):
+class FileAdmin(_ModelAdmin):
     """
     Django Admin interface for MCMS files.
     """
@@ -43,11 +73,6 @@ class FileAdmin(admin.ModelAdmin):
     )
 
     list_filter = ("status", "category")
-
-    search_fields = (
-        "name",
-        "mime_type",
-    )
 
     readonly_fields = (
         "id",
@@ -72,7 +97,7 @@ class FileAdmin(admin.ModelAdmin):
         "storage_key",
     )
 
-    change_form_template = "admin/mcms_files/filemodel/change_form.html"
+    change_form_template = CHANGE_FORM_TEMPLATE
 
     fields = (
         "preview",
@@ -87,18 +112,11 @@ class FileAdmin(admin.ModelAdmin):
     )
 
     class Media:
+        """The library's styles."""
+
         css = {
             "all": ("mcms_files/admin/file_library.css",),
         }
-
-    def get_urls(self) -> list[URLPattern]:
-        """
-        Add the MCMS file upload endpoint to the Admin.
-        """
-
-        urls = super().get_urls()
-
-        return urls
 
     def add_view(
         self,
@@ -128,7 +146,7 @@ class FileAdmin(admin.ModelAdmin):
                         uploaded_file,
                     )
 
-                    file_manager.create(file=file, content=uploaded_file.file)
+                    file_manager.create(file=file, content=uploaded_file)
 
                 self.message_user(
                     request,
@@ -167,6 +185,11 @@ class FileAdmin(admin.ModelAdmin):
         if request.method == "POST":
             action = request.POST.get("action")
 
+            if action in ("delete_selected", "confirm_delete_selected") and (
+                not self.has_delete_permission(request)
+            ):
+                raise PermissionDenied
+
             if action == "delete_selected":
                 return self._confirm_delete_selected(
                     request,
@@ -182,12 +205,13 @@ class FileAdmin(admin.ModelAdmin):
             extra_context=extra_context,
         )
 
-        if hasattr(response, "context_data"):
-            changelist = response.context_data["cl"]
+        context_data = getattr(response, "context_data", None)
+        if context_data is not None and "cl" in context_data:
+            changelist = context_data["cl"]
 
             file_manager = self._get_file_manager()
 
-            response.context_data["file_items"] = [
+            context_data["file_items"] = [
                 self._build_file_detail(file, file_manager)
                 for file in changelist.result_list
             ]
@@ -263,13 +287,11 @@ class FileAdmin(admin.ModelAdmin):
                 "admin:mcms_files_filemodel_changelist",
             )
 
-        selected_count = len(selected_ids)
-
-        self._delete_files(selected_ids)
+        deleted = self._delete_files(selected_ids)
 
         self.message_user(
             request,
-            f"{selected_count} files deleted successfully.",
+            f"{deleted} file(s) deleted.",
             messages.SUCCESS,
         )
 
@@ -320,33 +342,11 @@ class FileAdmin(admin.ModelAdmin):
             **(extra_context or {}),
         }
 
-        return TemplateResponse(
-            request,
-            self.change_form_template,
-            context,
-        )
+        return TemplateResponse(request, CHANGE_FORM_TEMPLATE, context)
 
     def _get_file_manager(self) -> FileManager:
-        """
-        Construct the FileManager used by the Admin.
-
-        Storage configuration is provided by Django settings.
-        """
-
-        from django.apps import apps
-
-        return apps.get_app_config("mcms_files").file_manager
-
-    def _get_file_repository(self) -> FileManager:
-        """
-        Construct the FileManager used by the Admin.
-
-        Storage configuration is provided by Django settings.
-        """
-
-        from django.apps import apps
-
-        return apps.get_app_config("mcms_files").file_repository
+        """Return the file manager (storage comes from the settings)."""
+        return _file_manager()
 
     def _build_file_detail(
         self, file: FileModel, file_manager: FileManager
@@ -370,7 +370,7 @@ class FileAdmin(admin.ModelAdmin):
         Return a short human-readable file type label.
         """
 
-        file_types = {
+        file_types: dict[str, str] = {
             "application/pdf": "PDF",
             "application/msword": "DOC",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
@@ -407,11 +407,14 @@ class FileAdmin(admin.ModelAdmin):
 
         manager.delete(obj.id)
 
-    def _delete_files(self, file_ids: list[str]) -> None:
-        """
-        Delete selected files through the MCMS file repository.
-        """
+    def _delete_files(self, file_ids: list[str]) -> int:
+        """Delete the selected files (ids that are not valid are ignored)."""
         manager = self._get_file_manager()
-
+        deleted = 0
         for file_id in file_ids:
-            manager.delete(UUID(file_id))
+            try:
+                manager.delete(UUID(file_id))
+            except (ValueError, FileNotFoundError):
+                continue
+            deleted += 1
+        return deleted

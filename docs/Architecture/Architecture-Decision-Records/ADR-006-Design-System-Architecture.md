@@ -1,4 +1,4 @@
-# ADR: Design System Architecture
+# ADR-006: Design System Architecture
 
 - **Status:** Accepted
 - **Date:** 2026-07-15

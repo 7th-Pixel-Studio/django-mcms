@@ -10,7 +10,9 @@ such as lookup and duplicate-identifier handling instead of
 reimplementing those concerns here.
 """
 
-from mcms.core import Registry
+from __future__ import annotations
+
+from mcms.core.registry import Registry
 from mcms.templates.definition import TemplateDefinition
 from mcms.templates.validator import validate_template
 
@@ -33,9 +35,9 @@ class TemplateRegistry(Registry[TemplateDefinition]):
         """
         Register a template definition.
 
-        The template's ``id`` is used as the registry identifier. All
-        duplicate-registration and validation behaviour is delegated to
-        the base ``Registry`` implementation.
+        The template is validated first, then registered under its
+        ``identifier``; registering an identifier twice raises the base
+        ``Registry`` error.
 
         Args:
             template:

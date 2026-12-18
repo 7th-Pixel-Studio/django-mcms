@@ -58,6 +58,17 @@
   outline-offset: 1px;
 }
 
+/* A list (JSON) that does not parse yet: it is not sent until it does. */
+.mcms-object-editor-input.is-invalid {
+  border-color: var(--error-fg, #ba2121);
+  outline-color: var(--error-fg, #ba2121);
+}
+
+textarea.mcms-object-editor-input {
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+}
+
 .mcms-object-editor-value {
   min-width: 0;
 }

@@ -13,8 +13,6 @@ import { attachDataPicker, attachTokenPicker } from "./pickers.js";
 import { state } from "./state.js";
 
 export const filePicker = new FilePicker({
-  url: "/admin/files/picker/",
-  uploadUrl: "/admin/files/picker/upload/",
   category: "image",
 
   onSelect(file) {

@@ -1,6 +1,6 @@
 # ADR-004: Exception Hierarchy
 
-**Status:** Accepted
+**Status:** Accepted; see "Implementation notes" at the end
 
 ## Context
 
@@ -111,3 +111,13 @@ This approach was rejected because many framework concerns, such as registries, 
 - ADR-001: Monorepo Architecture
 - ADR-002: Package Structure
 - ADR-003: uv Workspace
+
+## Implementation notes (0.1.0, 17 December 2026)
+
+The hierarchy is implemented as decided. The package examples above were
+written before the packages existed; the actual package bases are
+`ContentError`, `ComponentError`, `DataError`, `DesignSystemError`,
+`RenderError`, `TemplateError`, `PageError`, `MCMSLayoutError`, `FileError`,
+`PluginError` and `SeedError`, all subclasses of `MCMSError` (list:
+[API: exceptions](../../API/python.md#exceptions)). There is no
+`mcms_media` package; files are `mcms.files`.

@@ -1,4 +1,6 @@
-<div id="mcms-file-picker" class="mcms-file-picker" hidden>
+<div id="mcms-file-picker" class="mcms-file-picker" hidden
+     data-url="{% url 'mcms_files:file_picker' %}"
+     data-upload-url="{% url 'mcms_files:file_picker_upload' %}">
   <div class="mcms-file-picker__backdrop" data-file-picker-close></div>
 
   <section class="mcms-file-picker__dialog" role="dialog" aria-modal="true" aria-labelledby="mcms-file-picker-title">

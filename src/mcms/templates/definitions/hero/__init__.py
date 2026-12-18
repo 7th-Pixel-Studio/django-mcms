@@ -1,0 +1,1 @@
+"""Built-in hero templates."""

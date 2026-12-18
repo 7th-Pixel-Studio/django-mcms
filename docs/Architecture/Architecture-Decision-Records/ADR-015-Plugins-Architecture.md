@@ -1,4 +1,4 @@
-# ADR: MCMS Plugin System
+# ADR-015: MCMS Plugin System
 
 - **Status:** Accepted; amended 2026-12-17 (see "Amendment 1" below, which takes precedence)
 - **Date:** 16 November 2026

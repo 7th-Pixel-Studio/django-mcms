@@ -1,13 +1,15 @@
+"""Exceptions raised by the layouts app."""
+
 from mcms.core.exceptions import MCMSError
 
 
 class MCMSLayoutError(MCMSError):
-    """Raised when an MCMSLayout Error occurs"""
+    """Raised when something goes wrong with a layout."""
 
 
 class LayoutRepositoryError(MCMSLayoutError):
-    """Raised when repository exceptions occur"""
+    """Raised when a layout cannot be stored or read."""
 
 
 class LayoutManagerError(MCMSLayoutError):
-    """Raised when repository exceptions occur"""
+    """Raised when a layout cannot be created, found, updated or joined to a page."""

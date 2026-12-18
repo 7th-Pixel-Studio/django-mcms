@@ -1,3 +1,7 @@
+"""Database access for files."""
+
+from __future__ import annotations
+
 from uuid import UUID
 
 from django.db import transaction
@@ -8,9 +12,8 @@ from mcms.files.file import File
 from mcms.files.models.file import FileModel
 
 
-def file_model_to_domain(
-    model: FileModel,
-) -> File:
+def file_model_to_domain(model: FileModel) -> File:
+    """Return the File stored in ``model``."""
     return File(
         id=model.id,
         name=model.name,
@@ -24,10 +27,8 @@ def file_model_to_domain(
     )
 
 
-def file_domain_to_model(
-    file: File,
-    model: FileModel | None = None,
-) -> FileModel:
+def file_domain_to_model(file: File, model: FileModel | None = None) -> FileModel:
+    """Copy a File onto ``model`` (a new, unsaved model if none is given)."""
     if model is None:
         model = FileModel(
             id=file.id,
@@ -50,20 +51,16 @@ class FileRepository:
     """
 
     @transaction.atomic
-    def create(
-        self,
-        file: File,
-    ) -> File:
+    def create(self, file: File) -> File:
+        """Store a new file record."""
         model = file_domain_to_model(file)
 
         model.save()
 
         return file_model_to_domain(model)
 
-    def get(
-        self,
-        file_id: UUID,
-    ) -> File:
+    def get(self, file_id: UUID) -> File:
+        """Return a file; raise FileNotFoundError if there is none."""
         try:
             model = FileModel.objects.get(
                 id=file_id,
@@ -73,10 +70,8 @@ class FileRepository:
 
         return file_model_to_domain(model)
 
-    def save(
-        self,
-        file: File,
-    ) -> File:
+    def save(self, file: File) -> File:
+        """Store changes to an existing file; raise FileNotFoundError if missing."""
         try:
             model = FileModel.objects.get(
                 id=file.id,
@@ -93,10 +88,8 @@ class FileRepository:
 
         return file_model_to_domain(model)
 
-    def delete(
-        self,
-        file_id: UUID,
-    ) -> None:
+    def delete(self, file_id: UUID) -> None:
+        """Delete a file record; raise FileNotFoundError if there is none."""
         deleted, _ = FileModel.objects.filter(
             id=file_id,
         ).delete()

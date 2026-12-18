@@ -2,6 +2,8 @@
 Email field implementation.
 """
 
+from __future__ import annotations
+
 from typing import ClassVar
 
 from django.core.exceptions import ValidationError
@@ -30,6 +32,7 @@ class EmailField(BaseStringField):
 
     @staticmethod
     def datatype() -> str:
+        """The editor\'s name for the value type."""
         return "email"
 
     def _validate(

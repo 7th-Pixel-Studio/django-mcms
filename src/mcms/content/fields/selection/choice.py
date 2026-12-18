@@ -2,18 +2,15 @@
 Choice field implementation.
 """
 
-from typing import Any, ClassVar, Generic, TypeVar
+from __future__ import annotations
+
+from typing import Any, ClassVar
 
 from mcms.content.fields.base import FieldDefinition
 from mcms.content.fields.selection.base import BaseSelectionField
 
-T = TypeVar("T")
 
-
-class ChoiceField(
-    BaseSelectionField[T],
-    Generic[T],
-):
+class ChoiceField[T](BaseSelectionField[T]):
     """
     Field representing a single selectable value.
     """
@@ -31,6 +28,7 @@ class ChoiceField(
 
     @staticmethod
     def datatype() -> str:
+        """The editor's name for the value type."""
         return "choice"
 
     def to_python(
@@ -44,4 +42,5 @@ class ChoiceField(
         if value is None:
             return None
 
-        return value
+        converted: T = value
+        return converted

@@ -9,6 +9,7 @@
  * - number  -> <input type="number">
  * - boolean -> <input type="checkbox">
  * - object  -> nested ObjectEditor
+ * - list    -> <textarea> holding a JSON array (query filters and order)
  *
  * The onChange callback receives the complete updated object after
  * every committed change.
@@ -74,7 +75,7 @@ export class ObjectEditor {
    * Detect a value's supported datatype.
    *
    * @param {unknown} value
-   * @returns {"string" | "number" | "boolean" | "object"}
+   * @returns {"string" | "number" | "boolean" | "object" | "list"}
    */
   static detectType(value) {
     if (typeof value === "boolean") {
@@ -89,7 +90,13 @@ export class ObjectEditor {
       return "object";
     }
 
-    // Strings, null, arrays, and unsupported values default to string.
+    // Before C48 arrays fell through to "string", so editing any other
+    // property saved a query's filter or order as text.
+    if (Array.isArray(value)) {
+      return "list";
+    }
+
+    // Strings, null and unsupported values default to string.
     return "string";
   }
 
@@ -100,7 +107,7 @@ export class ObjectEditor {
    * Empty or invalid numeric values therefore never become NaN.
    *
    * @param {unknown} value
-   * @param {"string" | "number" | "boolean" | "object"} type
+   * @param {"string" | "number" | "boolean" | "object" | "list"} type
    * @returns {unknown}
    */
   static convertValue(value, type) {
@@ -128,8 +135,35 @@ export class ObjectEditor {
       case "object":
         return ObjectEditor.isPlainObject(value) ? structuredClone(value) : {};
 
+      case "list": {
+        if (Array.isArray(value)) {
+          return structuredClone(value);
+        }
+        const parsed = ObjectEditor.parseList(value);
+        return parsed ?? [];
+      }
+
       default:
         throw new TypeError(`Unsupported ObjectEditor datatype: ${type}`);
+    }
+  }
+
+  /**
+   * Parse JSON text as a list.
+   *
+   * @param {unknown} text
+   * @returns {unknown[] | null} The list, or null when the text is not a
+   *   JSON array.
+   */
+  static parseList(text) {
+    if (typeof text !== "string" || text.trim() === "") {
+      return null;
+    }
+    try {
+      const value = JSON.parse(text);
+      return Array.isArray(value) ? value : null;
+    } catch {
+      return null;
     }
   }
 
@@ -226,7 +260,7 @@ export class ObjectEditor {
 
     typeSelect.setAttribute("aria-label", "Property datatype");
 
-    for (const type of ["string", "number", "boolean", "object"]) {
+    for (const type of ["string", "number", "boolean", "object", "list"]) {
       const option = this.createElement("option");
       /** @type {HTMLInputElement} */ (option).value = type;
       option.textContent = type.charAt(0).toUpperCase() + type.slice(1);
@@ -382,6 +416,36 @@ export class ObjectEditor {
         label.appendChild(document.createTextNode(" Enabled"));
 
         valueContainer.appendChild(label);
+      }
+
+      if (type === "list") {
+        const input = this.createElement(
+          "textarea",
+          "mcms-object-editor-input",
+        );
+
+        /** @type {HTMLTextAreaElement} */ (input).rows = 3;
+        /** @type {HTMLTextAreaElement} */ (input).value = JSON.stringify(
+          currentValue ?? [],
+        );
+        input.setAttribute("aria-label", `${currentKey} value (JSON list)`);
+
+        input.addEventListener("input", () => {
+          const parsed = ObjectEditor.parseList(
+            /** @type {HTMLTextAreaElement} */ (input).value,
+          );
+
+          // Only a valid JSON list is sent; until then the field is marked.
+          input.classList.toggle("is-invalid", parsed === null);
+          if (parsed === null) {
+            return;
+          }
+          currentValue = parsed;
+          this.value[currentKey] = currentValue;
+          this.emitChange();
+        });
+
+        valueContainer.appendChild(input);
       }
 
       if (type === "object") {

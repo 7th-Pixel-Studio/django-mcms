@@ -2,6 +2,8 @@
 Numeric field implementation.
 """
 
+from __future__ import annotations
+
 from typing import Any, ClassVar
 
 from mcms.content.exceptions import FieldValidationError
@@ -13,6 +15,7 @@ class BaseNumericField(Field):
     Field representing numeric content.
     """
 
+    #: Converts a value to the field's number type (``int``, ``float``, ``Decimal``).
     converter: ClassVar[type]
 
     def __init__(
@@ -45,19 +48,24 @@ class BaseNumericField(Field):
     def to_python(
         self,
         value: Any,
-    ) -> str | None:
+    ) -> Any:
         """
-        Convert a value to a number.
+        Convert a value to the field's number type (``None`` stays ``None``).
+
+        Raises
+        ------
+        FieldValidationError
+            If the value is not a number of that type.
         """
         if value is None:
             return None
 
         try:
-            value = self.converter(value)
-        except Exception:
-            raise FieldValidationError(f"{value} should be of type {self.converter}")
-
-        return value
+            return self.converter(value)
+        except (TypeError, ValueError, ArithmeticError) as error:
+            raise FieldValidationError(
+                f"'{self.name}': {value!r} is not a valid {self.converter.__name__}."
+            ) from error
 
     def _validate(
         self,
@@ -88,4 +96,5 @@ class BaseNumericField(Field):
 
     @staticmethod
     def datatype() -> str:
+        """The editor's name for the value type."""
         return "number"

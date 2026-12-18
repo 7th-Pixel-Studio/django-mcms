@@ -30,6 +30,7 @@ class TimeField(BaseTemporalField[time]):
 
     @staticmethod
     def datatype() -> str:
+        """The editor\'s name for the value type."""
         return "time"
 
     def to_python(

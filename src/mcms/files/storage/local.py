@@ -1,8 +1,12 @@
+"""Storing files in a folder of the server."""
+
+from __future__ import annotations
+
 from pathlib import Path
 from typing import BinaryIO
 
 from mcms.files.exceptions import FileStorageError
-from mcms.files.storage.base import FileStorage
+from mcms.files.storage.base import FileStorage, Readable
 
 
 class LocalFileStorage(FileStorage):
@@ -15,10 +19,12 @@ class LocalFileStorage(FileStorage):
         root: Path,
         base_url: str,
     ) -> None:
+        """Store files in ``root``, served at ``base_url``."""
         self.root = root
         self.base_url = base_url.rstrip("/")
 
     def _resolve(self, storage_key: str) -> Path:
+        """Return the path of a key; refuse keys that lead outside the root."""
         path = (self.root / storage_key).resolve()
 
         try:
@@ -33,8 +39,9 @@ class LocalFileStorage(FileStorage):
     def save(
         self,
         storage_key: str,
-        content: BinaryIO,
+        content: Readable,
     ) -> None:
+        """Write ``content`` to the key's file, creating folders as needed."""
         path = self._resolve(storage_key)
 
         path.parent.mkdir(
@@ -53,6 +60,7 @@ class LocalFileStorage(FileStorage):
         self,
         storage_key: str,
     ) -> None:
+        """Delete the key's file, if any."""
         path = self._resolve(storage_key)
 
         try:
@@ -64,12 +72,14 @@ class LocalFileStorage(FileStorage):
         self,
         storage_key: str,
     ) -> bool:
+        """Whether the key's file exists."""
         return self._resolve(storage_key).is_file()
 
     def open(
         self,
         storage_key: str,
     ) -> BinaryIO:
+        """Open the key's file for reading."""
         path = self._resolve(storage_key)
 
         try:
@@ -81,4 +91,5 @@ class LocalFileStorage(FileStorage):
         self,
         storage_key: str,
     ) -> str:
+        """Return ``base_url`` followed by the key."""
         return f"{self.base_url}/{storage_key.lstrip('/')}"

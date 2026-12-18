@@ -47,10 +47,14 @@ def validate_template(
     if not template.name.strip():
         errors.append("Template name must not be empty.")
 
-    if not isinstance(template.kind, TemplateKind):
+    # Checked at run time too: templates may be built from untyped data.
+    kind: object = template.kind
+    tree: object = template.tree
+
+    if not isinstance(kind, TemplateKind):
         errors.append("Template kind must be an instance of TemplateKind.")
 
-    if not isinstance(template.tree, RenderTree):
+    if not isinstance(tree, RenderTree):
         errors.append("Template tree must be an instance of RenderTree.")
 
     if errors:

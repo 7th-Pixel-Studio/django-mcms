@@ -1,6 +1,6 @@
-# ADR: MCMS Data Binding and Context Architecture
+# ADR-014: MCMS Data Binding and Context Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted; see "Implementation notes" at the end
 - **Date:** 2026-08-22
 - **Package:** `mcms.data`
 
@@ -563,3 +563,18 @@ The first implementation should establish:
 9. Tests covering the above behavior.
 
 The query schema should be implemented separately once the core context-resolution model is established.
+
+## Implementation notes (0.1.0, 17 December 2026)
+
+Implemented as decided, and since extended:
+
+- source types `Internal`, `Context`, `Json` (a static JSON file) and
+  `Search` (site search, M3);
+- the query schema (`filter`, `order`, `limit`, `pagination`, `lookup`) with
+  a field allow-list per data source;
+- mixed text (`By --post.author.name--`), which this record left out, is
+  supported; every value is HTML-escaped;
+- page path parameters (`--url.slug--`) and query parameters
+  (`--query.q--`).
+
+Details: [mcms.data](../../Packages/data.md).

@@ -1,6 +1,6 @@
-# ADR: Recursive Component Tree and Layout Composition Architecture
+# ADR-009: Recursive Component Tree and Layout Composition Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted; see "Implementation notes" at the end
 - **Date:** 2026-08-05
 - **Decision Owners:** 7th Pixel Studio
 - **Scope:** `mcms.components`, `mcms.layouts`, `mcms.pages`, `mcms.render`
@@ -606,3 +606,18 @@ This decision establishes the following architectural principles for MCMS.
 - The renderer consumes only RenderNodes.
 - Rendering is independent of component, page, and layout definition sources.
 - Runtime-defined and built-in components are treated equally.
+
+## Implementation notes (0.1.0, 17 December 2026)
+
+Names in the code: a component definition is `Component`
+(`mcms.components.component`), a component instance is `RenderNode`
+(`mcms.render.node`), a layout is `MCMSLayout` (`mcms.layouts.layout`).
+
+Layout composition is implemented in `mcms.layouts`
+(`LayoutManager.join_layout_to_content`), not in `mcms.render`, because
+layouts own the knowledge of which node is the content node; `render` only
+provides the tree operations it uses. The content node is a `primary` or
+`empty` node whose `layout-content` value is true. The page's tree is placed
+**inside** that node (the node stays, so its styling applies); neither tree
+is changed, and page nodes keep their ids. See
+[mcms.layouts](../../Packages/layouts.md).

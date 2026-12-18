@@ -102,24 +102,9 @@ ignore = [
 # the first release (tests and the demo keep their D1 exemption). See
 # DEVELOPMENT.md, "Typing and linting ratchets".
 [tool.ruff.lint.per-file-ignores]
-"src/mcms/content/**" = ["D1"]
-"src/mcms/templates/**" = ["D1"]
-"src/mcms/layouts/**" = ["D1"]
-"src/mcms/files/**" = ["D1"]
 "tests/**" = ["D1"]
 "mcms-demo/**" = ["D1"]
 "mcms-demo/mcms_demo/forms.py" = ["DJ007"]
-"src/mcms/content/adapters/base.py" = ["UP046"]
-"src/mcms/content/adapters/django/builders/choice.py" = ["B904"]
-"src/mcms/content/fields/base.py" = ["B027"]
-"src/mcms/content/fields/numeric/base.py" = ["B904"]
-"src/mcms/content/fields/selection/base.py" = ["UP046"]
-"src/mcms/content/fields/selection/choice.py" = ["UP046"]
-"src/mcms/content/fields/selection/multiple_choice.py" = ["UP046"]
-"src/mcms/content/fields/temporal/base.py" = ["UP046"]
-"src/mcms/design/admin.py" = ["DJ007"]
-"src/mcms/design/models/theme.py" = ["DJ012"]
-"src/mcms/layouts/models/layout.py" = ["DJ012"]
 "tests/data/test_data_context_executor.py" = ["DJ008"]
 "tests/data/test_data_context_result.py" = ["DJ008"]
 "tests/data/test_data_internal_resolver.py" = ["DJ008"]
@@ -146,19 +131,8 @@ warn_unreachable = true
 [tool.django-stubs]
 django_settings_module = "tests.settings"
 
-# Ratchet: sub-packages listed here are not yet fully typed. Each milestone
-# removes the sub-packages it retypes; the list must be empty by the first
-# release. See DEVELOPMENT.md, "Typing".
-[[tool.mypy.overrides]]
-module = [
-    "mcms.content.*",
-    
-    "mcms.templates.*",
-    "mcms.layouts.*",
-    "mcms.files.*",
-]
-ignore_errors = true
-
+# Every package is fully typed (the ratchet emptied in M7a). Only Django's
+# generated migrations are exempt.
 [[tool.mypy.overrides]]
 module = ["*.migrations.*"]
 ignore_errors = true

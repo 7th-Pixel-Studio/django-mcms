@@ -22,6 +22,8 @@ class MCMSDemoConfig(AppConfig):
             "destinations",
             Destination,
             fields=["title", "image", "summary"],
+            # A page such as /destinations/<title>/ can show one destination.
+            lookup_fields=["title"],
             ordering=["title"],
             label="Destinations",
         )

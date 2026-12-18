@@ -1,3 +1,7 @@
+"""The database record of a file."""
+
+from __future__ import annotations
+
 from django.db import models
 
 from mcms.files.enums import FileCategory
@@ -59,9 +63,12 @@ class FileModel(models.Model):
     )
 
     class Meta:
+        """Table and names."""
+
         verbose_name = "File"
         verbose_name_plural = "Files"
         db_table = "mcms_files"
 
     def __str__(self) -> str:
+        """Return the file's name."""
         return self.name

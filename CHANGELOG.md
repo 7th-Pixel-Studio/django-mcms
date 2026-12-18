@@ -8,6 +8,13 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Security
 
+- URL attributes (`href`, `src`, `action`, `formaction`, `poster`, `cite`,
+  `data`, `srcset`) no longer render `javascript:`, `vbscript:` or `data:`
+  URLs, however they are written and whether they come from an editor or from
+  data; `data:image/…` (not SVG) stays allowed where images load. Such
+  attributes are left out and reported as `render.attribute_unsafe`.
+- The file library's bulk delete now requires the delete permission (a staff
+  user allowed only to view files could delete them).
 - Data expressions read only keys of records and JSON objects, list positions
   and dataclass fields; database records show only the fields their data source
   allows. Before, any attribute of a model instance (and its related objects)
@@ -29,6 +36,19 @@ All notable changes to django-mcms are recorded here. The format follows
 - Plugins can only be managed by superusers.
 
 ### Added
+
+- `TESTS.md`: manual tests in the browser for the admin, the editors and the
+  public site, to run before every release.
+- The query editor has a *List* type (entered as JSON), so a data context's
+  `filter` and `order` can be set in the editor.
+
+- Documentation: guides (getting started, editing pages, themes, showing
+  your data, adding components, plugins, several sites, deploying), an API
+  reference (settings, URLs, Python extension points, commands, the page
+  template, event and check codes), package pages for the runtime and seed
+  bundles, and a new README.
+- `tests/test_layers.py` checks that sub-packages import only from lower
+  layers, as `docs/Architecture/04-Package-Architecture.md` defines them.
 
 - Plugins: updates and rollback. Installing another version (upload, command
   or store) updates a plugin and keeps it on or off; the newest three versions
@@ -145,6 +165,21 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- The editor, the file picker and the editor's login redirect find their URLs
+  by name, so `mcms.editor.urls` and `mcms.files.urls` may be included under
+  any prefix (before, they had to be under `admin/`).
+- Architecture documents and ADRs match the code: layers redefined from the
+  actual imports; ADR-010 superseded by ADR-014; implementation notes added to
+  ADR-004, ADR-005, ADR-009 and ADR-014; ADR-015 marked accepted.
+
+- Every package is fully typed and documented; the typing and docstring
+  exceptions for `mcms.content`, `mcms.templates`, `mcms.files` and
+  `mcms.layouts` are gone.
+- The content app registers every built-in field type (not only text).
+- Django model field builders are generic (`DjangoModelFieldBuilder[TextField]`).
+- File storages accept anything readable (`Readable`), e.g. Django's uploads.
+- `TemplateSerializer.from_json` raises `TemplateValidationError` with a clear
+  message, and accepts the tree as a JSON object as well as a string.
 - Plugin scripts and styles are served from the plugin's folder at
   `/_mcms/plugins/…` (in `mcms.urls`) instead of being copied into the code's
   static folders. `PluginAssetResolver` and `MCMSRuntime.ensure_plugin_assets`
@@ -199,6 +234,24 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- The data context editor kept a query's pagination only until another field
+  was edited, replaced the whole query when Key or Per Page changed, and
+  showed those fields only after selecting the node again.
+- Editing a query in the editor turned its `filter` and `order` lists into
+  text.
+
+- A component attribute filled from a field of another name (the form's
+  `accept-charset`, from `accept_charset`) dropped the whole element when it
+  had a value; its value is now rendered and validated under the field's
+  name.
+
+- The "Page Navigation" template could not be added in the editor.
+- Selection fields' item limits counted the choices instead of the selected
+  values; selection fields with no choices crashed; decimal, URL and slug
+  validation crashed on empty values; decimal values that are not finite are
+  refused.
+- The file picker lists the newest files first.
+- Layouts: a clear error when a layout has no content node.
 - Removing a plugin that another active plugin needs showed "deleted
   successfully" although nothing was removed; it is now refused before the
   confirmation page.
@@ -269,6 +322,15 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Removed
 
+- `mcms.content.adapters` (builders from MCMS fields to Django model fields):
+  nothing used them, and ADR-005 argued against them.
+
+- The unused settings `MCMS_SITE_NAME`, `MCMS_ENABLE_CACHE` and
+  `MCMS_JSON_INDENT`, and two system checks that did nothing.
+
+- Unused modules: `mcms/files/storage.py` (shadowed by the `storage` package),
+  and the empty `settings.py` of the files, layouts and templates apps and
+  `files/registry.py`.
 - `docs/Roadmap.md` (replaced by the tracker in `DEVELOPMENT.md`),
   `docs/Package-Publishing.md` (replaced by "Releasing" in `DEVELOPMENT.md`),
   `scripts/create-package.bat`, the root `main.py` and `test.css`.

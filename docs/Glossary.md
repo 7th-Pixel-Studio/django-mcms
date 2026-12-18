@@ -112,7 +112,7 @@ Component presentation is managed through the MCMS design system, and data bindi
 
 ## Component Definition
 
-The definition of a component type, including its properties, capabilities, structural characteristics and supported behaviour.
+The definition of a component type, including its properties, capabilities, structural characteristics and supported behaviour. In the code: `Component` (`mcms.components.component`).
 
 ---
 
@@ -120,7 +120,7 @@ The definition of a component type, including its properties, capabilities, stru
 
 A specific instance of a Component Definition represented within a RenderTree.
 
-A Component Instance contains the values and configuration associated with that occurrence of the component.
+A Component Instance contains the values and configuration associated with that occurrence of the component. In the code: `RenderNode` (`mcms.render.node`); editors call it an *element*.
 
 ---
 
@@ -128,48 +128,26 @@ A Component Instance contains the values and configuration associated with that 
 
 A registry used to register component definitions under named identifiers.
 
-The Component Registry follows the `mcms.core.Registry` registration contract.
+The Component Registry follows the `mcms.core.registry.Registry` contract.
 
 ---
 
-# Diagnostics
+# Events
 
-A Diagnostic is a structured message produced by a framework process that communicates errors, warnings, or informational notices independently of the primary output of that process.
+## Event
 
-Specialized forms include:
-
-- Compilation Diagnostics
-- Rendering Diagnostics
-- Future Validation Diagnostics
-- Future Build Diagnostics
-
-## Rendering Diagnostics
-
-Rendering Diagnostics are structured messages produced during the rendering process that communicate errors, warnings, or informational notices related to renderer selection, rendering context preparation, compatibility, or renderer execution.
-
-Rendering Diagnostics are generated independently of the Rendered Artifact and are intended for developers, tooling, editors, automated tests, and other systems that consume rendering results.
-
-Rendering Diagnostics do not form part of the rendered output and shall not alter the Rendered Artifact.
-
-Successful rendering may produce informational diagnostics, while rendering failures produce one or more error diagnostics that prevent the successful generation of a Rendered Artifact.
-
-Rendering Diagnostics are not Rendered Artifacts. They describe the rendering process rather than its successful output.
+A structured message about something that happened during an operation
+(rendering a page, an editor request): its severity, a code such as
+`render.node_failed`, a message, and the node or field concerned. Events
+describe the operation; they never change its output. Earlier documents
+call them *diagnostics*. In the code: `MCMSEvent` (`mcms.core.events`).
 
 ---
 
-## Compilation Diagnostics
+## Error id
 
-Compilation Diagnostics are structured messages produced during the compilation process that describe the outcome of validation, resolution, and compatibility analysis.
-
-Diagnostics communicate errors, warnings, and informational notices without forming part of a compiled artifact.
-
-A successful compilation may produce informational diagnostics, while a failed compilation produces one or more error diagnostics that prevent the generation of a compiled artifact.
-
-Diagnostics are intended for developers, tooling, editors, automated tests, and other systems that consume compilation results.
-
-Diagnostics are immutable outputs of the compilation process.
-
-Compilation Diagnostics are not Compiled Artifacts. They describe the compilation process rather than its successful output.
+The unique id of an event. The editor, the error page and the server log
+all show it, so a problem a person reports can be found in the log.
 
 ---
 
@@ -187,7 +165,7 @@ The design system compiles its resolved design representation to CSS.
 
 A structured document that implements a Design Specification.
 
-A Design Document defines the complete visual identity of an application by declaring Design Tokens, inheritance relationships, effects, responsive behaviour, component overrides, assets, and other design configuration.
+In MCMS, a design document is a **theme** (theme JSON, ADR-008). A Design Document defines the complete visual identity of an application by declaring Design Tokens, inheritance relationships, effects, responsive behaviour, component overrides, assets, and other design configuration.
 
 A Design Document is validated against the Design Specification before being compiled into a Compiled Design.
 
@@ -234,9 +212,9 @@ A page also contains the metadata and other information required for its managem
 
 A reusable structural definition represented by a RenderTree that establishes the shared structure used by pages.
 
-A layout contains MCMS components and identifies the page content injection point through a designated Empty component instance.
+A layout contains MCMS components and marks the place for page content with its **content node**: a `primary` or `empty` node whose `layout-content` value is true.
 
-Layout composition is performed by `mcms.render` when a layout is combined with page content.
+Layout composition is performed by `mcms.layouts` (`LayoutManager.join_layout_to_content`), which places the page's tree inside the content node.
 
 ---
 
@@ -246,7 +224,7 @@ Layout composition is performed by `mcms.render` when a layout is combined with 
 
 A registration mechanism that associates named identifiers with registered objects.
 
-The generic MCMS Registry supports the `register(name, item)` operation and does not inherently provide discovery, lookup, enumeration or lifecycle management.
+The generic MCMS Registry (`mcms.core.registry.Registry`) supports `register(name, item)`, `get(name)`, `unregister(name)` and enumeration of its names and items. It does not discover items by itself: apps register them in `AppConfig.ready()`.
 
 ---
 
@@ -256,16 +234,12 @@ The process of associating a named object with a Registry through its registrati
 
 ---
 
-## Plugin
+## Extension point
 
-Any object that extends the capabilities of the framework without modifying existing framework code.
-
-Examples include:
-
-- Components
-- Renderers
-- Effects
-- Validators
+A documented place where a project adds to MCMS without changing its code:
+a registry (components, data sources, field types, templates, form
+handlers), the `mcms/page.html` template, or a plugin. See the
+[API reference](API/README.md).
 
 ---
 
@@ -283,6 +257,8 @@ Effects may consist of:
 
 Effects are independent of Component implementations.
 
+Effects are not implemented in version 0.1.0; animations are.
+
 ---
 
 ## Animation
@@ -299,9 +275,9 @@ Animation definitions are supported by the MCMS design system and are compiled i
 
 Software used to create and modify Pages.
 
-The official visual editor developed by 7th Pixel Studio is considered an external client of the framework.
+The official visual editor (`mcms.editor`) ships with MCMS but is a client of it: it changes content only through the same operations, validation and permissions as any other client.
 
-The framework shall not depend upon any specific editor implementation.
+Nothing in MCMS below the editor depends on it.
 
 ---
 
@@ -317,9 +293,9 @@ Preview rendering shall use the same rendering pipeline as production rendering 
 
 ## Public API
 
-Any interface explicitly documented for use by framework consumers.
+Any interface documented in the [API reference](API/README.md) for use by projects.
 
-Breaking changes require a new major version.
+From version 1.0, breaking changes require a new major version; before 1.0, a minor version may change it, recorded in `CHANGELOG.md`.
 
 ---
 
@@ -340,7 +316,7 @@ The initial MCMS plugin architecture does not execute plugin Python code or prov
 
 # Workspace
 
-The collection of Packages developed together within the django-mcms monorepo.
+The uv workspace of the django-mcms repository.
 
 The workspace has two members: the `django-mcms` distribution and the `mcms-demo` application.
 
@@ -366,4 +342,4 @@ The Glossary should not introduce architectural decisions or abstractions that h
 
 The Glossary establishes the official terminology used throughout django-mcms.
 
-All architecture documents, RFCs, API references, guides, and implementation discussions should use these definitions consistently to ensure clarity and maintainability across the project.
+All architecture documents, ADRs, API references, guides, and implementation discussions should use these definitions consistently to ensure clarity and maintainability across the project.

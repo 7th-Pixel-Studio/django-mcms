@@ -42,7 +42,9 @@ class ThemeForm(_ThemeFormBase):
         """Model options."""
 
         model = ThemeModel
-        fields = "__all__"
+        # The fields the admin shows (ThemeAdmin.fields); the theme data itself
+        # is created from the default theme or a clone, never typed in.
+        fields = ("identifier", "name", "description", "version", "author", "active")
 
 
 @admin.register(ThemeModel)

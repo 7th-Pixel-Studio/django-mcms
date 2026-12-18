@@ -10,9 +10,11 @@ definitions. Adapters are responsible for translating them into Django
 model fields, form fields, JSON Schema and other representations.
 """
 
+from __future__ import annotations
+
 from abc import ABC
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, ClassVar
 
 from mcms.content.exceptions import FieldValidationError
 
@@ -26,9 +28,8 @@ class FieldDefinition:
     Immutable metadata describing a field type.
 
     The metadata describes the capabilities of a field rather than its
-    implementation. It is intentionally framework-agnostic and can be
-    consumed by adapters targeting Django, JSON Schema, GraphQL and
-    other systems.
+    implementation. It is framework-agnostic: the editor reads it through
+    ``defn_serialize()``.
     """
 
     #: Stable identifier used by the registry.
@@ -62,6 +63,7 @@ class FieldDefinition:
     description: str = ""
 
     def serialize(self) -> dict[str, Any]:
+        """Describe the field type (for tools and documentation)."""
         return {
             "identifier": self.identifier,
             "type_name": self.type_name,
@@ -86,8 +88,8 @@ class Field(ABC):
     validation and value conversion.
     """
 
-    #: Metadata describing the field type.
-    metadata: FieldDefinition
+    #: Metadata describing the field type (set by each field class).
+    metadata: ClassVar[FieldDefinition]
 
     def __init__(
         self,
@@ -130,6 +132,7 @@ class Field(ABC):
         self.help_text = help_text
 
     def defn_serialize(self) -> dict[str, Any]:
+        """Describe the configured field for the editor (at least its type)."""
         return {
             "type": self.identifier,
         }
@@ -142,9 +145,9 @@ class Field(ABC):
         return self.metadata.identifier
 
     @property
-    def python_type(self) -> type:
+    def python_type(self) -> type | tuple[type, ...]:
         """
-        Return the Python type represented by this field.
+        Return the Python type (or types) represented by this field.
         """
         return self.metadata.python_type
 
@@ -169,9 +172,8 @@ class Field(ABC):
         self._validate_type(value)
         self._validate(value)
 
-    def _validate(self, value: Any) -> None:
-        "Validation Function that must be overridden by the subclass"
-        pass
+    def _validate(self, value: Any) -> None:  # noqa: B027  (a hook, not abstract)
+        """Check a value the type check accepted; subclasses add their rules."""
 
     def _validate_required(self, value: Any) -> None:
         """
@@ -194,6 +196,12 @@ class Field(ABC):
         self,
         value: Any,
     ) -> None:
+        """
+        Check the value's Python type.
+
+        ``None`` passes for optional fields, and a data expression
+        (``--post.title--``) for any field: it is checked when the page renders.
+        """
         expected = self.python_type
 
         if not isinstance(value, expected):

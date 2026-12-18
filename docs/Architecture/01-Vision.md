@@ -176,7 +176,7 @@ The framework shall remain independent of any particular content editing interfa
 
 Visual editors, command-line tools, automated workflows, and future editing experiences shall communicate with the framework exclusively through documented public interfaces.
 
-The official visual editor developed by 7th Pixel Studio is considered an external client of the framework rather than part of the framework itself.
+The official visual editor (`mcms.editor`) ships with the framework, but is a client of it: it changes content only through the same operations, validation and permissions that any other client would use, and nothing below it depends on it.
 
 ---
 
@@ -248,7 +248,7 @@ The project shall be considered successful if it enables developers to:
 
 The Vision is expected to remain stable throughout the lifetime of the project.
 
-Changes to the Vision represent significant architectural shifts and shall require an accepted RFC before implementation.
+Changes to the Vision represent significant architectural shifts and shall require an accepted Architecture Decision Record (ADR) before implementation.
 
 ---
 

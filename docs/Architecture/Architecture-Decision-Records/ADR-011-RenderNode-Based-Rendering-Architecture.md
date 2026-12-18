@@ -1,4 +1,4 @@
-# ADR: RenderNode-Based Rendering Architecture
+# ADR-011: RenderNode-Based Rendering Architecture
 
 - **Status:** Accepted
 - **Date:** 2026-08-10

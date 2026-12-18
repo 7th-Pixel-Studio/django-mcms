@@ -2,21 +2,21 @@
 Base implementation for selection fields.
 """
 
+from __future__ import annotations
+
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from mcms.content.exceptions import FieldValidationError
 from mcms.content.fields.base import Field
-
-T = TypeVar("T")
 
 
 @dataclass(
     frozen=True,
     slots=True,
 )
-class Choice(Generic[T]):
+class Choice[T]:
     """
     Represents a selectable value.
     """
@@ -29,18 +29,25 @@ class Choice(Generic[T]):
 
     disabled: bool = False
 
-    def serialize(self) -> dict[str, Any]:
+    def serialize(self) -> dict[Any, str]:
+        """Return ``{value: label}``."""
         return {
             self.value: self.label,
         }
 
 
-class BaseSelectionField(
-    Field,
-    Generic[T],
-):
+class BaseSelectionField[T](Field):
     """
     Base class for selection fields.
+
+    ``minimum_items`` and ``maximum_items`` limit how many values a
+    multiple-choice field may hold (see ``MultipleChoiceField``).
+
+    Raises
+    ------
+    ValueError
+        When created with no choices, duplicate values, or limits that
+        contradict each other.
     """
 
     def __init__(
@@ -56,6 +63,7 @@ class BaseSelectionField(
         minimum_items: int | None = None,
         maximum_items: int | None = None,
     ) -> None:
+        """Initialise the field with its choices (at least one, distinct values)."""
         super().__init__(
             name=name,
             label=label,
@@ -66,11 +74,11 @@ class BaseSelectionField(
         )
 
         self.choices = tuple(choices)
-
-        self._validate_choices()
-        self._python_type = type(self.choices[0].value)
         self.minimum_items = minimum_items
         self.maximum_items = maximum_items
+
+        self._validate_choices()
+        self._python_type: type = type(self.choices[0].value)
 
     def defn_serialize(self) -> dict[str, Any]:
         """
@@ -91,18 +99,32 @@ class BaseSelectionField(
         }
 
     @property
-    def python_type(self):
+    def python_type(self) -> type:
+        """The type of the choices' values (that of the first choice)."""
         return self._python_type
 
     def _validate_choices(self) -> None:
-        """
-        Validate the configured choices.
-        """
+        """Check the configuration: some choices, distinct values, sane limits."""
+        if not self.choices:
+            raise ValueError(f"'{self.name}' needs at least one choice.")
 
         values = [choice.value for choice in self.choices]
 
         if len(values) != len(set(values)):
             raise ValueError(f"'{self.name}' contains duplicate choice values.")
+
+        for limit in ("minimum_items", "maximum_items"):
+            value = getattr(self, limit)
+            if value is not None and value <= 0:
+                raise ValueError(f"'{self.name}': '{limit}' must be at least 1.")
+        if (
+            self.minimum_items is not None
+            and self.maximum_items is not None
+            and self.minimum_items > self.maximum_items
+        ):
+            raise ValueError(
+                f"'{self.name}': 'minimum_items' cannot be greater than 'maximum_items'."
+            )
 
     @property
     def values(self) -> tuple[T, ...]:
@@ -144,41 +166,8 @@ class BaseSelectionField(
 
         return self.get_choice(value).label
 
-    def _validate(
-        self,
-        value: T,
-    ) -> None:
-        """
-        Validate the selected value.
-        """
-
-        if (
-            self.minimum_items is not None
-            and self.maximum_items is not None
-            and self.minimum_items > self.maximum_items
-        ):
-            raise FieldValidationError(
-                "'minimum_items' cannot be greater than 'maximum_items'."
-            )
-
-        if self.minimum_items is not None:
-            if self.minimum_items <= 0:
-                raise FieldValidationError("'minimum_items' cannot be <= 0")
-
-            if len(self.choices) < self.minimum_items:
-                raise FieldValidationError(
-                    f"Items should not be less than minimum_items value '{self.minimum_items}'"
-                )
-
-        if self.maximum_items is not None:
-            if self.maximum_items <= 0:
-                raise FieldValidationError("'maximum_items' cannot be <= 0")
-
-            if len(self.choices) < self.maximum_items:
-                raise FieldValidationError(
-                    f"Items should not exceed maximum_items value '{self.maximum_items}"
-                )
-
+    def _validate(self, value: Any) -> None:
+        """Check that the value is one of the choices."""
         if value is None:
             if self.required:
                 raise FieldValidationError(f"'{self.name}' is required.")

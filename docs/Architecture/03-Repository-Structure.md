@@ -2,7 +2,7 @@
 
 **Project:** django-mcms
 
-**Documentation Version:** 0.2.0
+**Documentation Version:** 0.3.0
 
 **Status:** Accepted
 
@@ -29,23 +29,25 @@ django-mcms/
 ├── src/mcms/                 the django-mcms distribution
 │   ├── __init__.py           version and package overview
 │   ├── py.typed              marks the package as typed (PEP 561)
-│   ├── core/                 Foundation layer
-│   ├── content/
-│   ├── design/
-│   ├── components/           Presentation layer
+│   ├── core/                 1. Foundation
+│   ├── content/              2. Building blocks
 │   ├── data/
+│   ├── design/
+│   ├── sites/
+│   ├── files/
+│   ├── components/           3. Presentation
 │   ├── render/
-│   ├── templates/            Capability layer
-│   ├── sites/                sites, per-site theme and editors
+│   ├── templates/            4. Features
 │   ├── layouts/
 │   ├── pages/
-│   ├── files/
 │   ├── plugins/
 │   │   └── bundled/          plugins that ship with MCMS
-│   ├── editor/               Interaction layer
+│   ├── apps.py, runtime.py,  5. Runtime: get_runtime(), public views and URLs
+│   │   views.py, urls.py
+│   ├── editor/               6. Tools: the visual editors
 │   ├── seeds/                seed bundle format, loader, built-in bundles
-│   ├── management/           manage.py commands (mcms_seed)
-│   ├── apps.py, runtime.py   the runtime app: get_runtime()
+│   ├── management/           manage.py commands (mcms_seed, mcms_theme,
+│   │                         mcms_reindex, mcms_plugins)
 │   └── installed_apps.py     MCMS_APPS for INSTALLED_APPS
 ├── tests/
 │   ├── settings.py           settings for the test suite (SQLite by default)
@@ -58,9 +60,10 @@ django-mcms/
 │   └── mcms_demo/
 ├── docs/
 │   ├── Architecture/         vision, principles, structure, design records
-│   ├── Packages/             one page per sub-package
+│   ├── Guides/               how-to guides
 │   ├── API/                  public API reference
-│   └── Guides/               how-to guides
+│   ├── Packages/             one page per sub-package
+│   └── Glossary.md
 ├── scripts/
 │   ├── check.py              runs every check and writes check-report.txt
 │   ├── new_subpackage.py     creates a new sub-package skeleton
@@ -72,6 +75,7 @@ django-mcms/
 ├── pyproject.toml            distribution metadata and tool configuration
 ├── DEVELOPMENT.md            how to work on the project; milestone tracker
 ├── CHANGELOG.md
+├── TESTS.md                  manual tests in the browser (before every release)
 ├── README.md
 └── LICENSE
 ```
@@ -115,7 +119,7 @@ database setup. It is a workspace member so that it always uses the code in
 - `Architecture/` holds the overview documents and the Architecture Decision
   Records. ADRs are the authority for architectural decisions.
 - `Packages/` describes each sub-package.
-- `API/` and `Guides/` are filled in as the milestones complete (see DEVELOPMENT.md).
+- `Guides/` explains tasks; `API/` lists what projects may rely on.
 
 ---
 
@@ -123,7 +127,8 @@ database setup. It is a workspace member so that it always uses the code in
 
 - New framework code goes in an existing sub-package or a new one created with
   `scripts/new_subpackage.py`.
-- Every sub-package has tests in `tests/<name>/` and a page in `docs/Packages/`.
+- Every sub-package has tests in `tests/<name>/`, a page in `docs/Packages/`,
+  and a layer (`tests/test_layers.py` checks the imports).
 - Nothing in `src/mcms/` imports from `mcms-demo/` or `tests/`.
 - Files the framework writes while running (uploads, installed plugins, caches)
   never go inside `src/mcms/`.

@@ -2,7 +2,7 @@
 
 **Project:** django-mcms
 
-**Documentation Version:** 0.1.0
+**Documentation Version:** 0.2.0
 
 **Status:** Accepted
 
@@ -14,326 +14,112 @@
 
 # Purpose
 
-This document defines the architectural organization of packages within django-mcms.
-
-Packages are organized into architectural layers based on their responsibilities rather than their implementation details.
-
-Each layer establishes clear dependency rules that promote modularity, maintainability, and long-term stability.
+This document defines how the sub-packages of `mcms` depend on each other.
+The rule is enforced by `tests/test_layers.py`; change the two together.
 
 ---
 
-# Scope
+# Layers
 
-This document defines:
+Every sub-package belongs to one layer. A package may import only from
+packages in **lower** layers, and inside a layer only in the order shown
+(left before right).
 
-- Architectural Layers
-- Package Responsibilities
-- Dependency Direction
-- Communication Rules
-- Stability Expectations
-- Layer Expansion Guidelines
-
-Implementation details are intentionally excluded.
-
----
-
-# Architectural Philosophy
-
-Packages shall be organized according to responsibility.
-
-Each package belongs to exactly one Architectural Layer.
-
-Packages within a lower layer shall remain independent of higher layers.
-
-Higher layers may depend upon lower layers but shall not modify their responsibilities.
-
----
-
-# Architectural Layers
-
-The framework consists of four Architectural Layers.
+| Layer | Packages | Responsibility |
+| --- | --- | --- |
+| 1. Foundation | `core` | Exceptions, registries, events, settings, permissions, base models |
+| 2. Building blocks | `content`, `data`, `design`, `sites`, `files` | Independent services: field types, data sources and expressions, themes, sites and editors, the file library |
+| 3. Presentation | `components` → `render` | What elements exist, and turning a tree of them into HTML |
+| 4. Features | `templates`, `layouts`, `pages` → `plugins` | What a website is made of: reusable trees, frames, pages; plugins add templates |
+| 5. Runtime | `mcms` (top-level modules) | Wires everything together and serves the public site |
+| 6. Tools | `editor`, `seeds` → `management` | The visual editors, starter content, `manage.py` commands |
 
 ```text
-Applications
-        ▲
-Capabilities
-        ▲
-Infrastructure
-        ▲
-Foundation
+ Tools          editor   seeds → management
+                   │       │
+ Runtime        mcms.runtime, views, urls
+                   │
+ Features       templates  layouts  pages → plugins
+                   │
+ Presentation   components → render
+                   │
+ Building       content  data  design  sites  files
+ blocks            │
+ Foundation     core
 ```
 
-Dependencies shall always flow downward.
+Dependencies flow downward only. Knowledge of a higher layer never reaches
+a lower one: `render` knows nothing of pages, `pages` nothing of the
+editor.
 
-Knowledge shall never flow upward.
+Each package's actual dependencies:
 
----
-
-# Layer Responsibilities
-
-## Foundation
-
-The Foundation layer provides the fundamental building blocks of the framework.
-
-Foundation packages define shared abstractions that are independent of CMS functionality.
-
-Examples include:
-
-- mcms.core
-
-Foundation packages shall:
-
-- expose stable public APIs;
-- avoid unnecessary dependencies;
-- remain framework-agnostic where practical;
-- have no knowledge of higher architectural layers.
-
-Foundation packages should change infrequently.
+| Package | Imports from |
+| --- | --- |
+| `core` | — |
+| `content`, `data`, `design`, `sites`, `files` | `core` |
+| `components` | `core`, `content`, `data` |
+| `render` | `core`, `content`, `data`, `design`, `components` |
+| `templates` | `core`, `render` |
+| `layouts` | `core`, `render`, `sites` |
+| `pages` | `core`, `content`, `data`, `render`, `sites` |
+| `plugins` | `core`, `templates` |
+| runtime | `core`, `data`, `design`, `sites`, `components`, `render`, `layouts`, `pages`, `plugins` |
+| `editor` | runtime, `core`, `data`, `design`, `sites`, `render`, `layouts`, `pages` |
+| `seeds` | runtime, `core`, `design`, `render`, `sites`, `pages` |
+| `management` | runtime, `design`, `pages`, `plugins`, `sites`, `seeds` |
 
 ---
 
-## Infrastructure
+# Why layers
 
-Infrastructure packages provide the services that enable the framework.
-
-Examples include:
-
-- mcms-renderer
-- mcms.design
-- mcms.components
-
-Infrastructure packages shall:
-
-- build upon Foundation packages;
-- provide reusable framework services;
-- avoid implementing CMS-specific business logic;
-- expose extension points through documented public APIs.
-
-Infrastructure packages should remain reusable across multiple Capability packages.
-
----
-
-## Capabilities
-
-Capability packages implement CMS functionality by composing Infrastructure packages.
-
-Examples include:
-
-- mcms.pages
-
-Capability packages shall:
-
-- implement specific CMS features;
-- avoid duplicating infrastructure;
-- depend only upon the infrastructure they require;
-- expose their own public APIs where appropriate.
-
-Capability packages should remain optional.
-
-Applications should enable only the capabilities they require (in `INSTALLED_APPS`).
-
----
-
-## Applications
-
-Applications consume framework packages to build complete solutions.
-
-Applications include:
-
-- demonstration projects;
-- production websites;
-- custom products;
-- private tooling.
-
-Applications are not part of the framework.
-
-Applications may compose any combination of Capability, Infrastructure, and Foundation packages.
-
-Framework packages shall never depend upon Applications.
-
----
-
-# Dependency Rules
-
-The following dependency rules are mandatory.
-
-## Allowed Dependencies
-
-Foundation
-
-→ No framework layer dependencies.
-
-Infrastructure
-
-→ Foundation.
-
-Capabilities
-
-→ Infrastructure and Foundation.
-
-Applications
-
-→ Any framework layer.
-
----
-
-## Prohibited Dependencies
-
-Foundation shall not depend upon Infrastructure, Capabilities, or Applications.
-
-Infrastructure shall not depend upon Capabilities or Applications.
-
-Capabilities shall not depend upon Applications.
-
-Framework packages shall never depend upon demonstration applications.
-
-Circular dependencies between packages are prohibited.
+- **Each part can be understood and tested on its own.** `render` can be
+  tested with a tree and a registry, without a database or a page.
+- **Changes stay local.** A change to the editor cannot break rendering; a
+  change to rendering can break only what is above it, and its tests show
+  it.
+- **No import cycles.** Cycles between packages are impossible by
+  construction.
 
 ---
 
 # Communication
 
-Packages shall communicate only through documented public APIs.
+Packages communicate through the names their modules define, not through
+re-exports in a package's `__init__.py` (`tests/test_import_rules.py`).
+Lower layers offer extension points (registries, protocols) that higher
+layers fill in: `render` asks a `ComponentLookup` for components, and the
+runtime gives it the component registry.
 
-Implementation details shall remain private to the owning package.
-
-Direct access to another package's internal modules should be avoided.
-
----
-
-# Package Responsibilities
-
-Each package shall have a single primary responsibility.
-
-A package should not combine unrelated concerns.
-
-If a package grows beyond its intended responsibility, it should be evaluated for decomposition into multiple packages.
+What a project may rely on is the documented public API
+([API reference](../API/README.md)); everything else is internal.
 
 ---
 
-# Public APIs
+# Django apps
 
-Every package shall explicitly define its public API.
+Each sub-package is a Django app:
 
-Undocumented interfaces shall be considered internal.
+- `AppConfig.name` is the dotted path (`mcms.pages`);
+- `AppConfig.label` is `mcms_<name>` (`mcms_pages`), and never changes,
+  because table names and migrations depend on it.
 
-Only documented public APIs are subject to semantic versioning guarantees.
-
----
-
-# Stability
-
-Lower architectural layers are expected to remain more stable than higher layers.
-
-Expected stability generally follows the order:
-
-Foundation
-
-↓
-
-Infrastructure
-
-↓
-
-Capabilities
-
-↓
-
-Applications
-
-Breaking changes become progressively more acceptable toward higher layers.
+`mcms.installed_apps.MCMS_APPS` lists them lower layers first.
 
 ---
 
-# Extensibility
+# One distribution
 
-New functionality should be introduced through:
-
-- Registries;
-- Plugins;
-- Components;
-- Public APIs;
-- New packages.
-
-Existing framework packages should not require modification to support common extension scenarios.
+All sub-packages ship in one distribution, `django-mcms`, with one version
+number ([ADR-016](Architecture-Decision-Records/ADR-016-Single-Distribution.md)).
+Independence is kept in the code (the layer rule, separate tests in
+`tests/<name>/`, a page each in `docs/Packages/`), not by installing
+packages separately.
 
 ---
 
-# Package Independence
+# Adding a package
 
-All sub-packages ship in one distribution, `django-mcms` (ADR-016). Independence is
-kept at the code level rather than the install level:
-
-- a sub-package imports only from sub-packages in the same or a lower layer;
-- each sub-package is a separate Django app, so a project enables only the
-  capabilities it needs in `INSTALLED_APPS`;
-- each sub-package has its own tests (`tests/<name>/`) and its own page in
-  `docs/Packages/`.
-
----
-
-# Versioning
-
-The `django-mcms` distribution follows Semantic Versioning. All sub-packages share
-its single version number, and every release is recorded in `CHANGELOG.md`.
-
----
-
-# Package Lifecycle
-
-Official packages should progress through the following lifecycle.
-
-```text
-Proposal
-
-↓
-
-Architecture
-
-↓
-
-Implementation
-
-↓
-
-Testing
-
-↓
-
-Documentation
-
-↓
-
-Release
-
-↓
-
-Maintenance
-```
-
-New packages should not bypass the architectural review process.
-
----
-
-# Future Growth
-
-Additional Architectural Layers should be introduced only when existing layers cannot adequately represent new responsibilities.
-
-The number of layers should remain small to preserve architectural clarity.
-
----
-
-# Summary
-
-django-mcms organizes packages into four Architectural Layers:
-
-- Foundation
-- Infrastructure
-- Capabilities
-- Applications
-
-Each package belongs to exactly one layer and has a clearly defined responsibility.
-
-Dependencies flow from higher layers toward lower layers, while architectural knowledge flows only downward through documented public APIs.
-
-This layered architecture promotes modularity, independent versioning, maintainability, and long-term scalability across the django-mcms ecosystem.
+Create it with `scripts/new_subpackage.py`, give it a layer here and a rank
+in `tests/test_layers.py`, a page in `docs/Packages/`, and tests in
+`tests/<name>/`. A new layer is added only when no existing layer fits.

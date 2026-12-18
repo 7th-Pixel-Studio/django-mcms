@@ -126,24 +126,26 @@ export function renderDataContextEditor(panel, node) {
   contextField.appendChild(contextInput);
   dataContextDiv.appendChild(contextField);
 
-  // Query
-  let pagination = dataContext?.query?.pagination;
+  // Query. Pagination has its own fields below, so the query editor shows
+  // the rest of the query; the node's query itself is never changed here
+  // (before C47, opening the panel removed the pagination from it, and the
+  // next edit of any other field saved the query without it).
+  const pagination = dataContext?.query?.pagination;
+  const queryWithoutPagination = { ...(dataContext?.query ?? {}) };
+  delete queryWithoutPagination.pagination;
   const queryField = document.createElement("fieldset");
 
-  if (pagination) {
-    delete dataContext?.query["pagination"];
-  }
-
-  const queryEditor = new ObjectEditor(queryField, "Query", {
-    value: dataContext?.query ?? {},
+  new ObjectEditor(queryField, "Query", {
+    value: queryWithoutPagination,
     onChange: (updatedValue, immediate = false) => {
       try {
         // ObjectEditor passes the object itself (before M5 it was parsed as
         // JSON text, which always failed, so query edits were never applied).
+        const current = dataContext.query?.pagination;
         dataContext.query = structuredClone(updatedValue);
 
-        if (pagination) {
-          dataContext.query["pagination"] = pagination;
+        if (current) {
+          dataContext.query.pagination = current;
         }
 
         queryField.classList.remove("is-invalid");
@@ -167,20 +169,27 @@ export function renderDataContextEditor(panel, node) {
 
   const paginationInput = document.createElement("input");
   paginationInput.type = "checkbox";
-  paginationInput.checked = pagination;
+  paginationInput.checked = Boolean(pagination);
 
   paginationInput.addEventListener("change", (e) => {
     if (!(/** @type {HTMLInputElement} */ (e.target).checked)) {
       delete dataContext.query.pagination;
-      updateDataContext(node, true);
-      return;
+    } else {
+      // The page number is read from ?<key>_page=, so the context's name
+      // makes a readable default (?posts_page=2).
+      dataContext.query = {
+        ...dataContext.query,
+        pagination: { key: dataContext.context || "items", per_page: 10 },
+      };
     }
-
-    dataContext.query.pagination = {
-      key: "page",
-      per_page: 10,
-    };
     updateDataContext(node, true);
+
+    // Show (or hide) the Key and Per Page fields at once.
+    const fresh = document.createElement("div");
+    renderDataContextEditor(fresh, node);
+    if (fresh.firstElementChild) {
+      section.replaceWith(fresh.firstElementChild);
+    }
   });
 
   paginationField.appendChild(paginationLabel);
@@ -188,8 +197,8 @@ export function renderDataContextEditor(panel, node) {
   dataContextDiv.appendChild(paginationField);
 
   if (paginationInput.checked) {
-    let key = pagination?.key ?? "";
-    let per_page = pagination?.per_page ?? 10;
+    const key = pagination?.key ?? "";
+    const per_page = pagination?.per_page ?? 10;
 
     const paginationKeyField = document.createElement("div");
     paginationKeyField.className = "property-field";
@@ -201,8 +210,12 @@ export function renderDataContextEditor(panel, node) {
     paginationKeyInput.value = key;
 
     paginationKeyInput.addEventListener("input", () => {
-      pagination.key = paginationKeyInput.value;
-      dataContext.query = pagination;
+      // Only the pagination changes; the rest of the query stays (before
+      // C47 the whole query was replaced by the pagination settings).
+      dataContext.query.pagination = {
+        ...dataContext.query.pagination,
+        key: paginationKeyInput.value,
+      };
       updateDataContext(node);
     });
 
@@ -220,8 +233,10 @@ export function renderDataContextEditor(panel, node) {
     paginationPerPageInput.value = per_page;
 
     paginationPerPageInput.addEventListener("input", () => {
-      pagination.per_page = parseInt(paginationPerPageInput.value, 10);
-      dataContext.query = pagination;
+      dataContext.query.pagination = {
+        ...dataContext.query.pagination,
+        per_page: parseInt(paginationPerPageInput.value, 10),
+      };
       updateDataContext(node);
     });
 

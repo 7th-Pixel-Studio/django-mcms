@@ -52,6 +52,7 @@ from mcms.render.exceptions import (
 )
 from mcms.render.node import RenderNode
 from mcms.render.protocols import ComponentLookup
+from mcms.render.safety import is_unsafe_url
 from mcms.render.tree import RenderTree
 
 logger = logging.getLogger(__name__)
@@ -463,7 +464,7 @@ class Renderer:
                 continue
 
             rendered = self._render_attribute(
-                component.fields[attribute_name],
+                component.fields[field_name],
                 attribute_name,
                 values[field_name],
                 data_context,
@@ -532,6 +533,19 @@ class Renderer:
 
         try:
             resolved_value = self.data_value_resolver.resolve(str(value), data_context)
+            if is_unsafe_url(name, resolved_value):
+                _emit(
+                    event_collector,
+                    severity=Severity.WARNING,
+                    code=EventCode.RENDER_ATTRIBUTE_UNSAFE,
+                    message=(
+                        f"Attribute '{name}' was left out: its URL would run "
+                        "code (javascript:, vbscript: or data:)."
+                    ),
+                    node=node,
+                    field=name,
+                )
+                return ""
             render_value = component_field.to_js(resolved_value)
             if component_field.metadata.python_type is bool:
                 return name if render_value else ""

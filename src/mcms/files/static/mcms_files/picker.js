@@ -1,10 +1,8 @@
 class FilePicker {
   constructor(options = {}) {
-    this.url = options.url;
     this.category = options.category ?? null;
     this.multiple = options.multiple ?? false;
     this.onSelect = options.onSelect ?? (() => {});
-    this.uploadUrl = options.uploadUrl;
 
     this.page = 1;
     this.search = "";
@@ -16,6 +14,11 @@ class FilePicker {
     if (!this.root) {
       throw new Error("MCMS File Picker root element was not found.");
     }
+
+    // The picker's URLs come from mcms_files/picker.html, where Django
+    // resolves them, so they follow wherever mcms.files.urls is included.
+    this.url = options.url ?? this.root.dataset.url;
+    this.uploadUrl = options.uploadUrl ?? this.root.dataset.uploadUrl;
 
     this.grid = this.root.querySelector(".mcms-file-picker__grid");
 

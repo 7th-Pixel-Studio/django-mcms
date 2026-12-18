@@ -2,7 +2,9 @@
 Slug field implementation.
 """
 
-from typing import ClassVar
+from __future__ import annotations
+
+from typing import Any, ClassVar
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_slug
@@ -28,9 +30,11 @@ class SlugField(BaseStringField):
         description="URL-friendly identifier.",
     )
 
-    def _validate(self, value):
-        """Validates the slug"""
+    def _validate(self, value: Any) -> None:
+        """Check that the text is a valid slug (empty is fine if allowed)."""
         super()._validate(value)
+        if value is None or not isinstance(value, str):
+            return
 
         try:
             if value == "" and self.allow_blank:

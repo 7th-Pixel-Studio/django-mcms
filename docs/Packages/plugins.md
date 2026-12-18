@@ -220,19 +220,19 @@ plugins it depends on.
 from django.apps import apps
 
 manager = apps.get_app_config("mcms_plugins").plugin_manager
-manager.install(path)                  # a ZIP or a folder; returns a PluginRecord
-manager.store_index()                  # the store's StoreIndex (cached)
+manager.install(path)  # a ZIP or a folder; returns a PluginRecord
+manager.store_index()  # the store's StoreIndex (cached)
 manager.install_from_store("example")  # reviewed; latest version (or an update)
-manager.available_updates()            # {identifier: newer store version}
-manager.versions("example")            # history, newest first
-manager.rollback("example")            # back to the previous kept version
-manager.templates()                    # {"example/example_card": TemplateDefinition}
+manager.available_updates()  # {identifier: newer store version}
+manager.versions("example")  # history, newest first
+manager.rollback("example")  # back to the previous kept version
+manager.templates()  # {"example/example_card": TemplateDefinition}
 manager.activate("example")
 manager.set_editor_assets_allowed("example", True)
 manager.deactivate("example")
 manager.uninstall("example")
-manager.enabled()                      # plugins that are on, in dependency order
-manager.asset_urls("js")               # also "css", "editor_js", "editor_css"
+manager.enabled()  # plugins that are on, in dependency order
+manager.asset_urls("js")  # also "css", "editor_js", "editor_css"
 ```
 
 Errors are `mcms.plugins.exceptions.PluginError` subclasses with a message

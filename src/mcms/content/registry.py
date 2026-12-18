@@ -6,6 +6,8 @@ MCMS field types. It extends the generic Registry implementation from
 ``mcms.core`` with behaviour specific to content fields.
 """
 
+from __future__ import annotations
+
 from typing import Any
 
 from mcms.content.exceptions import UnsupportedFieldError
@@ -27,7 +29,7 @@ class FieldRegistry(Registry[type[Field]]):
     >>> field = registry.create("text", name="title")
     """
 
-    def register(
+    def register(  # type: ignore[override]  # keyed by the field's identifier
         self,
         field_type: type[Field],
     ) -> None:
@@ -50,16 +52,16 @@ class FieldRegistry(Registry[type[Field]]):
     def unregister(
         self,
         identifier: str,
-    ) -> None:
+    ) -> type[Field]:
         """
-        Remove a field type from the registry.
+        Remove a field type from the registry and return it.
 
         Parameters
         ----------
         identifier:
             Identifier of the field type.
         """
-        super().unregister(identifier)
+        return super().unregister(identifier)
 
     def create(
         self,
@@ -85,3 +87,13 @@ class FieldRegistry(Registry[type[Field]]):
         field_type = self.get(identifier)
 
         return field_type(**kwargs)
+
+
+def register_builtin_fields(registry: FieldRegistry) -> None:
+    """Register every built-in field type (text, number, choice, date…)."""
+    from mcms.content import fields
+
+    for name in fields.__all__:
+        field_type = getattr(fields, name)
+        if field_type.metadata.identifier not in registry:
+            registry.register(field_type)

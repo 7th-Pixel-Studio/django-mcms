@@ -1,3 +1,5 @@
+"""The MCMS field types: what a component value or content attribute can hold."""
+
 from mcms.content.fields.boolean import BooleanField
 from mcms.content.fields.numeric.decimal import DecimalField
 from mcms.content.fields.numeric.float import FloatField
@@ -18,9 +20,6 @@ from mcms.content.fields.temporal.time import TimeField
 
 __all__ = [
     # String fields
-    "TextField",
-    "URLField",
-    "BooleanField",
     "TextField",
     "RichTextField",
     "URLField",

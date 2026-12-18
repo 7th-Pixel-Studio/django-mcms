@@ -44,9 +44,6 @@ class ThemeModel(models.Model):
         help_text="Timestamp at which the page was last modified.",
     )
 
-    def __str__(self) -> str:
-        return self.identifier
-
     class Meta:
         """Model options."""
 
@@ -54,3 +51,7 @@ class ThemeModel(models.Model):
         verbose_name_plural = "Themes"
 
         db_table = "mcms_design_theme"
+
+    def __str__(self) -> str:
+        """Return the identifier."""
+        return self.identifier

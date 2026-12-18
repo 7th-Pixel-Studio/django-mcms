@@ -24,6 +24,7 @@ from django.apps import apps
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.urls import reverse
 from django.views import View
 
 from mcms.core.event_codes import EventCode
@@ -109,6 +110,18 @@ def _template_registry() -> EditorTemplates:
     return EditorTemplates(
         templates_app.template_registry, get_runtime().plugin_manager.templates()
     )
+
+
+def operation_url_prefix(name: str, kwarg: str, object_id: object) -> str:
+    """
+    Return the URL of an editor endpoint without its trailing ``<id>/``.
+
+    The editor's JavaScript adds the id itself. Reversing the URL (instead of
+    writing ``/admin/editor/…``) keeps the editor working wherever
+    ``mcms.editor.urls`` is included.
+    """
+    url = reverse(f"mcms_editor:{name}", kwargs={kwarg: str(object_id)})
+    return url.removesuffix(f"{object_id}/")
 
 
 def _not_found(what: str) -> EndpointError:
@@ -398,7 +411,9 @@ class ThemeEditorView(EditorRequiredMixin, View):
                 "theme_css": runtime.design_context(theme).compile(),
                 "theme_id": theme.id,
                 "theme": runtime.design_manager.exporter.export_dict(theme),
-                "theme_update_link": "/admin/editor/theme/",
+                "theme_update_link": operation_url_prefix(
+                    "theme-operation", "theme_id", theme.id
+                ),
                 "events": events.serialize(
                     include_traceback=may_see_tracebacks(request)
                 ),
@@ -438,7 +453,9 @@ class PageEditorView(EditorRequiredMixin, View):
                 "return_page": "Pages",
                 "return_url": "admin:mcms_pages_pagemodel_changelist",
                 "title": page.title,
-                "tree_operation_url": "/admin/editor/tree/",
+                "tree_operation_url": operation_url_prefix(
+                    "tree-operation", "page_id", page.id
+                ),
                 "published": is_published,
                 "events": events.serialize(
                     include_traceback=may_see_tracebacks(request)
@@ -484,7 +501,9 @@ class LayoutEditorView(EditorRequiredMixin, View):
                 "page_id": str(layout.id),
                 "return_page": "Layouts",
                 "title": layout.name,
-                "tree_operation_url": "/admin/editor/layout/",
+                "tree_operation_url": operation_url_prefix(
+                    "layout-operation", "layout_id", layout.id
+                ),
                 "published": True,
                 "events": events.serialize(
                     include_traceback=may_see_tracebacks(request)

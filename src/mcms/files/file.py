@@ -1,3 +1,5 @@
+"""The File: a CMS-level asset, independent of where its bytes are stored."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -30,6 +32,7 @@ class File:
     updated_at: datetime | None = None
 
     def __post_init__(self) -> None:
+        """Check the values; raise InvalidFileInfoError when one is invalid."""
         if not self.name:
             raise InvalidFileInfoError("File name cannot be empty.")
 
@@ -63,14 +66,17 @@ class File:
 
     @property
     def is_video(self) -> bool:
+        """Whether the file is a video."""
         return self.category is FileCategory.VIDEO
 
     @property
     def is_audio(self) -> bool:
+        """Whether the file is audio."""
         return self.category is FileCategory.AUDIO
 
     @property
     def is_document(self) -> bool:
+        """Whether the file is a document (not an image, video or audio)."""
         return self.category is FileCategory.DOCUMENT
 
     def archive(self) -> None:

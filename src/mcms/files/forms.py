@@ -1,3 +1,9 @@
+"""Forms for uploading files in the admin."""
+
+from __future__ import annotations
+
+from typing import Any
+
 from django import forms
 
 from mcms.files.exceptions import InvalidFileError
@@ -17,13 +23,12 @@ class MultipleFileField(forms.FileField):
     File field that validates multiple uploaded files.
     """
 
-    def clean(
-        self,
-        data,
-        initial=None,
-    ):
+    def clean(self, data: Any, initial: Any = None) -> list[Any]:
         """
         Validate each uploaded file individually.
+
+        Every file is checked (type, size) before any is stored, and all
+        problems are reported together.
         """
         single_file_clean = super().clean
 
@@ -31,7 +36,7 @@ class MultipleFileField(forms.FileField):
         cleaned = [single_file_clean(file, initial) for file in files]
 
         # Reject disallowed types and oversized files before anything is stored.
-        errors = []
+        errors: list[forms.ValidationError] = []
         for file in cleaned:
             try:
                 validate_upload(file)

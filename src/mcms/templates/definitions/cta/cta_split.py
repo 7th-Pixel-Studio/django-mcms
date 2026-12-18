@@ -1,3 +1,5 @@
+"""Built-in split call-to-action template."""
+
 from mcms.render.node import RenderNode
 from mcms.render.tree import RenderTree
 from mcms.templates.definition import TemplateDefinition

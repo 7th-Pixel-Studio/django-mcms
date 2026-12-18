@@ -2,6 +2,8 @@
 Text field implementation.
 """
 
+from __future__ import annotations
+
 from html import escape
 from typing import Any
 
@@ -55,19 +57,19 @@ class BaseStringField(Field):
         if value is None:
             return None
 
-        value = str(value)
+        text = str(value)
+        return text.strip() if self.strip else text
 
-        if self.strip:
-            value = value.strip()
-
-        return value
-
-    def to_js(self, value):
+    def to_js(self, value: Any) -> str | None:
+        """Return the value as HTML-escaped text (``None`` stays ``None``)."""
         python_val = self.to_python(value)
+        if python_val is None:
+            return None
         return escape(python_val, quote=True)
 
     @staticmethod
     def datatype() -> str:
+        """The editor's name for the value type."""
         return "string"
 
     def _validate(
@@ -78,10 +80,9 @@ class BaseStringField(Field):
         Validate text input.
         """
 
+        value = self.to_python(value)
         if value is None:
             return
-
-        value = self.to_python(value)
 
         if not self.allow_blank and value == "":
             raise FieldValidationError(f"'{self.name}' cannot be blank.")

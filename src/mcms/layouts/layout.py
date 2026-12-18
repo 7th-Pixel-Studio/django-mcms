@@ -1,6 +1,16 @@
+"""The layout: a shared frame that pages are rendered inside."""
+
+from __future__ import annotations
+
 from uuid import UUID
 
 from mcms.render.tree import RenderTree
+
+#: Value that marks the node where a page's content goes.
+CONTENT_MARKER = "layout-content"
+
+#: Components that can hold a page's content in a layout.
+CONTENT_COMPONENTS = frozenset({"primary", "empty"})
 
 
 class MCMSLayout:
@@ -30,6 +40,7 @@ class MCMSLayout:
         site_id: int | None = None,
         id: UUID | None = None,
     ) -> None:
+        """Create a layout (``render_tree`` defaults to a new, empty tree)."""
         self.name = name
         self.identifier = identifier
         self.site_id = site_id
@@ -40,13 +51,20 @@ class MCMSLayout:
 
     @property
     def content_node(self) -> str | None:
+        """The id of the node where page content goes, or ``None``."""
         return MCMSLayout.get_content_node(self.render_tree)
 
     @staticmethod
-    def get_content_node(render_tree: RenderTree):
-        for id, node in render_tree.nodes.items():
-            if (
-                node.component_id == "primary" or node.component_id == "empty"
-            ) and "layout-content" in node.values:
-                if node.values["layout-content"]:
-                    return id
+    def get_content_node(render_tree: RenderTree) -> str | None:
+        """
+        Return the id of the node marked to hold page content, or ``None``.
+
+        That is a ``primary`` or ``empty`` node whose ``layout-content`` value
+        is true; the first one found is used.
+        """
+        for node_id, node in render_tree.nodes.items():
+            if node.component_id in CONTENT_COMPONENTS and node.values.get(
+                CONTENT_MARKER
+            ):
+                return str(node_id)
+        return None

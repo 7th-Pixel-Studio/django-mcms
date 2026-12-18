@@ -6,6 +6,8 @@ mcms.templates package. The template domain itself remains independent
 of Django.
 """
 
+from __future__ import annotations
+
 from django.apps import AppConfig
 
 from mcms.templates.builtin import register_builtin_templates
@@ -27,6 +29,7 @@ class MCMSTemplatesConfig(AppConfig):
     label = "mcms_templates"
     verbose_name = "MCMS Templates"
 
-    def ready(self):
+    def ready(self) -> None:
+        """Create the template registry with the built-in templates."""
         self.template_registry = TemplateRegistry()
         register_builtin_templates(self.template_registry)
