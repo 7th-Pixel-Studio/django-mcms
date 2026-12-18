@@ -121,10 +121,13 @@ def _postgres_search(versions: QuerySet[Any], text: str) -> QuerySet[Any]:
         + SearchVector("search_text", weight="C")
     )
     query = SearchQuery(text, search_type="websearch")
+    # Filter on the match (``vector @@ query``: every word must match), not on
+    # the rank: ts_rank is above zero for pages that match only some of the
+    # words, so "tall lions" found a page about tall giraffes (C50).
     # The stubs type SearchVector arithmetic as Any; the result is a QuerySet.
     ranked: QuerySet[Any] = (
-        versions.annotate(rank=SearchRank(vector, query))
-        .filter(rank__gt=0)
+        versions.annotate(document=vector, rank=SearchRank(vector, query))
+        .filter(document=query)
         .order_by("-rank", "page__title")
     )
     return ranked

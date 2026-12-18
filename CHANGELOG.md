@@ -234,6 +234,9 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- On PostgreSQL, site search now requires every word to match, as on other
+  databases; before, a page matching only some of the words was found.
+
 - Themes may use a bare `0` for lengths, durations and angles (`"margin": "0"`),
   as CSS and the theme checker allow; the importer refused it, so four seed
   bundles (`blog`, `minimal` in the demo; `baseline-minimal`,

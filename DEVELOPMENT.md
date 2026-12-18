@@ -165,7 +165,7 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M6b | Plugin store and installs from GitHub (pinned commits, reviewed), `mcms_plugins` command | Done (17 Dec 2026) |
 | M6c | Updates and rollback, plugin templates in the editor, admin polish | Done (17 Dec 2026, with M7a) |
 | M7a | Typing, docstrings and tests of `mcms.content`, `mcms.templates`, `mcms.files`, `mcms.layouts`; ratchets emptied | Done (17 Dec 2026) |
-| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (18 Dec 2026); M7b-fix1 and fix2 delivered, awaiting your checks |
+| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (18 Dec 2026); M7b-fix1 to fix3 delivered, awaiting your checks |
 | M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release | Not started |
 
 ### M0: Restructure and tooling
@@ -417,6 +417,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C47 | The data context editor dropped a query's pagination when the panel opened (the next edit of any other field saved the query without it); changing Key or Per Page replaced the whole query; turning pagination on showed its fields only after selecting the node again | Fixed M7b-fix1 |
 | C48 | The query editor had no list type: a query's `filter` and `order` could not be entered, and editing any other property saved existing ones as text | Fixed M7b-fix1 |
 | C49 | The theme importer refused a bare `0` length that the checker accepted, so `mcms_seed load` failed for the demo's `blog` and `minimal` bundles and the built-in `baseline-minimal` and `baseline-portfolio`; no test loaded the demo bundles | Fixed M7b-fix2 |
+| C50 | On PostgreSQL, site search returned pages matching only some of the words ("tall lions" found a page about tall giraffes): results were filtered by rank > 0 instead of by the full-text match | Fixed M7b-fix3 |
 
 ### Robustness and production
 
