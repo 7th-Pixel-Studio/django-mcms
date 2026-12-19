@@ -1,0 +1,336 @@
+// @ts-check
+/**
+ * The Properties panel: fields of the selected node.
+ *
+ * @module
+ */
+
+import { choiceValue, numberFieldValue } from "../core/values.js";
+import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
+import { StyleEditor } from "../widgets/style_editor.js";
+import { updateCanvasNode } from "./canvas.js";
+import { breakpoints, styleStates } from "./context.js";
+import { renderDataContextEditor } from "./data_context.js";
+import {
+  attachDataPicker,
+  attachPaginationKeyPicker,
+  attachTokenPicker,
+} from "./pickers.js";
+import { state } from "./state.js";
+
+export const filePicker = new FilePicker({
+  category: "image",
+
+  onSelect(file) {
+    state.selectedNode.values["src"] = file.url;
+    updateCanvasNode(state.selectedNode, "src");
+  },
+});
+
+/**
+ * What is typed in the panel's search, kept while the same element stays
+ * selected (the panel is drawn again after some changes).
+ */
+const search = { nodeId: "", text: "" };
+
+export function displayNodeProperties(node) {
+  const panel = /** @type {HTMLElement | null} */ (
+    document.querySelector(".properties-panel")
+  );
+
+  if (!panel) {
+    return;
+  }
+
+  panel.innerHTML = "";
+
+  const component = window.MCMS_EDITOR.componentRegister[node.component_id];
+
+  if (!component) {
+    console.warn("Component definition not found:", node.component_id);
+    return;
+  }
+
+  const title = document.createElement("div");
+  title.textContent = node.component_id.toUpperCase();
+
+  panel.appendChild(title);
+
+  // A data context change changes the data the fields can insert: redraw
+  // them (not the data context editor, which redraws itself).
+  renderDataContextEditor(panel, node, {
+    onStructureChange: () => {
+      if (state.selectedNode === node) {
+        refreshFieldPickers(panel, node);
+      }
+    },
+  });
+
+  Object.entries(component.fields).forEach(([name, params]) => {
+    const type = params.type;
+    const field = document.createElement("div");
+    field.className = "property-field";
+
+    const label = document.createElement("label");
+    label.textContent = name;
+
+    const input = createFieldInput(component, name, type, node.values[name]);
+    input.dataset.field = name;
+    const inputId = `mcms-field-${name}`;
+    input.id = inputId;
+    label.htmlFor = inputId;
+
+    input.addEventListener("input", () => {
+      if (type === "boolean") {
+        node.values[name] = /** @type {HTMLInputElement} */ (input).checked;
+      } else if (NUMBER_TYPES.includes(type)) {
+        // A number, or a data expression that gives one.
+        const read = numberFieldValue(input.value, {
+          integer: type === "integer",
+        });
+        input.classList.toggle("mcms-invalid", !read.valid);
+        input.setAttribute("aria-invalid", String(!read.valid));
+        if (!read.valid) {
+          return;
+        }
+        node.values[name] = read.value;
+      } else if (type === "choice") {
+        node.values[name] = choiceValue(input.value, params.values);
+      } else {
+        node.values[name] = input.value;
+      }
+
+      updateCanvasNode(node, name);
+    });
+
+    field.appendChild(label);
+
+    if (
+      (node.component_id === "image" ||
+        node.component_id === "video" ||
+        node.component_id === "audio") &&
+      name === "src"
+    ) {
+      const imgBtn = document.createElement("button");
+      imgBtn.type = "button";
+      imgBtn.textContent = "Select " + node.component_id;
+      imgBtn.id = "select-image";
+      imgBtn.addEventListener("click", () => {
+        if (node.component_id === "image") {
+          filePicker.category = "image";
+          filePicker.open();
+        } else if (node.component_id === "video") {
+          filePicker.category = "video";
+          filePicker.open();
+        } else if (node.component_id === "audio") {
+          filePicker.category = "audio";
+          filePicker.open();
+        }
+      });
+      field.appendChild(imgBtn);
+    }
+
+    field.appendChild(input);
+
+    attachFieldPicker(field, node, name, type, input);
+    // The search filters by the field's name; a shown field keeps its value
+    // and menus.
+    markSearchable(field, name);
+
+    panel.appendChild(field);
+  });
+
+  const styleField = document.createElement("fieldset");
+
+  // Properties, states and responsive rules in collapsible sections.
+  new StyleEditor(styleField, {
+    value: node.style ?? null,
+    states: styleStates,
+    breakpoints,
+    onChange: (style, immediate) => {
+      node.style = style;
+      updateCanvasNode(node, "style", immediate);
+    },
+  });
+
+  attachTokenPicker(styleField);
+  // The Style box is found as "style"; the search does not look inside it.
+  markSearchable(styleField, "style");
+
+  panel.appendChild(styleField);
+
+  // Filters the component's fields by name. The Data Context box always
+  // stays, and nothing inside it or the Style box is filtered.
+  if (search.nodeId !== node.id) {
+    search.nodeId = node.id;
+    search.text = "";
+  }
+  addPanelSearch(panel, {
+    value: search.text,
+    placeholder: "Search properties…",
+    after: title,
+    onSearch: (text) => {
+      search.text = text;
+    },
+  });
+}
+
+/** Field types edited as a number (or a data expression). */
+const NUMBER_TYPES = ["integer", "float"];
+
+/**
+ * Add the menu that suits a field: the page's pagination keys for a
+ * navigation button's ``data-key``, Insert data for text and number fields.
+ *
+ * @param {HTMLElement} field
+ * @param {any} node
+ * @param {string} name
+ * @param {string} type
+ * @param {HTMLElement} input
+ */
+function attachFieldPicker(field, node, name, type, input) {
+  if (name === "id") {
+    return;
+  }
+  if (node.component_id === "navigation_button" && name === "data-key") {
+    attachPaginationKeyPicker(
+      field,
+      /** @type {HTMLInputElement} */ (input),
+      node.id,
+    );
+    return;
+  }
+  if (["text", "long_text", "url", ...NUMBER_TYPES].includes(type)) {
+    attachDataPicker(
+      field,
+      /** @type {HTMLInputElement | HTMLTextAreaElement} */ (input),
+      node.id,
+    );
+  }
+}
+
+/**
+ * Draw the fields' menus again (their choices depend on the data contexts).
+ *
+ * @param {HTMLElement} panel
+ * @param {any} node
+ */
+function refreshFieldPickers(panel, node) {
+  const component = window.MCMS_EDITOR.componentRegister[node.component_id];
+  for (const field of panel.querySelectorAll(":scope > .property-field")) {
+    const input = /** @type {HTMLElement | null} */ (
+      field.querySelector("[data-field]")
+    );
+    const name = input?.dataset.field;
+    if (!input || !name || !component?.fields[name]) {
+      continue;
+    }
+    field
+      .querySelectorAll(":scope > .mcms-data-picker")
+      .forEach((menu) => menu.remove());
+    attachFieldPicker(
+      /** @type {HTMLElement} */ (field),
+      node,
+      name,
+      component.fields[name].type,
+      input,
+    );
+  }
+}
+
+export function createFieldInput(component, name, type, value) {
+  if (type === "text") {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = value ?? "";
+
+    if (name == "id") {
+      input.readOnly = true;
+      input.disabled = true;
+    }
+
+    return input;
+  }
+
+  if (type === "url") {
+    // Text, not type=url: relative links (/about/) and data expressions are fine.
+    const input = document.createElement("input");
+    input.type = "text";
+    input.inputMode = "url";
+    input.spellcheck = false;
+    input.autocomplete = "off";
+    input.value = value ?? "";
+
+    return input;
+  }
+
+  if (type === "code") {
+    const input = document.createElement("textarea");
+    input.className = "mcms-code-field";
+    input.spellcheck = false;
+    input.value = value ?? "";
+
+    return input;
+  }
+
+  if (type === "long_text") {
+    const input = document.createElement("textarea");
+    input.value = value ?? "";
+
+    return input;
+  }
+
+  if (NUMBER_TYPES.includes(type)) {
+    // Text, not type=number: a data expression (--page.pages--) is fine too.
+    const input = document.createElement("input");
+    input.type = "text";
+    input.inputMode = type === "integer" ? "numeric" : "decimal";
+    input.spellcheck = false;
+    input.autocomplete = "off";
+    input.placeholder = "A number or --data--";
+    input.value = value ?? "";
+
+    return input;
+  }
+
+  if (type === "boolean") {
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = Boolean(value);
+
+    return input;
+  }
+
+  if (type === "choice") {
+    const select = document.createElement("select");
+
+    const options = component.fields[name]?.choices;
+
+    if (!options) {
+      console.warn(
+        `No html_tag options found for choice field: ${component.metadata?.identifier}.${name}}`,
+      );
+      return select;
+    }
+
+    Object.entries(options).forEach(([optionValue, optionLabel]) => {
+      const option = document.createElement("option");
+
+      option.value = optionValue;
+      option.textContent = optionLabel;
+      option.selected = String(value) === String(optionValue);
+
+      select.appendChild(option);
+    });
+
+    return select;
+  }
+
+  const input = document.createElement("textarea");
+  input.value = value ?? "";
+  console.warn(
+    `Unknown field type: ${type} for field: ${component.metadata?.identifier}.${name}`,
+  );
+
+  return input;
+}

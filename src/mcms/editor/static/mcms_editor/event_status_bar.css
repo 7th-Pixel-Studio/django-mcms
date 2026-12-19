@@ -1,0 +1,334 @@
+/*
+ * MCMS Editor Event Status Bar
+ *
+ * Shared styles for the fixed status bar and event console modal.
+ */
+
+:root {
+  --mcms-event-info: #2563eb;
+  --mcms-event-success: #15803d;
+  --mcms-event-warning: #b45309;
+  --mcms-event-error: #dc2626;
+  --mcms-event-fatal: #991b1b;
+  --mcms-event-debug: #64748b;
+
+  --mcms-event-surface: var(--body-bg, #ffffff);
+  --mcms-event-border: var(--border-color, #d1d5db);
+  --mcms-event-text: var(--body-medium-color, #1f2937);
+  --mcms-event-muted: var(--body-quiet-color, #6b7280);
+}
+
+/* Fixed bar at the bottom of the editor viewport. */
+.mcms-event-status-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  min-height: 34px;
+  padding: 5px 14px;
+
+  color: var(--mcms-event-text);
+  background: var(--mcms-event-surface);
+  border-top: 1px solid var(--mcms-event-border);
+
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.mcms-event-status-content,
+.mcms-event-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mcms-event-status-message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcms-event-indicator {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mcms-event-debug);
+}
+
+.mcms-event-status-count {
+  color: var(--mcms-event-muted);
+  white-space: nowrap;
+}
+
+.mcms-event-console-button {
+  padding: 4px 9px;
+  color: var(--mcms-event-text);
+  background: transparent;
+  border: 1px solid var(--mcms-event-border);
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mcms-event-console-button:hover {
+  background: #f3f4f6;
+}
+
+.mcms-event-console-button:focus-visible,
+.mcms-event-console-close:focus-visible {
+  outline: 2px solid var(--mcms-event-info);
+  outline-offset: 2px;
+}
+
+/* Severity colors used by both the bar and console. */
+.severity-debug {
+  color: var(--mcms-event-debug);
+}
+
+.severity-info {
+  color: var(--mcms-event-info);
+}
+
+.severity-success {
+  color: var(--mcms-event-success);
+}
+
+.severity-warning {
+  color: var(--mcms-event-warning);
+}
+
+.severity-error {
+  color: var(--mcms-event-error);
+}
+
+.severity-fatal {
+  color: var(--mcms-event-fatal);
+}
+
+.mcms-event-indicator.severity-debug {
+  background: var(--mcms-event-debug);
+}
+
+.mcms-event-indicator.severity-info {
+  background: var(--mcms-event-info);
+}
+
+.mcms-event-indicator.severity-success {
+  background: var(--mcms-event-success);
+}
+
+.mcms-event-indicator.severity-warning {
+  background: var(--mcms-event-warning);
+}
+
+.mcms-event-indicator.severity-error {
+  background: var(--mcms-event-error);
+}
+
+.mcms-event-indicator.severity-fatal {
+  background: var(--mcms-event-fatal);
+}
+
+/* Console modal. */
+.mcms-event-console {
+  width: min(760px, calc(100% - 32px));
+  max-width: 760px;
+  max-height: min(80vh, 760px);
+  padding: 0;
+
+  color: var(--mcms-event-text);
+  background: var(--mcms-event-surface);
+  border: 1px solid var(--mcms-event-border);
+  border-radius: 8px;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 20%);
+}
+
+.mcms-event-console::backdrop {
+  background: rgb(15 23 42 / 45%);
+}
+
+.mcms-event-console[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mcms-event-console-header,
+.mcms-event-console-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.mcms-event-console-header {
+  border-bottom: 1px solid var(--mcms-event-border);
+}
+
+.mcms-event-console-header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.mcms-event-console-header p {
+  margin: 4px 0 0;
+  color: var(--mcms-event-muted);
+  font-size: 12px;
+}
+
+.mcms-event-console-close {
+  padding: 0 5px;
+  color: var(--mcms-event-muted);
+  background: transparent;
+  border: 0;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mcms-event-console-list {
+  flex: 1 1 auto;
+  min-height: 100px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 18px;
+}
+
+.mcms-event-console-empty {
+  padding: 20px 0;
+  color: var(--mcms-event-muted);
+  text-align: center;
+}
+
+.mcms-event-entry {
+  margin-bottom: 10px;
+  border: 1px solid var(--mcms-event-border);
+  border-left: 3px solid var(--mcms-event-debug);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.mcms-event-entry.severity-info {
+  border-left-color: var(--mcms-event-info);
+}
+
+.mcms-event-entry.severity-success {
+  border-left-color: var(--mcms-event-success);
+}
+
+.mcms-event-entry.severity-warning {
+  border-left-color: var(--mcms-event-warning);
+}
+
+.mcms-event-entry.severity-error {
+  border-left-color: var(--mcms-event-error);
+}
+
+.mcms-event-entry.severity-fatal {
+  border-left-color: var(--mcms-event-fatal);
+}
+
+.mcms-event-entry.severity-debug {
+  border-left-color: var(--mcms-event-debug);
+}
+
+.mcms-event-entry summary {
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.mcms-event-entry-header {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mcms-event-severity {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.mcms-event-timestamp {
+  color: var(--mcms-event-muted);
+  font-size: 11px;
+}
+
+.mcms-event-operation {
+  color: var(--mcms-event-muted);
+  font-size: 11px;
+}
+
+.mcms-event-message {
+  margin: 7px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.mcms-event-code {
+  margin-top: 5px;
+  color: var(--mcms-event-muted);
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.mcms-event-details {
+  padding: 0 12px 12px;
+  overflow-wrap: anywhere;
+}
+
+.mcms-event-details pre {
+  max-height: 300px;
+  overflow: auto;
+  padding: 10px;
+  color: var(--mcms-event-text);
+  background: var(--mcms-event-surface);
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mcms-event-console-footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--mcms-event-border);
+}
+
+/* Prevent the fixed bar from covering the editor's final content. */
+body {
+  padding-bottom: 44px;
+}
+
+@media (max-width: 480px) {
+  .mcms-event-status-bar {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .mcms-event-status-count {
+    display: none;
+  }
+
+  .mcms-event-console-header,
+  .mcms-event-console-footer {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .mcms-event-console-list {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+}

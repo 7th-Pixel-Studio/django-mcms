@@ -1,0 +1,5 @@
+{
+  "python.analysis.extraPaths": [
+    "/mnt/14D291C0D291A690/Projects/7th Pixel/django-mcms/mcms-demo"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "identifier": "blog",
+  "name": "Blog demo",
+  "description": "An editorial blog layout.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "blog",
+      "name": "Blog demo",
+      "file": "layouts/blog.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "blog",
+      "title": "Blog demo",
+      "slug": "blog",
+      "path": "/blog/",
+      "layout": "blog",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

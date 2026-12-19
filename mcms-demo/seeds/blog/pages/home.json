@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "tree": {
+    "component_id": "empty",
+    "values": {
+      "id": "60112344-9a23-47e8-b542-6cf051f2a788"
+    },
+    "style": {},
+    "children": [
+      {
+        "component_id": "section",
+        "values": {
+          "id": "fbff1cf8-7d42-47cd-bd09-6dbcca8f4203"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "5c28f560-6182-4307-aa61-1a5bff8b479d"
+            },
+            "style": {},
+            "children": [
+              {
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Stories, places, and the ordinary magic in between.",
+                  "id": "335d8195-5360-4e2a-b92e-526c89a36e34"
+                },
+                "style": {},
+                "children": [],
+                "id": "335d8195-5360-4e2a-b92e-526c89a36e34"
+              },
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "A personal notebook on everyday life, travelling slowly, books, and the little things that stay with us.",
+                  "id": "b7e724e3-c9b0-45b0-879d-039e9fe6e6e2"
+                },
+                "style": {},
+                "children": [],
+                "id": "b7e724e3-c9b0-45b0-879d-039e9fe6e6e2"
+              }
+            ],
+            "id": "5c28f560-6182-4307-aa61-1a5bff8b479d"
+          }
+        ],
+        "id": "fbff1cf8-7d42-47cd-bd09-6dbcca8f4203"
+      },
+      {
+        "component_id": "section",
+        "values": {
+          "id": "1e274f72-6902-4f49-8361-37d5771106a3"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "08969440-dff5-4011-ac3f-f23a1404c3ef"
+            },
+            "style": {},
+            "children": [
+              {
+                "component_id": "row",
+                "values": {
+                  "id": "6340f765-9d63-4d63-a6f0-e41a3485134f"
+                },
+                "style": {
+                  "properties": {
+                    "display": "grid",
+                    "grid-template-columns": "minmax(0, 2fr) minmax(16rem, 1fr)",
+                    "gap": "clamp(2rem, 5vw, 4rem)",
+                    "align-items": "start"
+                  }
+                },
+                "children": [
+                  {
+                    "component_id": "container",
+                    "values": {
+                      "id": "0eeda844-ac83-4524-be96-f4b90b447cb8"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "component_id": "heading",
+                        "values": {
+                          "level": 2,
+                          "content": "Recent notes",
+                          "id": "75546ced-e650-4659-9761-a915516ead61"
+                        },
+                        "style": {},
+                        "children": [],
+                        "id": "75546ced-e650-4659-9761-a915516ead61"
+                      },
+                      {
+                        "component_id": "grid",
+                        "values": {
+                          "id": "005006ee-bf6c-4eb4-b4f2-3c809486ade5"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "article",
+                            "values": {
+                              "id": "cf8730f5-0d64-40fc-96dc-e4a4e66d3574"
+                            },
+                            "style": {},
+                            "data_context": {
+                              "type": "Json",
+                              "source": "mcms/data/data-blog.json",
+                              "context": "post",
+                              "query": {}
+                            },
+                            "children": [
+                              {
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "--post.title--",
+                                  "id": "60244d6b-96e0-4c72-9eff-46f5b8dd1239"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "60244d6b-96e0-4c72-9eff-46f5b8dd1239"
+                              },
+                              {
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "--post.date--",
+                                  "id": "65b4c9a4-21f4-4b29-b8d7-b250699c415a"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "65b4c9a4-21f4-4b29-b8d7-b250699c415a"
+                              },
+                              {
+                                "component_id": "image",
+                                "values": {
+                                  "src": "--post.image--",
+                                  "alt": "--post.alt--",
+                                  "loading": "lazy",
+                                  "id": "f2695b7f-85ff-49f1-bd94-2377b2d1f2dd"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "f2695b7f-85ff-49f1-bd94-2377b2d1f2dd"
+                              },
+                              {
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "--post.excerpt--",
+                                  "id": "f10c4ffc-b2e5-4b08-a489-5c7f0803517e"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "f10c4ffc-b2e5-4b08-a489-5c7f0803517e"
+                              },
+                              {
+                                "component_id": "link",
+                                "values": {
+                                  "href": "#",
+                                  "content": "--post.read_more--",
+                                  "id": "2d0a98bc-1bc0-4811-b426-dfea062db5b4"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "2d0a98bc-1bc0-4811-b426-dfea062db5b4"
+                              }
+                            ],
+                            "id": "cf8730f5-0d64-40fc-96dc-e4a4e66d3574"
+                          }
+                        ],
+                        "id": "005006ee-bf6c-4eb4-b4f2-3c809486ade5"
+                      }
+                    ],
+                    "id": "0eeda844-ac83-4524-be96-f4b90b447cb8"
+                  },
+                  {
+                    "component_id": "sidebar",
+                    "values": {
+                      "id": "5d61dfa4-3a7e-4b23-9ff8-5022db5bb532"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "component_id": "section",
+                        "values": {
+                          "id": "8c7a5fd8-d9f6-48bb-bc68-20ef54325c6b"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "heading",
+                            "values": {
+                              "level": 3,
+                              "content": "A little about me",
+                              "id": "9631d748-0fb4-47a0-b8a8-344fdbdcb134"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "9631d748-0fb4-47a0-b8a8-344fdbdcb134"
+                          },
+                          {
+                            "component_id": "image",
+                            "values": {
+                              "src": "/static/media/mcms/blog/jackeline-arp-1eOSIqt3GOY-unsplash.jpg",
+                              "alt": "Candid portrait of the author",
+                              "loading": "lazy",
+                              "id": "bdd63e87-e434-40e0-a74b-5bcc1e55aaa6"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "bdd63e87-e434-40e0-a74b-5bcc1e55aaa6"
+                          },
+                          {
+                            "component_id": "paragraph",
+                            "values": {
+                              "content": "Hello, I’m Alex. I collect stories, take the scenic route, and write about the small things that make a life.",
+                              "id": "97c7f82d-4a13-4c90-8868-22c40138ae4c"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "97c7f82d-4a13-4c90-8868-22c40138ae4c"
+                          },
+                          {
+                            "component_id": "link",
+                            "values": {
+                              "href": "#about",
+                              "content": "More about me",
+                              "id": "78aa7a47-e2d7-40d8-bacd-f6c76d0027e8"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "78aa7a47-e2d7-40d8-bacd-f6c76d0027e8"
+                          }
+                        ],
+                        "id": "8c7a5fd8-d9f6-48bb-bc68-20ef54325c6b"
+                      },
+                      {
+                        "component_id": "section",
+                        "values": {
+                          "id": "f38eba00-7d29-4e25-8b4a-a4350a15cf42"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "heading",
+                            "values": {
+                              "level": 3,
+                              "content": "Topics",
+                              "id": "33b48e46-4f91-49c1-a783-3904ab2b1112"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "33b48e46-4f91-49c1-a783-3904ab2b1112"
+                          },
+                          {
+                            "component_id": "list",
+                            "values": {
+                              "id": "9f5d9bda-5b1b-4222-999a-1257c8e4784d",
+                              "type": "unordered"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "Everyday life",
+                                  "id": "d40f43ca-183a-46e2-a256-3483542eb001"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "d40f43ca-183a-46e2-a256-3483542eb001"
+                              },
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "Travel",
+                                  "id": "28857467-4e6a-4452-b590-a7563ceb7fec"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "28857467-4e6a-4452-b590-a7563ceb7fec"
+                              },
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "Books",
+                                  "id": "08d7bf7f-c8c4-4158-9167-9b571bbbd52c"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "08d7bf7f-c8c4-4158-9167-9b571bbbd52c"
+                              },
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "Observations",
+                                  "id": "e8a1930d-f921-4d94-bca6-630e0300eeea"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "e8a1930d-f921-4d94-bca6-630e0300eeea"
+                              }
+                            ],
+                            "id": "9f5d9bda-5b1b-4222-999a-1257c8e4784d"
+                          }
+                        ],
+                        "id": "f38eba00-7d29-4e25-8b4a-a4350a15cf42"
+                      },
+                      {
+                        "component_id": "section",
+                        "values": {
+                          "id": "768667a1-3745-47bb-8e84-16c1fded3f5e"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "heading",
+                            "values": {
+                              "level": 3,
+                              "content": "Currently",
+                              "id": "6f0c906c-38da-44b1-89f8-8fddd9618ab3"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "6f0c906c-38da-44b1-89f8-8fddd9618ab3"
+                          },
+                          {
+                            "component_id": "paragraph",
+                            "values": {
+                              "content": "Reading: The Peregrine · Listening: quiet piano · Working on: a slower routine",
+                              "id": "13ef19eb-3c5d-4d5f-b192-a04de33e7af1"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "13ef19eb-3c5d-4d5f-b192-a04de33e7af1"
+                          }
+                        ],
+                        "id": "768667a1-3745-47bb-8e84-16c1fded3f5e"
+                      },
+                      {
+                        "component_id": "section",
+                        "values": {
+                          "id": "904db7a8-88d4-4039-8048-68bfea3235f2"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "heading",
+                            "values": {
+                              "level": 3,
+                              "content": "Archive",
+                              "id": "1298c297-1492-4dfb-acec-6b619a7730aa"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "1298c297-1492-4dfb-acec-6b619a7730aa"
+                          },
+                          {
+                            "component_id": "list",
+                            "values": {
+                              "id": "eabe3fc1-ad7c-44e9-a816-3e22f5d8aea8",
+                              "type": "unordered"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "November 2026",
+                                  "id": "85e0aed6-bdb4-4e0b-8dff-9403bb7e0661"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "85e0aed6-bdb4-4e0b-8dff-9403bb7e0661"
+                              },
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "October 2026",
+                                  "id": "d013d704-a343-47df-835b-2df503970fa0"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "d013d704-a343-47df-835b-2df503970fa0"
+                              },
+                              {
+                                "component_id": "list_item",
+                                "values": {
+                                  "content": "September 2026",
+                                  "id": "a7436b5e-8dab-458f-8725-dd4820cf816f"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "a7436b5e-8dab-458f-8725-dd4820cf816f"
+                              }
+                            ],
+                            "id": "eabe3fc1-ad7c-44e9-a816-3e22f5d8aea8"
+                          },
+                          {
+                            "component_id": "link",
+                            "values": {
+                              "href": "#archive",
+                              "content": "Browse the archive",
+                              "id": "8dd1746d-3ecb-4e85-ad5b-ec88f8bd20de"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "8dd1746d-3ecb-4e85-ad5b-ec88f8bd20de"
+                          }
+                        ],
+                        "id": "904db7a8-88d4-4039-8048-68bfea3235f2"
+                      },
+                      {
+                        "component_id": "section",
+                        "values": {
+                          "id": "bc8a5b8f-78bc-466a-b363-bb38d90c6353"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "heading",
+                            "values": {
+                              "level": 3,
+                              "content": "Join the conversation",
+                              "id": "535a6e31-f593-4d19-a30d-a177c89ce746"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "535a6e31-f593-4d19-a30d-a177c89ce746"
+                          },
+                          {
+                            "component_id": "paragraph",
+                            "values": {
+                              "content": "Leave a kind note or share what a story brought to mind.",
+                              "id": "94216142-ac0d-461b-8f46-afe3919517d9"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "94216142-ac0d-461b-8f46-afe3919517d9"
+                          },
+                          {
+                            "component_id": "paragraph",
+                            "values": {
+                              "content": "Comments are open on individual posts.",
+                              "id": "210aba9d-cea1-48ee-9ad1-5a2ca246984a"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "210aba9d-cea1-48ee-9ad1-5a2ca246984a"
+                          }
+                        ],
+                        "id": "bc8a5b8f-78bc-466a-b363-bb38d90c6353"
+                      },
+                      {
+                        "component_id": "section",
+                        "values": {
+                          "id": "10ec5faa-83f1-4024-b5ab-ae736a88bb67"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "component_id": "heading",
+                            "values": {
+                              "level": 3,
+                              "content": "Letters, occasionally",
+                              "id": "b7404d39-45a8-412c-a7b7-557da0611f89"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "b7404d39-45a8-412c-a7b7-557da0611f89"
+                          },
+                          {
+                            "component_id": "paragraph",
+                            "values": {
+                              "content": "A small newsletter for new writing and things worth noticing.",
+                              "id": "3beba891-8c82-43a4-ba51-f11132000dc9"
+                            },
+                            "style": {},
+                            "children": [],
+                            "id": "3beba891-8c82-43a4-ba51-f11132000dc9"
+                          },
+                          {
+                            "component_id": "form",
+                            "values": {
+                              "id": "5fd12f8b-e12e-46bf-90a7-fd150e937928"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "component_id": "label",
+                                "values": {
+                                  "content": "Email address",
+                                  "id": "5edaaa73-947b-4518-8688-6a2b1a9496b9"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "5edaaa73-947b-4518-8688-6a2b1a9496b9"
+                              },
+                              {
+                                "component_id": "text_area",
+                                "values": {
+                                  "placeholder": "you@example.com",
+                                  "id": "dab5f689-0506-424c-a702-04a5cb2bd8ca"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "dab5f689-0506-424c-a702-04a5cb2bd8ca"
+                              },
+                              {
+                                "component_id": "button",
+                                "values": {
+                                  "content": "Subscribe",
+                                  "id": "e0bc02f7-f578-4ea5-bc11-26bf8386923e",
+                                  "type": "submit"
+                                },
+                                "style": {},
+                                "children": [],
+                                "id": "e0bc02f7-f578-4ea5-bc11-26bf8386923e"
+                              }
+                            ],
+                            "id": "5fd12f8b-e12e-46bf-90a7-fd150e937928"
+                          }
+                        ],
+                        "id": "10ec5faa-83f1-4024-b5ab-ae736a88bb67"
+                      }
+                    ],
+                    "id": "5d61dfa4-3a7e-4b23-9ff8-5022db5bb532"
+                  }
+                ],
+                "id": "6340f765-9d63-4d63-a6f0-e41a3485134f"
+              }
+            ],
+            "id": "08969440-dff5-4011-ac3f-f23a1404c3ef"
+          }
+        ],
+        "id": "1e274f72-6902-4f49-8361-37d5771106a3"
+      },
+      {
+        "component_id": "section",
+        "values": {
+          "id": "8d0cc020-7494-4ab5-89c4-e6aed00391d1"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "b6c59906-b1b9-4644-866d-69417a3a130d"
+            },
+            "style": {
+              "properties": {}
+            },
+            "children": [
+              {
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "A thought to take with you",
+                  "id": "cf20ea81-7098-4515-be75-5bb792acb01b"
+                },
+                "style": {},
+                "children": [],
+                "id": "cf20ea81-7098-4515-be75-5bb792acb01b"
+              },
+              {
+                "component_id": "blockquote",
+                "values": {
+                  "id": "3399561d-2877-47a8-97e3-7d5cd4192313",
+                  "content": ""
+                },
+                "style": {},
+                "children": [
+                  {
+                    "component_id": "paragraph",
+                    "values": {
+                      "content": "“There is no need to hurry toward the things that matter. They will often meet you along the way.”",
+                      "id": "49dffebf-ed8a-4b85-9149-7f38e4ce06b2"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "49dffebf-ed8a-4b85-9149-7f38e4ce06b2"
+                  }
+                ],
+                "id": "3399561d-2877-47a8-97e3-7d5cd4192313"
+              }
+            ],
+            "id": "b6c59906-b1b9-4644-866d-69417a3a130d"
+          }
+        ],
+        "id": "8d0cc020-7494-4ab5-89c4-e6aed00391d1"
+      },
+      {
+        "component_id": "section",
+        "values": {
+          "id": "654b0923-3d95-4018-8ba7-19fb2c413d5a"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "6d4869fe-99d3-475b-8597-10418b506066"
+            },
+            "style": {},
+            "children": [
+              {
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "About this notebook",
+                  "id": "a0ea6fa9-0fc7-4f77-8b43-04fd97286598"
+                },
+                "style": {},
+                "children": [],
+                "id": "a0ea6fa9-0fc7-4f77-8b43-04fd97286598"
+              },
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "The Long Way Round is a place for unhurried writing: travel notes, books that linger, ordinary days, and the occasional unfinished thought. Nothing here needs to be read in order.",
+                  "id": "b2ed6940-d66c-4d2c-bc85-7c5d6e3ee992"
+                },
+                "style": {},
+                "children": [],
+                "id": "b2ed6940-d66c-4d2c-bc85-7c5d6e3ee992"
+              },
+              {
+                "component_id": "heading",
+                "values": {
+                  "level": 3,
+                  "content": "Archive & comments",
+                  "id": "9fc5757b-967e-4864-8188-29f019c3484d"
+                },
+                "style": {},
+                "children": [],
+                "id": "9fc5757b-967e-4864-8188-29f019c3484d"
+              },
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Posts are gathered by month, and each essay has its own space for friendly discussion. The archive and comments are represented here as a homepage preview for this sample.",
+                  "id": "91cd70ab-bd9a-4061-8d83-53283a7e7619"
+                },
+                "style": {},
+                "children": [],
+                "id": "91cd70ab-bd9a-4061-8d83-53283a7e7619"
+              }
+            ],
+            "id": "6d4869fe-99d3-475b-8597-10418b506066"
+          }
+        ],
+        "id": "654b0923-3d95-4018-8ba7-19fb2c413d5a"
+      },
+      {
+        "component_id": "section",
+        "values": {
+          "id": "594d7f23-6c5a-49bb-8e3d-305891d47afe"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "b35a36b4-6ec9-492a-940b-a8da47b686f7"
+            },
+            "style": {},
+            "children": [
+              {
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Follow along",
+                  "id": "ae760ae7-9e7c-415f-8487-ad8588a96e9e"
+                },
+                "style": {},
+                "children": [],
+                "id": "ae760ae7-9e7c-415f-8487-ad8588a96e9e"
+              },
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Occasional letters, new notes, and the things I am noticing. No noise, just a little correspondence.",
+                  "id": "a1963f0d-1f71-49fc-a136-1fd1d573c657"
+                },
+                "style": {},
+                "children": [],
+                "id": "a1963f0d-1f71-49fc-a136-1fd1d573c657"
+              },
+              {
+                "component_id": "form",
+                "values": {
+                  "id": "58ee8862-30c2-4448-95ec-93ef531c1f4d"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "component_id": "label",
+                    "values": {
+                      "content": "Email address",
+                      "id": "bec45624-7490-49a9-86c4-e25018975b91"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "bec45624-7490-49a9-86c4-e25018975b91"
+                  },
+                  {
+                    "component_id": "text_area",
+                    "values": {
+                      "placeholder": "you@example.com",
+                      "id": "9b953786-e3e2-4a9e-83af-7930966de959"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "9b953786-e3e2-4a9e-83af-7930966de959"
+                  },
+                  {
+                    "component_id": "button",
+                    "values": {
+                      "content": "Subscribe",
+                      "id": "b224ebd4-bb75-437a-bedf-142429037209",
+                      "type": "submit"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "b224ebd4-bb75-437a-bedf-142429037209"
+                  }
+                ],
+                "id": "58ee8862-30c2-4448-95ec-93ef531c1f4d"
+              }
+            ],
+            "id": "b35a36b4-6ec9-492a-940b-a8da47b686f7"
+          }
+        ],
+        "id": "594d7f23-6c5a-49bb-8e3d-305891d47afe"
+      }
+    ],
+    "id": "60112344-9a23-47e8-b542-6cf051f2a788"
+  }
+}

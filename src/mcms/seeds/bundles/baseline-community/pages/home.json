@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "38ea2342-ad10-5212-a194-a0c52f977d49",
+    "component_id": "empty",
+    "values": {
+      "id": "38ea2342-ad10-5212-a194-a0c52f977d49"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "7f78f331-a71d-5cb7-9670-d2b52fb3c4bc",
+        "component_id": "section",
+        "values": {
+          "id": "7f78f331-a71d-5cb7-9670-d2b52fb3c4bc"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "82549a77-b2df-5c45-8307-e077e1e4ef19",
+            "component_id": "container",
+            "values": {
+              "variant": "narrow",
+              "id": "82549a77-b2df-5c45-8307-e077e1e4ef19"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "06241874-101e-5f54-94c9-9f71cbe5c150",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "Neighbours helping neighbours since 2009",
+                  "id": "06241874-101e-5f54-94c9-9f71cbe5c150"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "41d1e188-eb3a-5277-ba0c-3aea6fc0d1b1",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Warm and welcoming: green accent, round buttons, larger text. Every colour, size and corner on this page comes from the theme's role tokens.",
+                  "id": "41d1e188-eb3a-5277-ba0c-3aea6fc0d1b1"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "1a39a6b6-a55b-5fa4-9286-24ae0d52c10b",
+                "component_id": "cluster",
+                "values": {
+                  "id": "1a39a6b6-a55b-5fa4-9286-24ae0d52c10b"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "80aa87fa-38bf-5be6-92c3-b138ce585d06",
+                    "component_id": "link",
+                    "values": {
+                      "href": "/contact/",
+                      "content": "Get in touch",
+                      "variant": "button",
+                      "id": "80aa87fa-38bf-5be6-92c3-b138ce585d06"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "2dfe6392-06e5-54c1-9214-c44456af1638",
+                    "component_id": "button",
+                    "values": {
+                      "content": "Learn more",
+                      "type": "button",
+                      "variant": "secondary",
+                      "id": "2dfe6392-06e5-54c1-9214-c44456af1638"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "a61cec25-7b8c-5132-9c48-b39955f1c40f",
+                    "component_id": "button",
+                    "values": {
+                      "content": "Ghost",
+                      "type": "button",
+                      "variant": "ghost",
+                      "id": "a61cec25-7b8c-5132-9c48-b39955f1c40f"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ceab2f68-d69c-5d0f-911b-42a122324bcf",
+        "component_id": "section",
+        "values": {
+          "variant": "alt",
+          "id": "ceab2f68-d69c-5d0f-911b-42a122324bcf"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "f0ebdcb8-8b2d-54ea-90d7-0edf72f542af",
+            "component_id": "container",
+            "values": {
+              "id": "f0ebdcb8-8b2d-54ea-90d7-0edf72f542af"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "968960cc-6dfc-53b1-a1bc-24920d9dc2d3",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "What we do",
+                  "id": "968960cc-6dfc-53b1-a1bc-24920d9dc2d3"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "fa21c425-1e15-514f-9521-7e8b4b76a337",
+                "component_id": "grid",
+                "values": {
+                  "id": "fa21c425-1e15-514f-9521-7e8b4b76a337"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "6769f98d-3fcd-55ba-ad30-6e2a70e443bb",
+                    "component_id": "article",
+                    "values": {
+                      "variant": "card",
+                      "id": "6769f98d-3fcd-55ba-ad30-6e2a70e443bb"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "99e5d7f3-6712-5cd2-831c-62f5651efcb9",
+                        "component_id": "badge",
+                        "values": {
+                          "content": "New",
+                          "variant": "accent",
+                          "id": "99e5d7f3-6712-5cd2-831c-62f5651efcb9"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "f71ddebe-3d0c-5e01-8aa2-03b0cab341e5",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Plan",
+                          "id": "f71ddebe-3d0c-5e01-8aa2-03b0cab341e5"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "6343bb0a-0a9c-5e1d-abd2-0b50a3b845c9",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "We start by listening, then write down what success looks like.",
+                          "id": "6343bb0a-0a9c-5e1d-abd2-0b50a3b845c9"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "01419d5b-53c3-5d4d-af4f-f380a5e719d7",
+                    "component_id": "article",
+                    "values": {
+                      "variant": "card",
+                      "id": "01419d5b-53c3-5d4d-af4f-f380a5e719d7"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "3cca7d64-0816-583e-b588-e0dc4b5744b6",
+                        "component_id": "badge",
+                        "values": {
+                          "content": "Popular",
+                          "variant": "success",
+                          "id": "3cca7d64-0816-583e-b588-e0dc4b5744b6"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "008ef843-4637-5920-8928-abc63c84abcc",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Make",
+                          "id": "008ef843-4637-5920-8928-abc63c84abcc"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "8534c26d-314a-5dac-b1c9-c9d49e5c1e27",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Small steps, shown early, so nothing surprises anyone.",
+                          "id": "8534c26d-314a-5dac-b1c9-c9d49e5c1e27"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "cd5c4347-6f92-5c74-b719-115227add922",
+                    "component_id": "article",
+                    "values": {
+                      "variant": "card",
+                      "id": "cd5c4347-6f92-5c74-b719-115227add922"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "5ebf83b9-b8f6-59a7-8518-73e4e93c73f8",
+                        "component_id": "badge",
+                        "values": {
+                          "content": "Ongoing",
+                          "variant": "warning",
+                          "id": "5ebf83b9-b8f6-59a7-8518-73e4e93c73f8"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "ddebde40-1ec7-5d17-afe4-51396361001f",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Care",
+                          "id": "ddebde40-1ec7-5d17-afe4-51396361001f"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "9ef070d6-ffb1-54f5-9b2a-c9c066a1e820",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "After launch we keep things fast, safe and up to date.",
+                          "id": "9ef070d6-ffb1-54f5-9b2a-c9c066a1e820"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3f747fa-1062-5e29-bce6-a0c339721727",
+        "component_id": "section",
+        "values": {
+          "id": "b3f747fa-1062-5e29-bce6-a0c339721727"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "997e9363-6181-5686-a1fb-8cc78941f395",
+            "component_id": "container",
+            "values": {
+              "variant": "narrow",
+              "id": "997e9363-6181-5686-a1fb-8cc78941f395"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "d0adedfd-9329-5b9c-8258-697b103fd3e1",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Good to know",
+                  "id": "d0adedfd-9329-5b9c-8258-697b103fd3e1"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "599ab457-537c-5c2f-bc73-0b9b66ded5a6",
+                "component_id": "alert",
+                "values": {
+                  "variant": "info",
+                  "data-key": "alert",
+                  "id": "599ab457-537c-5c2f-bc73-0b9b66ded5a6"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "db96a11a-c171-5720-99a9-23489e030775",
+                    "component_id": "paragraph",
+                    "values": {
+                      "content": "Alerts come in info, success, warning and danger variants.",
+                      "id": "db96a11a-c171-5720-99a9-23489e030775"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "id": "9204fb5d-1e36-53c5-a58a-57fbfb1b1c98",
+                "component_id": "blockquote",
+                "values": {
+                  "content": "The best way to see a theme is to read a page set in it.",
+                  "id": "9204fb5d-1e36-53c5-a58a-57fbfb1b1c98"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "6fb07be4-2d6c-5d7a-ba76-2ee6a63506c4",
+        "component_id": "section",
+        "values": {
+          "variant": "inverse",
+          "id": "6fb07be4-2d6c-5d7a-ba76-2ee6a63506c4"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "f05860a6-b80b-5cb0-8333-37641b87befa",
+            "component_id": "container",
+            "values": {
+              "id": "f05860a6-b80b-5cb0-8333-37641b87befa"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "4f61a791-56e9-5fdf-8f99-0a096bb04577",
+                "component_id": "heading",
+                "values": {
+                  "level": 2,
+                  "content": "Ready when you are",
+                  "id": "4f61a791-56e9-5fdf-8f99-0a096bb04577"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "dea8f015-eed3-550c-8925-9aa3d30787f0",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "An inverse section, for a closing call to action.",
+                  "id": "dea8f015-eed3-550c-8925-9aa3d30787f0"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

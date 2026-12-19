@@ -1,0 +1,20 @@
+[project]
+name = "mcms-demo"
+version = "0.1.0"
+description = "Demo site for django-mcms. Not published; used for trying MCMS locally."
+requires-python = ">=3.13"
+dependencies = [
+    "django-mcms",
+    "python-dotenv>=1.2.3",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.3.4"]
+
+[tool.uv]
+# The demo is an application, not a library: uv installs its dependencies but
+# does not build it as a package.
+package = false
+
+[tool.uv.sources]
+django-mcms = { workspace = true }

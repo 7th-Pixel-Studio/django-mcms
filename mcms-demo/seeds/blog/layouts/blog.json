@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "tree": {
+    "component_id": "empty",
+    "values": {
+      "id": "44f5d146-8c1a-43ec-a604-5e9b69f2a115"
+    },
+    "style": {},
+    "children": [
+      {
+        "component_id": "header",
+        "values": {
+          "id": "1f04ce9e-e2e3-4ef3-9c0b-66c537bcbb6e"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "97e54c1c-cb8e-4c12-9b45-21bde365c59d"
+            },
+            "style": {},
+            "children": [
+              {
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "The Long Way Round",
+                  "id": "5a25aa61-a284-461b-bb45-16afbcc7f32a"
+                },
+                "style": {},
+                "children": [],
+                "id": "5a25aa61-a284-461b-bb45-16afbcc7f32a"
+              },
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Notes from a life lived slowly.",
+                  "id": "f391b0ab-91a4-4339-8650-0d937a37d571"
+                },
+                "style": {},
+                "children": [],
+                "id": "f391b0ab-91a4-4339-8650-0d937a37d571"
+              },
+              {
+                "component_id": "navigation",
+                "values": {
+                  "id": "f39ffeac-e095-4124-922d-817cc3cbde52"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "component_id": "link",
+                    "values": {
+                      "href": "#journal",
+                      "content": "Journal",
+                      "id": "d0e918b1-eda4-46fc-bd34-742db598da46"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "d0e918b1-eda4-46fc-bd34-742db598da46"
+                  },
+                  {
+                    "component_id": "link",
+                    "values": {
+                      "href": "#about",
+                      "content": "About",
+                      "id": "5854dd27-e01e-4fa2-a949-25c0dfba1c0a"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "5854dd27-e01e-4fa2-a949-25c0dfba1c0a"
+                  },
+                  {
+                    "component_id": "link",
+                    "values": {
+                      "href": "#archive",
+                      "content": "Archive",
+                      "id": "2a59ed7a-d5c7-46f6-912b-429c57636028"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "2a59ed7a-d5c7-46f6-912b-429c57636028"
+                  },
+                  {
+                    "component_id": "link",
+                    "values": {
+                      "href": "#newsletter",
+                      "content": "Letters",
+                      "id": "0cad823d-9f63-4e5a-ab9f-29e4c07bfa2d"
+                    },
+                    "style": {},
+                    "children": [],
+                    "id": "0cad823d-9f63-4e5a-ab9f-29e4c07bfa2d"
+                  }
+                ],
+                "id": "f39ffeac-e095-4124-922d-817cc3cbde52"
+              }
+            ],
+            "id": "97e54c1c-cb8e-4c12-9b45-21bde365c59d"
+          }
+        ],
+        "id": "1f04ce9e-e2e3-4ef3-9c0b-66c537bcbb6e"
+      },
+      {
+        "component_id": "main",
+        "values": {
+          "id": "867e8400-e65d-494e-a0ed-a0cf43d91d19"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "primary",
+            "values": {
+              "id": "01ed35cb-b07a-4c9f-a6f6-0dc172da33c0"
+            },
+            "style": {},
+            "children": [
+              {
+                "component_id": "empty",
+                "values": {
+                  "layout-content": true,
+                  "id": "6ed42394-6de3-48d7-a0ee-b68097025dd3"
+                },
+                "style": {},
+                "children": [],
+                "id": "6ed42394-6de3-48d7-a0ee-b68097025dd3"
+              }
+            ],
+            "id": "01ed35cb-b07a-4c9f-a6f6-0dc172da33c0"
+          }
+        ],
+        "id": "867e8400-e65d-494e-a0ed-a0cf43d91d19"
+      },
+      {
+        "component_id": "footer",
+        "values": {
+          "id": "7468a5b9-8ebd-4ed8-983b-da5e2759dfa3"
+        },
+        "style": {},
+        "children": [
+          {
+            "component_id": "container",
+            "values": {
+              "id": "8792988a-3068-4d85-a495-07512ed2e557"
+            },
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
+            "children": [
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "The Long Way Round · Notes from a life lived slowly.",
+                  "id": "c6702ce8-4acf-4368-8cf2-b5f70b527a01"
+                },
+                "style": {
+                  "properties": {
+                    "max-width": "100%"
+                  }
+                },
+                "children": [],
+                "id": "c6702ce8-4acf-4368-8cf2-b5f70b527a01"
+              },
+              {
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Written with care, read at your own pace.",
+                  "id": "9c2bc8f4-9374-4741-8d87-e969c25fee68"
+                },
+                "style": {
+                  "properties": {
+                    "max-width": "100%"
+                  }
+                },
+                "children": [],
+                "id": "9c2bc8f4-9374-4741-8d87-e969c25fee68"
+              }
+            ],
+            "id": "8792988a-3068-4d85-a495-07512ed2e557"
+          }
+        ],
+        "id": "7468a5b9-8ebd-4ed8-983b-da5e2759dfa3"
+      }
+    ],
+    "id": "44f5d146-8c1a-43ec-a604-5e9b69f2a115"
+  }
+}

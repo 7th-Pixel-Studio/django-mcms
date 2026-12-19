@@ -1,0 +1,24 @@
+{
+  "identifier": "tech",
+  "name": "Tech demo",
+  "description": "A product landing page for a technology company.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "tech",
+      "name": "Tech demo",
+      "file": "layouts/tech.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "tech",
+      "title": "Tech demo",
+      "slug": "tech",
+      "path": "/tech/",
+      "layout": "tech",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

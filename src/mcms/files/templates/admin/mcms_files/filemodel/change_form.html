@@ -1,0 +1,142 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+
+  <link rel="stylesheet" href="{% static 'mcms_files/admin/file_library.css' %}" />
+
+  <link rel="stylesheet" href="{% static 'mcms_files/admin/file_detail.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo;
+
+    <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo;
+
+    <a href="{% url 'admin:mcms_files_filemodel_changelist' %}">Files</a>
+    &rsaquo;
+
+    {{ file_detail.file.name }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-file-detail">
+    <header class="mcms-file-detail__header">
+      <div>
+        <h1 class="mcms-file-detail__title">{{ file_detail.file.name }}</h1>
+
+        <p class="mcms-file-detail__subtitle">{{ file_detail.file.mime_type }}</p>
+      </div>
+
+      <div class="mcms-file-detail__header-actions">
+        <a href="{% url 'admin:mcms_files_filemodel_changelist' %}" class="button">Back to files</a>
+      </div>
+    </header>
+
+    <div class="mcms-file-detail__layout">
+      <section class="mcms-file-detail__preview-section">
+        <div class="mcms-file-detail__section-header">
+          <h2>Preview</h2>
+        </div>
+
+        <div class="mcms-file-detail__preview">
+          {% if file_detail.is_image %}
+            <img src="{{ file_detail.url }}" alt="{{ file_detail.file.name }}" class="mcms-file-detail__image" />
+          {% else %}
+            <div class="mcms-file-detail__file-preview" data-file-category="{{ file_detail.file_category }}">
+              <div class="mcms-file-detail__file-icon" aria-hidden="true">
+                <span></span>
+              </div>
+
+              <strong>{{ file_detail.file_type }}</strong>
+
+              <span>{{ file_detail.file.mime_type }}</span>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mcms-file-detail__preview-actions">
+          <a href="{{ file_detail.url }}" target="_blank" rel="noopener noreferrer" class="button">Open file</a>
+        </div>
+      </section>
+
+      <section class="mcms-file-detail__information">
+        <div class="mcms-file-detail__section-header">
+          <h2>File information</h2>
+        </div>
+
+        <dl class="mcms-file-detail__properties">
+          <div class="mcms-file-detail__property">
+            <dt>Name</dt>
+            <dd>{{ file_detail.file.name }}</dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Type</dt>
+            <dd>{{ file_detail.file.mime_type }}</dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Size</dt>
+            <dd>{{ file_detail.file.size|filesizeformat }}</dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Category</dt>
+            <dd>{{ file_detail.file_type }}</dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Status</dt>
+            <dd><span class="mcms-file-detail__status">{{ file_detail.file.status }}</span></dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Storage key</dt>
+            <dd class="mcms-file-detail__monospace">{{ file_detail.file.storage_key }}</dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Created</dt>
+            <dd>{{ file_detail.file.created_at }}</dd>
+          </div>
+
+          <div class="mcms-file-detail__property">
+            <dt>Updated</dt>
+            <dd>{{ file_detail.file.updated_at }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="mcms-file-detail__metadata">
+      <div class="mcms-file-detail__section-header">
+        <h2>Metadata</h2>
+      </div>
+
+      {% if file_detail.file.metadata %}
+        <pre class="mcms-file-detail__metadata-value">{{ file_detail.file.metadata }}</pre>
+      {% else %}
+        <p class="mcms-file-detail__empty">No metadata is associated with this file.</p>
+      {% endif %}
+    </section>
+
+    {% if has_delete_permission %}
+      <section class="mcms-file-detail__danger-zone">
+        <div>
+          <h2>Delete file</h2>
+
+          <p>Deleting this file will remove it from the MCMS media library.</p>
+        </div>
+
+        <a href="{{ delete_url }}" class="deletelink">Delete file</a>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

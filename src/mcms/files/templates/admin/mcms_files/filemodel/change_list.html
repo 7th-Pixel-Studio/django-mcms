@@ -1,0 +1,70 @@
+{% extends 'admin/change_list.html' %}
+
+{% load static %}
+
+{% block object-tools-items %}
+<li>
+  <a href="{% url 'admin:mcms_files_filemodel_add' %}" class="addlink">Upload files</a>
+</li>
+{% endblock %}
+
+{% block result_list %}
+  <div class="mcms-file-library">
+    <div class="mcms-file-library__toolbar">
+      <div class="mcms-file-library-selector">
+        <label><input type="checkbox" id="mcms-file-select-all" />Select all</label>
+        <button type="submit" name="action" value="delete_selected" class="button" id="mcms-file-delete-selected" disabled>Delete selected</button>
+      </div>
+    </div>
+    {% if file_items %}
+      <div class="mcms-file-grid">
+        {% for item in file_items %}
+          <article class="mcms-file-card">
+            <input type="checkbox" name="_selected_action" value="{{ item.file.pk }}" class="mcms-file-card__checkbox" aria-label="Select {{ item.file.name }}" />
+            <a href="{% url 'admin:mcms_files_filemodel_change' item.file.pk %}" class="mcms-file-card__link">
+              <div class="mcms-file-card__preview">
+                {% if item.is_image %}
+                  <img src="{{ item.url }}" alt="{{ item.file.name }}" class="mcms-file-card__image" loading="lazy" />
+                {% else %}
+                  <div class="mcms-file-card__file-type" data-file-category="{{ item.file_category }}">
+                    <div class="mcms-file-card__file-icon" aria-hidden="true">
+                      <span></span>
+                    </div>
+
+                    <span class="mcms-file-card__file-type-label">{{ item.file_type }}</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="mcms-file-card__details">
+                <div class="mcms-file-card__name" title="{{ item.file.name }}">{{ item.file.name }}</div>
+
+                <div class="mcms-file-card__meta">{{ item.file.mime_type }}
+                  ·
+                  {{ item.file.size|filesizeformat }}</div>
+              </div>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="mcms-file-library__empty">
+        {% if cl.query %}
+          <h2>No files found</h2>
+          <p>Try a different search term.</p>
+        {% else %}
+          <h2>No files yet</h2>
+          <p>Upload files to use them throughout your website.</p>
+
+          <a href="{% url 'admin:mcms_files_filemodel_add' %}" class="button default">Upload files</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+
+  <script src="{% static 'mcms_files/admin/file_library.js' %}"></script>
+{% endblock %}

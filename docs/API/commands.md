@@ -1,0 +1,49 @@
+# Commands
+
+Run with `python manage.py <command>`. All of them exit with an error
+status and a message when they fail.
+
+## mcms_seed
+
+Starter content: seed bundles of a theme, layouts and pages.
+
+| Usage | Does |
+| --- | --- |
+| `mcms_seed list` | The bundles that can be loaded: built-in ones, then `MCMS_SEED_DIRS` |
+| `mcms_seed load BUNDLE [--site SITE] [--activate-theme]` | Loads a bundle into a site (id or domain; default `SITE_ID`). Skips what exists; `--activate-theme` makes its theme the site's |
+
+Loading is all or nothing: if any part fails, nothing is saved.
+
+## mcms_theme
+
+| Usage | Does |
+| --- | --- |
+| `mcms_theme check [THEME …] [--errors-only]` | Checks themes: files (`path/to/theme.json`) or stored identifiers; none means every stored theme |
+
+Exits with an error status when a theme has errors.
+
+## mcms_reindex
+
+| Usage | Does |
+| --- | --- |
+| `mcms_reindex` | Rebuilds the search text of every published page (after an upgrade) |
+
+## mcms_plugins
+
+| Usage | Does |
+| --- | --- |
+| `mcms_plugins list` | Bundled and installed plugins, with version and state |
+| `mcms_plugins check PACKAGE [--path FOLDER]` | Checks a ZIP or folder without installing; prints its sha256 digest |
+| `mcms_plugins install PACKAGE [--activate]` | Installs (or updates) from a ZIP or folder |
+| `mcms_plugins store [--refresh]` | Lists the store (`--refresh` skips the cache) |
+| `mcms_plugins install-store IDENTIFIER [--version X.Y.Z] [--activate]` | Installs (or updates) from the store; latest version by default |
+| `mcms_plugins updates` | Installed plugins with a newer version in the store |
+| `mcms_plugins versions IDENTIFIER` | A plugin's version history |
+| `mcms_plugins rollback IDENTIFIER [--version X.Y.Z]` | Makes a kept version current; default: the one before |
+| `mcms_plugins activate IDENTIFIER` | Turns a plugin on |
+| `mcms_plugins deactivate IDENTIFIER` | Turns a plugin off |
+| `mcms_plugins remove IDENTIFIER` | Removes a plugin and its files |
+| `mcms_plugins allow-editor IDENTIFIER [--off]` | Allows (or stops allowing) an unreviewed plugin's editor scripts |
+
+The same rules apply as in the admin: dependencies must be on, and a plugin
+another active plugin needs cannot be turned off or removed.

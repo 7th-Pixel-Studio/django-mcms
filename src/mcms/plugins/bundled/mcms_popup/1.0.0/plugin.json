@@ -1,0 +1,17 @@
+{
+    "identifier": "mcms_popup",
+    "name": "MCMS Popup",
+    "version": "1.0.0",
+    "author": "7th Pixel Studio",
+    "description": "Handles interactivity of Popups such as dialog, modal, toast and alert",
+    "templates": [],
+    "js": [
+        "mcms_popup_runtime.js"
+    ],
+    "css": [],
+    "editor_js": [
+        "mcms_popup_editor.js"
+    ],
+    "editor_css": [],
+    "dependencies": []
+}

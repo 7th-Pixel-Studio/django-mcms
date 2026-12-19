@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "7d8e872f-c3a5-556a-a556-bb09293e1bdd",
+    "component_id": "empty",
+    "values": {
+      "id": "7d8e872f-c3a5-556a-a556-bb09293e1bdd"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "b692b3e3-308e-5321-ad24-281b99f17598",
+        "component_id": "header",
+        "values": {
+          "id": "b692b3e3-308e-5321-ad24-281b99f17598"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "ff75d31d-363c-5b79-9b19-aea072ca765e",
+            "component_id": "container",
+            "values": {
+              "id": "ff75d31d-363c-5b79-9b19-aea072ca765e"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "8b51a597-2aab-5915-9fa0-493693f5abdc",
+                "component_id": "cluster",
+                "values": {
+                  "id": "8b51a597-2aab-5915-9fa0-493693f5abdc"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "2bf0bcc1-57d4-5981-a3da-64b7bc24de19",
+                    "component_id": "strong",
+                    "values": {
+                      "content": "Community",
+                      "no_translate": true,
+                      "id": "2bf0bcc1-57d4-5981-a3da-64b7bc24de19"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "f71bde78-4889-5a83-a78a-35228f4d12f5",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "f71bde78-4889-5a83-a78a-35228f4d12f5"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "501c1209-fbef-51d0-9153-de7fac7c43e5",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/",
+                          "content": "Home",
+                          "id": "501c1209-fbef-51d0-9153-de7fac7c43e5"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "2fa8f392-7a02-5260-a8de-24b5ae98e95f",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/about/",
+                          "content": "About",
+                          "id": "2fa8f392-7a02-5260-a8de-24b5ae98e95f"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "7658063f-5acf-5dc6-9d15-908934b3e541",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/contact/",
+                          "content": "Contact",
+                          "variant": "button",
+                          "id": "7658063f-5acf-5dc6-9d15-908934b3e541"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "4011c0c9-884c-533b-829a-8e5885182b7d",
+        "component_id": "main",
+        "values": {
+          "id": "4011c0c9-884c-533b-829a-8e5885182b7d"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "0b12da10-9193-51d3-8ef2-cbb2bdef6271",
+            "component_id": "empty",
+            "values": {
+              "layout-content": true,
+              "id": "0b12da10-9193-51d3-8ef2-cbb2bdef6271"
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "706c14ec-201d-5160-bba0-3cf9f032c9ec",
+        "component_id": "footer",
+        "values": {
+          "id": "706c14ec-201d-5160-bba0-3cf9f032c9ec"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "858331f2-c94c-5fb4-8f89-48d6e9a150f5",
+            "component_id": "container",
+            "values": {
+              "id": "858331f2-c94c-5fb4-8f89-48d6e9a150f5"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "686ce68c-c04e-53a1-9f04-b346e689923e",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "© 2026 Community. Built with MCMS.",
+                  "id": "686ce68c-c04e-53a1-9f04-b346e689923e"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "4f260d9f-4b6e-5e6f-aa52-191a26e74419",
+                "component_id": "link",
+                "values": {
+                  "href": "/sitemap.xml",
+                  "content": "Sitemap",
+                  "variant": "subtle",
+                  "id": "4f260d9f-4b6e-5e6f-aa52-191a26e74419"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

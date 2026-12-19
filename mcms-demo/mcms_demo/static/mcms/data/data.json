@@ -1,0 +1,38 @@
+[
+  {
+    "id": "85dd04ac-2726-45e4-bd39-8c99687b3b27",
+    "title": "Tsavo",
+    "summary": "A vast wilderness of red soil, open savannah, wildlife, and dramatic landscapes.",
+    "image": "/static/media/mcms/207c8a99-9cf2-4db4-8285-895ff2e72575.jpg"
+  },
+  {
+    "id": "d5264718-9820-489c-90e2-5499d3a26bd6",
+    "title": "Amboseli",
+    "summary": "Wide-open plains, enormous skies, and unforgettable views of Mount Kilimanjaro.",
+    "image": "/static/media/mcms/d4bb1998-5462-4b3b-bdd7-0079c208fd05.jpg"
+  },
+  {
+    "id": "f7e32b39-1f7b-4e94-957c-7881deb6b19a",
+    "title": "Lake Naivasha",
+    "summary": "A peaceful escape for boat rides, bird watching, and weekends beside the lake.",
+    "image": "/static/media/mcms/0f50c4e0-4760-4359-abbb-36a08db18427.jpg"
+  },
+  {
+    "id": "85dd04ac-2726-45e4-bd39-8c99687b3b27",
+    "title": "Tsavo 2",
+    "summary": "A vast wilderness of red soil, open savannah, wildlife, and dramatic landscapes.",
+    "image": "/static/media/mcms/207c8a99-9cf2-4db4-8285-895ff2e72575.jpg"
+  },
+  {
+    "id": "d5264718-9820-489c-90e2-5499d3a26bd6",
+    "title": "Amboseli 2",
+    "summary": "Wide-open plains, enormous skies, and unforgettable views of Mount Kilimanjaro.",
+    "image": "/static/media/mcms/d4bb1998-5462-4b3b-bdd7-0079c208fd05.jpg"
+  },
+  {
+    "id": "f7e32b39-1f7b-4e94-957c-7881deb6b19a",
+    "title": "Lake Naivasha 2",
+    "summary": "A peaceful escape for boat rides, bird watching, and weekends beside the lake.",
+    "image": "/static/media/mcms/0f50c4e0-4760-4359-abbb-36a08db18427.jpg"
+  }
+]

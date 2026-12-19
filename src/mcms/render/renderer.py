@@ -1,0 +1,836 @@
+"""
+HTML renderer for django-mcms.
+
+The renderer turns a :class:`~mcms.render.tree.RenderTree` into HTML. It does
+not stop at the first problem:
+
+* **Each node is rendered inside its own error boundary.** A node whose
+  component is unknown, whose values are invalid, or whose rendering raises is
+  left out (with its children); the rest of the page still renders. What is
+  shown in its place depends on the :class:`RenderMode`.
+* **Smaller problems degrade one part of a node.** An attribute whose data
+  cannot be resolved is left out, content that cannot be resolved is left
+  empty, a style that cannot be compiled is dropped, and a failing data context
+  falls back to the parent's data.
+
+Every problem is reported as an event (see :mod:`mcms.core.event_codes`) with
+the node and component ids and an error id, and logged to ``mcms.events``.
+Only a structurally broken tree (a cycle, a missing root) stops the render: it
+raises :class:`~mcms.render.exceptions.RenderTreeValidationError`, which the
+runtime turns into an error page.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Mapping
+from contextvars import ContextVar
+from dataclasses import replace
+from enum import StrEnum
+from html import escape
+from typing import Any
+
+from django.http import HttpRequest
+from django.utils.html import format_html
+
+from mcms.components.component import Component
+from mcms.components.global_fields import NO_TRANSLATE_FIELD, VARIANT_FIELD
+from mcms.content.fields.base import Field
+from mcms.content.fields.string.base import BaseStringField
+from mcms.core.constants import FORM_HONEYPOT_FIELD
+from mcms.core.event_codes import EventCode
+from mcms.core.event_collector import MCMSEventCollector
+from mcms.core.events import MCMSEvent, Severity, format_exception_traceback
+from mcms.core.exceptions import RegistryItemNotFoundError
+from mcms.data.contexts.base import DataContext
+from mcms.data.contexts.executor import DataContextExecutor
+from mcms.data.contexts.runtime import RuntimeDataContext
+from mcms.data.exceptions import DataExpressionError, DataNotFoundError
+from mcms.data.expressions.resolver import DataValueResolver
+from mcms.data.query import unknown_query_keys
+from mcms.design.checker import check_element_style
+from mcms.design.context import DesignContext
+from mcms.design.styles.style import Style
+from mcms.render.element_styles import (
+    css_identifier,
+    element_rules,
+    needs_rules,
+    style_element,
+)
+from mcms.render.exceptions import (
+    InvalidComponentReferenceError,
+    RenderNodeValidationError,
+)
+from mcms.render.node import RenderNode
+from mcms.render.protocols import ComponentLookup
+from mcms.render.safety import is_unsafe_url
+from mcms.render.tree import RenderTree
+
+logger = logging.getLogger(__name__)
+
+
+class RenderMode(StrEnum):
+    """What the renderer shows in place of a node that failed."""
+
+    #: Visitors' pages: the node is left out. With ``DEBUG`` on, an HTML
+    #: comment carrying the error id marks where it was.
+    PUBLIC = "public"
+    #: The editor canvas: a visible placeholder names the node and the problem,
+    #: so the editor can select and fix it.
+    EDITOR = "editor"
+    #: Tests and checks: the original exception is raised.
+    STRICT = "strict"
+
+
+#: CSS class of the placeholder shown in the editor for a failed node.
+ERROR_PLACEHOLDER_CLASS = "mcms-render-error"
+
+_PLACEHOLDER_STYLE = (
+    "border:2px dashed #b91c1c;background:#fef2f2;color:#7f1d1d;"
+    "padding:8px 12px;font:14px/1.4 system-ui,sans-serif;"
+)
+
+#: The CSRF context of the render in progress. A context variable (not an
+#: attribute on the shared Renderer) keeps concurrent requests apart, so one
+#: visitor's CSRF token can never be written into another visitor's form.
+_csrf_context: ContextVar[Mapping[str, object] | None] = ContextVar(
+    "mcms_render_csrf_context", default=None
+)
+
+#: The mode of the render in progress. ``render_node`` called on its own (not
+#: through ``render``) keeps the historical behaviour of raising.
+_render_mode: ContextVar[RenderMode] = ContextVar(
+    "mcms_render_mode", default=RenderMode.STRICT
+)
+
+#: Whether the render in progress may write debugging hints into public HTML.
+_render_debug: ContextVar[bool] = ContextVar("mcms_render_debug", default=False)
+
+
+def _debug_enabled() -> bool:
+    """Return Django's ``DEBUG`` setting, or ``False`` if settings are absent."""
+    try:
+        from django.conf import settings
+
+        return bool(getattr(settings, "DEBUG", False))
+    except Exception:  # ImproperlyConfigured outside a Django project
+        return False
+
+
+def _looks_up_request_data(context: DataContext) -> bool:
+    """Whether the lookup's value comes from the URL or the query string."""
+    lookup = (context.query or {}).get("lookup")
+    value = str(lookup.get("value", "")) if isinstance(lookup, dict) else ""
+    return "--url." in value or "--query." in value
+
+
+def _is_lookup(context: DataContext) -> bool:
+    """Whether ``context`` fetches one record by a lookup."""
+    return context.type == "Internal" and bool((context.query or {}).get("lookup"))
+
+
+def _emit(
+    event_collector: MCMSEventCollector | None,
+    *,
+    severity: Severity,
+    code: EventCode,
+    message: str,
+    node: RenderNode | None = None,
+    field: str | None = None,
+    error: BaseException | None = None,
+    details: str | None = None,
+) -> MCMSEvent:
+    """
+    Record a render event.
+
+    Without a collector a temporary one is used, so the event is still logged
+    and still gets an error id.
+    """
+    collector = event_collector if event_collector is not None else MCMSEventCollector()
+    return collector.emit(
+        severity=severity,
+        code=code,
+        message=message,
+        operation="render",
+        details=details,
+        traceback=format_exception_traceback(error) if error is not None else None,
+        node_id=str(node.id) if node is not None else None,
+        component_id=node.component_id if node is not None else None,
+        field=field,
+    )
+
+
+class Renderer:
+    """
+    Render RenderTrees into HTML.
+
+    The renderer resolves Component definitions through the component registry
+    and recursively renders RenderNodes. Components define the semantics of
+    their values through ``html_tag``, ``attribute_fields`` and
+    ``content_field``; the renderer interprets those definitions but contains
+    no component-specific logic.
+    """
+
+    VOID_ELEMENTS = frozenset(
+        {
+            "area",
+            "base",
+            "br",
+            "col",
+            "embed",
+            "hr",
+            "img",
+            "input",
+            "link",
+            "meta",
+            "param",
+            "source",
+            "track",
+            "wbr",
+        }
+    )
+    data_value_resolver: DataValueResolver = DataValueResolver()
+
+    def __init__(
+        self,
+        component_registry: ComponentLookup,
+        data_context_executor: DataContextExecutor,
+        csrf_context: Mapping[str, object] | None = None,
+    ) -> None:
+        self.component_registry = component_registry
+        self.data_context_executor = data_context_executor
+        # Default used only when render() is called without a csrf_context.
+        self.csrf_context = csrf_context
+
+    # ------------------------------------------------------------------
+    # Public API
+    # ------------------------------------------------------------------
+
+    def render(
+        self,
+        tree: RenderTree,
+        design_context: DesignContext | None = None,
+        request: HttpRequest | None = None,
+        event_collector: MCMSEventCollector | None = None,
+        csrf_context: Mapping[str, object] | None = None,
+        mode: RenderMode = RenderMode.PUBLIC,
+        url_parameters: Mapping[str, str] | None = None,
+    ) -> str:
+        """
+        Render an entire RenderTree into HTML.
+
+        Parameters
+        ----------
+        tree:
+            The tree to render. Its structure is validated first.
+        design_context:
+            Compiles node styles; without it styles are not rendered.
+        request:
+            Made available to data expressions (``--request.…--``).
+        event_collector:
+            Receives every problem found. Use one per request.
+        csrf_context:
+            Supplies ``csrf_token`` for POST forms.
+        mode:
+            What to show for a node that fails (see :class:`RenderMode`).
+        url_parameters:
+            Values of the page path's parameters, readable as ``--url.<name>--``.
+            URL query parameters are readable as ``--query.<name>--``.
+
+        Raises
+        ------
+        RenderTreeValidationError
+            If the tree's structure is broken; no HTML can be produced.
+        DataNotFoundError
+            If a data context marked ``required`` found nothing (a 404).
+        """
+        csrf_token = _csrf_context.set(
+            csrf_context if csrf_context is not None else self.csrf_context
+        )
+        mode_token = _render_mode.set(mode)
+        debug_token = _render_debug.set(mode is RenderMode.PUBLIC and _debug_enabled())
+        rules_token = element_rules.set({})
+        try:
+            # Structure only: node values are checked per node, inside each
+            # node's error boundary, so one bad node cannot stop the page.
+            tree.validate()
+
+            query: dict[str, str] = {}
+            if request is not None:
+                query = {key: request.GET.get(key, "") for key in request.GET}
+            data_context = RuntimeDataContext(
+                {"url": dict(url_parameters or {}), "query": query}, request=request
+            )
+
+            html = self.render_node(
+                tree.root,
+                tree,
+                design_context,
+                data_context,
+                event_collector=event_collector,
+            )
+            # Element styles with states or responsive rules (see
+            # mcms.render.element_styles), after the elements they style.
+            return html + style_element(element_rules.get() or {})
+        finally:
+            element_rules.reset(rules_token)
+            _render_debug.reset(debug_token)
+            _render_mode.reset(mode_token)
+            _csrf_context.reset(csrf_token)
+
+    def render_node(
+        self,
+        node: RenderNode,
+        tree: RenderTree,
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> str:
+        """
+        Render a RenderNode and all of its descendants, once per data context.
+
+        This is the per-node error boundary: if the node fails, an event is
+        recorded and the result of :meth:`render_failed_node` is returned in
+        its place (in ``STRICT`` mode the exception is re-raised).
+        """
+        mode = _render_mode.get()
+        try:
+            contexts = self._resolve_data_context(
+                node, data_context, event_collector=event_collector
+            )
+            return "".join(
+                self._render_node(
+                    node, tree, design_context, context, event_collector=event_collector
+                )
+                for context in contexts
+            )
+        except (RecursionError, DataNotFoundError):
+            # A missing required record makes the whole page a 404.
+            raise
+        except Exception as error:
+            if mode is RenderMode.STRICT:
+                raise
+            event = _emit(
+                event_collector,
+                severity=Severity.ERROR,
+                code=self._classify_failure(error),
+                message=self._failure_message(node, error),
+                node=node,
+                error=error,
+            )
+            return self.render_failed_node(node, event, mode)
+
+    def render_failed_node(
+        self, node: RenderNode, event: MCMSEvent, mode: RenderMode
+    ) -> str:
+        """Return the HTML shown in place of a node that failed to render."""
+        if mode is RenderMode.EDITOR:
+            return str(
+                format_html(
+                    # ``id`` lets the editor select the node (to fix or remove
+                    # it); the inline style keeps it visible under any theme.
+                    '<div id="{}" class="{}" data-node-id="{}" data-error-id="{}"'
+                    ' role="alert" style="{}">{}</div>',
+                    str(node.id),
+                    ERROR_PLACEHOLDER_CLASS,
+                    str(node.id),
+                    event.id,
+                    _PLACEHOLDER_STYLE,
+                    event.message,
+                )
+            )
+        if _render_debug.get():
+            # The id is a UUID, so it cannot end the comment early.
+            return f"<!-- mcms: node {node.id} failed, error id {event.id} -->"
+        return ""
+
+    def render_csrf_input(self) -> str:
+        """
+        Render the hidden inputs of a POST form: the CSRF token, then the
+        spam trap (a field people do not see and bots fill in).
+        """
+        csrf_context = _csrf_context.get()
+        if not csrf_context:
+            return ""
+
+        token = csrf_context.get("csrf_token")
+
+        if not isinstance(token, str) or not token:
+            raise ValueError("A CSRF token is required for POST forms.")
+
+        return str(
+            format_html(
+                '<input type="hidden" name="csrfmiddlewaretoken" value="{}">'
+                # Off-screen rather than type=hidden (bots skip hidden fields);
+                # out of the tab order and hidden from screen readers.
+                '<div aria-hidden="true" style="position:absolute;left:-10000px;'
+                'top:auto;width:1px;height:1px;overflow:hidden">'
+                '<label>Leave this field empty <input type="text" name="{}" '
+                'value="" tabindex="-1" autocomplete="off"></label></div>',
+                token,
+                FORM_HONEYPOT_FIELD,
+            )
+        )
+
+    # ------------------------------------------------------------------
+    # Node rendering
+    # ------------------------------------------------------------------
+
+    def _render_node(
+        self,
+        node: RenderNode,
+        tree: RenderTree,
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> str:
+        """Render one node with one data context, and its descendants."""
+        component = self._resolve_component(node)
+        try:
+            component.validate_values(node.values)
+        except Exception as error:
+            raise RenderNodeValidationError(str(error)) from error
+
+        tag = component.resolve_html_tag(dict(node.values))
+
+        if tag is None:
+            return self._render_content(
+                component,
+                node,
+                tree,
+                design_context,
+                data_context,
+                event_collector=event_collector,
+            )
+
+        attributes = self._render_attributes(
+            component,
+            node.values,
+            node.style,
+            design_context,
+            data_context,
+            event_collector=event_collector,
+            node=node,
+        )
+
+        content = ""
+
+        if tag == "form" and str(node.values.get("method") or "post").lower() not in (
+            "get",
+            "dialog",
+        ):
+            # Only forms that POST need the token; a GET form (a search box)
+            # would put it in the URL.
+            content = self.render_csrf_input()
+
+        if tag.lower() in self.VOID_ELEMENTS:
+            return f"<{tag}{attributes}>"
+
+        content += self._render_content(
+            component,
+            node,
+            tree,
+            design_context,
+            data_context,
+            event_collector=event_collector,
+        )
+
+        return f"<{tag}{attributes}>{content}</{tag}>"
+
+    def _resolve_data_context(
+        self,
+        node: RenderNode,
+        inherited_context: RuntimeDataContext | None,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> tuple[RuntimeDataContext, ...]:
+        """
+        Return the data contexts the node is rendered with (one per item).
+
+        - A data context without a source or a name yet (being set up in the
+          editor) loads nothing: the node is rendered with its inherited data.
+        - A *required* context that finds nothing, or whose query fails, makes
+          the page a 404 (``DataNotFoundError``); a failure is also reported,
+          so a misconfigured query can be found in the log (C59).
+        - On the editor canvas, a lookup that finds nothing (a page such as
+          ``/dest/<title>/`` has no URL parameters there) shows the source's
+          first record instead, so the page can be designed (C60).
+        """
+        inherited = inherited_context or RuntimeDataContext()
+        context = node.data_context
+        if (
+            context is None
+            or not str(context.source or "").strip()
+            or not str(context.context or "").strip()
+        ):
+            return (inherited,)
+
+        required = bool((context.query or {}).get("required"))
+        ignored = unknown_query_keys(context.query)
+        if ignored and _render_mode.get() is RenderMode.EDITOR:
+            # Kept for a project's own resolver; MCMS's queries skip them.
+            _emit(
+                event_collector,
+                severity=Severity.INFO,
+                code=EventCode.RENDER_QUERY_KEYS_IGNORED,
+                message=(
+                    f"The query's {', '.join(ignored)} "
+                    f"{'is' if len(ignored) == 1 else 'are'} not used by MCMS's "
+                    "data sources and was ignored."
+                ),
+                node=node,
+            )
+        preview = _render_mode.get() is RenderMode.EDITOR and _is_lookup(context)
+        try:
+            result = self.data_context_executor.execute(context, inherited)
+        except DataNotFoundError:
+            if preview:
+                return self._preview_first_record(context, inherited)
+            # A required record is missing: the page is a 404, not a warning.
+            raise
+        except Exception as error:
+            if (
+                preview
+                and isinstance(error, DataExpressionError)
+                and _looks_up_request_data(context)
+            ):
+                # --url.title-- has no value on the canvas: expected, quiet.
+                return self._preview_first_record(context, inherited)
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_DATA_CONTEXT_FAILED,
+                message=f"The node's data could not be loaded: {error}",
+                node=node,
+                error=error,
+            )
+            if preview:
+                # Reported above; the canvas still shows an example record.
+                return self._preview_first_record(context, inherited)
+            if required and _render_mode.get() is RenderMode.PUBLIC:
+                raise DataNotFoundError(
+                    f"The required data '{context.context}' could not be loaded."
+                ) from error
+            return (inherited,)
+
+        contexts = tuple(result.contexts)
+        if not contexts and preview:
+            return self._preview_first_record(context, inherited)
+        return contexts
+
+    def _preview_first_record(
+        self, context: DataContext, inherited: RuntimeDataContext
+    ) -> tuple[RuntimeDataContext, ...]:
+        """
+        Return the context with the source's first record, for the canvas.
+
+        The lookup is dropped and the first record (in the source's order) is
+        used; if even that fails, the node is shown without data.
+        """
+        query = {
+            key: value
+            for key, value in (context.query or {}).items()
+            if key not in {"lookup", "required", "pagination"}
+        }
+        query["limit"] = 1
+        try:
+            result = self.data_context_executor.execute(
+                replace(context, query=query), inherited
+            )
+        except Exception:
+            return (inherited,)
+        return tuple(result.contexts) or (inherited,)
+
+    def _resolve_component(self, node: RenderNode) -> Component:
+        """
+        Return the node's component.
+
+        Raises
+        ------
+        InvalidComponentReferenceError
+            If no component is registered under the node's ``component_id``.
+        """
+        try:
+            return self.component_registry.get(node.component_id)
+        except (RegistryItemNotFoundError, KeyError) as error:
+            raise InvalidComponentReferenceError(
+                f"Component '{node.component_id}' is not registered."
+            ) from error
+
+    def _render_attributes(
+        self,
+        component: Component,
+        values: Mapping[str, Any],
+        style: Style | None,
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None,
+        node: RenderNode | None = None,
+    ) -> str:
+        """Render the attributes of a node's opening tag, with a leading space."""
+        rendered_attributes: list[str] = []
+
+        for attribute_name, field_name in component.attribute_fields.items():
+            if field_name not in values:
+                continue
+
+            rendered = self._render_attribute(
+                component.fields[field_name],
+                attribute_name,
+                values[field_name],
+                data_context,
+                event_collector=event_collector,
+                node=node,
+            )
+
+            if rendered:
+                rendered_attributes.append(rendered)
+
+        classes = component.metadata.identifier
+        variant = values.get(VARIANT_FIELD)
+        if variant and variant in component.metadata.variants:
+            classes += f" {component.metadata.identifier}--{variant}"
+        rendered_attributes.append(f'class="{escape(classes, quote=True)}"')
+        if values.get(NO_TRANSLATE_FIELD) is True:
+            rendered_attributes.append('translate="no"')
+
+        if design_context is not None and style is not None and needs_rules(style):
+            if self._collect_rules(
+                design_context, style, values, event_collector, node
+            ):
+                return " " + " ".join(rendered_attributes)
+            # Without rules (no id, or not allowed): the properties stay inline.
+
+        if design_context is not None and style:
+            compiled_style = self._compile_style(
+                design_context, style, event_collector, node
+            )
+            if compiled_style.strip():
+                rendered_attributes.append(
+                    f'style="{escape(compiled_style, quote=True)}"'
+                )
+
+        return " " + " ".join(rendered_attributes)
+
+    def _collect_rules(
+        self,
+        design_context: DesignContext,
+        style: Style,
+        values: Mapping[str, Any],
+        event_collector: MCMSEventCollector | None,
+        node: RenderNode | None,
+    ) -> bool:
+        """
+        Compile a style with states or responsive rules for the element's id.
+
+        Returns whether the rules were collected; if not (the element has no
+        plain id, or the style is not allowed), a warning is recorded and the
+        caller writes the properties inline.
+        """
+        # Every node's ``id`` value is its UUID (RenderNode enforces it).
+        element_id = values.get("id") or (str(node.id) if node is not None else None)
+        if not isinstance(element_id, str) or not element_id:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=(
+                    "The element's states and responsive styles need a fixed id; "
+                    "only its properties were applied."
+                ),
+                node=node,
+            )
+            return False
+        problems = [
+            problem
+            for problem in check_element_style(style.serialize())
+            if problem.level == "error"
+        ]
+        if problems:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=f"The element's style is not allowed: {problems[0].message}",
+                node=node,
+            )
+            return False
+        selector = f"#{css_identifier(element_id)}"
+        try:
+            css = design_context.compile_rules(style, selector)
+        except Exception as error:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=f"The node's style could not be compiled: {error}",
+                node=node,
+                error=error,
+            )
+            return False
+        rules = element_rules.get()
+        if rules is None:
+            # render_node called on its own: nowhere to write rules.
+            return False
+        rules[selector] = css
+        return True
+
+    def _compile_style(
+        self,
+        design_context: DesignContext,
+        style: Style,
+        event_collector: MCMSEventCollector | None,
+        node: RenderNode | None,
+    ) -> str:
+        """Compile a node style; on failure drop it and record a warning."""
+        try:
+            return str(design_context.compile_style(style))
+        except Exception as error:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_STYLE_FAILED,
+                message=f"The node's style could not be compiled: {error}",
+                node=node,
+                error=error,
+            )
+            return ""
+
+    def _render_attribute(
+        self,
+        component_field: Field,
+        name: str,
+        value: Any,
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None,
+        node: RenderNode | None = None,
+    ) -> str:
+        """Render one ``name="value"`` attribute, or ``""`` to leave it out."""
+        if value is None:
+            return ""
+
+        if isinstance(value, bool):
+            return name if value else ""
+
+        try:
+            resolved_value = self.data_value_resolver.resolve(str(value), data_context)
+            if is_unsafe_url(name, resolved_value):
+                _emit(
+                    event_collector,
+                    severity=Severity.WARNING,
+                    code=EventCode.RENDER_ATTRIBUTE_UNSAFE,
+                    message=(
+                        f"Attribute '{name}' was left out: its URL would run "
+                        "code (javascript:, vbscript: or data:)."
+                    ),
+                    node=node,
+                    field=name,
+                )
+                return ""
+            render_value = component_field.to_js(resolved_value)
+            if component_field.metadata.python_type is bool:
+                return name if render_value else ""
+            # Always quote, and escape exactly once: a value containing a
+            # quote or "<" (typed by an editor or loaded from the database)
+            # must stay inside its attribute. String fields already escape
+            # in to_js(), so escaping again would show "&amp;quot;".
+            text = str(render_value)
+            if not isinstance(component_field, BaseStringField):
+                text = escape(text, quote=True)
+            return f'{name}="{text}"'
+        except Exception as error:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_ATTRIBUTE_UNRESOLVED,
+                message=f"Attribute '{name}' could not be resolved: {error}",
+                node=node,
+                field=name,
+                error=error,
+            )
+            # Leave the attribute out rather than writing error text into the
+            # tag, which would produce broken HTML. The event records why.
+            return ""
+
+    def _render_content(
+        self,
+        component: Component,
+        node: RenderNode,
+        tree: RenderTree,
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> str:
+        """Render the node's content field followed by its children."""
+        main_value = ""
+        if component.content_field is not None:
+            value = node.values.get(component.content_field)
+
+            if value is not None:
+                try:
+                    # Escapes the author's text and every data value, so data
+                    # from the database is shown as text, never run as HTML.
+                    main_value = self.data_value_resolver.resolve_text(
+                        str(value), data_context, escape=escape
+                    )
+                except Exception as error:
+                    _emit(
+                        event_collector,
+                        severity=Severity.WARNING,
+                        code=EventCode.RENDER_CONTENT_UNRESOLVED,
+                        message=f"The content could not be resolved: {error}",
+                        node=node,
+                        field=component.content_field,
+                        error=error,
+                    )
+                    # Visitors see nothing rather than an error message.
+                    main_value = ""
+
+        return main_value + self._render_children(
+            node, tree, design_context, data_context, event_collector=event_collector
+        )
+
+    def _render_children(
+        self,
+        node: RenderNode,
+        tree: RenderTree,
+        design_context: DesignContext | None = None,
+        data_context: RuntimeDataContext | None = None,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> str:
+        """Render the node's children in order, each in its own boundary."""
+        return "".join(
+            self.render_node(
+                child,
+                tree,
+                design_context,
+                data_context,
+                event_collector=event_collector,
+            )
+            for child in tree.get_children(node.id)
+        )
+
+    # ------------------------------------------------------------------
+    # Failure reporting
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _classify_failure(error: Exception) -> EventCode:
+        """Return the event code describing why a node failed."""
+        if isinstance(error, InvalidComponentReferenceError):
+            return EventCode.RENDER_COMPONENT_UNKNOWN
+        if isinstance(error, RenderNodeValidationError):
+            return EventCode.RENDER_NODE_INVALID
+        return EventCode.RENDER_NODE_FAILED
+
+    @classmethod
+    def _failure_message(cls, node: RenderNode, error: Exception) -> str:
+        """Return an editor-readable sentence about a failed node."""
+        code = cls._classify_failure(error)
+        if code is EventCode.RENDER_COMPONENT_UNKNOWN:
+            return (
+                f"Component '{node.component_id}' is not installed; "
+                "this block was not rendered."
+            )
+        if code is EventCode.RENDER_NODE_INVALID:
+            return f"'{node.component_id}' has invalid values: {error}"
+        return f"'{node.component_id}' failed to render: {error}"

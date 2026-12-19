@@ -1,0 +1,105 @@
+"""Manager (mcms.design)."""
+
+from pathlib import Path
+from typing import Any
+
+from mcms.design.context import DesignContext
+from mcms.design.css.compiler import CSSCompiler
+from mcms.design.serialization.exporter import JSONExporter
+from mcms.design.serialization.importer import JSONImporter
+from mcms.design.serialization.registry import ValueSerializationRegistry
+from mcms.design.styles.resolver import StyleResolver
+from mcms.design.theme import Theme
+
+
+class DesignManager:
+    """
+    High-level entry point into the design system.
+
+    The manager is intentionally stateless. It is responsible for
+    creating runtime DesignContexts and coordinating theme
+    import/export operations.
+    """
+
+    def __init__(
+        self,
+        *,
+        importer: JSONImporter | None = None,
+        exporter: JSONExporter | None = None,
+        compiler: CSSCompiler | None = None,
+        resolver: StyleResolver | None = None,
+    ) -> None:
+        self.resolver = resolver or StyleResolver()
+
+        self.compiler = compiler or CSSCompiler(
+            resolver=self.resolver,
+        )
+
+        self.importer = importer or JSONImporter(
+            value_serialization_registry=ValueSerializationRegistry(),
+        )
+
+        self.exporter = exporter or JSONExporter(
+            value_serialization_registry=ValueSerializationRegistry(),
+        )
+
+    def create_context(
+        self,
+        theme: Theme,
+    ) -> DesignContext:
+        """
+        Create a runtime context for a theme.
+        """
+        return DesignContext(
+            theme=theme,
+            manager=self,
+            importer=self.importer,
+            exporter=self.exporter,
+            compiler=self.compiler,
+            resolver=self.resolver,
+        )
+
+    def load_theme(
+        self,
+        path: str | Path,
+    ) -> DesignContext:
+        """
+        Load a theme from disk and create a context.
+        """
+        theme = self.importer.import_file(Path(path))
+
+        return self.create_context(
+            theme,
+        )
+
+    def save_theme(
+        self,
+        context: DesignContext,
+        path: str | Path,
+    ) -> None:
+        """
+        Save a context's theme to disk.
+        """
+        self.exporter.export_file(context.theme, Path(path))
+
+    def import_theme(
+        self,
+        data: dict[str, Any],
+    ) -> DesignContext:
+        """
+        Import (and check) a theme from a JSON-compatible dictionary.
+        """
+        theme = self.importer.import_dict(data)
+
+        return self.create_context(
+            theme,
+        )
+
+    def export_theme(
+        self,
+        context: DesignContext,
+    ) -> dict[str, Any]:
+        """
+        Export a context's theme.
+        """
+        return self.exporter.export_dict(context.theme)

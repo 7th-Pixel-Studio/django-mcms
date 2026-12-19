@@ -1,0 +1,97 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+
+  <link rel="stylesheet" href="{% static 'mcms_plugins/admin/plugin_upload.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_plugins_pluginmodel_changelist' %}">Plugins</a>
+    &rsaquo; Upload a plugin
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-plugin-upload">
+    <div class="mcms-plugin-upload__header">
+      <p>Upload a plugin package (a .zip with plugin.json at its top level or inside one folder).</p>
+
+      <a href="{% url 'admin:mcms_plugins_pluginmodel_changelist' %}" class="button">Back to plugins</a>
+    </div>
+
+    {% if not configured %}
+      <p class="errornote">
+        Plugins cannot be installed on this site: set <code>MCMS_PLUGINS_ROOT</code> in the settings to a folder
+        outside the code that the web server can write to.
+      </p>
+    {% else %}
+      <div class="mcms-plugin-upload__warning" role="note">
+        <strong>Uploaded plugins are not reviewed.</strong>
+        <p>
+          A plugin's scripts run on every page of the site once you turn it on, and its editor scripts run with your
+          admin session if you allow them. Install only plugins whose author you trust. Plugins from the 7th Pixel Studio
+          plugin store are reviewed.
+        </p>
+        <p>
+          The package is checked before anything is installed: it may only contain plugin.json, the scripts, styles and
+          templates it declares, and README, LICENSE or CHANGELOG files &mdash; no server code, no links, nothing hidden.
+          A new plugin is installed turned off. A ZIP of another version of an installed plugin updates it (it stays on
+          or off), and the previous version is kept so you can roll back from the plugin's page.
+        </p>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="mcms-plugin-upload__form" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="errornote">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+
+        <div id="mcms-plugin-upload-dropzone" class="mcms-plugin-upload__dropzone" tabindex="0" role="button" aria-label="Choose the plugin ZIP">
+          <div class="mcms-plugin-upload__icon" aria-hidden="true">↑</div>
+
+          <strong>Drop the ZIP here</strong>
+
+          <span>or click to browse</span>
+
+          <small>One .zip file.</small>
+
+          {{ form.upload }}
+        </div>
+
+        {% if form.upload.errors %}
+          <div class="errornote">{{ form.upload.errors|join:" " }}</div>
+        {% endif %}
+
+        <div id="mcms-plugin-upload-selection" class="mcms-plugin-upload__selection" hidden>
+          <strong>Selected file</strong>
+
+          <ul id="mcms-plugin-upload-file-list"></ul>
+        </div>
+
+        <div class="mcms-plugin-upload__confirm">
+          {{ form.understand }}
+          <label for="{{ form.understand.id_for_label }}">{{ form.understand.label }}</label>
+          {% if form.understand.errors %}
+            <div class="errornote">You must accept this to upload a plugin.</div>
+          {% endif %}
+        </div>
+
+        <div class="submit-row">
+          <input type="submit" value="Upload plugin" class="default" />
+        </div>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+
+  <script src="{% static 'mcms_plugins/admin/plugin_upload.js' %}"></script>
+{% endblock %}

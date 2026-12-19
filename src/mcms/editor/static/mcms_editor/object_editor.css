@@ -1,0 +1,373 @@
+/*
+ * MCMS reusable object editor.
+ */
+
+.mcms-object-editor,
+.mcms-object-editor * {
+  box-sizing: border-box;
+}
+
+.mcms-object-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.mcms-object-editor-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.mcms-object-editor-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(80px, 1fr));
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+.mcms-object-editor-row .full-width {
+  grid-column: span 2;
+}
+
+.mcms-object-editor-key,
+.mcms-object-editor-type,
+.mcms-object-editor-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  color: var(--mcms-event-text, #1f2937);
+  background: var(--mcms-event-surface, #ffffff);
+  border: 1px solid var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.mcms-object-editor-key:focus,
+.mcms-object-editor-type:focus,
+.mcms-object-editor-input:focus {
+  outline: 2px solid var(--mcms-event-info, #2563eb);
+  outline-offset: 1px;
+}
+
+/* A list (JSON) that does not parse yet: it is not sent until it does. */
+.mcms-object-editor-input.is-invalid {
+  border-color: var(--error-fg, #ba2121);
+  outline-color: var(--error-fg, #ba2121);
+}
+
+textarea.mcms-object-editor-input {
+  font-family: ui-monospace, monospace;
+  resize: vertical;
+}
+
+.mcms-object-editor-value {
+  min-width: 0;
+}
+
+.mcms-object-editor-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mcms-object-editor-checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--mcms-event-info, #2563eb);
+}
+
+.mcms-object-editor-remove {
+  min-height: 30px;
+  color: var(--mcms-event-error, #dc2626);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mcms-object-editor-remove:hover {
+  background: rgb(220 38 38 / 8%);
+  border-color: rgb(220 38 38 / 20%);
+}
+
+.mcms-object-editor-add {
+  align-self: flex-start;
+  padding: 6px 10px;
+  color: var(--mcms-event-info, #2563eb);
+  background: transparent;
+  border: 1px dashed var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mcms-object-editor-add:hover {
+  background: rgb(37 99 235 / 5%);
+}
+
+.mcms-object-editor-nested {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--mcms-event-border, #d1d5db);
+  border-radius: 5px;
+  background: rgb(127 127 127 / 4%);
+}
+
+.mcms-object-editor-nested .mcms-object-editor-row {
+  grid-template-columns: repeat(2, minmax(80px, 1fr));
+  gap: 5px;
+}
+
+@media (max-width: 600px) {
+  .mcms-object-editor-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(85px, 100px)
+      28px;
+  }
+
+  .mcms-object-editor-value {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .mcms-object-editor-remove {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .mcms-object-editor-nested .mcms-object-editor-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(75px, 90px)
+      26px;
+  }
+}
+
+/*
+ * The style editor (widgets/style_editor.js): Properties, States and
+ * Responsive as collapsible sections.
+ */
+
+.mcms-style-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mcms-style-section,
+.mcms-style-group {
+  border: 1px solid var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+  min-width: 0;
+}
+
+.mcms-style-section > summary,
+.mcms-style-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.mcms-style-section > summary::before,
+.mcms-style-group > summary::before {
+  content: "▸";
+  font-size: 10px;
+  transition: transform 0.1s;
+}
+
+.mcms-style-section[open] > summary::before,
+.mcms-style-group[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.mcms-style-section > summary::-webkit-details-marker,
+.mcms-style-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mcms-style-section > summary,
+.mcms-style-group > summary {
+  list-style: none;
+}
+
+.mcms-style-group {
+  margin-bottom: 6px;
+}
+
+.mcms-style-group > summary {
+  font-weight: 500;
+  font-family: ui-monospace, monospace;
+}
+
+.mcms-style-group > summary .mcms-object-editor-remove {
+  margin-left: auto;
+}
+
+.mcms-style-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--mcms-event-border, #d1d5db);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.mcms-style-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 8px;
+  min-width: 0;
+}
+
+.mcms-style-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mcms-style-row {
+  grid-template-columns: minmax(80px, 1fr) minmax(80px, 1fr) auto;
+}
+
+.mcms-style-hint {
+  color: var(--body-quiet-color, #6b7280);
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.mcms-style-adder {
+  display: flex;
+  gap: 6px;
+}
+
+.mcms-style-adder select {
+  flex: 1;
+  min-width: 0;
+}
+
+.mcms-style-add,
+.mcms-style-adder button {
+  align-self: flex-start;
+}
+
+.mcms-style-editor .is-invalid {
+  border-color: var(--error-fg, #ba2121);
+}
+
+/* Query editor of a data context (widgets/query_editor.js) */
+.mcms-query-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mcms-query-part {
+  border: 1px solid var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+.mcms-query-part-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.mcms-query-part-header .mcms-object-editor-remove {
+  margin-left: auto;
+}
+
+.mcms-query-part-body,
+.mcms-query-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* A filter condition or a sort field: one control per line, full width,
+   with its × at the top right (the panel is too narrow for one line). */
+.mcms-query-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 6px;
+  border: 1px dashed var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+}
+
+.mcms-query-row > :not(.mcms-object-editor-remove) {
+  grid-column: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.mcms-query-row > .mcms-object-editor-remove {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+}
+
+.mcms-query-row select,
+.mcms-query-row input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.mcms-query-labelled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.mcms-query-labelled > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mcms-query-adders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mcms-query-other > summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.mcms-query-other-hint {
+  margin: 4px 0;
+  font-size: 11px;
+  opacity: 0.75;
+}

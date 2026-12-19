@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "7d89d3d0-344d-451d-a001-56e1dcf31593",
+    "component_id": "container",
+    "style": {
+      "properties": {
+        "padding-block": "0"
+      }
+    },
+    "children": [
+      {
+        "id": "50700916-046b-4f7a-9403-a5cbaea9f029",
+        "component_id": "header",
+        "style": {},
+        "children": [
+          {
+            "id": "26ae8b71-c121-4e5e-a16a-e09ece9470c0",
+            "component_id": "container",
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
+            "children": [
+              {
+                "id": "9563c83d-16e4-4263-bdd1-8a9fbdc95fbc",
+                "component_id": "heading",
+                "values": {
+                  "content": "PRISM LABS",
+                  "level": 3
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "9846048e-7eb7-4b27-aca0-64c7fc360bf0",
+                "component_id": "navigation",
+                "values": {},
+                "style": {},
+                "children": [
+                  {
+                    "id": "00000000-aae0-0000-0000-000000000000",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#platform",
+                      "content": "Platform",
+                      "id": "00000000-aae0-0000-0000-000000000000"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-aae0-0000-0000-000000000001",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#developers",
+                      "content": "Developers",
+                      "id": "00000000-aae0-0000-0000-000000000001"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-aae0-0000-0000-000000000002",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#pricing",
+                      "content": "Pricing",
+                      "id": "00000000-aae0-0000-0000-000000000002"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "00000000-aae0-0000-0000-000000000003",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#careers",
+                      "content": "Careers",
+                      "id": "00000000-aae0-0000-0000-000000000003"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+               {
+                "id": "00000000-aae0-0000-0000-100000000000",
+                "component_id": "horizontal_rule",
+                "values": {
+                  "id": "00000000-aae0-0000-0000-100000000000"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "94059f38-7646-4977-b52c-0e3e8a4e3446",
+                "component_id": "link",
+                "values": {
+                  "content": "Get started",
+                  "href": "#get-started"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "21880402-97f6-4598-9be7-ad90b6453c83",
+        "component_id": "main",
+        "style": {},
+        "children": [
+          {
+            "id": "86a54997-276a-491f-97be-757882e822c0",
+            "component_id": "primary",
+            "style": {},
+            "children": [
+              {
+                "id": "7081aa4a-e7c0-472c-9f43-8ec1acca8fa4",
+                "component_id": "empty",
+                "values": {
+                  "layout-content": true
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "f302b241-dfbd-4710-9a55-d34f7e940044",
+        "component_id": "footer",
+        "style": {},
+        "children": [
+          {
+            "id": "f93f916f-c290-49f8-8960-16f6f9210742",
+            "component_id": "container",
+            "style": {
+              "properties": {
+                "text-align": "center"
+              }
+            },
+            "children": [
+              {
+                "id": "60a407f6-160b-4e86-be75-1faa4a75ba8a",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Prism Labs \u00b7 Building the tools that build tomorrow."
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "e90d593d-14b0-4333-9b37-630c8b3676b0",
+                "component_id": "link",
+                "values": {
+                  "content": "Documentation",
+                  "href": "#developers"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

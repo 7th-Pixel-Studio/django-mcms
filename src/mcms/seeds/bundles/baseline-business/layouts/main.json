@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "fed77063-4c59-5255-b38b-9e57c8370066",
+    "component_id": "empty",
+    "values": {
+      "id": "fed77063-4c59-5255-b38b-9e57c8370066"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "808449ea-3cae-5bac-863c-40f7c79d9e01",
+        "component_id": "header",
+        "values": {
+          "id": "808449ea-3cae-5bac-863c-40f7c79d9e01"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "4d7fbf7b-da5b-5f0c-80ed-dbaade69c7d0",
+            "component_id": "container",
+            "values": {
+              "id": "4d7fbf7b-da5b-5f0c-80ed-dbaade69c7d0"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "75dffbd9-a144-5a11-869b-3900bf79cd0b",
+                "component_id": "cluster",
+                "values": {
+                  "id": "75dffbd9-a144-5a11-869b-3900bf79cd0b"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "f27c9166-979d-52a5-bf89-2a46d7b58bc6",
+                    "component_id": "strong",
+                    "values": {
+                      "content": "Business",
+                      "no_translate": true,
+                      "id": "f27c9166-979d-52a5-bf89-2a46d7b58bc6"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "711c213c-4f88-549b-94fb-822c50f8ef33",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "711c213c-4f88-549b-94fb-822c50f8ef33"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "5447d1af-6b62-599f-a5b9-efb9785e1d6d",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/",
+                          "content": "Home",
+                          "id": "5447d1af-6b62-599f-a5b9-efb9785e1d6d"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "83b38562-d526-544a-972c-c2e55ed1b528",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/about/",
+                          "content": "About",
+                          "id": "83b38562-d526-544a-972c-c2e55ed1b528"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "955de7c6-b011-5e6c-b1bc-71dbb25d1a9e",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/contact/",
+                          "content": "Contact",
+                          "variant": "button",
+                          "id": "955de7c6-b011-5e6c-b1bc-71dbb25d1a9e"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "74829de4-b233-5eb8-8a39-ec038d10e8e6",
+        "component_id": "main",
+        "values": {
+          "id": "74829de4-b233-5eb8-8a39-ec038d10e8e6"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "7340f070-c7a2-53eb-a5e0-32339fce41a6",
+            "component_id": "empty",
+            "values": {
+              "layout-content": true,
+              "id": "7340f070-c7a2-53eb-a5e0-32339fce41a6"
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "8a847727-4204-5da4-9894-d4d5176bdda4",
+        "component_id": "footer",
+        "values": {
+          "id": "8a847727-4204-5da4-9894-d4d5176bdda4"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "ebe202d7-c1bb-59f5-9c16-b5e1643b605a",
+            "component_id": "container",
+            "values": {
+              "id": "ebe202d7-c1bb-59f5-9c16-b5e1643b605a"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "daceefce-e3eb-5393-a814-b0d1f382e29a",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "© 2026 Business. Built with MCMS.",
+                  "id": "daceefce-e3eb-5393-a814-b0d1f382e29a"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "984e5fa1-04f5-5cd5-a38b-91a3a0e2b4c9",
+                "component_id": "link",
+                "values": {
+                  "href": "/sitemap.xml",
+                  "content": "Sitemap",
+                  "variant": "subtle",
+                  "id": "984e5fa1-04f5-5cd5-a38b-91a3a0e2b4c9"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

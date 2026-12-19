@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "tree": {
+    "id": "31b21b4e-e420-5f3c-aad1-2bcfa72820aa",
+    "component_id": "empty",
+    "values": {
+      "id": "31b21b4e-e420-5f3c-aad1-2bcfa72820aa"
+    },
+    "style": {},
+    "children": [
+      {
+        "id": "1b19d238-a1b7-5580-87c6-bdd94df383f0",
+        "component_id": "header",
+        "values": {
+          "id": "1b19d238-a1b7-5580-87c6-bdd94df383f0"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "a152f013-2195-58fb-85cb-f6c3a86b021e",
+            "component_id": "container",
+            "values": {
+              "id": "a152f013-2195-58fb-85cb-f6c3a86b021e"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "2d209599-b1c1-52a9-bc8f-b39efb045011",
+                "component_id": "cluster",
+                "values": {
+                  "id": "2d209599-b1c1-52a9-bc8f-b39efb045011"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "d3918b4b-b0ef-5911-8b9d-4343ccc25498",
+                    "component_id": "strong",
+                    "values": {
+                      "content": "Product",
+                      "no_translate": true,
+                      "id": "d3918b4b-b0ef-5911-8b9d-4343ccc25498"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "b2a05f03-9e70-5b0c-a958-4520506c31e2",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "b2a05f03-9e70-5b0c-a958-4520506c31e2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "8a8293e1-d1e4-5a16-98d8-a891ce7f92ac",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/",
+                          "content": "Home",
+                          "id": "8a8293e1-d1e4-5a16-98d8-a891ce7f92ac"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "d4533a34-4396-5eea-a48a-0860489a9aad",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/about/",
+                          "content": "About",
+                          "id": "d4533a34-4396-5eea-a48a-0860489a9aad"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "f7c97b8e-bb49-5fb5-84b0-2d76421ddb61",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/contact/",
+                          "content": "Contact",
+                          "variant": "button",
+                          "id": "f7c97b8e-bb49-5fb5-84b0-2d76421ddb61"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cbdfcfe6-afca-5291-bc2d-976ad6488720",
+        "component_id": "main",
+        "values": {
+          "id": "cbdfcfe6-afca-5291-bc2d-976ad6488720"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "f37c522e-adf8-569a-9bfe-30ca21309530",
+            "component_id": "empty",
+            "values": {
+              "layout-content": true,
+              "id": "f37c522e-adf8-569a-9bfe-30ca21309530"
+            },
+            "style": {},
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "bbd81949-6b04-5d0e-9a1f-d5258f0fe493",
+        "component_id": "footer",
+        "values": {
+          "id": "bbd81949-6b04-5d0e-9a1f-d5258f0fe493"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "defd28ba-f23e-57b0-8f56-cdc05539429e",
+            "component_id": "container",
+            "values": {
+              "id": "defd28ba-f23e-57b0-8f56-cdc05539429e"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "acc290a7-d1cd-5bee-8150-82fdfd1b0f95",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "© 2026 Product. Built with MCMS.",
+                  "id": "acc290a7-d1cd-5bee-8150-82fdfd1b0f95"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "e475004d-92e2-5b2c-b898-5126f3415cef",
+                "component_id": "link",
+                "values": {
+                  "href": "/sitemap.xml",
+                  "content": "Sitemap",
+                  "variant": "subtle",
+                  "id": "e475004d-92e2-5b2c-b898-5126f3415cef"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

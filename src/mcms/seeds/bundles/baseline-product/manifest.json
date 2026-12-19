@@ -1,0 +1,24 @@
+{
+  "identifier": "baseline-product",
+  "name": "Product (baseline theme)",
+  "description": "Friendly software: violet accent, rounded corners, soft depth.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "main",
+      "name": "Main",
+      "file": "layouts/main.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "home",
+      "title": "Home",
+      "slug": "home",
+      "path": "/",
+      "layout": "main",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}

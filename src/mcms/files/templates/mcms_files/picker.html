@@ -1,0 +1,44 @@
+<div id="mcms-file-picker" class="mcms-file-picker" hidden
+     data-url="{% url 'mcms_files:file_picker' %}"
+     data-upload-url="{% url 'mcms_files:file_picker_upload' %}">
+  {% csrf_token %}
+  <div class="mcms-file-picker__backdrop" data-file-picker-close></div>
+
+  <section class="mcms-file-picker__dialog" role="dialog" aria-modal="true" aria-labelledby="mcms-file-picker-title">
+    <header class="mcms-file-picker__header">
+      <h2 id="mcms-file-picker-title">Select File</h2>
+
+      <button type="button" class="mcms-file-picker__close" data-file-picker-close aria-label="Close">×</button>
+    </header>
+
+    <div class="mcms-file-picker__toolbar">
+      <input type="search" class="mcms-file-picker__search" placeholder="Search files..." autocomplete="off" />
+
+      <button type="button" class="button" data-file-picker-upload>Upload File</button>
+
+      <input type="file" data-file-picker-upload-input hidden />
+
+      <div class="mcms-file-picker__categories" role="tablist"></div>
+    </div>
+
+    <div class="mcms-file-picker__content" aria-live="polite">
+      <div class="mcms-file-picker__grid"></div>
+
+      <div class="mcms-file-picker__error" role="alert" hidden></div>
+
+      <div class="mcms-file-picker__empty" hidden>No files found.</div>
+
+      <div class="mcms-file-picker__loading" hidden>Loading...</div>
+    </div>
+
+    <footer class="mcms-file-picker__footer">
+      <div class="mcms-file-picker__pagination"></div>
+
+      <div class="mcms-file-picker__actions">
+        <button type="button" data-file-picker-close>Cancel</button>
+
+        <button type="button" class="default" data-file-picker-select disabled>Select</button>
+      </div>
+    </footer>
+  </section>
+</div>

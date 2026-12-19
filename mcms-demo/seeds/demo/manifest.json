@@ -1,0 +1,24 @@
+{
+  "identifier": "demo",
+  "name": "Safari demo",
+  "description": "The main demo: a travel site with destinations bound to the demo's Destination model.",
+  "theme": "theme.json",
+  "layouts": [
+    {
+      "identifier": "demo",
+      "name": "Safari demo",
+      "file": "layouts/demo.json"
+    }
+  ],
+  "pages": [
+    {
+      "identifier": "demo",
+      "title": "Safari demo",
+      "slug": "demo",
+      "path": "/demo/",
+      "layout": "demo",
+      "file": "pages/home.json",
+      "publish": true
+    }
+  ]
+}
