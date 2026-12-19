@@ -41,6 +41,13 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Package metadata for PyPI (maintainer, e-mail, documentation and issue
+  links, classifiers, keywords).
+- `scripts/smoke_test_wheel.py`: tests the built package in a new
+  environment and a new project made with *Getting started*; CI runs it
+  (job **Package**), and the release workflow runs it before publishing.
+- The release workflow can publish to TestPyPI as a dry run (run by hand);
+  a `v*` tag publishes to PyPI. Both use Trusted Publishing.
 - Form submissions are e-mailed to the site's **form notification e-mails**
   (Site settings) or `MCMS_FORMS_NOTIFY_EMAILS`, with the visitor as
   Reply-To; a failed e-mail is logged (`form.notification_failed`).
@@ -214,6 +221,8 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Changed
 
+- *Getting started* and the README add `handler404 = "mcms.views.not_found"`
+  to the project's URLs.
 - Ticking **Active** on a theme makes it the only active theme.
 - Theme token operations check the value (as the theme checker does) before
   changing the working copy.

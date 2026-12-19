@@ -1,0 +1,101 @@
+# Release: builds django-mcms, tests the built package in a new project, then
+# publishes it.
+#
+# - Pushing a tag such as `v0.1.0` publishes to PyPI and creates a GitHub release.
+# - Running the workflow by hand ("Run workflow" on the Actions tab) publishes the
+#   current commit to TestPyPI: a dry run before tagging. TestPyPI refuses a
+#   version it already has, so a second dry run of the same version needs a new
+#   version number (e.g. 0.1.0rc2) or deleting it on TestPyPI.
+#
+# No token or password is stored: PyPI and TestPyPI trust this workflow
+# (Trusted Publishing). One-time setup: DEVELOPMENT.md, "Releasing".
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - name: Check the tag matches the package version
+        if: github.event_name == 'push'
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          code=$(python -c "import re; print(re.search(r'__version__: str = \"([^\"]+)\"', open('src/mcms/__init__.py').read()).group(1))")
+          if [ "v$version" != "${GITHUB_REF_NAME}" ] || [ "$version" != "$code" ]; then
+            echo "Tag ${GITHUB_REF_NAME}, pyproject.toml $version and mcms.__version__ $code must agree"
+            exit 1
+          fi
+      - run: uv build --package django-mcms
+      # Installs the built wheel in a new environment and new project, as a user
+      # would, and checks the site, the admin and the editors work.
+      - run: python scripts/smoke_test_wheel.py --wheel "dist/*.whl"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    name: Publish to TestPyPI (dry run)
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/django-mcms
+    permissions:
+      id-token: write  # Trusted Publishing: no API token is stored
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/django-mcms
+    permissions:
+      id-token: write  # Trusted Publishing: no API token is stored
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Create GitHub release
+    if: github.event_name == 'push'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Create release with the built files and generated notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --generate-notes --verify-tag

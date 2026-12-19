@@ -70,6 +70,9 @@ urlpatterns += static(
 
 # Last: every other path is an MCMS page, plus /sitemap.xml and /robots.txt.
 urlpatterns += [path("", include("mcms.urls"))]
+
+# Missing URLs (also of your own views) show the site's 404 page.
+handler404 = "mcms.views.not_found"
 ```
 
 `mcms.urls` matches every path, so it must come **last**: anything after it

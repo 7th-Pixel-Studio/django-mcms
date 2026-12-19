@@ -93,25 +93,14 @@ jobs:
             echo "No JavaScript tests yet."
           fi
 
-  build:
-    name: Build package
+  package:
+    name: Package (built, installed in a new project)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.13"
-      - run: uv build --package django-mcms
-      # Fail if the wheel is missing package data the framework needs at runtime.
-      - name: Check wheel contents
-        run: |
-          python - <<'EOF'
-          import glob, zipfile
-          wheel = glob.glob("dist/*.whl")[0]
-          names = zipfile.ZipFile(wheel).namelist()
-          required = ["mcms/__init__.py", "mcms/py.typed", "mcms/editor/static/", "mcms/plugins/bundled/"]
-          missing = [item for item in required if not any(name.startswith(item) for name in names)]
-          if missing:
-              raise SystemExit(f"Wheel is missing: {missing}")
-          print(f"{wheel}: {len(names)} files, all required paths present")
-          EOF
+      # Builds the wheel, checks its files, installs it in a new environment and
+      # follows Getting started in a new project (see the script's docstring).
+      - run: python scripts/smoke_test_wheel.py

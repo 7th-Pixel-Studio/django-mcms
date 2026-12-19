@@ -165,8 +165,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M6b | Plugin store and installs from GitHub (pinned commits, reviewed), `mcms_plugins` command | Done (17 Dec 2026) |
 | M6c | Updates and rollback, plugin templates in the editor, admin polish | Done (17 Dec 2026, with M7a) |
 | M7a | Typing, docstrings and tests of `mcms.content`, `mcms.templates`, `mcms.files`, `mcms.layouts`; ratchets emptied | Done (17 Dec 2026) |
-| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (18 Dec 2026); manual-test fixes M7b-fix1 to fix13a delivered (fix5 withdrawn); manual tests (`TESTS.md`) in progress |
-| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | Not started (after the manual tests) |
+| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (19 Dec 2026): all manual tests (`TESTS.md`) passed after fixes M7b-fix1 to fix17 (fix5 withdrawn); all checks green |
+| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | In progress: metadata, smoke test and release workflow delivered (M7c-1); release pending |
 | M8 | Animations and effects (release 0.2.0): see [M8](#m8-animations-and-effects-020) | Planned, after 0.1.0 is deployed |
 
 ### M0: Restructure and tooling
@@ -316,10 +316,16 @@ and M6c (updates, rollback, templates).
 - [x] M7b: Architecture docs and ADRs consistent with the code; layer rule enforced by a test
 - [x] M7b: Checks pass on your machine
 - [x] M7b-fix1: `TESTS.md`, the manual browser tests; Django adapters removed from `mcms.content`
-- [ ] M7b-fix1: Checks pass on your machine
+- [x] M7b-fix1 to fix17: every `TESTS.md` section passed by hand; checks pass on your machine
 - [x] M7a: mypy and ruff ratchet lists empty (`content`, `templates`, `files`, `layouts` fully typed, documented and tested)
 - [x] M7a: Checks pass on your machine
-- [ ] First release of `django-mcms` on PyPI
+- [x] M7c: Package metadata (author, e-mail, URLs, classifiers, keywords); wheel and sdist exclude caches
+- [x] M7c: `scripts/smoke_test_wheel.py`: the built wheel installed in a new environment and new project, *Getting started* followed, site and editors checked; run by CI (job **Package**) and before every release
+- [x] M7c: Release workflow: TestPyPI dry run (run by hand), PyPI on a `v*` tag, both with Trusted Publishing; release checklist ([Releasing](#releasing))
+- [ ] M7c: Checks and the smoke test pass on your machine
+- [ ] M7c: One-time setup done (trusted publishers, GitHub environments)
+- [ ] M7c: TestPyPI dry run checked
+- [ ] First release of `django-mcms` on PyPI (0.1.0)
 
 ### M8: Animations and effects (0.2.0)
 
@@ -614,23 +620,76 @@ than Postgres-only fields, and keep raw SQL out of the framework.
 
 ## Releasing
 
+Releases are built and published by GitHub Actions (`.github/workflows/release.yml`)
+with PyPI's **Trusted Publishing**: PyPI trusts that workflow, so no password or
+API token is stored anywhere. Every build is tested as a user gets it
+(`scripts/smoke_test_wheel.py`: the wheel installed in a new environment and a
+new project made with *Getting started*) before anything is published.
+
 ### One-time setup
 
-1. On PyPI, add a **trusted publisher** (Account settings → Publishing) for
-   project `django-mcms`, owner `7th-Pixel-Studio`, repository `django-mcms`,
-   workflow `release.yml`, environment `pypi`.
-2. In the GitHub repository, create an environment named `pypi` (Settings →
-   Environments). Optionally require approval before each release.
+1. **PyPI.** Signed in to <https://pypi.org>, go to **Your account › Publishing**
+   and add a *pending* trusted publisher (the project does not exist yet; the
+   first upload creates it):
+   - PyPI project name: `django-mcms`
+   - Owner: `7th-Pixel-Studio`, repository: `django-mcms`
+   - Workflow name: `release.yml`, environment name: `pypi`
+2. **TestPyPI.** The same on <https://test.pypi.org> (a separate account),
+   with environment name `testpypi`.
+3. **GitHub.** In the repository, **Settings › Environments**: create `pypi`
+   and `testpypi`. For `pypi`, add yourself under **Required reviewers**, so
+   every release waits for your approval, and under **Deployment branches and
+   tags** allow only tags `v*`.
+4. Check that `django-mcms` is still free on PyPI (<https://pypi.org/project/django-mcms/>
+   says "Not Found").
 
 ### Each release
 
-1. Run the manual tests in [TESTS.md](TESTS.md) (all sections, in each
-   supported browser) and record the run in the release pull request.
-2. Update the version in `pyproject.toml` and in `src/mcms/__init__.py`.
-3. Move the "Unreleased" entries in `CHANGELOG.md` under the new version and date.
-4. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
-5. The release workflow checks that the tag matches the version, builds, publishes
-   to PyPI and creates a GitHub release with generated notes.
+1. **Tests.** The manual tests in [TESTS.md](TESTS.md) passed on the code
+   being released (all sections), and CI is green on `main`, including the
+   **Package** job.
+2. **Version.** Set it in `pyproject.toml` and in `src/mcms/__init__.py`
+   (`__version__`); the workflow refuses a tag that does not match both.
+3. **Changelog.** Rename `## [Unreleased]` in `CHANGELOG.md` to
+   `## [0.1.0] - YYYY-MM-DD` (today's date) and start a new empty
+   `## [Unreleased]` above it.
+4. **Locally.** `uv run python scripts/check.py` and
+   `uv run python scripts/smoke_test_wheel.py`: both pass.
+5. **Merge** to `main` (pull request, CI green).
+6. **Dry run on TestPyPI.** On GitHub, **Actions › Release › Run workflow**
+   on `main`. When it is done, in an empty folder:
+
+   ```bash
+   uv venv --python 3.13 && source .venv/bin/activate
+   uv pip install --index-url https://test.pypi.org/simple/ \
+       --extra-index-url https://pypi.org/simple/ --index-strategy unsafe-best-match \
+       django-mcms==0.1.0
+   python -c "import mcms; print(mcms.__version__)"
+   ```
+
+   and look at <https://test.pypi.org/project/django-mcms/>: the description
+   (README), links, licence and classifiers. TestPyPI keeps each version
+   once: to dry-run again, use a pre-release version (`0.1.0rc2`) or delete
+   that version on TestPyPI.
+7. **Release.** Tag the merged commit and push the tag:
+
+   ```bash
+   git checkout main && git pull
+   git tag -a v0.1.0 -m "django-mcms 0.1.0"
+   git push origin v0.1.0
+   ```
+
+   The workflow checks the versions, builds, tests the package in a new
+   project, waits for your approval (the `pypi` environment), publishes to
+   PyPI and creates the GitHub release with the built files.
+8. **After.** In a new folder, `pip install django-mcms` and follow
+   [Getting started](docs/Guides/01-Getting-started.md) once more. Check the
+   page <https://pypi.org/project/django-mcms/>.
+
+A published version can never be uploaded again (PyPI refuses the same
+version twice, even after deleting it). A broken release is fixed with a new
+patch release (`0.1.1`); if it is harmful, *yank* it on PyPI (installers
+then skip it unless asked for that exact version).
 
 Version numbers follow Semantic Versioning. Before 1.0.0, a minor version may
 contain breaking changes; they are always listed in the changelog.

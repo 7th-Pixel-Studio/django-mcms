@@ -79,6 +79,8 @@ urlpatterns = [
     # your own URLs
     path("", include("mcms.urls")),
 ]
+
+handler404 = "mcms.views.not_found"  # the site's 404 page for every missing URL
 ```
 
 Then:

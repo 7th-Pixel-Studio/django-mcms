@@ -5,7 +5,9 @@ description = "A component-based website CMS for Django, by 7th Pixel Studio."
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-authors = [{ name = "7th Pixel Studio" }]
+authors = [{ name = "7th Pixel Studio", email = "7thpixelstudio@gmail.com" }]
+maintainers = [{ name = "7th Pixel Studio", email = "7thpixelstudio@gmail.com" }]
+keywords = ["django", "cms", "website", "page builder", "visual editor", "themes"]
 requires-python = ">=3.13"
 dependencies = ["django>=6.0"]
 classifiers = [
@@ -13,9 +15,12 @@ classifiers = [
     "Framework :: Django",
     "Framework :: Django :: 6.0",
     "Intended Audience :: Developers",
+    "Environment :: Web Environment",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content :: Content Management System",
     "Topic :: Internet :: WWW/HTTP :: Site Management",
     "Typing :: Typed",
 ]
@@ -26,6 +31,8 @@ postgres = ["psycopg[binary]>=3.3.4"]
 [project.urls]
 Homepage = "https://github.com/7th-Pixel-Studio/django-mcms"
 Repository = "https://github.com/7th-Pixel-Studio/django-mcms"
+Documentation = "https://github.com/7th-Pixel-Studio/django-mcms/blob/main/docs/README.md"
+Issues = "https://github.com/7th-Pixel-Studio/django-mcms/issues"
 Changelog = "https://github.com/7th-Pixel-Studio/django-mcms/blob/main/CHANGELOG.md"
 
 [build-system]
@@ -34,9 +41,12 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mcms"]
+# Never ship caches or compiled files, even if a local .gitignore misses them.
+exclude = ["**/__pycache__", "**/*.py[cod]", "**/.ruff_cache", "**/.mypy_cache"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/mcms", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+include = ["src/mcms", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
+exclude = ["**/__pycache__", "**/*.py[cod]", "**/.ruff_cache", "**/.mypy_cache"]
 
 # --- Workspace -------------------------------------------------------------
 
