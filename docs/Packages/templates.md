@@ -30,6 +30,8 @@ the same way.
 | `testimonials` | Testimonials | section |
 | `pricing` | Pricing | section |
 | `contact-form` | Contact Form | section |
+| `search-box` | Search Box | component |
+| `search-results` | Search Results | section |
 | `header-basic` | Header — Basic | section |
 | `header-hero` | Header — Hero | section |
 | `footer-basic` | Footer — Basic | section |

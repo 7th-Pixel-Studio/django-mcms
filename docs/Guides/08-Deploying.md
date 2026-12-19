@@ -34,6 +34,18 @@ MCMS_PLUGINS_ROOT = "/var/lib/example/plugins"
   recommended (`pip install "django-mcms[postgres]"`), and site search ranks
   results only on PostgreSQL.
 - **Secrets** come from the environment, never from the repository.
+- **E-mail.** Form notifications use Django's e-mail settings: set
+  `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` (from
+  the environment), `EMAIL_USE_TLS` and `DEFAULT_FROM_EMAIL`, and each site's
+  **form notification e-mails** in Site settings.
+- **Shared cache.** The form submission limit counts in Django's cache. With
+  more than one server process (Gunicorn workers…), configure a shared
+  cache (Redis, Memcached or `django.core.cache.backends.db.DatabaseCache`).
+  Behind a proxy, also set `MCMS_FORMS_CLIENT_IP_HEADER = "X-Forwarded-For"`.
+- **Upload size.** A proxy in front of Django has its own limit on request
+  size (nginx's default `client_max_body_size` is 1 MB). Set it a little
+  above `MCMS_FILES_MAX_UPLOAD_SIZE` (20 MB by default), or the proxy refuses
+  larger uploads itself (status 413) before MCMS can say why.
 - **404 page.** With `DEBUG = False`, add `handler404 = "mcms.views.not_found"`
   to your root URLconf so that every missing URL shows the site's 404 page
   (choose it in **Site settings**), not Django's plain one.

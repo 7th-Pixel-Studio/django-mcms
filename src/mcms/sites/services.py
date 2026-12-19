@@ -84,6 +84,15 @@ def not_found_path_for_site(site_id: int) -> str:
     return str(found.not_found_path or "").strip() if found is not None else ""
 
 
+def form_notification_emails(site_id: int) -> list[str]:
+    """Return the site's form notification addresses (Site settings), as typed."""
+    found = site_settings(site_id)
+    text = str(found.form_notify_emails or "") if found is not None else ""
+    return [
+        part.strip() for part in text.replace(",", "\n").splitlines() if part.strip()
+    ]
+
+
 def can_edit_site(user: AbstractBaseUser | AnonymousUser | None, site_id: int) -> bool:
     """
     Return whether ``user`` may edit the pages and layouts of a site.

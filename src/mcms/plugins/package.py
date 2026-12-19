@@ -14,7 +14,7 @@ import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from mcms.core.exceptions import MCMSError
 from mcms.plugins.exceptions import PluginPackageError
@@ -118,8 +118,21 @@ def _check_template(path: Path, name: str) -> None:
 
     text = _read_text(path, f"templates/{name}")
     try:
-        validate_template(TemplateSerializer().from_json(text))
+        template = TemplateSerializer().from_json(text)
+        validate_template(template)
+        # Its components must exist and its values be valid: before, a
+        # template missing a required value installed fine and then could
+        # not be added in the editor.
+        template.tree.validate_values(_component_registry())
     except (MCMSError, ValueError, TypeError, KeyError) as error:
         raise PluginPackageError(
             f"'templates/{name}' is not a valid MCMS template: {error}"
         ) from error
+
+
+def _component_registry() -> Any:
+    """The installation's components (built-in and from extensions)."""
+    from django.apps import apps
+
+    config: Any = apps.get_app_config("mcms_components")
+    return config.component_registry

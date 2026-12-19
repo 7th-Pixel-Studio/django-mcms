@@ -8,7 +8,7 @@ extensions with code belong in `mcms.contrib`; see ADR-015).
 
 | Kind | Where | State |
 | --- | --- | --- |
-| Bundled | `mcms/plugins/bundled/<identifier>/<version>/` | Always on; cannot be replaced or removed |
+| Bundled | `mcms/plugins/bundled/<identifier>/<version>/` | Always on; cannot be replaced or removed; listed at the top of **MCMS Plugins › Plugins** |
 | Uploaded | `MCMS_PLUGINS_ROOT/<identifier>/<version>/` | Installed off; not reviewed |
 | Store | `MCMS_PLUGINS_ROOT/<identifier>/<version>/` | Installed off; reviewed by 7th Pixel Studio |
 
@@ -83,7 +83,8 @@ Nothing is installed unless every check passes (the package is prepared in
   or CHANGELOG files. So no server code, no HTML, nothing undeclared.
 - **Resources:** the right extension for their list (`.json` templates, `.js`
   or `.mjs` scripts, `.css` styles); scripts and styles are UTF-8 text;
-  templates are valid MCMS templates.
+  templates are valid MCMS templates whose components are installed and
+  whose values suit them (required values present, choices valid).
 - **Paths and entries:** no absolute paths, `..`, back-slashes, links, special
   files, encrypted entries, or file/folder collisions.
 - **Sizes:** at most 1,000 files, 20 MiB a file, 100 MiB in all, compression

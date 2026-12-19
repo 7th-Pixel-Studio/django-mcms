@@ -28,7 +28,8 @@ class MultipleFileField(forms.FileField):
         Validate each uploaded file individually.
 
         Every file is checked (type, size) before any is stored, and all
-        problems are reported together.
+        problems are reported together, each naming its file. If any file is
+        refused, none is stored.
         """
         single_file_clean = super().clean
 

@@ -37,6 +37,7 @@ from mcms.components.component import Component
 from mcms.components.global_fields import NO_TRANSLATE_FIELD, VARIANT_FIELD
 from mcms.content.fields.base import Field
 from mcms.content.fields.string.base import BaseStringField
+from mcms.core.constants import FORM_HONEYPOT_FIELD
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import MCMSEvent, Severity, format_exception_traceback
@@ -344,7 +345,10 @@ class Renderer:
         return ""
 
     def render_csrf_input(self) -> str:
-        """Render the hidden CSRF input for a POST form."""
+        """
+        Render the hidden inputs of a POST form: the CSRF token, then the
+        spam trap (a field people do not see and bots fill in).
+        """
         csrf_context = _csrf_context.get()
         if not csrf_context:
             return ""
@@ -356,8 +360,15 @@ class Renderer:
 
         return str(
             format_html(
-                '<input type="hidden" name="csrfmiddlewaretoken" value="{}">',
+                '<input type="hidden" name="csrfmiddlewaretoken" value="{}">'
+                # Off-screen rather than type=hidden (bots skip hidden fields);
+                # out of the tab order and hidden from screen readers.
+                '<div aria-hidden="true" style="position:absolute;left:-10000px;'
+                'top:auto;width:1px;height:1px;overflow:hidden">'
+                '<label>Leave this field empty <input type="text" name="{}" '
+                'value="" tabindex="-1" autocomplete="off"></label></div>',
                 token,
+                FORM_HONEYPOT_FIELD,
             )
         )
 

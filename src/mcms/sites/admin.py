@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 from django import forms
 from django.apps import apps
 from django.contrib import admin
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import HttpRequest
 
 from mcms.sites.models import SiteSettings
@@ -53,7 +55,21 @@ class SiteSettingsForm(_SiteSettingsFormBase):
         """All fields; the 404 page as a list of the site's pages."""
 
         model = SiteSettings
-        fields = ("site", "theme", "editors", "not_found_path")
+        fields = ("site", "theme", "editors", "not_found_path", "form_notify_emails")
+
+    def clean_form_notify_emails(self) -> str:
+        """Refuse addresses that are not e-mail addresses, naming them."""
+        text = str(self.cleaned_data.get("form_notify_emails") or "")
+        parts = [p.strip() for p in text.replace(",", "\n").splitlines() if p.strip()]
+        wrong = []
+        for part in parts:
+            try:
+                validate_email(part)
+            except ValidationError:
+                wrong.append(part)
+        if wrong:
+            raise ValidationError("Not an e-mail address: " + ", ".join(wrong) + ".")
+        return "\n".join(parts)
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Offer the pages of the settings' site for the 404 page."""

@@ -35,6 +35,14 @@ The full default list is in [mcms.files](../Packages/files.md#upload-checks).
 The files app raises `ImproperlyConfigured` when a file operation needs a
 required setting that is missing.
 
+### Forms
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MCMS_FORMS_RATE_LIMIT` | `(5, 600)` | At most this many submissions per visitor address and site in this many seconds; `None` turns the limit off. Counted in Django's cache (share it between processes) |
+| `MCMS_FORMS_CLIENT_IP_HEADER` | `""` | Header holding the visitor's address behind a trusted proxy, such as `"X-Forwarded-For"` (its first address). Empty: `REMOTE_ADDR` |
+| `MCMS_FORMS_NOTIFY_EMAILS` | `[]` | Where to e-mail accepted submissions when a site has no addresses of its own (Site settings) |
+
 ### Plugins
 
 | Setting | Default | Meaning |

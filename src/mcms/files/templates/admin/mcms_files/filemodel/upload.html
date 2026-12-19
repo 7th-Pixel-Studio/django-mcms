@@ -21,7 +21,15 @@
     <form method="post" enctype="multipart/form-data" class="mcms-file-upload__form">
       {% csrf_token %}
 
-      {{ form.non_field_errors }}
+      {% if form.errors %}
+        {# The upload field's errors (refused types, sizes). Before C76 the #}
+        {# template showed a field "file" that does not exist, so none showed. #}
+        <div class="errornote mcms-file-upload__errors" role="alert">
+          <p>Nothing was uploaded:</p>
+          {{ form.non_field_errors }}
+          {{ form.upload.errors }}
+        </div>
+      {% endif %}
 
       <div id="mcms-file-upload-dropzone" class="mcms-file-upload__dropzone" tabindex="0" role="button" aria-label="Choose files to upload">
         <div class="mcms-file-upload__icon" aria-hidden="true">↑</div>
@@ -36,10 +44,6 @@
 
         {{ form.upload }}
       </div>
-
-      {% if form.file.errors %}
-        <div class="errornote">{{ form.file.errors }}</div>
-      {% endif %}
 
       <div id="mcms-file-upload-selection" class="mcms-file-upload__selection" hidden>
         <strong>Selected files</strong>

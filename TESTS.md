@@ -430,9 +430,13 @@ Uses the demo's **destinations** source.
   PDF at once. All four appear in the grid with previews (the PDF with an
   icon), newest first.
 - [ ] **7.2 Refused types.** Upload `test.html`, `script.js` and
-  `icon.svg`. Each is refused with a message; nothing is stored.
-- [ ] **7.3 Large file.** Upload a file over 20 MB. It is refused with a
-  message about the size.
+  `icon.svg` together with one image. Above the drop zone, a red box says
+  "Nothing was uploaded:" and lists each refused file by name with the
+  reason (type not allowed, and the allowed types). Nothing is stored, the
+  image included; upload the image alone and it is stored.
+- [ ] **7.3 Large file.** Upload a file over 20 MB. The red box names it
+  with its size and the largest allowed size; nothing is stored. (Behind a
+  proxy, see *Deploying*: the proxy's own limit must be above 20 MB.)
 - [ ] **7.4 Search and filters.** Search for part of a file name; filter by
   category *Image*. The grid narrows accordingly.
 - [ ] **7.5 Details.** Open a file: name, type, size and URL show; the URL
@@ -480,56 +484,103 @@ Uses the demo's **destinations** source.
 
 ## 9. Search
 
-- [ ] **9.1** Make a page `/search/` with a **Container** whose data context
-  is Type *Search*, Source `--query.q--`, Context *r*, holding a **Link**
-  with `href` `--r.path--` and content `--r.title--`, and a **Paragraph**
-  `--r.excerpt--`. Publish.
-- [ ] **9.2** Add to the layout's header a **Form** (method `get`, action
-  `/search/`) with a text **Input** named `q` and a submit button. Save.
-- [ ] **9.3** Search for a word from the *About* page. The results list
-  *About* with an excerpt; the link opens it.
-- [ ] **9.4** Search for a word that appears nowhere. No results; no error.
+A data context of type *Search* lists the site's published pages that
+contain the words in its source (`--query.q--`: the `q` of the address).
+
+- [ ] **9.1** Make a page `/search/`, add the **Search Results** template
+  and publish. (It is a heading and an article with a Search data context,
+  source `--query.q--`, context `result`, holding a link `--result.title--`
+  to `--result.path--` and a paragraph `--result.excerpt--`.) Opened without
+  `?q=`, it shows only the heading.
+- [ ] **9.2** In the layout, add the **Search Box** template to the header
+  (a GET form to `/search/` with a field `q`). Save.
+- [ ] **9.3** On any public page, search for a word from the *About* page.
+  The browser goes to `/search/?q=…`, which lists *About* with an excerpt
+  around the word; the link opens it.
+- [ ] **9.4** Search for a word that appears nowhere. Only the heading
+  shows; no error.
 
 ---
 
 ## 10. Forms
 
-- [ ] **10.1** Add the **Contact Form** template to a page and publish.
-- [ ] **10.2** Fill it in and send. The page reloads with `?form=sent`
-  (and the form plugin's thank-you message, if shown).
-  **MCMS Pages › Form submissions** lists the submission with your values.
-- [ ] **10.3** Send the form with a required field empty. The browser
-  stops it, or the page shows `?form=error` with a message; nothing is
-  stored.
+- [ ] **10.1** Add the **Contact Form** template to a page and publish. It
+  has *Your name*, *E-mail address* and *Message* fields and **Send
+  Message**.
+- [ ] **10.2** Fill it in and send. The page stays; under the form, "Thank
+  you. Your message was sent." appears and the fields are cleared.
+  **MCMS Pages › Form submissions** lists the submission (form `contact`)
+  with your values.
+- [ ] **10.3** Try to send it with a field empty: the browser stops it and
+  points at the field; nothing is stored.
+- [ ] **10.4 Without JavaScript.** Turn JavaScript off in the browser (or
+  in its developer tools) and send the form: the page reloads with
+  `?form=sent`, and the submission is listed.
+- [ ] **10.5 The submissions list.** **MCMS Pages › Form submissions**
+  shows, for each submission, the date, the form, its fields and values
+  (long values shortened, at most six fields, then "and N more"), the page
+  and the site. Open one: every field in full, in a table.
+- [ ] **10.6 Spam trap.** View the page's source (or inspect the form): it
+  holds a field `mcms_website` inside a box marked `aria-hidden="true"`,
+  placed off-screen; it is not visible, and Tab skips it. In the developer
+  tools, type something into that field and send the form: "Thank you…"
+  shows, but no submission is stored.
+- [ ] **10.7 E-mail.** In the demo, e-mails are printed in the terminal
+  running `runserver` (console e-mail backend). In **Site settings**, set
+  **Form notification e-mails** to `you@example.com, not-an-address`: saving
+  is refused, naming `not-an-address`. Set it to `you@example.com` and send
+  the contact form with your e-mail address: the terminal shows a message to
+  `you@example.com`, Reply-To your address, listing the form, the page and
+  every field.
+- [ ] **10.8 Too many.** Send the contact form six times within ten
+  minutes: the sixth shows "Too many submissions. Please wait a few minutes
+  and try again." and is not stored (nor e-mailed).
+- [ ] **10.9 A plugin's hook.** In the browser console on that page, run
+  `document.addEventListener("mcms:form:submit", (e) => { e.preventDefault(); console.log("stopped", e.detail.form.name); })`
+  and send the form: the console says `stopped contact`, and nothing is sent
+  (reload the page to remove the listener).
 
 ---
 
 ## 11. Plugins (superuser)
 
-Needs network access for the store tests (11.3–11.5).
+Uses the sample plugins (`mcms-sample-plugins.zip`, see its README). The
+store tests (11.3–11.5) need network access and the sample store plugin
+published on GitHub and listed in the store's `index.json`.
 
-- [ ] **11.1** **MCMS Plugins › Plugins** lists the bundled plugins
-  `mcms_form`, `mcms_navigation`, `mcms_popup` as bundled and active.
+- [ ] **11.1** **MCMS Plugins › Plugins**: above the installed plugins, a
+  table **Bundled plugins — part of MCMS, always on** lists *MCMS Form*,
+  *MCMS Navigation* and *MCMS Popup* (`mcms_form`, `mcms_navigation`,
+  `mcms_popup`), version 1.0.0, what each provides, and a green tick.
 - [ ] **11.2** As **editor**, MCMS Plugins is not in the admin.
-- [ ] **11.3 Store.** **Plugin store** lists the store's plugins. Install
-  one. It is listed as installed and **off**.
-- [ ] **11.4 Activate.** Tick **Active**. Its templates appear at the end of
-  the editor's **Components** tab as *plugin/template*, with a tooltip
-  naming the plugin; adding one works. The public pages load its scripts
-  and styles (inspect the page source: `/_mcms/plugins/…`).
-- [ ] **11.5 Update and roll back.** When a newer version is listed, use
-  **Update**; then on the plugin's page, **Versions › Roll back to …**. The
-  version changes each time and the site keeps working.
+- [ ] **11.3 Store.** **Plugin store** lists *Back to Top*. Install it. It
+  is listed under **Installed plugins**, reviewed, and **off**.
+- [ ] **11.4 Activate.** Tick **Active**, save. In the editor's
+  **Components** tab, **Templates** ends with *Back to Top Link*, with a
+  tooltip naming the plugin; adding it works. On a long public page, scroll
+  down: a round "↑" button appears bottom right in the theme's accent
+  colour; it scrolls back up. The page source loads
+  `/_mcms/plugins/pixel_back_to_top/1.0.0/…`.
+- [ ] **11.5 Update and roll back.** After 1.1.0 is in the store, the list's
+  **Update** column shows 1.1.0; use **Update**: the button becomes fully
+  round with a shadow. On the plugin's page, **Versions › Roll back to
+  1.0.0**: it is as before. The site keeps working each time.
 - [ ] **11.6 Upload.** **Upload ZIP** shows an at-your-own-risk warning.
-  Upload a ZIP of a valid plugin folder: it installs, off. Upload a ZIP that
-  contains a `.py` file: it is refused with the reason.
-- [ ] **11.7 Editor scripts of uploaded plugins.** An uploaded plugin with
-  editor scripts does not load them in the editor until **Allow editor
-  scripts** is ticked.
-- [ ] **11.8 Dependencies.** Turning off a plugin that an active plugin
-  needs is refused with a message naming it.
-- [ ] **11.9 Remove.** Remove the uploaded plugin. It leaves the list and
-  its templates leave the editor.
+  Upload `sample_notice-1.0.0.zip`: it installs, not reviewed, off. Upload
+  `sample_refused-1.0.0.zip`: it is refused, naming `server.py`.
+- [ ] **11.7 Editor scripts of uploaded plugins.** Turn *Sample Notice* on.
+  Its template *Sample Notice* is offered in the editor and public pages
+  show articles with a dashed outline (and "Sample Notice plugin: public
+  script loaded." in the browser console). The editor shows **no** purple
+  badge. Tick **Allow editor scripts**, reload the editor: the badge
+  "Sample Notice: editor script loaded" appears bottom left.
+- [ ] **11.8 Dependencies.** Upload `sample_notice_dark-1.0.0.zip`. With
+  *Sample Notice* off, turning *Sample Notice Dark* on is refused, naming
+  `sample_notice`. With both on (articles turn dark), turning *Sample
+  Notice* off is refused with a message naming *Sample Notice Dark*.
+- [ ] **11.9 Remove.** Remove *Sample Notice Dark*, then *Sample Notice*.
+  They leave the list, their template leaves the editor, and public pages
+  no longer load their files.
 
 ---
 

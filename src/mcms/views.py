@@ -113,7 +113,8 @@ def submit_form(request: HttpRequest, handler: str) -> HttpResponse:
 
     Answers JSON to requests that accept it; otherwise redirects to the form's
     ``next`` field or the page it came from, adding ``form=sent`` or
-    ``form=error``.
+    ``form=error``. A visitor over the submission limit gets status 429; an
+    accepted submission is e-mailed to the site's notification addresses.
     """
     if handler not in forms.form_handlers:
         raise Http404(f"No form handler '{handler}'.")
@@ -121,7 +122,22 @@ def submit_form(request: HttpRequest, handler: str) -> HttpResponse:
     page_path = _referring_path(request)
     status = 200
 
-    if request.POST.get(forms.HONEYPOT_FIELD):
+    if forms.over_rate_limit(request, site.id):
+        MCMSEventCollector().emit(
+            severity=Severity.WARNING,
+            code=EventCode.FORM_RATE_LIMITED,
+            message=(
+                f"Form submission refused: too many from {forms.client_ip(request)} "
+                f"(handler '{handler}')."
+            ),
+            operation="form.submit",
+        )
+        status = 429
+        result = forms.FormResult(
+            ok=False,
+            message="Too many submissions. Please wait a few minutes and try again.",
+        )
+    elif request.POST.get(forms.HONEYPOT_FIELD):
         # A bot filled the hidden field: pretend it worked, keep nothing.
         result = forms.FormResult()
     else:
@@ -156,6 +172,8 @@ def submit_form(request: HttpRequest, handler: str) -> HttpResponse:
                 )
             if not result.ok and status == 200:
                 status = 422
+            if result.ok:
+                _notify(submission, site.name or site.domain)
 
     if "application/json" in request.headers.get("Accept", ""):
         return JsonResponse(
@@ -167,6 +185,23 @@ def submit_form(request: HttpRequest, handler: str) -> HttpResponse:
     return HttpResponseRedirect(
         f"{target}{separator}form={'sent' if result.ok else 'error'}"
     )
+
+
+def _notify(submission: forms.FormSubmission, site_name: str) -> None:
+    """E-mail an accepted submission; a failure is logged, never shown."""
+    try:
+        forms.notify(submission, site_name)
+    except Exception as error:
+        MCMSEventCollector().emit(
+            severity=Severity.WARNING,
+            code=EventCode.FORM_NOTIFICATION_FAILED,
+            message=(
+                f"The '{submission.form}' submission was kept, but the "
+                f"notification e-mail failed: {error}"
+            ),
+            operation="form.notify",
+            traceback=format_exception_traceback(error),
+        )
 
 
 def _clean_fields(request: HttpRequest) -> dict[str, str | list[str]] | None:

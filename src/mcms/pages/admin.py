@@ -8,7 +8,7 @@ from django.contrib import admin
 from django.forms import ModelForm
 from django.http import HttpRequest
 from django.urls import reverse
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import SafeString
 
 from mcms.pages.models.forms import FormSubmissionModel
@@ -80,13 +80,63 @@ class RedirectAdmin(SiteScopedModelAdmin):
     search_fields = ("old_path", "new_path")
 
 
+#: Fields shown per submission in the list, and characters per value.
+LIST_FIELDS = 6
+LIST_VALUE_LENGTH = 80
+
+
+def _shown(value: object, length: int | None = None) -> str:
+    """A submitted value as text (a list joined), cut to ``length``."""
+    text = ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+    text = " ".join(text.split()) if length else text
+    if length and len(text) > length:
+        text = text[: length - 1] + "…"
+    return text
+
+
 @admin.register(FormSubmissionModel)
 class FormSubmissionAdmin(SiteScopedModelAdmin):
-    """Submissions saved by the ``store`` form handler (read-only)."""
+    """
+    Submissions saved by the ``store`` form handler (read-only).
 
-    list_display = ("form", "created_at", "page_path", "site")
+    The list shows what was sent (the first fields, shortened); a submission's
+    page shows every field in full.
+    """
+
+    list_display = ("created_at", "form", "submitted_fields", "page_path", "site")
+    list_display_links = ("created_at",)
     list_filter = ("site", "form")
-    readonly_fields = ("site", "form", "page_path", "data", "created_at")
+    search_fields = ("form", "page_path")
+    date_hierarchy = "created_at"
+    fields = ("site", "form", "page_path", "created_at", "submitted")
+    readonly_fields = ("site", "form", "page_path", "created_at", "submitted")
+
+    @admin.display(description="Submitted fields")
+    def submitted_fields(self, obj: FormSubmissionModel) -> SafeString:
+        """The first fields and their values, one per line (escaped)."""
+        items = list(dict(obj.data or {}).items())
+        shown = format_html_join(
+            "",
+            "<div><strong>{}</strong>: {}</div>",
+            (
+                (name, _shown(value, LIST_VALUE_LENGTH))
+                for name, value in items[:LIST_FIELDS]
+            ),
+        )
+        more = len(items) - LIST_FIELDS
+        if more > 0:
+            return format_html("{}<div><em>and {} more</em></div>", shown, more)
+        return shown or format_html("<em>{}</em>", "(no fields)")
+
+    @admin.display(description="Submitted fields")
+    def submitted(self, obj: FormSubmissionModel) -> SafeString:
+        """Every field and its full value, as a table (escaped)."""
+        rows = format_html_join(
+            "",
+            '<tr><th scope="row">{}</th><td style="white-space:pre-wrap">{}</td></tr>',
+            ((name, _shown(value)) for name, value in dict(obj.data or {}).items()),
+        )
+        return format_html("<table><tbody>{}</tbody></table>", rows)
 
     def has_add_permission(self, request: HttpRequest) -> bool:
         """Submissions come from visitors only."""

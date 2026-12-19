@@ -350,6 +350,32 @@ def test_templates_must_be_valid_mcms_templates(tmp_path):
         PluginInstaller(tmp_path / "root").install(source)
 
 
+def test_template_values_must_suit_their_components(tmp_path):
+    """A template that could not be added in the editor is refused at install."""
+    from mcms.render.node import RenderNode
+    from mcms.render.tree import RenderTree
+    from mcms.templates.definition import TemplateDefinition
+    from mcms.templates.enums import TemplateKind
+    from mcms.templates.serialization import TemplateSerializer
+
+    source = write_plugin(tmp_path / "src")
+    # An alert needs a data-key; an unknown component is refused too.
+    for root in (RenderNode("alert", {}), RenderNode("no_such_component", {})):
+        (source / "templates" / "example.json").write_text(
+            TemplateSerializer().to_json(
+                TemplateDefinition(
+                    identifier="example_card",
+                    name="Example card",
+                    kind=TemplateKind.COMPONENT,
+                    tree=RenderTree(root=root),
+                )
+            )
+        )
+
+        with pytest.raises(PluginPackageError, match="not a valid MCMS template"):
+            PluginInstaller(tmp_path / "root").install(source)
+
+
 def test_resources_must_have_the_right_extension(tmp_path):
     source = write_plugin(tmp_path / "src")
     (source / "js" / "example.py").write_text("print(1)")

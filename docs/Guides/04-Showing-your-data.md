@@ -155,13 +155,26 @@ type `Json` reads a JSON file among your static files, such as
 
 ## Site search
 
-Publishing a page stores its text for search. A search page needs:
+A data context of type **Search** is like a list from a data source, but
+what it lists is your own site's published pages that contain some words.
+Its **Source** is those words, usually `--query.q--`: the `q` in the page's
+address (`/search/?q=lions`). Like any list, the element is repeated once
+per page found, and inside it `--result.title--`, `--result.path--`,
+`--result.description--` and `--result.excerpt--` (the text around the
+first match) describe that page. Nothing is found when there are no words,
+so the element simply does not appear.
 
-1. a form (method GET) with a text field named `q` whose action is the
-   search page's path, for example in the layout's header;
-2. on the search page, an element with a data context of type `Search`,
-   source `--query.q--`, context `result`, and inside it
-   `--result.title--`, `--result.excerpt--` and a link to `--result.path--`.
+Publishing a page stores its text for search. The quickest search:
+
+1. Add the **Search Box** template where visitors should search, for
+   example in the layout's header. It is a form (method GET) with a field
+   named `q` that opens `/search/?q=…`.
+2. Create a page at `/search/` and add the **Search Results** template: an
+   article with a Search data context (source `--query.q--`, context
+   `result`) holding a linked title and the excerpt. Publish it.
+
+The bundled form plugin leaves GET forms to the browser, so submitting the
+box loads the results page; it only sends POST forms in the background.
 
 On PostgreSQL results are ranked by full-text search; on other databases
 every word must match. After an upgrade, `python manage.py mcms_reindex`
@@ -169,10 +182,20 @@ rebuilds the search text.
 
 ## Forms
 
-A **Form** component with method `post` and action `/forms/store/` saves
-what visitors send (admin: **Form submissions**). Give it a hidden field
-`form` (its name, such as `contact`) and a hidden field `next` (where to go
-afterwards). For your own handling (send an email, add to a newsletter),
+The **Contact Form** template is a working form: name, e-mail address and
+message, sent to `/forms/store/`, which saves what visitors send (admin:
+**Form submissions**). To make your own, use a **Form** component with
+method `post` and action `/forms/store/`, put each field inside its
+**Label**, and give it a hidden field `form` (its name, such as `contact`).
+With the bundled form plugin, the form is sent in the background and the
+handler's message ("Thank you…", or what to correct) appears under the
+form; without JavaScript, the page reloads with `?form=sent` or
+`?form=error` (a hidden field `next` chooses the page instead).
+
+Every POST form gets a hidden spam trap, and each visitor may send five
+submissions in ten minutes. To be told of each submission by e-mail, fill
+in **form notification e-mails** in **Site settings**. The admin's **Form
+submissions** list shows what each visitor sent. For your own handling (send an email, add to a newsletter),
 register a form handler; see [mcms.pages](../Packages/pages.md#forms).
 
 ## When something is wrong

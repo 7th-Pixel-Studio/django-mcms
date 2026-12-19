@@ -175,3 +175,24 @@
     padding: 30px 20px;
   }
 }
+
+/*
+ * Refused files (type, size): shown above the drop zone
+ */
+
+.mcms-file-upload__errors p {
+  margin: 0 0 6px;
+}
+
+.mcms-file-upload__errors ul.errorlist {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.mcms-file-upload__errors ul.errorlist li {
+  list-style: disc;
+  background: none;
+  padding: 2px 0;
+  color: inherit;
+  font-size: inherit;
+}

@@ -41,6 +41,18 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Form submissions are e-mailed to the site's **form notification e-mails**
+  (Site settings) or `MCMS_FORMS_NOTIFY_EMAILS`, with the visitor as
+  Reply-To; a failed e-mail is logged (`form.notification_failed`).
+- A limit on form submissions per visitor (`MCMS_FORMS_RATE_LIMIT`, default
+  5 in 10 minutes; `MCMS_FORMS_CLIENT_IP_HEADER` behind a proxy); over it,
+  status 429 and `form.rate_limited`.
+- The **Form submissions** admin list shows the submitted fields; a
+  submission's page shows them in a table.
+- Plugin scripts can stop a submission by cancelling `mcms:form:submit`
+  (documented as the way plugins hook into forms).
+- Templates **Search Box** (a GET form to `/search/`) and **Search
+  Results** (a Search data context listing the pages found).
 - A search in the properties panels of the page and theme editors: it
   filters properties by name (token names, style properties, component
   fields), never their values; the page editor's Data Context box always
@@ -293,6 +305,21 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Fixed
 
+- **MCMS Plugins › Plugins** lists the bundled plugins (always on) above the
+  installed ones.
+- Installing a plugin checks that its templates' values suit the installed
+  components; before, such a template installed and then failed in the
+  editor.
+- The form spam trap works: every POST form carries it (`mcms_website`,
+  off-screen). It was checked but never rendered, and its old name
+  (`website`) dropped real "website" fields as spam.
+- Search boxes open the results page: the bundled form plugin no longer
+  stops GET forms. POST forms sent by it show the handler's message in the
+  form (`mcms:form:success`/`error` are now cancelable to replace that).
+- The Contact Form template works: it posts name, e-mail and message to
+  `/forms/store/` (before: to `#`, with no fields).
+- The admin's **Upload files** page shows why files were refused (type,
+  size), naming each file; before, nothing was stored and nothing was said.
 - Theme editor: after a refused change (a style naming a missing token), the
   corrected value no longer fails with the old error; refused operations
   never enter the working copy, and a new, empty style is kept.

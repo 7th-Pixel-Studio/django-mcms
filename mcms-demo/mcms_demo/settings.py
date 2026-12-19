@@ -183,3 +183,16 @@ MCMS_FILES_BASE_URL = "/static/media/mcms"
 
 # Installed plugins (outside the code; created when the first plugin is installed).
 MCMS_PLUGINS_ROOT = BASE_DIR / "plugins"
+
+# E-mail: form notifications (Site settings › form notification e-mails).
+# In debug mode they are printed in the terminal; otherwise they are sent
+# through the SMTP server given in the environment.
+DEFAULT_FROM_EMAIL = os.environ.get("MCMS_DEMO_FROM_EMAIL", "mcms@localhost")
+if DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+else:
+    EMAIL_HOST = os.environ.get("MCMS_DEMO_EMAIL_HOST", "localhost")
+    EMAIL_PORT = int(os.environ.get("MCMS_DEMO_EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("MCMS_DEMO_EMAIL_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("MCMS_DEMO_EMAIL_PASSWORD", "")
+    EMAIL_USE_TLS = True

@@ -104,11 +104,69 @@ def subscribe(request, submission):
 form_handlers.register("subscribe", subscribe)
 ```
 
-Protection: the CSRF token (POST forms get it automatically), a honeypot field
-`website` (hide it with CSS; bots that fill it are ignored), at most 50 fields
-of at most 5,000 characters. File uploads are not handled. A handler that raises
-is logged (`form.handler_failed`) and the visitor gets a message with the
-error id.
+Protection:
+
+- **CSRF token:** added to every POST form when it is drawn.
+- **Spam trap:** also added to every POST form: a field `mcms_website`
+  placed off-screen, out of the tab order and hidden from screen readers.
+  People leave it empty; a submission with it filled in is answered "sent"
+  and dropped (no handler, no e-mail).
+- **Submission limit:** `MCMS_FORMS_RATE_LIMIT` (default `(5, 600)`: five
+  submissions per visitor address and site in ten minutes; `None` turns it
+  off). Over it, the answer is status 429 ("Too many submissions…") and
+  `form.rate_limited` is logged. The count is kept in Django's cache: with
+  several server processes, configure a shared cache (Redis, Memcached or
+  the database cache), or each process counts on its own. Behind a proxy,
+  set `MCMS_FORMS_CLIENT_IP_HEADER` (such as `"X-Forwarded-For"`) so the
+  visitor's address is used, not the proxy's; only behind a proxy that sets
+  it, since visitors can send the header themselves.
+- **Size:** at most 50 fields of at most 5,000 characters. File uploads are
+  not handled.
+
+A handler that raises is logged (`form.handler_failed`) and the visitor gets
+a message with the error id.
+
+### E-mail notification
+
+After any handler accepts a submission, MCMS e-mails it (form name, page and
+every field) to the site's **form notification e-mails** (Site settings), or,
+if the site has none, to `MCMS_FORMS_NOTIFY_EMAILS`. The visitor's `email`
+field, when it is a valid address, becomes the Reply-To, so answering the
+e-mail answers the visitor. Sending uses Django's e-mail settings
+(`EMAIL_BACKEND`, `EMAIL_HOST`…, `DEFAULT_FROM_EMAIL`). A failure to send
+never loses the submission or bothers the visitor: it is logged as
+`form.notification_failed`. The e-mail is sent while the visitor waits; a
+slow mail server makes sending the form slow.
+
+### In the browser: hooking plugins in
+
+The bundled `mcms_form` plugin sends POST forms in the background (GET forms,
+such as a search box, load normally; `data-mcms-form="native"` leaves a form
+to the browser) and fires these events on the form (they bubble, and
+`event.detail.form` is the form):
+
+| Event | When | `preventDefault()` |
+| --- | --- | --- |
+| `mcms:form:submit` | Before sending | Stops the submission |
+| `mcms:form:response` | Every answer (`detail.status`, `detail.data`) | — |
+| `mcms:form:success` | Accepted (`detail.data.message`) | Replaces the plugin's thank-you message |
+| `mcms:form:error` | Refused or failed (`detail.message`, `detail.data.errors`) | Replaces the plugin's error message |
+
+This is how plugins hook into form submissions: they run in the visitor's
+browser, as plugins cannot run code on the server. For example, a plugin's
+script that counts sent contact forms in an analytics tool:
+
+```js
+document.addEventListener("mcms:form:success", (event) => {
+  if (event.detail.form.name === "contact") {
+    window.analytics?.track("Contact form sent");
+  }
+});
+```
+
+Code that must run on the server for each submission (a CRM, a newsletter)
+is a form handler, registered by your own Django app or an `mcms.contrib`
+extension, as above.
 
 ## Development
 

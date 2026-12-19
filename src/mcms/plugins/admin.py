@@ -172,6 +172,44 @@ class PluginAdmin(_ModelAdmin):
             request, "admin/mcms_plugins/pluginmodel/upload.html", context
         )
 
+    # --- The list: installed plugins, and the bundled ones -------------------------
+
+    def changelist_view(
+        self, request: HttpRequest, extra_context: dict[str, Any] | None = None
+    ) -> HttpResponse:
+        """
+        List the installed plugins, with the bundled ones above them.
+
+        Bundled plugins have no database record (they ship with MCMS and are
+        always on), so the admin's own list cannot show them (O6).
+        """
+        manager = _plugin_manager()
+        bundled = [
+            {
+                "name": plugin.name,
+                "identifier": plugin.identifier,
+                "version": plugin.version,
+                "description": plugin.description,
+                "assets": ", ".join(
+                    f"{len(plugin.resources(kind))} {label}"
+                    for kind, label in (
+                        ("templates", "templates"),
+                        ("js", "scripts"),
+                        ("css", "styles"),
+                        ("editor_js", "editor scripts"),
+                    )
+                    if plugin.resources(kind)
+                )
+                or "—",
+            }
+            for plugin in sorted(
+                manager.plugin_registry.values(), key=lambda item: item.name.lower()
+            )
+        ]
+        return super().changelist_view(
+            request, {"bundled_plugins": bundled, **(extra_context or {})}
+        )
+
     # --- The plugin store ------------------------------------------------------------
 
     def get_urls(self) -> list[URLPattern]:

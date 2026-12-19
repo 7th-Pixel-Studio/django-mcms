@@ -66,3 +66,7 @@ class EventCode(StrEnum):
     # --- Forms ---------------------------------------------------------------
     #: A form handler raised an error; the visitor saw a generic failure.
     FORM_HANDLER_FAILED = "form.handler_failed"
+    #: A submission was accepted but the notification e-mail failed.
+    FORM_NOTIFICATION_FAILED = "form.notification_failed"
+    #: A visitor sent more submissions than ``MCMS_FORMS_RATE_LIMIT`` allows.
+    FORM_RATE_LIMITED = "form.rate_limited"

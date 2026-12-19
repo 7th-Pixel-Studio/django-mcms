@@ -19,6 +19,10 @@ from mcms.templates.definitions.hero.hero_split import create_hero_split
 from mcms.templates.definitions.layout.layout_content import create_layout_content
 from mcms.templates.definitions.pages.landing_page import create_landing_page
 from mcms.templates.definitions.pagination.page_navigation import create_page_navigation
+from mcms.templates.definitions.search.search import (
+    create_search_box,
+    create_search_results,
+)
 from mcms.templates.registry import TemplateRegistry
 
 
@@ -39,3 +43,5 @@ def register_builtin_templates(template_registry: TemplateRegistry) -> None:
     template_registry.register_template(create_landing_page())
     template_registry.register_template(create_page_navigation())
     template_registry.register_template(create_layout_content())
+    template_registry.register_template(create_search_box())
+    template_registry.register_template(create_search_results())

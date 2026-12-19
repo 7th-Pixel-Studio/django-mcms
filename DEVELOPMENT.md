@@ -165,8 +165,9 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M6b | Plugin store and installs from GitHub (pinned commits, reviewed), `mcms_plugins` command | Done (17 Dec 2026) |
 | M6c | Updates and rollback, plugin templates in the editor, admin polish | Done (17 Dec 2026, with M7a) |
 | M7a | Typing, docstrings and tests of `mcms.content`, `mcms.templates`, `mcms.files`, `mcms.layouts`; ratchets emptied | Done (17 Dec 2026) |
-| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (18 Dec 2026); M7b-fix1 to fix4 and fix6 to fix8 delivered (fix5 withdrawn), awaiting your checks |
-| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release | Not started |
+| M7b | Guides, API reference, architecture docs and ADRs current, README | Done (18 Dec 2026); manual-test fixes M7b-fix1 to fix13a delivered (fix5 withdrawn); manual tests (`TESTS.md`) in progress |
+| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | Not started (after the manual tests) |
+| M8 | Animations and effects (release 0.2.0): see [M8](#m8-animations-and-effects-020) | Planned, after 0.1.0 is deployed |
 
 ### M0: Restructure and tooling
 
@@ -320,6 +321,29 @@ and M6c (updates, rollback, templates).
 - [x] M7a: Checks pass on your machine
 - [ ] First release of `django-mcms` on PyPI
 
+### M8: Animations and effects (0.2.0)
+
+Planned after 0.1.0 is released and deployed (decision of 2026-12-18). It
+adds to the API without changing it, so it is a minor release. Already in
+place: theme `animations` (keyframes, compiled and checked), `motion`
+tokens, states (`:hover`, …) on styles and elements, and the CSS functions
+motion needs (`transform`, `filter`, `cubic-bezier()`). The `effects`
+column of `ThemeModel` and `Style.effects` exist but are not imported,
+exported or compiled yet.
+
+- [ ] A. Element motion: an **Animation** section in an element's
+  properties (entrance animation; on load or when scrolled into view;
+  duration; delay), a bundled plugin for "in view", and
+  `prefers-reduced-motion` respected everywhere
+- [ ] B. Effects: named, reusable sets of properties and states in the theme
+  (`lift`, `glow`, `glass`…), switched on by name on styles and elements;
+  imported, exported, checked and compiled like styles
+- [ ] C. Theme editor: **Animations** and **Effects** in the theme tree, a
+  keyframe editor and a live preview; the sample page shows every
+  animation and effect
+- [ ] D. Starter animations and effects in the default and seed themes;
+  guides, API reference and `TESTS.md`
+
 ---
 
 ## Decision log
@@ -349,6 +373,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-17 | Documentation stays Markdown in `docs/` (no documentation site) | M7b |
 | 2026-12-17 | The first release is 0.1.0, published at the end of M7c; until 1.0 a minor release may change the documented API | M7b, `docs/API/README.md` |
 | 2026-12-17 | The public API is what `docs/API/` documents; everything else is internal | M7b |
+| 2026-12-18 | Animations and effects come after the first release: 0.1.0 is released and deployed first, then M8 (0.2.0) | M8 |
 
 ---
 
@@ -442,6 +467,10 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | C73 | The theme editor previewed on the most recently created page only. It now previews on a sample page (every component in every variant, no layout, built from the component registry) or on any page of the sites the user may edit, chosen in **Preview on** without losing unsaved changes | Fixed M7b-fix11 |
 | C74 | The properties panels had no search, and the theme editor listed tokens and style properties in stored order. Both panels now have a search that filters properties by name only (a token's name, a style property, a component field; Data Context always stays, and a shown property keeps its values), and the theme editor lists tokens and style properties alphabetically | Fixed M7b-fix12 |
 | C75 | In the theme editor, a refused value (a style naming a token that does not exist) kept being sent: the editor wrote each change into its working copy before the server checked it, so every later request carried it and failed with the old value, even after the field was corrected. The server now refuses any theme operation that would leave the working copy invalid; the editor never changes the working copy itself (the panel edits a copy, additions are shown once the server has applied them, the panel and tree read the current working copy after undo); and a new, empty style is no longer dropped by the exporter | Fixed M7b-fix13 |
+| C76 | Files refused in the admin's **Upload files** page (type, size) were not stored, but no reason was shown: the page displayed the errors of a field `file` that does not exist (the field is `upload`). The errors now show above the drop zone, each naming its file; a refused type's message names the file too | Fixed M7b-fix14 |
+| C77 | Site search and the contact form did nothing on the public site: the bundled `mcms_form` plugin stopped every form submission and sent it in the background without showing anything, so a search box never opened the results page, and the contact form gave no feedback. The Contact Form template also posted to `#` (the page, which accepts no posts) and had no fields. `mcms_form` now leaves GET forms (and `data-mcms-form="native"`, and other targets) to the browser, asks handlers for JSON and shows their message in the form (cancelable events let a script do its own); the Contact Form posts name, e-mail and message to `/forms/store/`; new templates **Search Box** and **Search Results** | Fixed M7b-fix15 |
+| C78 | Form protection and follow-up were incomplete: the honeypot was checked but never rendered (and was named `website`, so a real "website" field was dropped as spam); nothing limited repeated submissions; nobody was told of a submission; the admin list showed no submitted values. Every POST form now carries an off-screen trap `mcms_website`; `MCMS_FORMS_RATE_LIMIT` (5 per 10 minutes per visitor and site, in the cache) answers 429; accepted submissions are e-mailed to the site's **form notification e-mails** (Site settings, migration `mcms_sites.0003`) or `MCMS_FORMS_NOTIFY_EMAILS`; `mcms:form:submit` can be cancelled by plugin scripts (the documented hook for plugins, which cannot run server code); the submissions list shows the fields | Fixed M7b-fix16 |
+| C79 | A plugin template whose values did not suit its components (a missing required value, an unknown component) passed the package checks and then could not be added in the editor. The checks now validate each template's values against the installed components | Fixed M7b-fix17 |
 
 ### Robustness and production
 
@@ -466,6 +495,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | O3 | `uv.lock` must be regenerated after M0 (`uv sync` does this) | M0 |
 | O4 | Fixed: sorting imports in M0 reordered `__init__.py` files and caused circular imports in `mcms.design` and `mcms.data` | M0 |
 | O5 | `mcms.content.adapters.django` (builders from MCMS fields to Django model fields) was used by nothing and went against ADR-005 | Removed M7b-fix1 |
+| O6 | The **MCMS Plugins › Plugins** list shows only installed plugins (database records), not the bundled `mcms_form`, `mcms_navigation` and `mcms_popup`, which are always on; `TESTS.md` 11.1 expects them listed | Fixed M7b-fix17: a read-only "Bundled plugins" table above the installed plugins |
 
 ---
 

@@ -16,6 +16,12 @@ DEFAULT_TIMEZONE: Final[str] = "Africa/Nairobi"
 #: Prefix of every MCMS setting, e.g. ``MCMS_FILES_STORAGE_ROOT``.
 MCMS_PREFIX: Final[str] = "MCMS"
 
+#: The spam trap of POST forms: a field hidden from people that bots fill in.
+#: The renderer adds it to every POST form; a submission with it filled in is
+#: dropped quietly (``mcms.pages.forms``). Named so it does not clash with a
+#: real field such as ``website``.
+FORM_HONEYPOT_FIELD: Final[str] = "mcms_website"
+
 
 class CheckIDs:
     """

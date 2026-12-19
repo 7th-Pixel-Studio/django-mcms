@@ -28,6 +28,8 @@ logs and alerts can match on them.
 | `editor.internal_error` | error | An unexpected error; nothing was saved |
 | `editor.layout_unusable` | warning | The page's layout is missing or has no content node; the canvas shows the page alone |
 | `form.handler_failed` | error | A form handler raised an exception |
+| `form.notification_failed` | warning | A submission was kept, but its notification e-mail could not be sent |
+| `form.rate_limited` | warning | A visitor sent more submissions than `MCMS_FORMS_RATE_LIMIT` allows (answered 429) |
 
 Warnings and errors are logged to the `mcms.events` logger with the event's
 id, which the editor and error pages show.

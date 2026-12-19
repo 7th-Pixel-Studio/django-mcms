@@ -64,6 +64,15 @@ class SiteSettings(models.Model):
             "It must be published. Empty: MCMS's default 'Page not found' page."
         ),
     )
+    form_notify_emails = models.TextField(
+        "form notification e-mails",
+        blank=True,
+        default="",
+        help_text=(
+            "Addresses to e-mail each form submission to, one per line (or "
+            "separated by commas). Empty: MCMS_FORMS_NOTIFY_EMAILS, if set."
+        ),
+    )
 
     class Meta:
         """Admin names for the model."""

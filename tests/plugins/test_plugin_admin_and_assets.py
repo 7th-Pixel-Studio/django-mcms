@@ -70,6 +70,19 @@ ADD_URL = "admin:mcms_plugins_pluginmodel_add"
 LIST_URL = "admin:mcms_plugins_pluginmodel_changelist"
 
 
+# --- The list ---------------------------------------------------------------------
+
+
+def test_the_list_shows_the_bundled_plugins(superuser_client: Client) -> None:
+    """O6: bundled plugins have no record, so the admin's list missed them."""
+    html = superuser_client.get(reverse(LIST_URL)).content.decode()
+
+    assert "Bundled plugins" in html
+    for identifier in ("mcms_form", "mcms_navigation", "mcms_popup"):
+        assert f"<code>{identifier}</code>" in html
+    assert "Installed plugins" in html
+
+
 # --- Uploading in the admin ---------------------------------------------------------
 
 

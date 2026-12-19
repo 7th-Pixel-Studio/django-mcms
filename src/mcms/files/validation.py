@@ -142,7 +142,7 @@ def validate_upload(uploaded_file: UploadLike) -> None:
     if extension not in allowed_extensions():
         shown = extension or "(none)"
         raise InvalidFileError(
-            f"Files of type '{shown}' cannot be uploaded. "
+            f"'{name}': files of type '{shown}' cannot be uploaded. "
             "Allowed types: " + ", ".join(sorted(allowed_extensions())) + "."
         )
 

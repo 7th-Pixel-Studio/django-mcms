@@ -158,3 +158,32 @@ def test_editor_can_upload_an_allowed_file() -> None:
     assert response.status_code == 200
     assert FileModel.objects.count() == 1
     assert FileModel.objects.get().mime_type == "text/plain"
+
+
+@pytest.mark.django_db
+def test_the_admin_shows_why_files_were_refused_and_stores_none(
+    settings: SettingsWrapper,
+) -> None:
+    """C76: refused files were not stored, but no reason was shown."""
+    settings.MCMS_FILES_MAX_UPLOAD_SIZE = 1024
+    admin_user = User.objects.create_superuser("root", "root@example.com", "x")
+    client = Client()
+    client.force_login(admin_user)
+
+    response = client.post(
+        reverse("admin:mcms_files_filemodel_add"),
+        {
+            "upload": [
+                SimpleUploadedFile("test.html", b"<p>x</p>"),
+                SimpleUploadedFile("photo.png", b"\x89PNG\r\n\x1a\n"),
+                SimpleUploadedFile("big.pdf", b"%PDF" + b"0" * 2048),
+            ]
+        },
+    )
+
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert "Nothing was uploaded" in html
+    assert "test.html" in html and "cannot be uploaded" in html
+    assert "big.pdf" in html and "largest allowed upload" in html
+    assert not FileModel.objects.exists()

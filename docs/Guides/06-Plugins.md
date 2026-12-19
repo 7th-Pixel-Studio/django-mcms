@@ -10,7 +10,7 @@ Plugins are managed by **superusers** only.
 
 | Source | Trust | How |
 | --- | --- | --- |
-| **Bundled** | Part of MCMS | Always on: `mcms_form`, `mcms_navigation`, `mcms_popup` |
+| **Bundled** | Part of MCMS | Always on: `mcms_form` (sends POST forms in the background and shows the answer; GET forms, such as search, load normally; `data-mcms-form="native"` opts a form out), `mcms_navigation`, `mcms_popup` |
 | **Plugin store** | Reviewed by 7th Pixel Studio | **MCMS Plugins › Plugin store** in the admin |
 | **ZIP upload** | Not reviewed: at your own risk | **MCMS Plugins › Plugins › Upload ZIP** |
 
