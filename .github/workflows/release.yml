@@ -3,9 +3,10 @@
 #
 # - Pushing a tag such as `v0.1.0` publishes to PyPI and creates a GitHub release.
 # - Running the workflow by hand ("Run workflow" on the Actions tab) publishes the
-#   current commit to TestPyPI: a dry run before tagging. TestPyPI refuses a
-#   version it already has, so a second dry run of the same version needs a new
-#   version number (e.g. 0.1.0rc2) or deleting it on TestPyPI.
+#   current commit to TestPyPI as a dry run before tagging, under the pre-release
+#   version you give (0.1.0rc1, 0.1.0rc2…): PyPI and TestPyPI never accept a
+#   file name twice, not even after it was deleted, so each dry run needs a
+#   version of its own. The version is changed for the build only, not committed.
 #
 # No token or password is stored: PyPI and TestPyPI trust this workflow
 # (Trusted Publishing). One-time setup: DEVELOPMENT.md, "Releasing".
@@ -15,6 +16,10 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Pre-release version for this TestPyPI dry run, e.g. 0.1.0rc1 (never used before)"
+        required: true
 
 permissions:
   contents: read
@@ -37,6 +42,29 @@ jobs:
             echo "Tag ${GITHUB_REF_NAME}, pyproject.toml $version and mcms.__version__ $code must agree"
             exit 1
           fi
+      - name: Use the dry run's version (TestPyPI only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+          version = os.environ["VERSION"].strip()
+          # PEP 440, a pre-release of the release being prepared: 0.1.0rc1, 0.1.0a2…
+          if not re.fullmatch(r"\d+\.\d+\.\d+(a|b|rc)\d+", version):
+              raise SystemExit(f"Use a pre-release version such as 0.1.0rc1, not {version!r}")
+          for path, pattern, text in (
+              ("pyproject.toml", r'(?m)^version = "[^"]+"', f'version = "{version}"'),
+              ("src/mcms/__init__.py", r'__version__: str = "[^"]+"', f'__version__: str = "{version}"'),
+          ):
+              file = Path(path)
+              new, count = re.subn(pattern, text, file.read_text(), count=1)
+              if count != 1:
+                  raise SystemExit(f"No version found in {path}")
+              file.write_text(new)
+          print(f"Building {version} for TestPyPI")
+          PY
       - run: uv build --package django-mcms
       # Installs the built wheel in a new environment and new project, as a user
       # would, and checks the site, the admin and the editors work.

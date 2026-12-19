@@ -190,10 +190,18 @@ def step(title: str) -> None:
 
 
 def run(
-    command: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None
+    command: list[str],
+    *,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
+    shown: str | None = None,
 ) -> str:
-    """Run a command; stop with its output if it fails. Return its output."""
-    print("$ " + " ".join(command), flush=True)
+    """
+    Run a command; stop with its output if it fails. Return its output.
+
+    ``shown`` replaces the command in the log (for long inline scripts).
+    """
+    print("$ " + (shown or " ".join(command)), flush=True)
     result = subprocess.run(
         command, cwd=cwd, env=env, capture_output=True, text=True, check=False
     )
@@ -311,7 +319,14 @@ def main(argv: list[str] | None = None) -> int:
         run([*manage, "collectstatic", "--no-input"], cwd=project, env=env)
 
         step("4. What visitors and editors see")
-        print(run([*manage, "shell", "-c", VISIT], cwd=project, env=env).rstrip())
+        print(
+            run(
+                [*manage, "shell", "-c", VISIT],
+                cwd=project,
+                env=env,
+                shown="python manage.py shell -c <the visitor and editor checks>",
+            ).rstrip()
+        )
 
         print(f"\nThe package works in a new project ({wheel.name}).")
         return 0

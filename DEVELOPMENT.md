@@ -657,20 +657,21 @@ new project made with *Getting started*) before anything is published.
    `uv run python scripts/smoke_test_wheel.py`: both pass.
 5. **Merge** to `main` (pull request, CI green).
 6. **Dry run on TestPyPI.** On GitHub, **Actions › Release › Run workflow**
-   on `main`. When it is done, in an empty folder:
+   on `main`, with a pre-release version that TestPyPI has never seen:
+   `0.1.0rc1`, then `0.1.0rc2` for a second try, and so on. (The version is
+   changed for that build only; nothing is committed.) When it is done, in an
+   empty folder:
 
    ```bash
    uv venv --python 3.13 && source .venv/bin/activate
    uv pip install --index-url https://test.pypi.org/simple/ \
        --extra-index-url https://pypi.org/simple/ --index-strategy unsafe-best-match \
-       django-mcms==0.1.0
+       django-mcms==0.1.0rc1
    python -c "import mcms; print(mcms.__version__)"
    ```
 
    and look at <https://test.pypi.org/project/django-mcms/>: the description
-   (README), links, licence and classifiers. TestPyPI keeps each version
-   once: to dry-run again, use a pre-release version (`0.1.0rc2`) or delete
-   that version on TestPyPI.
+   (README), links, licence and classifiers.
 7. **Release.** Tag the merged commit and push the tag:
 
    ```bash
@@ -686,8 +687,11 @@ new project made with *Getting started*) before anything is published.
    [Getting started](docs/Guides/01-Getting-started.md) once more. Check the
    page <https://pypi.org/project/django-mcms/>.
 
-A published version can never be uploaded again (PyPI refuses the same
-version twice, even after deleting it). A broken release is fixed with a new
+A file name can never be uploaded twice, on PyPI or TestPyPI, **not even after
+it was deleted** ("This filename was previously used by a file that has since
+been deleted"). So never upload to PyPI by hand to try something: use
+TestPyPI pre-release versions. If a version was ever uploaded to PyPI and
+deleted, the release must use the next version. A broken release is fixed with a new
 patch release (`0.1.1`); if it is harmful, *yank* it on PyPI (installers
 then skip it unless asked for that exact version).
 
