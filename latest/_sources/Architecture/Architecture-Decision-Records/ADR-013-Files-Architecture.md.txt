@@ -1,8 +1,30 @@
 # ADR-013: MCMS Files Architecture
 
-- **Status:** Accepted
+- **Status:** Accepted; amended 2026-12-21 (see "Amendment 1" below, which takes precedence)
 - **Date:** 2026-08-21
 - **Scope:** `mcms.files`
+
+## Amendment 1 (2026-12-21, M12a): folders, image details and renditions
+
+Three items of "Future Considerations" below are now part of `mcms.files`:
+
+1. **Folders** are paths stored on each file (`folder`, such as
+   `blog/2026`), not a table of their own: a folder exists while a file is
+   in it, and moving files is one update. Folders organise the library
+   only; storage keys and URLs do not change.
+2. **Image details** are stored on the file: `alt_text`, a focal point
+   (`focal_x`, `focal_y` in percent) and, when known, `width` and
+   `height`.
+3. **Renditions** (smaller WebP copies, never crops) are made by
+   `FileManager.create` when Pillow is installed, stored through the same
+   `FileStorage` under `renditions/<file id>/`, recorded in
+   `File.metadata["renditions"]` and deleted with their file. Pillow is an
+   optional extra (`django-mcms[images]`): without it nothing else changes.
+
+Pages find the file behind an image's URL through
+`FileStorage.key_for_url` and `FileManager.image_for_url`; the renderer
+receives that lookup (`Renderer(image_lookup=…)`) and depends on no
+storage. Per-screen crops ("art direction") remain out of scope.
 
 ## Context
 

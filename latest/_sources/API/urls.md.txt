@@ -50,6 +50,7 @@ admin login):
 | --- | --- |
 | `pages/<page id>/edit/` | `page_edit` |
 | `layouts/<layout id>/edit/` | `layout_edit` |
+| `sections/<section id>/edit/` | `section_edit` |
 | `themes/<theme id>/edit/` | `theme_edit` |
 
 Endpoints the editor's JavaScript calls (POST, JSON body, JSON answer):
@@ -58,6 +59,7 @@ Endpoints the editor's JavaScript calls (POST, JSON body, JSON answer):
 | --- | --- | --- |
 | `tree/<page id>/` | `tree-operation` | `{"operation": …}` plus its arguments |
 | `layout/<layout id>/` | `layout-operation` | `{"operation": …}` plus its arguments |
+| `section/<section id>/` | `section-operation` | `{"operation": …}` plus its arguments |
 | `theme/<theme id>/` | `theme-operation` | `{"section": …, "theme": {…}}` |
 
 Answers are `{"ok": true, …}` or

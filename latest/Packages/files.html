@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>mcms.files &#8212; django-mcms 0.2.0</title>
+    <title>mcms.files &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Packages/files';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1265,9 +1321,10 @@
                   
   <section id="mcms-files">
 <span id="mcmsfiles"></span><h1>mcms.files<a class="headerlink" href="#mcms-files" title="Link to this heading">#</a></h1>
-<p>The file library: images, documents and media uploaded by editors, the file
-picker used by the editor (image, video and audio sources), and where the
-bytes are kept.</p>
+<p>The file library: images, documents and media uploaded by editors, in
+folders, with alt text and a focal point for images; the file picker used by
+the editor (image, video and audio sources); smaller copies of images for
+<code class="docutils literal notranslate"><span class="pre">srcset</span></code>; and where the bytes are kept.</p>
 <section id="settings">
 <h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -1298,6 +1355,18 @@ bytes are kept.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">False</span></code></p></td>
 <td><p>Also accept <code class="docutils literal notranslate"><span class="pre">.svg</span></code> (only if every uploader is trusted: an SVG can run scripts)</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_WIDTHS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(480,</span> <span class="pre">800,</span> <span class="pre">1200,</span> <span class="pre">1600,</span> <span class="pre">2400)</span></code></p></td>
+<td><p>Widths of the smaller copies of images, in pixels</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_QUALITY</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">80</span></code></p></td>
+<td><p>WebP quality of the copies, 1 to 100</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_MAX_PIXELS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">50_000_000</span></code></p></td>
+<td><p>Larger images (width × height) are stored but not read: no size, no copies</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1323,9 +1392,57 @@ kept in the record.</p>
 <section id="the-library-admin">
 <h2>The library (admin)<a class="headerlink" href="#the-library-admin" title="Link to this heading">#</a></h2>
 <p><strong>MCMS Files › Files</strong> shows the files as a grid with previews, search and
-filters (status, category). <strong>Add</strong> uploads several files at once. A file’s
-page shows its details and URL. Deleting (one, or a selection) removes the
-record and the bytes and needs the delete permission.</p>
+filters (folder, status, category). <strong>Upload files</strong> uploads several at
+once, into a folder (the folder being looked at, or one typed). A selection
+can be moved to another folder (<strong>Move selected</strong>, needs the change
+permission). Deleting (one, or a selection) removes the record, the bytes
+and an image’s copies, and needs the delete permission.</p>
+<p>A file’s page shows its details and URL, and, for users who may change
+files, a <strong>Details</strong> form:</p>
+<ul class="simple">
+<li><p><strong>Alt text</strong>: what an image shows, for people who cannot see it. A page
+uses it where an image is placed with empty alt text of its own; an image
+placed with alt text keeps its own. Leave it empty for decorative images.</p></li>
+<li><p><strong>Folder</strong>: see below.</p></li>
+<li><p><strong>Focal point</strong>: click the most important part of the image. When a page
+shows the image cropped to another shape (<code class="docutils literal notranslate"><span class="pre">object-fit:</span> <span class="pre">cover</span></code> and a fixed
+size or <code class="docutils literal notranslate"><span class="pre">aspect-ratio</span></code>), that part stays in view.</p></li>
+</ul>
+<p>Images also show their dimensions and how many smaller copies they have.</p>
+<section id="folders">
+<h3>Folders<a class="headerlink" href="#folders" title="Link to this heading">#</a></h3>
+<p>A folder is a path such as <code class="docutils literal notranslate"><span class="pre">blog/2026</span></code>, stored on each file (<code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code> is the
+top level). There is no folder table: a folder exists while a file is in
+it, or in a folder inside it. Names keep their case; spaces around names
+and empty parts are dropped (<code class="docutils literal notranslate"><span class="pre">&quot;</span> <span class="pre">Blog</span> <span class="pre">/</span> <span class="pre">2026/&quot;</span></code> is <code class="docutils literal notranslate"><span class="pre">Blog/2026</span></code>). A name may
+not be <code class="docutils literal notranslate"><span class="pre">.</span></code> or <code class="docutils literal notranslate"><span class="pre">..</span></code>, be longer than 60 characters, or contain
+<code class="docutils literal notranslate"><span class="pre">\</span> <span class="pre">&lt;</span> <span class="pre">&gt;</span> <span class="pre">:</span> <span class="pre">&quot;</span> <span class="pre">|</span> <span class="pre">?</span> <span class="pre">*</span></code> or control characters. Folders only organise the
+library: a file’s URL does not change when it moves.</p>
+</section>
+</section>
+<section id="images-sizes-and-smaller-copies">
+<h2>Images: sizes and smaller copies<a class="headerlink" href="#images-sizes-and-smaller-copies" title="Link to this heading">#</a></h2>
+<p>With Pillow installed (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;django-mcms[images]&quot;</span></code>), each uploaded
+JPEG, PNG or WebP image gets smaller copies in WebP, one for each width in
+<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_WIDTHS</span></code> narrower than the image, stored under
+<code class="docutils literal notranslate"><span class="pre">renditions/&lt;file</span> <span class="pre">id&gt;/&lt;width&gt;w.webp</span></code> next to the files. The original is
+never changed. GIF images get their size only (they may be animated); SVG,
+ICO and AVIF images are shown as they are. Photos with an orientation tag
+are measured and copied turned, as browsers show them.</p>
+<p>Pages then write, for an <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code> whose <code class="docutils literal notranslate"><span class="pre">src</span></code> is a library file (see
+<a class="reference internal" href="../API/frontend.html#images"><span class="std std-ref">The HTML MCMS renders</span></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">srcset</span></code> (the copies and the original) and <code class="docutils literal notranslate"><span class="pre">sizes=&quot;auto,</span> <span class="pre">100vw&quot;</span></code>;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code>, so the page does not move while images load;</p></li>
+<li><p>the file’s alt text, when the element’s own is empty;</p></li>
+<li><p>its focal point, as <code class="docutils literal notranslate"><span class="pre">--mcms-focal</span></code>.</p></li>
+</ul>
+<p>An image that cannot be read (damaged, or larger than
+<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_MAX_PIXELS</span></code>) is still stored and shown at its original size;
+the reason is logged to <code class="docutils literal notranslate"><span class="pre">mcms.files.images</span></code>. Without Pillow, images are
+shown at their original size and the system check <code class="docutils literal notranslate"><span class="pre">mcms_files.I001</span></code> says
+so. <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_images</span> <span class="pre">rebuild</span></code> makes the sizes and copies of images
+uploaded before Pillow was installed, or after the settings change.</p>
 </section>
 <section id="the-picker">
 <h2>The picker<a class="headerlink" href="#the-picker" title="Link to this heading">#</a></h2>
@@ -1338,16 +1455,19 @@ record and the bytes and needs the delete permission.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">picker/?search=&amp;category=&amp;page=</span></code></p></td>
-<td><p>Files, newest first, 24 a page: <code class="docutils literal notranslate"><span class="pre">{results:</span> <span class="pre">[{id,</span> <span class="pre">name,</span> <span class="pre">url,</span> <span class="pre">category}],</span> <span class="pre">pagination}</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">picker/?search=&amp;category=&amp;folder=&amp;page=</span></code></p></td>
+<td><p>Files, newest first, 24 a page: <code class="docutils literal notranslate"><span class="pre">{results:</span> <span class="pre">[{id,</span> <span class="pre">name,</span> <span class="pre">url,</span> <span class="pre">category,</span> <span class="pre">folder,</span> <span class="pre">alt_text,</span> <span class="pre">width,</span> <span class="pre">height}],</span> <span class="pre">folders,</span> <span class="pre">pagination}</span></code>. <code class="docutils literal notranslate"><span class="pre">folder</span></code>: empty for every file, <code class="docutils literal notranslate"><span class="pre">/</span></code> for the top level, or a folder with the folders inside it</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">picker/upload/</span></code> (<code class="docutils literal notranslate"><span class="pre">file</span></code>)</p></td>
-<td><p>Checks and stores one file; returns it, or <code class="docutils literal notranslate"><span class="pre">{&quot;error&quot;:</span> <span class="pre">…}</span></code> with status 400</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">picker/upload/</span></code> (<code class="docutils literal notranslate"><span class="pre">file</span></code>, <code class="docutils literal notranslate"><span class="pre">folder</span></code>)</p></td>
+<td><p>Checks and stores one file in the folder; returns it, or <code class="docutils literal notranslate"><span class="pre">{&quot;error&quot;:</span> <span class="pre">…}</span></code> with status 400</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Categories: <code class="docutils literal notranslate"><span class="pre">image</span></code>, <code class="docutils literal notranslate"><span class="pre">video</span></code>, <code class="docutils literal notranslate"><span class="pre">audio</span></code>, <code class="docutils literal notranslate"><span class="pre">document</span></code>.</p>
+<p>Categories: <code class="docutils literal notranslate"><span class="pre">image</span></code>, <code class="docutils literal notranslate"><span class="pre">video</span></code>, <code class="docutils literal notranslate"><span class="pre">audio</span></code>, <code class="docutils literal notranslate"><span class="pre">document</span></code>. The picker has a folder
+menu; uploads go into the folder chosen. In the page editor, choosing an
+image for an image element without alt text also fills in the file’s alt
+text, which the editor can change.</p>
 <p><code class="docutils literal notranslate"><span class="pre">FilePickerWidget(category=&quot;image&quot;)</span></code> puts the picker next to a text input in
 your own admin forms. The form’s template must include the picker’s dialog
 once, with <code class="docutils literal notranslate"><span class="pre">{%</span> <span class="pre">include</span> <span class="pre">&quot;mcms_files/picker.html&quot;</span> <span class="pre">%}</span></code>; the widget supports one
@@ -1367,21 +1487,28 @@ the picker.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">File</span></code></p></td>
-<td><p>A file: name, MIME type, size, storage key, status (<code class="docutils literal notranslate"><span class="pre">active</span></code>, <code class="docutils literal notranslate"><span class="pre">archived</span></code>), category</p></td>
+<td><p>A file: name, MIME type, size, storage key, status (<code class="docutils literal notranslate"><span class="pre">active</span></code>, <code class="docutils literal notranslate"><span class="pre">archived</span></code>), category, <code class="docutils literal notranslate"><span class="pre">alt_text</span></code>, <code class="docutils literal notranslate"><span class="pre">folder</span></code>, <code class="docutils literal notranslate"><span class="pre">focal_x</span></code> and <code class="docutils literal notranslate"><span class="pre">focal_y</span></code> (percent), <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> (images, when known)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FileManager</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">apps.get_app_config(&quot;mcms_files&quot;).file_manager</span></code>: <code class="docutils literal notranslate"><span class="pre">create(file,</span> <span class="pre">content)</span></code>, <code class="docutils literal notranslate"><span class="pre">archive</span></code>, <code class="docutils literal notranslate"><span class="pre">delete(file_id)</span></code>, <code class="docutils literal notranslate"><span class="pre">purge</span></code>, <code class="docutils literal notranslate"><span class="pre">get_url(storage_key)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">apps.get_app_config(&quot;mcms_files&quot;).file_manager</span></code>: <code class="docutils literal notranslate"><span class="pre">create(file,</span> <span class="pre">content)</span></code>, <code class="docutils literal notranslate"><span class="pre">save(file)</span></code>, <code class="docutils literal notranslate"><span class="pre">rebuild_image(file)</span></code>, <code class="docutils literal notranslate"><span class="pre">archive</span></code>, <code class="docutils literal notranslate"><span class="pre">delete(file_id)</span></code>, <code class="docutils literal notranslate"><span class="pre">purge</span></code>, <code class="docutils literal notranslate"><span class="pre">get_url(storage_key)</span></code>, <code class="docutils literal notranslate"><span class="pre">image_for_url(url)</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FileStorage</span></code></p></td>
-<td><p>Where bytes are kept: <code class="docutils literal notranslate"><span class="pre">save</span></code>, <code class="docutils literal notranslate"><span class="pre">open</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span></code>, <code class="docutils literal notranslate"><span class="pre">exists</span></code>, <code class="docutils literal notranslate"><span class="pre">url</span></code>. <code class="docutils literal notranslate"><span class="pre">LocalFileStorage(root,</span> <span class="pre">base_url)</span></code> keeps them in a folder and refuses keys that lead outside it</p></td>
+<td><p>Where bytes are kept: <code class="docutils literal notranslate"><span class="pre">save</span></code>, <code class="docutils literal notranslate"><span class="pre">open</span></code>, <code class="docutils literal notranslate"><span class="pre">delete</span></code>, <code class="docutils literal notranslate"><span class="pre">exists</span></code>, <code class="docutils literal notranslate"><span class="pre">url</span></code>, <code class="docutils literal notranslate"><span class="pre">key_for_url</span></code> (the key behind a URL, or <code class="docutils literal notranslate"><span class="pre">None</span></code>). <code class="docutils literal notranslate"><span class="pre">LocalFileStorage(root,</span> <span class="pre">base_url)</span></code> keeps them in a folder and refuses keys that lead outside it</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">validate_upload</span></code>, <code class="docutils literal notranslate"><span class="pre">mime_type_for</span></code></p></td>
 <td><p>The upload checks above</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms.files.folders</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">normalize_folder</span></code>, <code class="docutils literal notranslate"><span class="pre">all_folders</span></code>, <code class="docutils literal notranslate"><span class="pre">subfolders</span></code>, <code class="docutils literal notranslate"><span class="pre">in_folder</span></code> (a query)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms.files.images</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">process_image</span></code>, <code class="docutils literal notranslate"><span class="pre">renditions_of</span></code>, <code class="docutils literal notranslate"><span class="pre">image_details</span></code> (an <code class="docutils literal notranslate"><span class="pre">ImageDetails</span></code>: <code class="docutils literal notranslate"><span class="pre">srcset</span></code>, <code class="docutils literal notranslate"><span class="pre">sizes</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code>, <code class="docutils literal notranslate"><span class="pre">alt_text</span></code>, <code class="docutils literal notranslate"><span class="pre">focal_point</span></code>), <code class="docutils literal notranslate"><span class="pre">pillow_available</span></code></p></td>
+</tr>
 </tbody>
 </table>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">create</span></code> stores the bytes, then the record (removing the bytes if the record
+<p><code class="docutils literal notranslate"><span class="pre">create</span></code> stores the bytes, then reads an image’s size and makes its copies,
+then stores the record (removing the bytes and copies if the record
 fails). Errors are <code class="docutils literal notranslate"><span class="pre">FileError</span></code> subclasses: <code class="docutils literal notranslate"><span class="pre">InvalidFileError</span></code> (and
 <code class="docutils literal notranslate"><span class="pre">InvalidFileInfoError</span></code>), <code class="docutils literal notranslate"><span class="pre">FileNotFoundError</span></code>, <code class="docutils literal notranslate"><span class="pre">FileStorageError</span></code>.</p>
 </section>
@@ -1442,7 +1569,11 @@ fails). Errors are <code class="docutils literal notranslate"><span class="pre">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings">Settings</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#upload-checks">Upload checks</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-library-admin">The library (admin)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-library-admin">The library (admin)</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#folders">Folders</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#images-sizes-and-smaller-copies">Images: sizes and smaller copies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-picker">The picker</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#api">API</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development">Development</a></li>

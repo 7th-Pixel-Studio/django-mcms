@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Editing pages &#8212; django-mcms 0.2.0</title>
+    <title>Editing pages &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Guides/02-Editing-pages';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1305,6 +1361,11 @@ layout and every page using it changes.</p></li>
 <li><p>A <strong>template</strong> is a ready-made group of components (a hero, a pricing
 table) you add to a page and then edit. Adding one copies it; later
 changes to the template do not touch your page.</p></li>
+<li><p>A <strong>shared section</strong> is a part of a page you edit once and place on many
+pages: a newsletter sign-up, a call to action. Change it and every page
+showing it changes. See <a class="reference internal" href="#shared-sections">Shared sections</a>.</p></li>
+<li><p>A <strong>menu</strong> is a list of links to pages and addresses, shown by a Menu
+element. See <a class="reference internal" href="#menus">Menus</a>.</p></li>
 </ul>
 </section>
 <section id="the-editor">
@@ -1409,12 +1470,85 @@ property.</p>
 <p>Redirects of your own (for example from an old site’s addresses) are under
 <strong>MCMS Pages › Redirects</strong>.</p>
 </section>
+<section id="shared-sections">
+<h2>Shared sections<a class="headerlink" href="#shared-sections" title="Link to this heading">#</a></h2>
+<p>Create one in <strong>MCMS Shared sections › Shared sections › Add</strong>: choose the
+site, a name and an identifier such as <code class="docutils literal notranslate"><span class="pre">newsletter-signup</span></code> (lowercase words
+joined by dashes; it cannot be changed later). Then <strong>Edit with MCMS</strong> opens
+it in the editor, which works as for a page. Nothing shows on pages until
+you <strong>Publish</strong> the section; after that, editing it changes its draft, and
+pages change only when you publish again, all at once.</p>
+<p>To place it, add a <strong>Shared section</strong> element (under <em>Structure</em>) to a page
+or a layout and choose the section in its <code class="docutils literal notranslate"><span class="pre">section</span></code> field. On the canvas
+the section shows with a dashed outline; its content cannot be changed
+there. The element’s buttons:</p>
+<ul class="simple">
+<li><p><strong>Edit shared section</strong> opens the section’s editor in a new tab. Publish
+it there, then reload the page editor to see the change.</p></li>
+<li><p><strong>Make it part of this page</strong> replaces the element with a copy of the
+section, which you can then change on this page only. It no longer
+follows changes to the shared section.</p></li>
+</ul>
+<p>A shared section shows the same everywhere: it cannot use the data of the
+page it is placed on (a blog post’s title, say), only the visitor’s
+(<code class="docutils literal notranslate"><span class="pre">--viewer.name--</span></code>) and the address’s (<code class="docutils literal notranslate"><span class="pre">--url.…--</span></code>, <code class="docutils literal notranslate"><span class="pre">--query.…--</span></code>). It
+cannot hold another shared section. Its text is found by site search on
+the pages that place it.</p>
+<p>A section that is placed somewhere cannot be deleted: the delete page lists
+the pages and layouts using it. Remove it from those first (or make it part
+of each page).</p>
+</section>
+<section id="menus">
+<h2>Menus<a class="headerlink" href="#menus" title="Link to this heading">#</a></h2>
+<p>Menus are lists of links, edited in <strong>MCMS Menus › Menus</strong>. <strong>Add</strong> one with
+its site, a name and an identifier such as <code class="docutils literal notranslate"><span class="pre">main</span></code> or <code class="docutils literal notranslate"><span class="pre">footer-links</span></code>
+(lowercase words joined by dashes; it cannot be changed later), save, and
+the menu’s page shows its links:</p>
+<ul class="simple">
+<li><p><strong>+ Add link</strong>, then give it a <strong>Label</strong> and choose <strong>Page</strong> (a page of
+the site; leave the label empty to use the page’s title) or <strong>Address</strong>
+(<code class="docutils literal notranslate"><span class="pre">/shop/</span></code>, <code class="docutils literal notranslate"><span class="pre">#contact</span></code>, <code class="docutils literal notranslate"><span class="pre">https://…</span></code>, <code class="docutils literal notranslate"><span class="pre">mailto:…</span></code>, <code class="docutils literal notranslate"><span class="pre">tel:…</span></code>). <strong>New tab</strong>
+opens it in a new tab.</p></li>
+<li><p><strong>+ Link inside</strong> adds a link under it, which shows as a drop-down on wide
+screens. Menus have three levels at most.</p></li>
+<li><p>The arrows move a link up or down, out one level, or into the link above;
+<strong>✕</strong> removes it with the links inside it.</p></li>
+</ul>
+<p>Save: every page showing the menu changes at once. Links to a page follow
+it when it moves or is renamed; links to pages that are not published, or
+that the visitor may not see, are not shown.</p>
+<p>To show a menu, add a <strong>Menu</strong> element (under <em>Navigation</em>), usually in a
+layout’s header, and choose the menu in its <code class="docutils literal notranslate"><span class="pre">menu</span></code> field (<strong>Edit menu</strong>
+opens it in the admin). <code class="docutils literal notranslate"><span class="pre">label</span></code> names it for screen readers (“Main menu”,
+“Footer”); <code class="docutils literal notranslate"><span class="pre">toggle_label</span></code> is the button phones show. The current page is
+marked. On phones the links wait behind that button and open as a panel
+over the page, without moving the header; choosing a link closes it. On
+wide screens they form a row whose links open drop-downs. Where it switches, and its colours
+and spacing, come from the theme (its <code class="docutils literal notranslate"><span class="pre">md</span></code> breakpoint and its tokens).</p>
+</section>
 <section id="files">
 <h2>Files<a class="headerlink" href="#files" title="Link to this heading">#</a></h2>
 <p><strong>MCMS Files › Files</strong> is the library of images, documents, video and
-audio. Upload several at once with <strong>Add</strong>. In the editor, image, video and
+audio. Upload several at once with <strong>Upload files</strong>, into a folder such as
+<code class="docutils literal notranslate"><span class="pre">blog/2026</span></code>; the <strong>folder</strong> filter shows a folder’s files, and <strong>Move
+selected</strong> moves files to another folder. In the editor, image, video and
 audio elements have a <strong>Select image</strong> (video, audio) button next to their
-source that opens the same library, where you can also upload.</p>
+source that opens the same library, with the same folders, where you can
+also upload.</p>
+<p>Open an image in the library to give it:</p>
+<ul class="simple">
+<li><p><strong>Alt text</strong>, which describes the image for people who cannot see it.
+Choosing the image in the editor fills it in for an image element that has
+none (you can change it there), and a page uses it for an image placed
+with empty alt text. Leave it empty for decorative images.</p></li>
+<li><p>A <strong>focal point</strong>: click the most important part of the image, such as a
+face. When a design crops the image to another shape (square cards, a
+wide banner), that part stays in view.</p></li>
+</ul>
+<p>With Pillow installed (<code class="docutils literal notranslate"><span class="pre">django-mcms[images]</span></code>), MCMS also makes smaller
+copies of each image when it is uploaded, and pages let each browser
+download the smallest one that looks sharp on its screen. Nothing changes
+in the editor; phones simply download less.</p>
 <p>Allowed are common images, documents, video, audio and fonts, up to 20 MB
 each. HTML, scripts and SVG are refused, because a browser would run them.</p>
 </section>
@@ -1477,6 +1611,8 @@ change shows on every site using that theme. See <a class="reference internal" h
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pages-layouts-and-templates">Pages, layouts and templates</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-editor">The editor</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#page-settings">Page settings</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-sections">Shared sections</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#menus">Menus</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#files">Files</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#themes">Themes</a></li>
 </ul>

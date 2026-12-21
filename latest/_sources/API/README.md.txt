@@ -13,6 +13,30 @@ them; the [package pages](../Packages/README.md) explain how each part works.
 | [Pages and scripts](frontend.md) | The `mcms/page.html` template, the HTML MCMS renders, globals for plugin scripts |
 | [Codes](codes.md) | Event codes and system-check ids |
 
+## Installing: optional extras
+
+`pip install django-mcms` needs only Django. Optional features need more
+libraries, installed by naming an *extra*:
+
+| Extra | Installs | Adds | Without it |
+| --- | --- | --- | --- |
+| `images` | Pillow | Image sizes, smaller copies and `srcset` ([mcms.files](../Packages/files.md#images-sizes-and-smaller-copies)) | Images are shown at their original size; system check `mcms_files.I001` says so |
+| `postgres` | psycopg | The Postgres database driver | Use another database, or install a driver yourself |
+| `all` | every extra above | Everything optional | |
+
+```bash
+pip install "django-mcms[images]"            # one extra
+pip install "django-mcms[images,postgres]"   # several
+pip install "django-mcms[all]"               # every extra
+```
+
+The quotes keep shells from reading the brackets. With uv:
+`uv add "django-mcms[images]"`; in a requirements file:
+`django-mcms[images]>=0.3`. New extras are added to `all`, and upgrading
+never adds an extra you did not choose. MCMS never fails to start because
+an extra is missing: the feature falls back, and a system check names the
+extra.
+
 ## What is public
 
 The public API is what these pages document, plus the formats they refer

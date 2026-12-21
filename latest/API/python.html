@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Python &#8212; django-mcms 0.2.0</title>
+    <title>Python &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/python';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1462,6 +1518,12 @@ from the apps’ registries. Its public methods:</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">active_theme(site_id=None)</span></code></p></td>
 <td><p>The site’s <code class="docutils literal notranslate"><span class="pre">Theme</span></code></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">menus_for(site_id=None)</span></code></p></td>
+<td><p>The site’s menus (<code class="docutils literal notranslate"><span class="pre">SiteMenus</span></code>), as the renderer uses them; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a site</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sections_for(site_id=None)</span></code></p></td>
+<td><p>The site’s published shared sections (<code class="docutils literal notranslate"><span class="pre">SiteSections</span></code>), as the renderer and search use them; <code class="docutils literal notranslate"><span class="pre">None</span></code> without a site</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1552,6 +1614,18 @@ are in <code class="docutils literal notranslate"><span class="pre">mcms.pages.r
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">Renderer.render(…,</span> <span class="pre">viewer=None,</span> <span class="pre">report=None)</span></code> renders for <code class="docutils literal notranslate"><span class="pre">viewer</span></code> (a
 guest when omitted) and fills <code class="docutils literal notranslate"><span class="pre">report.viewer_dependent</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Renderer.render(…,</span> <span class="pre">sections=None)</span></code> shows <code class="docutils literal notranslate"><span class="pre">shared_section</span></code> elements from
+<code class="docutils literal notranslate"><span class="pre">sections</span></code>, anything with <code class="docutils literal notranslate"><span class="pre">section_tree(identifier)</span> <span class="pre">-&gt;</span> <span class="pre">RenderTree</span> <span class="pre">|</span> <span class="pre">None</span></code>
+(<code class="docutils literal notranslate"><span class="pre">mcms.render.protocols.SectionLookup</span></code>); without it they show nothing.
+<code class="docutils literal notranslate"><span class="pre">Renderer.render(…,</span> <span class="pre">menus=None)</span></code> shows <code class="docutils literal notranslate"><span class="pre">menu</span></code> elements from <code class="docutils literal notranslate"><span class="pre">menus</span></code>,
+anything with <code class="docutils literal notranslate"><span class="pre">menu(identifier)</span> <span class="pre">-&gt;</span> <span class="pre">Sequence[MenuLink]</span> <span class="pre">|</span> <span class="pre">None</span></code>
+(<code class="docutils literal notranslate"><span class="pre">mcms.render.protocols.MenuLookup</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.render.menus.MenuLink</span></code>); the
+request’s path marks the current page.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Renderer(component_registry,</span> <span class="pre">data_context_executor,</span> <span class="pre">image_lookup=None)</span></code>:
+<code class="docutils literal notranslate"><span class="pre">image_lookup</span></code> is anything with <code class="docutils literal notranslate"><span class="pre">image_for_url(url)</span> <span class="pre">-&gt;</span> <span class="pre">ImageDetails</span> <span class="pre">|</span> <span class="pre">None</span></code>
+(<code class="docutils literal notranslate"><span class="pre">mcms.files.images.ImageDetails</span></code>); the runtime’s renderer uses the file
+library, so <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code> elements showing library files get <code class="docutils literal notranslate"><span class="pre">srcset</span></code>, sizes,
+alt text and focal point (see <a class="reference internal" href="frontend.html#images"><span class="std std-ref">Pages and scripts</span></a>).</p>
 </section>
 <section id="events">
 <h2>Events<a class="headerlink" href="#events" title="Link to this heading">#</a></h2>
@@ -1645,6 +1719,14 @@ error id.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms.plugins.exceptions</span></code></p></td>
 <td><p>Plugins: package, manifest, dependency and store problems</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SectionError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.sections.exceptions</span></code></p></td>
+<td><p>Shared sections; <code class="docutils literal notranslate"><span class="pre">SectionNotFoundError</span></code> when one does not exist</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MenuError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.menus.exceptions</span></code></p></td>
+<td><p>A menu’s links are not valid</p></td>
+</tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SeedError</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms.seeds.bundle</span></code></p></td>
 <td><p>Seed bundles</p></td>
@@ -1675,6 +1757,14 @@ error id.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">check_theme(data)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms.design.checker</span></code></p></td>
 <td><p>The problems (<code class="docutils literal notranslate"><span class="pre">level</span></code>, <code class="docutils literal notranslate"><span class="pre">path</span></code>, <code class="docutils literal notranslate"><span class="pre">message</span></code>) of a theme’s JSON data</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SiteMenus</span></code>, <code class="docutils literal notranslate"><span class="pre">clean_items</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.menus.lookup</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.menus.items</span></code></p></td>
+<td><p>Menus from code: the links a site’s menu shows; checking links before storing them (see <a class="reference internal" href="../Packages/menus.html"><span class="std std-doc">mcms.menus</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SectionRepository</span></code>, <code class="docutils literal notranslate"><span class="pre">SiteSections</span></code>, <code class="docutils literal notranslate"><span class="pre">section_usages</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.sections.repository</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.sections.lookup</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.sections.usages</span></code></p></td>
+<td><p>Shared sections from code: create, publish, find where one is used (see <a class="reference internal" href="../Packages/sections.html"><span class="std std-doc">mcms.sections</span></a>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">__version__</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms</span></code></p></td>

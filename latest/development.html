@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Developing django-mcms &#8212; django-mcms 0.2.0</title>
+    <title>Developing django-mcms &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="_static/documentation_options.js?v=e259d695"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'development';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1392,7 +1448,7 @@ from lower layers; <code class="docutils literal notranslate"><span class="pre">
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms.components</span></code></p></td>
 <td><p>Presentation</p></td>
-<td><p>The component library (72 components)</p></td>
+<td><p>The component library (74 components)</p></td>
 <td><p><a class="reference internal" href="Packages/components.html"><span class="std std-doc">components</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms.render</span></code></p></td>
@@ -1419,6 +1475,16 @@ from lower layers; <code class="docutils literal notranslate"><span class="pre">
 <td><p>Features</p></td>
 <td><p>Declarative plugins and the bundled plugins</p></td>
 <td><p><a class="reference internal" href="Packages/plugins.html"><span class="std std-doc">plugins</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms.sections</span></code></p></td>
+<td><p>Features</p></td>
+<td><p>Shared sections: parts of a page edited once, placed on many</p></td>
+<td><p><a class="reference internal" href="Packages/sections.html"><span class="std std-doc">sections</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms.menus</span></code></p></td>
+<td><p>Features</p></td>
+<td><p>Menus: links to pages and addresses, per site</p></td>
+<td><p><a class="reference internal" href="Packages/menus.html"><span class="std std-doc">menus</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms</span></code> (runtime)</p></td>
 <td><p>Runtime</p></td>
@@ -1562,25 +1628,37 @@ forward rather than overwritten.</p>
 </tr>
 <tr class="row-even"><td><p>M11</p></td>
 <td><p>Versioned documentation site on GitHub Pages, with diagrams; <strong>release 0.2.0</strong>: see <a class="reference internal" href="#m11-documentation-site-and-release-0-2-0">M11</a></p></td>
-<td><p>Delivered (awaiting checks); then release 0.2.0</p></td>
+<td><p>Done (21 Dec 2026): <strong>django-mcms 0.2.0 released</strong></p></td>
 </tr>
-<tr class="row-odd"><td><p>M12</p></td>
-<td><p>Content essentials: media, shared sections, menus: see <a class="reference internal" href="#m12-content-essentials">M12</a></p></td>
-<td><p>Not started (toward 1.0.0)</p></td>
+<tr class="row-odd"><td><p>M12a</p></td>
+<td><p>Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and <code class="docutils literal notranslate"><span class="pre">srcset</span></code> (Pillow optional): see <a class="reference internal" href="#m12-content-essentials">M12</a></p></td>
+<td><p>Done (21 Dec 2026)</p></td>
 </tr>
-<tr class="row-even"><td><p>M13</p></td>
-<td><p>Plugin settings and common plugins in the store: see <a class="reference internal" href="#m13-plugin-settings-and-common-plugins">M13</a></p></td>
-<td><p>Not started (toward 1.0.0)</p></td>
+<tr class="row-even"><td><p>M12b</p></td>
+<td><p>Shared sections (<code class="docutils literal notranslate"><span class="pre">mcms.sections</span></code>, ADR-019): see <a class="reference internal" href="#m12-content-essentials">M12</a></p></td>
+<td><p>Done (21 Dec 2026)</p></td>
 </tr>
-<tr class="row-odd"><td><p>M14</p></td>
+<tr class="row-odd"><td><p>M12c</p></td>
+<td><p>Menus, responsive (<code class="docutils literal notranslate"><span class="pre">mcms.menus</span></code>, ADR-020): see <a class="reference internal" href="#m12-content-essentials">M12</a></p></td>
+<td><p>Done (21 Dec 2026)</p></td>
+</tr>
+<tr class="row-even"><td><p>M13a</p></td>
+<td><p>Plugin settings (content fields, per site, superusers; public): see <a class="reference internal" href="#m13-plugin-settings-and-common-plugins">M13</a></p></td>
+<td><p>Done (21 Dec 2026)</p></td>
+</tr>
+<tr class="row-odd"><td><p>M13b</p></td>
+<td><p>Plugin hooks and eleven common plugins, in their own repositories: see <a class="reference internal" href="#m13-plugin-settings-and-common-plugins">M13</a></p></td>
+<td><p>In progress (batch 1, charts and back-to-top 1.2.0 done; <strong>django-mcms 0.3.0 released</strong> 22 Dec 2026; batches 2 and 3 next)</p></td>
+</tr>
+<tr class="row-even"><td><p>M14</p></td>
 <td><p>Theme store, previews and starter bundles: see <a class="reference internal" href="#m14-theme-store">M14</a></p></td>
 <td><p>Not started (toward 1.0.0)</p></td>
 </tr>
-<tr class="row-even"><td><p>M15</p></td>
+<tr class="row-odd"><td><p>M15</p></td>
 <td><p>Caching of the static parts of pages: see <a class="reference internal" href="#m15-caching">M15</a></p></td>
 <td><p>Not started (toward 1.0.0)</p></td>
 </tr>
-<tr class="row-odd"><td><p>M16</p></td>
+<tr class="row-even"><td><p>M16</p></td>
 <td><p>API freeze and release 1.0.0: see <a class="reference internal" href="#m16-release-1-0-0">M16</a></p></td>
 <td><p>Not started (1.0.0)</p></td>
 </tr>
@@ -1588,8 +1666,9 @@ forward rather than overwritten.</p>
 </table>
 </div>
 <p><strong>Releases.</strong> 0.2.0 is released at the end of M11 and holds M8 to M11.
-1.0.0 is released at the end of M16. Releases in between (for example 0.3.0
-after M13) are optional and decided at the time. Work that is not planned is
+0.3.0 holds M12, M13a and the MCMS part of M13b (plugin hooks,
+<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>); the M13b plugins need it. 1.0.0 is released at the end
+of M16. Other releases in between are optional and decided at the time. Work that is not planned is
 listed under <a class="reference internal" href="#possible-future-projects">Possible future projects</a>.</p>
 <section id="m0-restructure-and-tooling">
 <h3>M0: Restructure and tooling<a class="headerlink" href="#m0-restructure-and-tooling" title="Link to this heading">#</a></h3>
@@ -1917,41 +1996,157 @@ tag~~ Not done: the 0.1.0 pages predate the site’s index and would fail
 the warning-free build; they stay readable on GitHub at the <code class="docutils literal notranslate"><span class="pre">v0.1.0</span></code> tag</p></li>
 <li><p>[x] DEVELOPMENT.md and the docs agree: the site includes this file and
 <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> instead of copying them</p></li>
-<li><p>[ ] Checks pass on your machine (with the <code class="docutils literal notranslate"><span class="pre">docs</span></code> group); the site checked
-in a browser (<code class="docutils literal notranslate"><span class="pre">docs/_build/html/index.html</span></code>)</p></li>
-<li><p>[ ] GitHub Pages turned on (see <a class="reference internal" href="#releasing">Releasing</a>, one-time setup)</p></li>
-<li><p>[ ] <strong>Release 0.2.0</strong> (with M8 to M11), following <a class="reference internal" href="#releasing">Releasing</a></p></li>
+<li><p>[x] Checks pass on your machine (with the <code class="docutils literal notranslate"><span class="pre">docs</span></code> group), after M11-fix1
+(a test compared theme exports as text, which Postgres reorders: O7); the
+site checked in a browser</p></li>
+<li><p>[x] GitHub Pages turned on; <code class="docutils literal notranslate"><span class="pre">main</span></code> changes through pull requests only</p></li>
+<li><p>[x] <strong>Release 0.2.0</strong> (with M8 to M11), 21 Dec 2026</p></li>
 </ul>
 </section>
 <section id="m12-content-essentials">
 <h3>M12: Content essentials<a class="headerlink" href="#m12-content-essentials" title="Link to this heading">#</a></h3>
-<p>Toward 1.0.0.</p>
+<p>Toward 1.0.0, in three deliveries. Released in 0.3.0.</p>
+<p><strong>M12a: media (and O7)</strong></p>
 <ul class="simple">
-<li><p>[ ] Media: alt text stored with each file and offered in the editor;
-automatic image sizes with <code class="docutils literal notranslate"><span class="pre">srcset</span></code>; folders in the file picker</p></li>
-<li><p>[ ] Shared sections: a part of a page edited once and placed on many
-pages, per site</p></li>
-<li><p>[ ] Menus: a menu editor per site, and a component that renders a menu
-(current page marked)</p></li>
-<li><p>[ ] Guides, API reference and <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code></p></li>
-<li><p>[ ] Checks pass on your machine</p></li>
+<li><p>[x] O7: <code class="docutils literal notranslate"><span class="pre">mcms.core.models.OrderedJSONField</span></code> keeps the order of JSON keys
+on every database; used for themes, page and layout trees and form
+submissions (migrations without table changes); tested against a
+simulation of Postgres’s ordering and, in CI, on Postgres</p></li>
+<li><p>[x] Optional extras: <code class="docutils literal notranslate"><span class="pre">images</span></code> (Pillow) and <code class="docutils literal notranslate"><span class="pre">all</span></code>; documented in the API
+reference; CI runs the tests once without extras</p></li>
+<li><p>[x] Image sizes and smaller WebP copies on upload (<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_WIDTHS</span></code>,
+<code class="docutils literal notranslate"><span class="pre">_QUALITY</span></code>, <code class="docutils literal notranslate"><span class="pre">_MAX_PIXELS</span></code>), deleted with their file; <code class="docutils literal notranslate"><span class="pre">srcset</span></code>, <code class="docutils literal notranslate"><span class="pre">sizes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code> for library images (<code class="docutils literal notranslate"><span class="pre">Renderer(image_lookup=…)</span></code>);
+<code class="docutils literal notranslate"><span class="pre">mcms_images</span> <span class="pre">rebuild|status</span></code>; system check <code class="docutils literal notranslate"><span class="pre">mcms_files.I001</span></code></p></li>
+<li><p>[x] Alt text per file: used for images placed with empty alt text, and
+filled in when an image is chosen in the editor</p></li>
+<li><p>[x] Focal point per image, chosen by clicking it on the file’s page;
+<code class="docutils literal notranslate"><span class="pre">--mcms-focal</span></code> and <code class="docutils literal notranslate"><span class="pre">object-position</span></code> in the base CSS</p></li>
+<li><p>[x] Folders (paths on files): upload into a folder, folder filter in the
+library, folder menu in the picker, move a selection</p></li>
+<li><p>[x] Package pages, API reference (settings, commands, codes, frontend,
+extras), guides (<em>Getting started</em>, <em>Editing pages</em>, <em>Deploying</em>),
+CHANGELOG, <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 15</p></li>
+<li><p>[x] Checks pass on your machine (with migrations <code class="docutils literal notranslate"><span class="pre">mcms_files.0002</span></code>,
+<code class="docutils literal notranslate"><span class="pre">mcms_design.0002</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_layouts.0002</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_pages.0005</span></code>), after
+M12a-fix1 (a test helper) and M12a-fix2 (empty copy folders removed)</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 15 passed by hand (21 Dec 2026)</p></li>
+</ul>
+<p><strong>M12b: shared sections</strong> (decisions: drafts and publishing; a section in
+use cannot be deleted; no sections inside sections; allowed in pages and
+layouts; a section sees only the visitor’s and the address’s data)</p>
+<ul class="simple">
+<li><p>[x] New Features package <code class="docutils literal notranslate"><span class="pre">mcms.sections</span></code> (ADR-019): sections per site,
+with a draft and a published version, identifiers fixed once created</p></li>
+<li><p>[x] The <code class="docutils literal notranslate"><span class="pre">shared_section</span></code> component; the renderer shows the published
+section (<code class="docutils literal notranslate"><span class="pre">Renderer.render(sections=…)</span></code>, <code class="docutils literal notranslate"><span class="pre">SiteSections</span></code>), with the root
+data only; nested and missing sections show nothing (a note in the
+editor) and are reported</p></li>
+<li><p>[x] Admin list (state, where used), delete refused while used; the “MCMS
+Editors” group gets the permissions</p></li>
+<li><p>[x] Section editor (page editor with Publish, without the Shared section
+element; nesting refused); in page and layout editors the <code class="docutils literal notranslate"><span class="pre">section</span></code> field
+offers the site’s sections, <strong>Edit shared section</strong>, <strong>Make it part of
+this page</strong> (<code class="docutils literal notranslate"><span class="pre">detach_section</span></code>); checked in headless Chrome</p></li>
+<li><p>[x] Search text includes sections; publishing a section rebuilds it for
+the pages placing it; <code class="docutils literal notranslate"><span class="pre">mcms_reindex</span></code> includes sections</p></li>
+<li><p>[x] Package page, ADR, API reference (URLs, Python, codes), guide
+(<em>Editing pages</em>), glossary, CHANGELOG, <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 16</p></li>
+<li><p>[x] Checks pass on your machine (migration <code class="docutils literal notranslate"><span class="pre">mcms_sections.0001</span></code>), after
+M12b-fix1 (tests and a type annotation)</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 16 passed by hand (21 Dec 2026)</p></li>
+</ul>
+<p><strong>M12c: menus</strong></p>
+<ul class="simple">
+<li><p>[x] New Features package <code class="docutils literal notranslate"><span class="pre">mcms.menus</span></code> (ADR-020); menus per site, saved
+live; links to a page (by id: path and title follow the page) or an
+address (checked: no script), three levels, at most 200 links</p></li>
+<li><p>[x] Admin links editor (<code class="docutils literal notranslate"><span class="pre">mcms_menus/menu_editor.js</span></code>: add, nest, move,
+remove; JSON when JavaScript is off); links checked on save against the
+site’s pages; the “MCMS Editors” group gets the permissions</p></li>
+<li><p>[x] The <code class="docutils literal notranslate"><span class="pre">menu</span></code> component; the renderer writes nested lists with the
+current page marked and leaves out links the viewer may not see
+(<code class="docutils literal notranslate"><span class="pre">Renderer.render(menus=…)</span></code>, <code class="docutils literal notranslate"><span class="pre">SiteMenus</span></code>); missing menus reported</p></li>
+<li><p>[x] Responsive CSS in every theme (<code class="docutils literal notranslate"><span class="pre">mcms.design.menu</span></code>): a column on
+narrow screens (opened: a panel over the page below the button, at the
+owner’s request), a row with drop-downs from the theme’s <code class="docutils literal notranslate"><span class="pre">md</span></code>
+breakpoint, from the theme’s tokens; bundled plugin <code class="docutils literal notranslate"><span class="pre">mcms_menu</span></code> (menu
+button, sub-menu buttons, a chosen link closes the menu, Escape, click
+outside); without JavaScript every link reachable. Checked in headless Chrome at 1280 and 390 pixels, with and
+without the script</p></li>
+<li><p>[x] Page and layout editors: the <code class="docutils literal notranslate"><span class="pre">menu</span></code> field offers the site’s menus and
+<strong>Edit menu</strong>; checked in headless Chrome</p></li>
+<li><p>[x] Package page, ADR, API reference (frontend, Python, codes), guides
+(<em>Editing pages</em>, <em>Themes</em>, <em>Plugins</em>), glossary, CHANGELOG, <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code>
+section 17</p></li>
+<li><p>[x] Checks pass on your machine (migration <code class="docutils literal notranslate"><span class="pre">mcms_menus.0001</span></code>), after
+M12c-fix1 (phone panel over the page, a chosen link closes the menu, at
+the owner’s request) and M12c-fix2 (a test)</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 17 passed by hand (21 Dec 2026)</p></li>
 </ul>
 </section>
 <section id="m13-plugin-settings-and-common-plugins">
 <h3>M13: Plugin settings and common plugins<a class="headerlink" href="#m13-plugin-settings-and-common-plugins" title="Link to this heading">#</a></h3>
-<p>Toward 1.0.0. Plugins still never run Python.</p>
+<p>Toward 1.0.0. Plugins still never run Python. In two parts (decisions:
+settings per site, superusers only, public with secret-looking names
+refused, values reach templates, scripts and CSS; setting types are the
+existing content fields).</p>
+<p><strong>M13a: plugin settings</strong></p>
 <ul class="simple">
-<li><p>[ ] Plugins declare settings in their manifest (text, number, yes/no,
-choice, colour, URL), checked like other manifest values</p></li>
-<li><p>[ ] A settings form per active plugin in the admin; values available to
-the plugin’s templates and scripts</p></li>
-<li><p>[ ] Common plugins published in <code class="docutils literal notranslate"><span class="pre">mcms-plugin-store</span></code> (each in its own
-repository, reviewed): cookie consent, gallery with lightbox, slider,
-tabs and accordion, pricing table, testimonials, map embed, social
-sharing, analytics snippet, countdown. They can be added at any time
-after this milestone, separately from releases</p></li>
-<li><p>[ ] Guide (<em>Plugins</em>), plugin format reference and <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code></p></li>
-<li><p>[ ] Checks pass on your machine</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">&quot;settings&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code>: each an MCMS content field (<code class="docutils literal notranslate"><span class="pre">text</span></code>,
+<code class="docutils literal notranslate"><span class="pre">long_text</span></code>, <code class="docutils literal notranslate"><span class="pre">integer</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">boolean</span></code>, <code class="docutils literal notranslate"><span class="pre">choice</span></code>, <code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">url</span></code>,
+<code class="docutils literal notranslate"><span class="pre">email</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">datetime</span></code>) with label, help text, default,
+required and per-type limits, checked with the manifest
+(<code class="docutils literal notranslate"><span class="pre">mcms.plugins.setting_fields</span></code>); <code class="docutils literal notranslate"><span class="pre">ColorField</span></code> added to <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code></p></li>
+<li><p>[x] Values per site (<code class="docutils literal notranslate"><span class="pre">PluginSettingsModel</span></code>, migration
+<code class="docutils literal notranslate"><span class="pre">mcms_plugins.0004</span></code>); empty or no longer valid values use the default</p></li>
+<li><p>[x] <strong>MCMS Plugins › Plugin settings</strong> for superusers: a form built from
+the plugin’s settings</p></li>
+<li><p>[x] On pages: <code class="docutils literal notranslate"><span class="pre">--plugin.&lt;plugin&gt;.&lt;setting&gt;--</span></code>; JSON and
+<code class="docutils literal notranslate"><span class="pre">window.MCMS.pluginSettings()</span></code> (<code class="docutils literal notranslate"><span class="pre">static/mcms/plugin_settings.js</span></code>) before
+the plugins’ scripts; colour and number settings as CSS custom properties</p></li>
+<li><p>[x] Plugin format reference, guide (<em>Plugins</em>), API reference
+(frontend), content fields, glossary, CHANGELOG, <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 18</p></li>
+<li><p>[x] Checks pass on your machine (migration <code class="docutils literal notranslate"><span class="pre">mcms_plugins.0004</span></code>)</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 18 passed by hand</p></li>
+</ul>
+<p><strong>M13b: common plugins</strong> (each in its own repository,
+<code class="docutils literal notranslate"><span class="pre">7th-Pixel-Studio/mcms-plugin-&lt;name&gt;</span></code>, listed in <code class="docutils literal notranslate"><span class="pre">mcms-plugin-store</span></code> after
+review). Plugins that use settings or the hooks need an MCMS released after
+0.2.0, which refuses them; <strong>release 0.3.0 before listing them in the
+store</strong>.</p>
+<ul class="simple">
+<li><p>[x] Plugin hooks: global fields <code class="docutils literal notranslate"><span class="pre">plugin</span></code> and <code class="docutils literal notranslate"><span class="pre">plugin_options</span></code>
+(<code class="docutils literal notranslate"><span class="pre">data-mcms-plugin</span></code>, <code class="docutils literal notranslate"><span class="pre">data-mcms-plugin-options</span></code>); API reference
+(frontend), guide, components, glossary, CHANGELOG, <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 19</p></li>
+<li><p>[x] Batch 1: cookie consent (<code class="docutils literal notranslate"><span class="pre">cookie_consent</span></code>: Accept/Reject banner, a
+<em>Cookie settings</em> link, <code class="docutils literal notranslate"><span class="pre">window.MCMS.consent</span></code>), analytics (<code class="docutils literal notranslate"><span class="pre">analytics</span></code>:
+Plausible, Fathom, Matomo or GA4; GA4 and Matomo wait for consent),
+countdown (<code class="docutils literal notranslate"><span class="pre">countdown</span></code>)</p></li>
+<li><p>[ ] Batch 2: tabs and accordion, slider, gallery with lightbox</p></li>
+<li><p>[ ] Batch 3: pricing table, testimonials, social sharing, map embed
+(OpenStreetMap by default, loaded on click; Google as a choice)</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> and store releases
+(<code class="docutils literal notranslate"><span class="pre">mcms.plugins.requirements</span></code>): plugins for another MCMS version are
+refused with a clear message; the store offers the newest release a site
+can use</p></li>
+<li><p>[x] Charts (<code class="docutils literal notranslate"><span class="pre">charts</span></code>): bar, horizontal bar, line, pie and donut charts,
+drawn as SVG with no outside library, from elements in the page (one
+per value, <code class="docutils literal notranslate"><span class="pre">charts:point</span></code>), which can repeat over a data context; values
+on hover, focus and tap; a click filters elements of a group
+(<code class="docutils literal notranslate"><span class="pre">charts:filter</span></code>) or opens an address; series toggles; <strong>Show data</strong></p></li>
+<li><p>[x] Back to Top 1.2.0 (<code class="docutils literal notranslate"><span class="pre">pixel_back_to_top</span></code>): settings (label, side,
+distance, colours), above the cookie banner, <code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code></p></li>
+<li><p>[x] Each plugin checked with <code class="docutils literal notranslate"><span class="pre">mcms_plugins</span> <span class="pre">check</span></code> and in a browser with
+two baseline themes, desktop and phone</p></li>
+<li><p>[x] Checks pass on your machine; <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> sections 19 and 20 passed by
+hand</p></li>
+<li><p>[x] <strong>Release 0.3.0</strong> (M12, M13a, the MCMS part of M13b), 22 Dec 2026</p></li>
+<li><p>[ ] The plugins’ repositories created and listed in the store, each
+release with <code class="docutils literal notranslate"><span class="pre">&quot;requires_mcms&quot;:</span> <span class="pre">&quot;&gt;=0.3.0&quot;</span></code></p></li>
+<li><p>[ ] Later for charts: stacked bars and area charts, charts from tables
+(once MCMS has Table components), filters kept in the address
+(<code class="docutils literal notranslate"><span class="pre">?posts=Guides</span></code>), value labels on bars</p></li>
 </ul>
 </section>
 <section id="m14-theme-store">
@@ -2181,6 +2376,42 @@ file.</p></li>
 <tr class="row-even"><td><p>2026-12-21</p></td>
 <td><p>The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch, one folder per version</p></td>
 <td><p>M11</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
+<td><p>Plugin hooks are global fields (<code class="docutils literal notranslate"><span class="pre">plugin</span></code>, <code class="docutils literal notranslate"><span class="pre">plugin_options</span></code>); common plugins live in their own repositories (<code class="docutils literal notranslate"><span class="pre">mcms-plugin-&lt;name&gt;</span></code>)</p></td>
+<td><p>M13b</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-12-21</p></td>
+<td><p>Charts take their data from elements in the page (one per value, optionally repeated over a data context), not from options or tables; a click can filter the page or open an address</p></td>
+<td><p>M13b</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
+<td><p>Plugins declare the MCMS versions they work with (<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>); 0.3.0 is released for the M13b plugins</p></td>
+<td><p>M13b</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-12-21</p></td>
+<td><p>Optional dependencies are extras named after their feature (<code class="docutils literal notranslate"><span class="pre">images</span></code>), all also in <code class="docutils literal notranslate"><span class="pre">all</span></code>; a missing extra never stops a site, its feature falls back and a system check names the extra</p></td>
+<td><p>M12a, <code class="docutils literal notranslate"><span class="pre">docs/API/README.md</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
+<td><p>Pillow is optional (<code class="docutils literal notranslate"><span class="pre">django-mcms[images]</span></code>), recommended in <em>Getting started</em>; images get resized copies (never cropped) and a focal point; per-screen crops (“art direction”) are not planned</p></td>
+<td><p>M12a</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-12-21</p></td>
+<td><p>Plugin settings: declared as MCMS content fields, set per site by superusers, public (secret-looking names refused); reach templates (<code class="docutils literal notranslate"><span class="pre">--plugin.…--</span></code>), scripts (<code class="docutils literal notranslate"><span class="pre">window.MCMS.pluginSettings</span></code>) and CSS (custom properties)</p></td>
+<td><p>M13a</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
+<td><p>Menus are a package of their own (<code class="docutils literal notranslate"><span class="pre">mcms.menus</span></code>, Features), saved live; links to pages (following them) or checked addresses, three levels; responsive from the theme’s <code class="docutils literal notranslate"><span class="pre">md</span></code> breakpoint and tokens; bundled <code class="docutils literal notranslate"><span class="pre">mcms_menu</span></code> plugin, every link reachable without it</p></td>
+<td><p>ADR-020</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-12-21</p></td>
+<td><p>Shared sections are a package of their own (<code class="docutils literal notranslate"><span class="pre">mcms.sections</span></code>, Features, after <code class="docutils literal notranslate"><span class="pre">pages</span></code> and <code class="docutils literal notranslate"><span class="pre">layouts</span></code>), with drafts; in use means not deletable; no nesting; pages and layouts may place them; a section sees only the visitor’s and the address’s data</p></td>
+<td><p>ADR-019</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
+<td><p>M12 is split into M12a (media and O7), M12b (shared sections, linked, with “make it part of this page”) and M12c (menus: pages or links, three levels, one editor per site, responsive)</p></td>
+<td><p>M12</p></td>
 </tr>
 </tbody>
 </table>
@@ -2628,7 +2859,7 @@ file.</p></li>
 </tr>
 <tr class="row-even"><td><p>O7</p></td>
 <td><p>On Postgres, JSON fields are stored as <code class="docutils literal notranslate"><span class="pre">jsonb</span></code>, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite</p></td>
-<td><p>Test fixed M11-fix1; keeping the order (for example a stored order list, or sorting before compiling) planned for M12</p></td>
+<td><p>Test fixed M11-fix1; fixed M12a (<code class="docutils literal notranslate"><span class="pre">OrderedJSONField</span></code>); themes stored on Postgres before are put back in order by importing them again from their file</p></td>
 </tr>
 <tr class="row-odd"><td><p>O8</p></td>
 <td><p>Django 2028 will need <code class="docutils literal notranslate"><span class="pre">settings.MAILERS</span></code> to send e-mail (<code class="docutils literal notranslate"><span class="pre">RemovedInDjango2028Warning</span></code> from form e-mails in the tests)</p></td>

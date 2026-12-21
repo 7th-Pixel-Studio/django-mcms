@@ -11,6 +11,18 @@ Turns a render tree (a page's or layout's components) into HTML.
   checks node values against their components.
 - `RenderTreeSerializer`: the versioned JSON format of trees, styles included.
 - `Renderer`: renders a tree with a design context, request data and CSRF token.
+  With an `image_lookup` (the runtime passes the file library), an `<img>`
+  whose `src` is a library file also gets `srcset`, `sizes`, `width`,
+  `height`, the file's alt text when its own is empty, and its focal point
+  (`--mcms-focal`); each URL is looked up once per render, and a failed
+  lookup leaves the image as it is.
+  With `sections` (a `SectionLookup`, passed to `render()`), a
+  `shared_section` element shows the section's tree inside it, rendered with
+  the data every element starts with (URL, query, viewer), not the page's;
+  a section inside a section is left out ([ADR-019](../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.md)).
+  With `menus` (a `MenuLookup`), a `menu` element shows the menu's links
+  (`mcms.render.menus`), the request's path marked as the current page and
+  links the viewer may not see left out ([ADR-020](../Architecture/Architecture-Decision-Records/ADR-020-Menus.md)).
 
 ## Safety
 
@@ -53,7 +65,8 @@ component ids, logged to the `mcms.events` logger with its error id.
 
 ## Dependencies
 
-`mcms.core`, `mcms.components`, `mcms.content`, `mcms.data`, `mcms.design`.
+`mcms.core`, `mcms.components`, `mcms.content`, `mcms.data`, `mcms.design`,
+and the `ImageDetails` type of `mcms.files` (the lookup itself is passed in).
 
 ## Development
 

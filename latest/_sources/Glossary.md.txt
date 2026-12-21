@@ -264,6 +264,60 @@ Animation definitions are keyframes in the theme, compiled to `@keyframes`. Elem
 
 ---
 
+## Shared section
+
+A part of a page edited once and placed on many pages and layouts of a site, by its identifier. It has a draft and a published version; pages show the published one, so publishing it changes every page at once. Unlike a template, it is not copied into the page (since 0.3.0).
+
+---
+
+## Menu
+
+A list of links of a site, to its pages or to addresses, up to three levels deep, edited in the admin and shown by a Menu element with the current page marked. Page links follow their page's path and title (since 0.3.0).
+
+---
+
+## Plugin hook
+
+The optional `plugin` and `plugin_options` fields every element has, rendered as `data-mcms-plugin` and `data-mcms-plugin-options`. A plugin's templates set them so its script can find its elements and read their options (since 0.3.0).
+
+---
+
+## Plugin requirement
+
+`requires_mcms` in `plugin.json` (and in store releases): the MCMS versions a plugin works with, such as `>=0.3.0`. Sites that do not meet it refuse the plugin, saying why, and the store offers them the newest release they meet (since 0.3.0).
+
+---
+
+## Plugin setting
+
+A value a plugin lets a superuser set per site (a message, a colour, an ID), declared in `plugin.json` as an MCMS content field with a default. Settings are public: they reach templates (`--plugin.<plugin>.<setting>--`), scripts and CSS on every page (since 0.3.0).
+
+---
+
+## Rendition
+
+A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image's renditions in `srcset` and the browser downloads the smallest one that is sharp on its screen. The original is never changed.
+
+---
+
+## Focal point
+
+The most important part of an image, chosen by clicking it in the file library. When a page crops the image to another shape, the focal point stays in view.
+
+---
+
+## Folder (files)
+
+A path such as `blog/2026` that organises the file library. Stored on each file; a folder exists while a file is in it. Moving a file between folders does not change its URL.
+
+---
+
+## Extra
+
+An optional part of the `django-mcms` distribution, installed by name: `pip install "django-mcms[images]"`. Each extra adds libraries for one feature; `all` installs every extra. Without an extra, its feature falls back to simpler behaviour.
+
+---
+
 # Editor
 
 ## Editor

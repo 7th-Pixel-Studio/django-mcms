@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Glossary &#8212; django-mcms 0.2.0</title>
+    <title>Glossary &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="_static/documentation_options.js?v=e259d695"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Glossary';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1479,6 +1535,51 @@ independent of Component implementations (since 0.2.0).</p>
 <p>A visual effect that changes the appearance or state of an element over time.</p>
 <p>Animation definitions are keyframes in the theme, compiled to <code class="docutils literal notranslate"><span class="pre">&#64;keyframes</span></code>. Elements choose one, with a trigger (in view, on load, repeating), a duration and a delay; the bundled <code class="docutils literal notranslate"><span class="pre">mcms_motion</span></code> plugin starts in-view animations (since 0.2.0).</p>
 </section>
+<hr class="docutils" />
+<section id="shared-section">
+<h2>Shared section<a class="headerlink" href="#shared-section" title="Link to this heading">#</a></h2>
+<p>A part of a page edited once and placed on many pages and layouts of a site, by its identifier. It has a draft and a published version; pages show the published one, so publishing it changes every page at once. Unlike a template, it is not copied into the page (since 0.3.0).</p>
+</section>
+<hr class="docutils" />
+<section id="menu">
+<h2>Menu<a class="headerlink" href="#menu" title="Link to this heading">#</a></h2>
+<p>A list of links of a site, to its pages or to addresses, up to three levels deep, edited in the admin and shown by a Menu element with the current page marked. Page links follow their page’s path and title (since 0.3.0).</p>
+</section>
+<hr class="docutils" />
+<section id="plugin-hook">
+<h2>Plugin hook<a class="headerlink" href="#plugin-hook" title="Link to this heading">#</a></h2>
+<p>The optional <code class="docutils literal notranslate"><span class="pre">plugin</span></code> and <code class="docutils literal notranslate"><span class="pre">plugin_options</span></code> fields every element has, rendered as <code class="docutils literal notranslate"><span class="pre">data-mcms-plugin</span></code> and <code class="docutils literal notranslate"><span class="pre">data-mcms-plugin-options</span></code>. A plugin’s templates set them so its script can find its elements and read their options (since 0.3.0).</p>
+</section>
+<hr class="docutils" />
+<section id="plugin-requirement">
+<h2>Plugin requirement<a class="headerlink" href="#plugin-requirement" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> (and in store releases): the MCMS versions a plugin works with, such as <code class="docutils literal notranslate"><span class="pre">&gt;=0.3.0</span></code>. Sites that do not meet it refuse the plugin, saying why, and the store offers them the newest release they meet (since 0.3.0).</p>
+</section>
+<hr class="docutils" />
+<section id="plugin-setting">
+<h2>Plugin setting<a class="headerlink" href="#plugin-setting" title="Link to this heading">#</a></h2>
+<p>A value a plugin lets a superuser set per site (a message, a colour, an ID), declared in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> as an MCMS content field with a default. Settings are public: they reach templates (<code class="docutils literal notranslate"><span class="pre">--plugin.&lt;plugin&gt;.&lt;setting&gt;--</span></code>), scripts and CSS on every page (since 0.3.0).</p>
+</section>
+<hr class="docutils" />
+<section id="rendition">
+<h2>Rendition<a class="headerlink" href="#rendition" title="Link to this heading">#</a></h2>
+<p>A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image’s renditions in <code class="docutils literal notranslate"><span class="pre">srcset</span></code> and the browser downloads the smallest one that is sharp on its screen. The original is never changed.</p>
+</section>
+<hr class="docutils" />
+<section id="focal-point">
+<h2>Focal point<a class="headerlink" href="#focal-point" title="Link to this heading">#</a></h2>
+<p>The most important part of an image, chosen by clicking it in the file library. When a page crops the image to another shape, the focal point stays in view.</p>
+</section>
+<hr class="docutils" />
+<section id="folder-files">
+<h2>Folder (files)<a class="headerlink" href="#folder-files" title="Link to this heading">#</a></h2>
+<p>A path such as <code class="docutils literal notranslate"><span class="pre">blog/2026</span></code> that organises the file library. Stored on each file; a folder exists while a file is in it. Moving a file between folders does not change its URL.</p>
+</section>
+<hr class="docutils" />
+<section id="extra">
+<h2>Extra<a class="headerlink" href="#extra" title="Link to this heading">#</a></h2>
+<p>An optional part of the <code class="docutils literal notranslate"><span class="pre">django-mcms</span></code> distribution, installed by name: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;django-mcms[images]&quot;</span></code>. Each extra adds libraries for one feature; <code class="docutils literal notranslate"><span class="pre">all</span></code> installs every extra. Without an extra, its feature falls back to simpler behaviour.</p>
+</section>
 </section>
 <hr class="docutils" />
 <section id="editor">
@@ -1638,6 +1739,15 @@ independent of Component implementations (since 0.2.0).</p>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#effects">Effects</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#effect">Effect</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#animation">Animation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shared-section">Shared section</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#menu">Menu</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-hook">Plugin hook</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-requirement">Plugin requirement</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-setting">Plugin setting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rendition">Rendition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#focal-point">Focal point</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#folder-files">Folder (files)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extra">Extra</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#editor">Editor</a><ul class="pst-show_toc_level nav section-nav flex-column">

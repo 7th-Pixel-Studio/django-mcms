@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Pages and scripts &#8212; django-mcms 0.2.0</title>
+    <title>Pages and scripts &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/frontend';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1348,13 +1404,16 @@ without them the theme or the plugins stop working.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data-mcms-motion</span></code></p></td>
 <td><p>With an animation: when it plays, <code class="docutils literal notranslate"><span class="pre">in-view</span></code>, <code class="docutils literal notranslate"><span class="pre">load</span></code> or <code class="docutils literal notranslate"><span class="pre">loop</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">data-mcms-access</span></code>, <code class="docutils literal notranslate"><span class="pre">data-mcms-access-groups</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">data-mcms-plugin</span></code>, <code class="docutils literal notranslate"><span class="pre">data-mcms-plugin-options</span></code></p></td>
+<td><p>The element’s <code class="docutils literal notranslate"><span class="pre">plugin</span></code> and <code class="docutils literal notranslate"><span class="pre">plugin_options</span></code> fields, when set: the hooks plugin scripts look for (see <a class="reference internal" href="#plugin-hooks">Plugin hooks</a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">data-mcms-access</span></code>, <code class="docutils literal notranslate"><span class="pre">data-mcms-access-groups</span></code></p></td>
 <td><p><strong>Editor canvas only</strong>: the element’s access rule, for <strong>Preview as</strong>. Visitors’ pages never carry them, and never contain elements a visitor may not see</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">style</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">style</span></code></p></td>
 <td><p>Only when the element has its own style in the editor with properties only (compiled from the theme’s tokens)</p></td>
 </tr>
-<tr class="row-odd"><td><p>others</p></td>
+<tr class="row-even"><td><p>others</p></td>
 <td><p>The component’s attribute fields (<code class="docutils literal notranslate"><span class="pre">href</span></code>, <code class="docutils literal notranslate"><span class="pre">src</span></code>, <code class="docutils literal notranslate"><span class="pre">alt</span></code>…), HTML-escaped</p></td>
 </tr>
 </tbody>
@@ -1374,8 +1433,65 @@ plugin adds <code class="docutils literal notranslate"><span class="pre">mcms-mo
 <code class="docutils literal notranslate"><span class="pre">in-view</span></code> element as it comes into view; until then such elements have
 <code class="docutils literal notranslate"><span class="pre">opacity:</span> <span class="pre">0</span></code>. Scripts that add elements later can add <code class="docutils literal notranslate"><span class="pre">mcms-in-view</span></code>
 themselves.</p>
+<section id="images">
+<h3>Images<a class="headerlink" href="#images" title="Link to this heading">#</a></h3>
+<p>An <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code> whose <code class="docutils literal notranslate"><span class="pre">src</span></code> is a file of the library (its URL starts with
+<code class="docutils literal notranslate"><span class="pre">MCMS_FILES_BASE_URL</span></code>) also gets what the library knows of the file. What
+the element sets itself is kept.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Attribute</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">srcset</span></code>, <code class="docutils literal notranslate"><span class="pre">sizes</span></code></p></td>
+<td><p>With Pillow: the smaller copies and the original (<code class="docutils literal notranslate"><span class="pre">…</span> <span class="pre">480w,</span> <span class="pre">…</span> <span class="pre">800w,</span> <span class="pre">…</span> <span class="pre">1300w</span></code>), and <code class="docutils literal notranslate"><span class="pre">sizes=&quot;auto,</span> <span class="pre">100vw&quot;</span></code>: a lazy image is sized from its layout, others from the screen’s width</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">height</span></code></p></td>
+<td><p>The image’s size in pixels, when known. With the base CSS (<code class="docutils literal notranslate"><span class="pre">height:</span> <span class="pre">auto</span></code>) they only reserve its shape while it loads</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alt</span></code></p></td>
+<td><p>The file’s alt text, when the element’s own is empty</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">style</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--mcms-focal:</span> <span class="pre">30%</span> <span class="pre">70%;</span></code> when the file’s focal point is not the centre</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The base CSS sets <code class="docutils literal notranslate"><span class="pre">object-position:</span> <span class="pre">var(--mcms-focal,</span> <span class="pre">50%</span> <span class="pre">50%)</span></code> on images,
+so an image cropped with <code class="docutils literal notranslate"><span class="pre">object-fit:</span> <span class="pre">cover</span></code> keeps its focal point in view.
+A theme or element style that sets <code class="docutils literal notranslate"><span class="pre">object-position</span></code> itself wins.</p>
+</section>
+<section id="menus">
+<h3>Menus<a class="headerlink" href="#menus" title="Link to this heading">#</a></h3>
+<p>A <code class="docutils literal notranslate"><span class="pre">menu</span></code> element is written as a <code class="docutils literal notranslate"><span class="pre">nav</span></code> with the menu’s links as nested
+lists (see <a class="reference internal" href="../Packages/menus.html"><span class="std std-doc">mcms.menus</span></a>):</p>
+<div class="highlight-html notranslate"><div class="highlight"><pre><span></span><span class="p">&lt;</span><span class="nt">nav</span> <span class="na">id</span><span class="o">=</span><span class="s">"…"</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Main menu"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__toggle"</span> <span class="na">aria-expanded</span><span class="o">=</span><span class="s">"false"</span> <span class="na">aria-controls</span><span class="o">=</span><span class="s">"…-list"</span><span class="p">&gt;</span>Menu<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__list"</span> <span class="na">id</span><span class="o">=</span><span class="s">"…-list"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__item menu__item--has-children menu__item--current-parent"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"/services/"</span><span class="p">&gt;</span>Services<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__expand"</span> <span class="na">aria-expanded</span><span class="o">=</span><span class="s">"false"</span> <span class="na">aria-controls</span><span class="o">=</span><span class="s">"…-1"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Services: more links"</span><span class="p">&gt;&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__submenu"</span> <span class="na">id</span><span class="o">=</span><span class="s">"…-1"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">li</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__item"</span><span class="p">&gt;&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"menu__link"</span> <span class="na">href</span><span class="o">=</span><span class="s">"/services/web/"</span> <span class="na">aria-current</span><span class="o">=</span><span class="s">"page"</span><span class="p">&gt;</span>Web<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">nav</span><span class="p">&gt;</span>
+</pre></div>
+</div>
+<p>The bundled <code class="docutils literal notranslate"><span class="pre">mcms_menu</span></code> plugin adds <code class="docutils literal notranslate"><span class="pre">mcms-menu-ready</span></code> to <code class="docutils literal notranslate"><span class="pre">&lt;html&gt;</span></code> and opens
+and closes lists with their buttons (adding <code class="docutils literal notranslate"><span class="pre">is-open</span></code> and setting
+<code class="docutils literal notranslate"><span class="pre">aria-expanded</span></code>); choosing a link closes the menu. On narrow screens the
+open list is a fixed panel whose top is the button’s bottom, set by the
+plugin as <code class="docutils literal notranslate"><span class="pre">--mcms-menu-top</span></code> on the list. Scripts that change a menu can do
+the same.</p>
 <p>Every theme’s CSS starts with a small document base (<code class="docutils literal notranslate"><span class="pre">box-sizing</span></code>, no body
-margin, heading sizes from the <code class="docutils literal notranslate"><span class="pre">font.size-*</span></code> tokens, pictures that fit) and
+margin, heading sizes from the <code class="docutils literal notranslate"><span class="pre">font.size-*</span></code> tokens, pictures that fit, the
+images’ focal point), then the menu rules (a column on narrow screens, a row
+with drop-downs from the theme’s <code class="docutils literal notranslate"><span class="pre">md</span></code> breakpoint), and
 ends with the motion rules, including <code class="docutils literal notranslate"><span class="pre">prefers-reduced-motion</span></code>. The theme’s
 <code class="docutils literal notranslate"><span class="pre">body</span></code> style also applies to <code class="docutils literal notranslate"><span class="pre">&lt;body&gt;</span></code>.</p>
 <p>The theme’s CSS is an inline <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> element, and an element’s own style
@@ -1383,12 +1499,54 @@ an inline <code class="docutils literal notranslate"><span class="pre">style</sp
 Content-Security-Policy must therefore allow inline styles
 (<code class="docutils literal notranslate"><span class="pre">style-src</span> <span class="pre">'self'</span> <span class="pre">'unsafe-inline'</span></code>).</p>
 </section>
+</section>
 <section id="plugin-scripts">
 <h2>Plugin scripts<a class="headerlink" href="#plugin-scripts" title="Link to this heading">#</a></h2>
 <p>Public scripts are loaded with <code class="docutils literal notranslate"><span class="pre">defer</span></code> at the end of <code class="docutils literal notranslate"><span class="pre">&lt;body&gt;</span></code>, in
 dependency order, on every page while the plugin is on. They see only the
-page’s HTML: use classes and <code class="docutils literal notranslate"><span class="pre">data-</span></code> attributes of the elements your
-templates create.</p>
+page’s HTML: find the elements your templates create by their plugin hook.</p>
+<section id="plugin-hooks">
+<h3>Plugin hooks<a class="headerlink" href="#plugin-hooks" title="Link to this heading">#</a></h3>
+<p>Every element has two optional fields for plugins: <code class="docutils literal notranslate"><span class="pre">plugin</span></code>, rendered as
+<code class="docutils literal notranslate"><span class="pre">data-mcms-plugin</span></code>, and <code class="docutils literal notranslate"><span class="pre">plugin_options</span></code>, rendered as
+<code class="docutils literal notranslate"><span class="pre">data-mcms-plugin-options</span></code>. A plugin’s template sets <code class="docutils literal notranslate"><span class="pre">plugin</span></code> to the
+plugin’s identifier (or <code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;:&lt;part&gt;</span></code> for parts of a larger whole), and
+its script finds those elements:</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelectorAll</span><span class="p">(</span><span class="s1">'[data-mcms-plugin="countdown"]'</span><span class="p">).</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">element</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">element</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">mcmsPluginOptions</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">""</span><span class="p">;</span>
+<span class="w">  </span><span class="c1">// ...</span>
+<span class="p">});</span>
+</pre></div>
+</div>
+<p>Both values are text, at most 100 and 1000 characters, escaped like every
+attribute. Editors can change them in the element’s properties, so a
+script must accept any value: read only what it understands and ignore the
+rest. Style plugin elements through the same attribute
+(<code class="docutils literal notranslate"><span class="pre">[data-mcms-plugin=&quot;countdown&quot;]</span></code>) or the component’s class.</p>
+<p>Elements without a value get no attribute. The hooks need MCMS 0.3.0 or
+later.</p>
+<p>When plugins have settings, the page also has their values for its site,
+before the plugins’ scripts:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>What</p></th>
+<th class="head"><p>Contents</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;script</span> <span class="pre">type=&quot;application/json&quot;</span> <span class="pre">id=&quot;mcms-plugin-settings&quot;&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{plugin:</span> <span class="pre">{setting:</span> <span class="pre">value}}</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">window.MCMS.pluginSettings(identifier)</span></code></p></td>
+<td><p>A copy of one plugin’s values (<code class="docutils literal notranslate"><span class="pre">{}</span></code> for none); from <code class="docutils literal notranslate"><span class="pre">static/mcms/plugin_settings.js</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">:root</span> <span class="pre">{</span> <span class="pre">--plugin-&lt;plugin&gt;-&lt;setting&gt;:</span> <span class="pre">…</span> <span class="pre">}</span></code></p></td>
+<td><p>Colour and number settings, in the page’s <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The values are public: anyone can read them in the page.</p>
 <p>Editor scripts are loaded with <code class="docutils literal notranslate"><span class="pre">defer</span></code> after the editor’s own modules. They
 can use:</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -1415,6 +1573,7 @@ can use:</p>
 </div>
 <p>These globals are for reading and for small additions; changing the
 editor’s data directly bypasses the save queue and undo.</p>
+</section>
 </section>
 </section>
 
@@ -1466,8 +1625,15 @@ editor’s data directly bypasses the save queue and undo.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-page-template">The page template</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-html-mcms-renders">The HTML MCMS renders</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-scripts">Plugin scripts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-html-mcms-renders">The HTML MCMS renders</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#images">Images</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#menus">Menus</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-scripts">Plugin scripts</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-hooks">Plugin hooks</a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

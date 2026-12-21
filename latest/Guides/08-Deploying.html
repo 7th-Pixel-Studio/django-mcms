@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Deploying &#8212; django-mcms 0.2.0</title>
+    <title>Deploying &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Guides/08-Deploying';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1366,6 +1422,24 @@ only (no scripts or server-side includes) and send
 </div>
 <p>MCMS refuses HTML, script and SVG uploads by default; keep
 <code class="docutils literal notranslate"><span class="pre">MCMS_FILES_ALLOW_SVG</span></code> off unless every uploader is trusted.</p>
+<section id="images">
+<h3>Images<a class="headerlink" href="#images" title="Link to this heading">#</a></h3>
+<p>Install django-mcms with Pillow (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;django-mcms[images]&quot;</span></code>) so
+pages offer phones smaller copies of each image. Things to know:</p>
+<ul class="simple">
+<li><p><strong>Updates.</strong> Pillow reads files that people upload; keep it up to date,
+as you do Django.</p></li>
+<li><p><strong>Upload time.</strong> The copies are made when an image is uploaded, which
+takes a moment for large photos. Images larger than
+<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_MAX_PIXELS</span></code> (50 million pixels) are stored but not read.</p></li>
+<li><p><strong>Space.</strong> The copies are WebP files under <code class="docutils literal notranslate"><span class="pre">renditions/</span></code> in
+<code class="docutils literal notranslate"><span class="pre">MCMS_FILES_STORAGE_ROOT</span></code>, usually less than the originals together.
+They are deleted with their image; serve and back them up with the other
+files.</p></li>
+<li><p><strong>Images uploaded before</strong> Pillow was installed, or after
+<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_WIDTHS</span></code> changes: run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">manage.py</span> <span class="pre">mcms_images</span> <span class="pre">rebuild</span></code>.</p></li>
+</ul>
+</section>
 </section>
 <section id="content-security-policy">
 <h2>Content-Security-Policy<a class="headerlink" href="#content-security-policy" title="Link to this heading">#</a></h2>
@@ -1417,6 +1491,13 @@ from the store).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">manage.py</span> <span class="pre">mcms_reindex</span></code> (rebuilds the search text)</p></li>
 <li><p>Restart the application servers.</p></li>
 </ol>
+<p><strong>To 0.3 on Postgres.</strong> Before 0.3, Postgres stored themes with their
+styles in another order than their file (it sorts the keys of JSON), which
+could change which of two styles wins on an element. From 0.3 the order is
+kept, but a theme stored before keeps the order Postgres gave it until it
+is saved from its file again: re-import each theme from the file it was made from (not an export made on Postgres before 0.3)
+(<code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">import</span> <span class="pre">FILE</span> <span class="pre">--replace</span></code>) or load its seed bundle again. SQLite
+and other databases are not affected.</p>
 <p>Until version 1.0, a minor version (0.2 after 0.1) may change documented
 behaviour; the changelog says what and how to adapt.</p>
 </section>
@@ -1470,7 +1551,10 @@ behaviour; the changelog says what and how to adapt.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings">Settings</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#serving-files">Serving files</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#serving-files">Serving files</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#images">Images</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#content-security-policy">Content-Security-Policy</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#logging">Logging</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#caching">Caching</a></li>

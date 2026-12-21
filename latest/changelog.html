@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Changelog &#8212; django-mcms 0.2.0</title>
+    <title>Changelog &#8212; django-mcms 0.3.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="_static/documentation_options.js?v=e259d695"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'changelog';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.2.0</p>
+    <p class="title logo__title">django-mcms 0.3.0</p>
   
 </a></div>
     
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1270,8 +1326,123 @@
 <a class="reference external" href="https://semver.org/">Semantic Versioning</a>.</p>
 <section id="unreleased">
 <h2>[Unreleased]<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+</section>
+<section id="id1">
+<span id="030---2026-12-22"></span><h2>[0.3.0] - 2026-12-22<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Optional extras: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;django-mcms[images]&quot;</span></code> installs Pillow;
+<code class="docutils literal notranslate"><span class="pre">django-mcms[all]</span></code> installs every extra. Without an extra its feature
+falls back and a system check says which extra to install.</p></li>
+<li><p>Images: with Pillow, each uploaded JPEG, PNG or WebP image gets smaller
+WebP copies (<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_WIDTHS</span></code>, <code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_QUALITY</span></code>,
+<code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_MAX_PIXELS</span></code>), and its size is recorded. Pages write <code class="docutils literal notranslate"><span class="pre">srcset</span></code>,
+<code class="docutils literal notranslate"><span class="pre">sizes</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">height</span></code> for library images, so phones download
+smaller files and pages do not move while images load. <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_images</span> <span class="pre">rebuild</span> <span class="pre">[--missing]</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms_images</span> <span class="pre">status</span></code>. System check
+<code class="docutils literal notranslate"><span class="pre">mcms_files.I001</span></code> when Pillow is missing.</p></li>
+<li><p>Alt text stored with each file: pages use it for an image placed with
+empty alt text, and choosing an image in the editor fills it in.</p></li>
+<li><p>Focal point of an image, chosen by clicking it in the library: an image
+cropped with <code class="docutils literal notranslate"><span class="pre">object-fit:</span> <span class="pre">cover</span></code> keeps that part in view (<code class="docutils literal notranslate"><span class="pre">--mcms-focal</span></code>
+and <code class="docutils literal notranslate"><span class="pre">object-position</span></code> in the base CSS).</p></li>
+<li><p>Folders in the file library and the picker: upload into a folder, filter
+by folder, move a selection to another folder. Migration
+<code class="docutils literal notranslate"><span class="pre">mcms_files.0002</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.core.models.OrderedJSONField</span></code>.</p></li>
+<li><p>Shared sections (<code class="docutils literal notranslate"><span class="pre">mcms.sections</span></code>, ADR-019): parts of a page edited once and
+placed on many pages and layouts of a site, with a draft and a published
+version. <strong>MCMS Shared sections</strong> in the admin (state, where each is used;
+a section in use cannot be deleted) and a section editor with
+<strong>Publish</strong>. The new component <code class="docutils literal notranslate"><span class="pre">shared_section</span></code> places one; its field
+offers the site’s sections, with <strong>Edit shared section</strong> and <strong>Make it
+part of this page</strong> (editor operation <code class="docutils literal notranslate"><span class="pre">detach_section</span></code>). A section shows
+the visitor’s and the address’s data, not the page’s, and cannot hold
+another (event codes <code class="docutils literal notranslate"><span class="pre">render.section_missing</span></code>, <code class="docutils literal notranslate"><span class="pre">render.section_nested</span></code>).
+Pages’ search text includes their sections’ text. New app
+<code class="docutils literal notranslate"><span class="pre">mcms.sections.apps.MCMSSectionsConfig</span></code> in <code class="docutils literal notranslate"><span class="pre">MCMS_APPS</span></code> (migration
+<code class="docutils literal notranslate"><span class="pre">mcms_sections.0001</span></code>).</p></li>
+<li><p>Menus (<code class="docutils literal notranslate"><span class="pre">mcms.menus</span></code>, ADR-020): each site’s lists of links to its pages or
+to addresses, three levels deep, edited in <strong>MCMS Menus</strong> with a links
+editor (move, nest, remove; addresses checked). Page links follow their
+page’s path and title; links to pages that are not published, or that the
+visitor may not see, are left out. The new component <code class="docutils literal notranslate"><span class="pre">menu</span></code> shows one,
+with the current page marked (<code class="docutils literal notranslate"><span class="pre">aria-current=&quot;page&quot;</span></code>); its field offers
+the site’s menus and <strong>Edit menu</strong>. Every theme’s CSS lays menus out as a
+column on narrow screens and a row with drop-downs from its <code class="docutils literal notranslate"><span class="pre">md</span></code>
+breakpoint, from the theme’s tokens; on narrow screens the open menu is
+a panel over the page, below its button, so the header does not move.
+The new bundled plugin <code class="docutils literal notranslate"><span class="pre">mcms_menu</span></code> adds the menu button and sub-menu
+buttons and closes the menu when a link is chosen (keyboard and
+screen-reader friendly; without JavaScript every link stays
+reachable). Event code
+<code class="docutils literal notranslate"><span class="pre">render.menu_missing</span></code>. New app <code class="docutils literal notranslate"><span class="pre">mcms.menus.apps.MCMSMenusConfig</span></code> in
+<code class="docutils literal notranslate"><span class="pre">MCMS_APPS</span></code> (migration <code class="docutils literal notranslate"><span class="pre">mcms_menus.0001</span></code>).</p></li>
+<li><p>Plugin settings (M13a): plugins declare <code class="docutils literal notranslate"><span class="pre">&quot;settings&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code>,
+each an MCMS content field (<code class="docutils literal notranslate"><span class="pre">text</span></code>, <code class="docutils literal notranslate"><span class="pre">long_text</span></code>, <code class="docutils literal notranslate"><span class="pre">integer</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>,
+<code class="docutils literal notranslate"><span class="pre">boolean</span></code>, <code class="docutils literal notranslate"><span class="pre">choice</span></code>, <code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">url</span></code>, <code class="docutils literal notranslate"><span class="pre">email</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>,
+<code class="docutils literal notranslate"><span class="pre">datetime</span></code>) with a default, checked with the manifest; names that look
+like secrets are refused (settings are public). Superusers set values per
+site in <strong>MCMS Plugins › Plugin settings</strong> (migration
+<code class="docutils literal notranslate"><span class="pre">mcms_plugins.0004</span></code>). Pages get them as <code class="docutils literal notranslate"><span class="pre">--plugin.&lt;plugin&gt;.&lt;setting&gt;--</span></code>,
+through <code class="docutils literal notranslate"><span class="pre">window.MCMS.pluginSettings()</span></code> (<code class="docutils literal notranslate"><span class="pre">static/mcms/plugin_settings.js</span></code>)
+and as CSS custom properties for colours and numbers.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.content.fields.ColorField</span></code> (<code class="docutils literal notranslate"><span class="pre">color</span></code>).</p></li>
+<li><p>Plugin hooks (M13b): every element has the optional fields <code class="docutils literal notranslate"><span class="pre">plugin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">plugin_options</span></code>, rendered as <code class="docutils literal notranslate"><span class="pre">data-mcms-plugin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">data-mcms-plugin-options</span></code>, so plugin templates can mark the elements
+their scripts look for and pass them options.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;requires_mcms&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;&gt;=0.3.0&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;&gt;=0.3.0,</span> <span class="pre">&lt;2.0.0&quot;</span></code>):
+a plugin that needs another MCMS version is refused when checked or
+installed, with a message naming both versions, and an active one is
+left out of pages and logged (<code class="docutils literal notranslate"><span class="pre">mcms.plugins.requirements</span></code>). Store
+releases may list it too: the store installs and offers as an update
+only the newest release the site’s MCMS meets, and shows <strong>Needs MCMS …</strong>
+for the others, refusing them before downloading.</p></li>
+<li><p>CI runs the tests once without the optional extras.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Renderer.render()</span></code> takes <code class="docutils literal notranslate"><span class="pre">menus</span></code> (a <code class="docutils literal notranslate"><span class="pre">MenuLookup</span></code>), and
+<code class="docutils literal notranslate"><span class="pre">MCMSRuntime.menus_for(site_id)</span></code>. Every theme’s CSS has the menu rules.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Renderer.render()</span></code> takes <code class="docutils literal notranslate"><span class="pre">sections</span></code> (a <code class="docutils literal notranslate"><span class="pre">SectionLookup</span></code>);
+<code class="docutils literal notranslate"><span class="pre">PageRepository.publish()</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms.pages.search.extract_text()</span></code> take
+<code class="docutils literal notranslate"><span class="pre">sections</span></code> too, to include their text. <code class="docutils literal notranslate"><span class="pre">MCMSRuntime.sections_for(site_id)</span></code>.</p></li>
+<li><p>The “MCMS Editors” group also gets the shared sections’ and menus’
+permissions (on the next <code class="docutils literal notranslate"><span class="pre">migrate</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">StorePlugin.latest</span></code> is the newest release the running MCMS meets (the
+newest of all when none does). <code class="docutils literal notranslate"><span class="pre">MCMSPlugin</span></code> and <code class="docutils literal notranslate"><span class="pre">StoreRelease</span></code> have
+<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>.</p></li>
+<li><p>Every component has the fields <code class="docutils literal notranslate"><span class="pre">plugin</span></code> and <code class="docutils literal notranslate"><span class="pre">plugin_options</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">Component.fields</span></code> and serialized component definitions list them.</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>A plugin’s git clone can be checked and installed as it is: version-control
+data (<code class="docutils literal notranslate"><span class="pre">.git</span></code>, <code class="docutils literal notranslate"><span class="pre">.hg</span></code>, <code class="docutils literal notranslate"><span class="pre">.svn</span></code>) is left out of checks, checksums and
+installs, in folders and ZIPs, instead of being refused as undeclared
+files.</p></li>
+<li><p>When a package has no <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> at its top but one of its folders
+does (a plugin in <code class="docutils literal notranslate"><span class="pre">plugin/</span></code> of its repository), the error names that
+folder and the <code class="docutils literal notranslate"><span class="pre">--path</span></code> to use.</p></li>
+<li><p>On Postgres, themes, page and layout trees, and form submissions kept
+their JSON in the order Postgres sorts keys, not their own; a theme’s
+styles could then compile to CSS rules in another order than on SQLite
+(O7). They now keep their order on every database (migrations
+<code class="docutils literal notranslate"><span class="pre">mcms_design.0002</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_layouts.0002</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_pages.0005</span></code>, no change to
+the tables). Themes stored on Postgres before keep their old order until
+imported again from their file (see <em>Deploying</em>, Upgrading).</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<span id="020---2026-12-21"></span><h2>[0.2.0] - 2026-12-21<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id3">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Element animations: every element can play one of its theme’s animations
 when it is scrolled into view, when the page loads, or in a loop, with its
@@ -1324,8 +1495,8 @@ data contexts, editing, themes, plugin installs, forms and seeds.</p></li>
 installed.</p></li>
 </ul>
 </section>
-<section id="changed">
-<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<section id="id4">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The package’s Documentation link points at the documentation site.</p></li>
 <li><p>Pages that depend on the visitor are sent with <code class="docutils literal notranslate"><span class="pre">Cache-Control:</span> <span class="pre">private</span></code>
@@ -1352,8 +1523,8 @@ their themes are version 1.1.0.</p></li>
 </ul>
 </section>
 </section>
-<section id="id1">
-<span id="010---2026-12-19"></span><h2>[0.1.0] - 2026-12-19<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<section id="id5">
+<span id="010---2026-12-19"></span><h2>[0.1.0] - 2026-12-19<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <section id="security">
 <h3>Security<a class="headerlink" href="#security" title="Link to this heading">#</a></h3>
 <ul class="simple">
@@ -1388,8 +1559,8 @@ published version, so unpublished edits were visible.</p></li>
 <li><p>Plugins can only be managed by superusers.</p></li>
 </ul>
 </section>
-<section id="id2">
-<span id="added-1"></span><h3>Added<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<section id="id6">
+<span id="added-2"></span><h3>Added<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Package metadata for PyPI (maintainer, e-mail, documentation and issue
 links, classifiers, keywords).</p></li>
@@ -1562,8 +1733,8 @@ and templates, created after <code class="docutils literal notranslate"><span cl
 <li><p><code class="docutils literal notranslate"><span class="pre">DEVELOPMENT.md</span></code> with the milestone tracker, conventions and release steps.</p></li>
 </ul>
 </section>
-<section id="id3">
-<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id7">
+<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><em>Getting started</em> and the README add <code class="docutils literal notranslate"><span class="pre">handler404</span> <span class="pre">=</span> <span class="pre">&quot;mcms.views.not_found&quot;</span></code>
 to the project’s URLs.</p></li>
@@ -1653,8 +1824,8 @@ change from <code class="docutils literal notranslate"><span class="pre">mcms_&l
 <li><p>The demo application moved to <code class="docutils literal notranslate"><span class="pre">mcms-demo/</span></code> and uses SQLite by default.</p></li>
 </ul>
 </section>
-<section id="fixed">
-<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<section id="id8">
+<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>MCMS Plugins › Plugins</strong> lists the bundled plugins (always on) above the
 installed ones.</p></li>
@@ -1858,16 +2029,23 @@ and the empty <code class="docutils literal notranslate"><span class="pre">setti
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">[Unreleased]</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">[Unreleased]</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">[0.3.0] - 2026-12-22</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">[0.1.0] - 2026-12-19</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">[0.2.0] - 2026-12-21</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Changed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">[0.1.0] - 2026-12-19</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#security">Security</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Fixed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#removed">Removed</a></li>
 </ul>
 </li>
