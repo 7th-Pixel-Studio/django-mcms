@@ -6,7 +6,7 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-21
+## [0.3.0] - 2026-12-22
 
 ### Added
 

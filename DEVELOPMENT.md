@@ -179,7 +179,7 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M13a | Plugin settings (content fields, per site, superusers; public): see [M13](#m13-plugin-settings-and-common-plugins) | Done (21 Dec 2026) |
-| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | In progress (batch 1, charts and back-to-top 1.2.0 delivered; **release 0.3.0** prepared) |
+| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | In progress (batch 1, charts and back-to-top 1.2.0 done; **django-mcms 0.3.0 released** 22 Dec 2026; batches 2 and 3 next) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
 | M16 | API freeze and release 1.0.0: see [M16](#m16-release-100) | Not started (1.0.0) |
@@ -644,9 +644,9 @@ store**.
   distance, colours), above the cookie banner, `requires_mcms`
 - [x] Each plugin checked with `mcms_plugins check` and in a browser with
   two baseline themes, desktop and phone
-- [ ] Checks pass on your machine; `TESTS.md` sections 19 and 20 passed by
+- [x] Checks pass on your machine; `TESTS.md` sections 19 and 20 passed by
   hand
-- [ ] **Release 0.3.0** (M12, M13a, the MCMS part of M13b)
+- [x] **Release 0.3.0** (M12, M13a, the MCMS part of M13b), 22 Dec 2026
 - [ ] The plugins' repositories created and listed in the store, each
   release with `"requires_mcms": ">=0.3.0"`
 - [ ] Later for charts: stacked bars and area charts, charts from tables
