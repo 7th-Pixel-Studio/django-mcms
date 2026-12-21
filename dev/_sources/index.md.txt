@@ -89,6 +89,8 @@ Packages/templates
 Packages/layouts
 Packages/pages
 Packages/plugins
+Packages/sections
+Packages/menus
 Packages/runtime
 Packages/editor
 Packages/seeds

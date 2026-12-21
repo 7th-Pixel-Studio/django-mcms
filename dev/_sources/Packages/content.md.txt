@@ -15,6 +15,7 @@ render trees (JSON).
 | `URLField` | `url` | `str` | url |
 | `SlugField` | `slug` | `str` | slug |
 | `EmailField` | `email` | `str` | email |
+| `ColorField` | `color` | `str` (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`) | color |
 | `CodeField` | `code` | `str` | code |
 | `BooleanField` | `boolean` | `bool` | checkbox |
 | `IntegerField` | `integer` | `int` | number |

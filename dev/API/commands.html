@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/commands';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1329,6 +1385,30 @@ the file.</p>
 </table>
 </div>
 </section>
+<section id="mcms-images">
+<span id="mcms_images"></span><h2>mcms_images<a class="headerlink" href="#mcms-images" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Usage</p></th>
+<th class="head"><p>Does</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_images</span> <span class="pre">rebuild</span></code></p></td>
+<td><p>Reads every library image’s size and makes its smaller copies again (after installing Pillow, or changing <code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_WIDTHS</span></code> or <code class="docutils literal notranslate"><span class="pre">MCMS_IMAGE_QUALITY</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_images</span> <span class="pre">rebuild</span> <span class="pre">--missing</span></code></p></td>
+<td><p>Only images whose size is not known yet</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_images</span> <span class="pre">status</span></code></p></td>
+<td><p>How many images have a size and copies</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">rebuild</span></code> needs Pillow (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;django-mcms[images]&quot;</span></code>). Images that
+cannot be read are listed and keep being shown at their original size.</p>
+</section>
 <section id="mcms-plugins">
 <span id="mcms_plugins"></span><h2>mcms_plugins<a class="headerlink" href="#mcms-plugins" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -1432,6 +1512,7 @@ another active plugin needs cannot be turned off or removed.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-seed">mcms_seed</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-theme">mcms_theme</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-reindex">mcms_reindex</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-images">mcms_images</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-plugins">mcms_plugins</a></li>
 </ul>
   </nav></div>

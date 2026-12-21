@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Packages/core';</script>
@@ -53,11 +53,11 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="mcms.content" href="content.html" />
-    <link rel="prev" title="ADR-018: Viewer Context and Access Rules" href="../Architecture/Architecture-Decision-Records/ADR-018-Viewer-Context-and-Access-Rules.html" />
+    <link rel="prev" title="ADR-020: Menus" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -475,6 +475,20 @@
 </li>
 
 
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
 <li class=" current active">
   <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
     mcms.core
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1026,6 +1054,20 @@
 </li>
 
 
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
 <li class="nav-item current active">
   <a class="nav-link nav-internal" href="#" aria-current="page">
     mcms.core
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1301,7 +1357,7 @@ other MCMS package.</p>
 </tr>
 <tr class="row-even"><td><p>Base models</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms.core.models</span></code></p></td>
-<td><p>Abstract models with UUID keys, timestamps, ordering, publishing</p></td>
+<td><p>Abstract models with UUID keys, timestamps, ordering, publishing; <code class="docutils literal notranslate"><span class="pre">OrderedJSONField</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -1377,6 +1433,18 @@ Editors</strong> group. <code class="docutils literal notranslate"><span class="
 need (<code class="docutils literal notranslate"><span class="pre">ensure_editors_group</span></code>). Per-site permission is in
 <a class="reference internal" href="sites.html"><span class="std std-doc">mcms.sites</span></a>.</p>
 </section>
+<section id="orderedjsonfield">
+<h2>OrderedJSONField<a class="headerlink" href="#orderedjsonfield" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.core.models.OrderedJSONField</span></code> is a <code class="docutils literal notranslate"><span class="pre">JSONField</span></code> whose objects keep the
+order of their keys on every database. Postgres stores JSON as <code class="docutils literal notranslate"><span class="pre">jsonb</span></code>,
+which sorts the keys of each object; MCMS relies on their order in themes
+(styles become CSS rules in that order), render trees and form
+submissions. The field stores objects as lists of <code class="docutils literal notranslate"><span class="pre">[key,</span> <span class="pre">value]</span></code> pairs
+inside a small wrapper and reads them back as ordinary dicts. Values
+stored before (plain JSON) are read as they are and written in the new
+form when next saved. JSON lookups (<code class="docutils literal notranslate"><span class="pre">styles__header</span></code>) do not work on these
+fields; read them through the model.</p>
+</section>
 <section id="development">
 <h2>Development<a class="headerlink" href="#development" title="Link to this heading">#</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>pytest<span class="w"> </span>tests/core
@@ -1396,12 +1464,12 @@ need (<code class="docutils literal notranslate"><span class="pre">ensure_editor
                   
 <div class="prev-next-area">
     <a class="left-prev"
-       href="../Architecture/Architecture-Decision-Records/ADR-018-Viewer-Context-and-Access-Rules.html"
+       href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html"
        title="previous page">
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">ADR-018: Viewer Context and Access Rules</p>
+        <p class="prev-next-title">ADR-020: Menus</p>
       </div>
     </a>
     <a class="right-next"
@@ -1437,6 +1505,7 @@ need (<code class="docutils literal notranslate"><span class="pre">ensure_editor
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#events">Events</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings">Settings</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#permissions">Permissions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#orderedjsonfield">OrderedJSONField</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#development">Development</a></li>
 </ul>
   </nav></div>

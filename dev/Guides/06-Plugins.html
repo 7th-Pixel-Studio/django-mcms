@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Guides/06-Plugins';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1281,7 +1337,7 @@ plugin never contains Python, Django templates or HTML.</p>
 <tbody>
 <tr class="row-even"><td><p><strong>Bundled</strong></p></td>
 <td><p>Part of MCMS</p></td>
-<td><p>Always on: <code class="docutils literal notranslate"><span class="pre">mcms_form</span></code> (sends POST forms in the background and shows the answer; GET forms, such as search, load normally; <code class="docutils literal notranslate"><span class="pre">data-mcms-form=&quot;native&quot;</span></code> opts a form out), <code class="docutils literal notranslate"><span class="pre">mcms_motion</span></code> (starts element animations set to play when scrolled into view), <code class="docutils literal notranslate"><span class="pre">mcms_navigation</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_popup</span></code></p></td>
+<td><p>Always on: <code class="docutils literal notranslate"><span class="pre">mcms_form</span></code> (sends POST forms in the background and shows the answer; GET forms, such as search, load normally; <code class="docutils literal notranslate"><span class="pre">data-mcms-form=&quot;native&quot;</span></code> opts a form out), <code class="docutils literal notranslate"><span class="pre">mcms_menu</span></code> (the menu button and sub-menu buttons of menus), <code class="docutils literal notranslate"><span class="pre">mcms_motion</span></code> (starts element animations set to play when scrolled into view), <code class="docutils literal notranslate"><span class="pre">mcms_navigation</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_popup</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><strong>Plugin store</strong></p></td>
 <td><p>Reviewed by 7th Pixel Studio</p></td>
@@ -1342,7 +1398,19 @@ python<span class="w"> </span>manage.py<span class="w"> </span>mcms_plugins<span
 (styles before the theme, so the theme wins; scripts deferred at the end).</p></li>
 <li><p><strong>Editor scripts and styles</strong> extend the editor (for example the popup
 plugin’s editing aid). They can read <code class="docutils literal notranslate"><span class="pre">window.MCMS_EDITOR</span></code>.</p></li>
+<li><p><strong>Settings</strong> a superuser sets for each site in <strong>MCMS Plugins › Plugin
+settings</strong>: a message, a colour, an ID. See <a class="reference internal" href="#settings">Settings</a>.</p></li>
 </ul>
+</section>
+<section id="settings">
+<h2>Settings<a class="headerlink" href="#settings" title="Link to this heading">#</a></h2>
+<p>When a plugin has settings, a superuser sets them for each site: <strong>MCMS
+Plugins › Plugin settings › Add</strong>, choose the site and the plugin, save, and
+the plugin’s settings appear. Leave a value empty to use the plugin’s
+default. Changes show on the site at once.</p>
+<p>Settings are visible to every visitor (they are part of the page). Never
+enter a password or private key; a plugin that needs one cannot be a
+plugin (MCMS plugins never run code on the server).</p>
 </section>
 <section id="writing-a-plugin">
 <h2>Writing a plugin<a class="headerlink" href="#writing-a-plugin" title="Link to this heading">#</a></h2>
@@ -1366,10 +1434,14 @@ plugin’s editing aid). They can read <code class="docutils literal notranslate
 <span class="w">  </span><span class="nt">"js"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"price_cards.js"</span><span class="p">],</span>
 <span class="w">  </span><span class="nt">"editor_js"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
 <span class="w">  </span><span class="nt">"editor_css"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
-<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="w">  </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">  </span><span class="nt">"requires_mcms"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&gt;=0.3.0"</span>
 <span class="p">}</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code> says which MCMS versions the plugin works with; sites
+running another version refuse it with a message saying so. Set it to the
+version that added the newest feature you use.</p>
 <p>Templates are MCMS template JSON (the format is in
 <a class="reference internal" href="../Packages/templates.html#json"><span class="std std-ref">mcms.templates</span></a>). The easiest way to make
 one is to build the section in the editor and copy it (Ctrl+C): the copied
@@ -1379,6 +1451,10 @@ branch is kept in the browser’s local storage under
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>manage.py<span class="w"> </span>mcms_plugins<span class="w"> </span>check<span class="w"> </span>price_cards/
 </pre></div>
 </div>
+<p>You can check the plugin’s git clone directly: its <code class="docutils literal notranslate"><span class="pre">.git</span></code> folder is left
+out. Other repository files, such as <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code> or <code class="docutils literal notranslate"><span class="pre">.github/</span></code>, are not
+allowed beside <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code>; if you need them, put the plugin in a
+<code class="docutils literal notranslate"><span class="pre">plugin/</span></code> folder of the repository and check it with <code class="docutils literal notranslate"><span class="pre">--path</span> <span class="pre">plugin</span></code>.</p>
 <p>The checks refuse, among other things, files that are not declared (so no
 Python or HTML), paths and links that lead outside the folder, and
 oversized packages.
@@ -1386,15 +1462,44 @@ The full list is in <a class="reference internal" href="../Packages/plugins.html
 <section id="scripts">
 <h3>Scripts<a class="headerlink" href="#scripts" title="Link to this heading">#</a></h3>
 <p>Public scripts run on every page of every site while the plugin is on.
-Write them to do nothing on pages that do not use them, for example by
-looking for their elements first:</p>
-<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelectorAll</span><span class="p">(</span><span class="s2">".price-cards"</span><span class="p">).</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">element</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+Write them to do nothing on pages that do not use them, by looking for
+their elements first. Your templates mark those elements with the
+<strong>Plugin</strong> field (every element has it; it renders <code class="docutils literal notranslate"><span class="pre">data-mcms-plugin</span></code>), and
+can pass text to the script in <strong>Plugin options</strong>
+(<code class="docutils literal notranslate"><span class="pre">data-mcms-plugin-options</span></code>):</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelectorAll</span><span class="p">(</span><span class="s1">'[data-mcms-plugin="price_cards"]'</span><span class="p">).</span><span class="nx">forEach</span><span class="p">((</span><span class="nx">element</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">element</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">mcmsPluginOptions</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s2">""</span><span class="p">;</span>
 <span class="w">  </span><span class="c1">// ...</span>
 <span class="p">});</span>
 </pre></div>
 </div>
-<p>Keep styles to your own class names and use the theme’s custom properties
+<p>Editors can change both fields, so read only the options you understand
+and ignore the rest. The hooks need MCMS 0.3.0 or later; details are in
+<a class="reference internal" href="../API/frontend.html#plugin-hooks"><span class="std std-ref">Plugin hooks</span></a>.</p>
+<p>Style your elements through the same attribute
+(<code class="docutils literal notranslate"><span class="pre">[data-mcms-plugin=&quot;price_cards&quot;]</span></code>), the component classes, or classes of
+elements your script creates, and use the theme’s custom properties
 (<code class="docutils literal notranslate"><span class="pre">var(--color-accent)</span></code>), so the plugin fits every theme.</p>
+</section>
+<section id="id1">
+<span id="settings-1"></span><h3>Settings<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<p>Declare what a site can change under <code class="docutils literal notranslate"><span class="pre">&quot;settings&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code>, each
+with a content field type (<code class="docutils literal notranslate"><span class="pre">text</span></code>, <code class="docutils literal notranslate"><span class="pre">long_text</span></code>, <code class="docutils literal notranslate"><span class="pre">integer</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>,
+<code class="docutils literal notranslate"><span class="pre">boolean</span></code>, <code class="docutils literal notranslate"><span class="pre">choice</span></code>, <code class="docutils literal notranslate"><span class="pre">color</span></code>, <code class="docutils literal notranslate"><span class="pre">url</span></code>, <code class="docutils literal notranslate"><span class="pre">email</span></code>, <code class="docutils literal notranslate"><span class="pre">date</span></code>, <code class="docutils literal notranslate"><span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">datetime</span></code>)
+and a default:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="nt">"settings"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"long_text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"label"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Message"</span><span class="p">,</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"We use cookies."</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"background"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"color"</span><span class="p">,</span><span class="w"> </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#111827"</span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Use them in a template’s text as <code class="docutils literal notranslate"><span class="pre">--plugin.price_cards.message--</span></code>, in CSS
+as <code class="docutils literal notranslate"><span class="pre">var(--plugin-price-cards-background)</span></code> (colours and numbers), and in
+scripts:</p>
+<div class="highlight-js notranslate"><div class="highlight"><pre><span></span><span class="kd">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">message</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">window</span><span class="p">.</span><span class="nx">MCMS</span><span class="p">.</span><span class="nx">pluginSettings</span><span class="p">(</span><span class="s2">"price_cards"</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>The full rules are in <a class="reference internal" href="../Packages/plugins.html#plugin-settings"><span class="std std-ref">mcms.plugins</span></a>.</p>
 </section>
 <section id="publishing-in-the-store">
 <h3>Publishing in the store<a class="headerlink" href="#publishing-in-the-store" title="Link to this heading">#</a></h3>
@@ -1456,8 +1561,10 @@ README and REVIEWING.md describe what reviewers look at.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#before-you-start">Before you start</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installing-turning-on-updating">Installing, turning on, updating</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-a-plugin-can-do">What a plugin can do</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings">Settings</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#writing-a-plugin">Writing a plugin</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#scripts">Scripts</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Settings</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-in-the-store">Publishing in the store</a></li>
 </ul>
 </li>

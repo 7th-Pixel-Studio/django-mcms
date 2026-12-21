@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/urls';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1346,7 +1402,10 @@ admin login):</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">layouts/&lt;layout</span> <span class="pre">id&gt;/edit/</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">layout_edit</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">themes/&lt;theme</span> <span class="pre">id&gt;/edit/</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sections/&lt;section</span> <span class="pre">id&gt;/edit/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">section_edit</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">themes/&lt;theme</span> <span class="pre">id&gt;/edit/</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">theme_edit</span></code></p></td>
 </tr>
 </tbody>
@@ -1369,7 +1428,11 @@ admin login):</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">layout-operation</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{&quot;operation&quot;:</span> <span class="pre">…}</span></code> plus its arguments</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theme/&lt;theme</span> <span class="pre">id&gt;/</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">section/&lt;section</span> <span class="pre">id&gt;/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">section-operation</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;operation&quot;:</span> <span class="pre">…}</span></code> plus its arguments</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theme/&lt;theme</span> <span class="pre">id&gt;/</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">theme-operation</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{&quot;section&quot;:</span> <span class="pre">…,</span> <span class="pre">&quot;theme&quot;:</span> <span class="pre">{…}}</span></code></p></td>
 </tr>

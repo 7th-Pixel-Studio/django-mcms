@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../../_static/documentation_options.js?v=e259d695"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Architecture/Architecture-Decision-Records/ADR-013-Files-Architecture';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1266,10 +1322,32 @@
   <section id="adr-013-mcms-files-architecture">
 <h1>ADR-013: MCMS Files Architecture<a class="headerlink" href="#adr-013-mcms-files-architecture" title="Link to this heading">#</a></h1>
 <ul class="simple">
-<li><p><strong>Status:</strong> Accepted</p></li>
+<li><p><strong>Status:</strong> Accepted; amended 2026-12-21 (see “Amendment 1” below, which takes precedence)</p></li>
 <li><p><strong>Date:</strong> 2026-08-21</p></li>
 <li><p><strong>Scope:</strong> <code class="docutils literal notranslate"><span class="pre">mcms.files</span></code></p></li>
 </ul>
+<section id="amendment-1-2026-12-21-m12a-folders-image-details-and-renditions">
+<h2>Amendment 1 (2026-12-21, M12a): folders, image details and renditions<a class="headerlink" href="#amendment-1-2026-12-21-m12a-folders-image-details-and-renditions" title="Link to this heading">#</a></h2>
+<p>Three items of “Future Considerations” below are now part of <code class="docutils literal notranslate"><span class="pre">mcms.files</span></code>:</p>
+<ol class="arabic simple">
+<li><p><strong>Folders</strong> are paths stored on each file (<code class="docutils literal notranslate"><span class="pre">folder</span></code>, such as
+<code class="docutils literal notranslate"><span class="pre">blog/2026</span></code>), not a table of their own: a folder exists while a file is
+in it, and moving files is one update. Folders organise the library
+only; storage keys and URLs do not change.</p></li>
+<li><p><strong>Image details</strong> are stored on the file: <code class="docutils literal notranslate"><span class="pre">alt_text</span></code>, a focal point
+(<code class="docutils literal notranslate"><span class="pre">focal_x</span></code>, <code class="docutils literal notranslate"><span class="pre">focal_y</span></code> in percent) and, when known, <code class="docutils literal notranslate"><span class="pre">width</span></code> and
+<code class="docutils literal notranslate"><span class="pre">height</span></code>.</p></li>
+<li><p><strong>Renditions</strong> (smaller WebP copies, never crops) are made by
+<code class="docutils literal notranslate"><span class="pre">FileManager.create</span></code> when Pillow is installed, stored through the same
+<code class="docutils literal notranslate"><span class="pre">FileStorage</span></code> under <code class="docutils literal notranslate"><span class="pre">renditions/&lt;file</span> <span class="pre">id&gt;/</span></code>, recorded in
+<code class="docutils literal notranslate"><span class="pre">File.metadata[&quot;renditions&quot;]</span></code> and deleted with their file. Pillow is an
+optional extra (<code class="docutils literal notranslate"><span class="pre">django-mcms[images]</span></code>): without it nothing else changes.</p></li>
+</ol>
+<p>Pages find the file behind an image’s URL through
+<code class="docutils literal notranslate"><span class="pre">FileStorage.key_for_url</span></code> and <code class="docutils literal notranslate"><span class="pre">FileManager.image_for_url</span></code>; the renderer
+receives that lookup (<code class="docutils literal notranslate"><span class="pre">Renderer(image_lookup=…)</span></code>) and depends on no
+storage. Per-screen crops (“art direction”) remain out of scope.</p>
+</section>
 <section id="context">
 <h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
 <p>MCMS requires a system for managing files and other media assets used by
@@ -1621,6 +1699,7 @@ persistence and physical storage.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amendment-1-2026-12-21-m12a-folders-image-details-and-renditions">Amendment 1 (2026-12-21, M12a): folders, image details and renditions</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision">Decision</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#file-is-a-domain-object">1. File is a domain object</a></li>

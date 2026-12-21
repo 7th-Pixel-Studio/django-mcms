@@ -11,9 +11,14 @@ this guide uses SQLite, and [Deploying](08-Deploying.md) covers Postgres.
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install django-mcms
+pip install "django-mcms[images]"   # images: smaller copies for phones
 django-admin startproject mysite .
 ```
+
+`[images]` also installs Pillow, so pages can send phones smaller copies of
+each image. `pip install django-mcms` works too; images are then shown at
+their original size. The optional extras are listed in the
+[API reference](../API/README.md#installing-optional-extras).
 
 ## 2. Settings
 

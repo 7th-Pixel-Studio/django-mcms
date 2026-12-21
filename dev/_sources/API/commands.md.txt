@@ -32,6 +32,17 @@ the file.
 | --- | --- |
 | `mcms_reindex` | Rebuilds the search text of every published page (after an upgrade) |
 
+## mcms_images
+
+| Usage | Does |
+| --- | --- |
+| `mcms_images rebuild` | Reads every library image's size and makes its smaller copies again (after installing Pillow, or changing `MCMS_IMAGE_WIDTHS` or `MCMS_IMAGE_QUALITY`) |
+| `mcms_images rebuild --missing` | Only images whose size is not known yet |
+| `mcms_images status` | How many images have a size and copies |
+
+`rebuild` needs Pillow (`pip install "django-mcms[images]"`). Images that
+cannot be read are listed and keep being shown at their original size.
+
 ## mcms_plugins
 
 | Usage | Does |

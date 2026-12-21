@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Guides/03-Themes';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1522,6 +1578,16 @@ it; the style’s own properties win over the effect’s.</p></li>
 <strong>Effects</strong> lists them, <strong>Add Effect</strong> starts a new one, and <strong>Delete
 effect</strong> removes one (refused while a theme style still uses it).</p>
 </section>
+<section id="menus">
+<h2>Menus<a class="headerlink" href="#menus" title="Link to this heading">#</a></h2>
+<p>Menus follow the theme: links use <code class="docutils literal notranslate"><span class="pre">color.text</span></code>, the current page and its
+parents <code class="docutils literal notranslate"><span class="pre">color.accent</span></code>, hovered links <code class="docutils literal notranslate"><span class="pre">color.surface-alt</span></code>, drop-downs
+<code class="docutils literal notranslate"><span class="pre">color.surface</span></code>, <code class="docutils literal notranslate"><span class="pre">color.border</span></code>, <code class="docutils literal notranslate"><span class="pre">radius.md</span></code> and <code class="docutils literal notranslate"><span class="pre">shadow.md</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">shadow.lg</span></code>), and spacing the <code class="docutils literal notranslate"><span class="pre">space.*</span></code> tokens. Menus are a row from the
+theme’s <code class="docutils literal notranslate"><span class="pre">md</span></code> breakpoint (or its first breakpoint), and a column behind a
+menu button below it. A theme style <code class="docutils literal notranslate"><span class="pre">menu</span></code> styles the <code class="docutils literal notranslate"><span class="pre">&lt;nav&gt;</span></code> itself, for
+example its background or alignment.</p>
+</section>
 <section id="component-looks-variants">
 <h2>Component looks (variants)<a class="headerlink" href="#component-looks-variants" title="Link to this heading">#</a></h2>
 <p>Components with variants (button, link, section, card, alert, badge…) offer
@@ -1585,6 +1651,7 @@ list per component is in <a class="reference internal" href="../Packages/compone
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keep-a-theme-in-your-repository">Keep a theme in your repository</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#animations">Animations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#effects">Effects</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#menus">Menus</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#component-looks-variants">Component looks (variants)</a></li>
 </ul>
   </nav></div>

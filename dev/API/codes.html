@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/codes';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1298,79 +1354,91 @@ logs and alerts can match on them.</p>
 <td><p>warning</p></td>
 <td><p>An element’s style could not be compiled; it is rendered without it</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.access_invalid</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.section_missing</span></code></p></td>
+<td><p>warning</p></td>
+<td><p>A shared section element names no section, or one the site does not have or has not published; nothing is shown (the editor shows a note)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.section_nested</span></code></p></td>
+<td><p>warning</p></td>
+<td><p>A shared section holds another shared section element; it is left out</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.menu_missing</span></code></p></td>
+<td><p>warning</p></td>
+<td><p>A menu element names no menu, or one the site does not have; nothing is shown (the editor shows a note)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.access_invalid</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>An element’s access rule is not valid (no group named, no viewer field, “at least” without a number); the element is hidden</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.motion_ignored</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.motion_ignored</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>An element names an animation or effect the theme does not have, or a duration or delay that is not one (<code class="docutils literal notranslate"><span class="pre">600ms</span></code>, <code class="docutils literal notranslate"><span class="pre">0.6s</span></code>); that part is left out</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.attribute_unresolved</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.attribute_unresolved</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>An attribute’s data could not be resolved; the attribute is left out</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.attribute_unsafe</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.attribute_unsafe</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>A URL attribute would run code; it is left out</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.content_unresolved</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.content_unresolved</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>Content data could not be resolved; the content is empty</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.data_context_failed</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.data_context_failed</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>A data context (query) failed; the element uses its parent’s data (a <em>required</em> one makes the page a 404 for visitors)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.layout_unusable</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.layout_unusable</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>A page’s layout could not be put around it (no content node, or rendering inside it failed); the page was rendered without it</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.query_keys_ignored</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.query_keys_ignored</span></code></p></td>
 <td><p>info</p></td>
 <td><p>A data context’s query has keys MCMS’s queries do not use; they were ignored (editor canvas only)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">render.not_found_page_unusable</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">render.not_found_page_unusable</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>The site’s chosen 404 page is not published, has parameters, or failed to render; the default “Page not found” page is used</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.request_invalid</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.request_invalid</span></code></p></td>
 <td><p>error</p></td>
 <td><p>A request to an editor endpoint was not a POST with a JSON object</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.not_found</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.not_found</span></code></p></td>
 <td><p>error</p></td>
 <td><p>The page, layout or theme does not exist</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.forbidden</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.forbidden</span></code></p></td>
 <td><p>error</p></td>
 <td><p>Not logged in, or not an editor of this site</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.operation_invalid</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.operation_invalid</span></code></p></td>
 <td><p>error</p></td>
 <td><p>The operation’s input or result was invalid; nothing was saved</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.operation_succeeded</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.operation_succeeded</span></code></p></td>
 <td><p>success</p></td>
 <td><p>The operation was saved</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.internal_error</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.internal_error</span></code></p></td>
 <td><p>error</p></td>
 <td><p>An unexpected error; nothing was saved</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor.layout_unusable</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor.layout_unusable</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>The page’s layout is missing or has no content node; the canvas shows the page alone</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form.handler_failed</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form.handler_failed</span></code></p></td>
 <td><p>error</p></td>
 <td><p>A form handler raised an exception</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form.notification_failed</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form.notification_failed</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>A submission was kept, but its notification e-mail could not be sent</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">form.rate_limited</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">form.rate_limited</span></code></p></td>
 <td><p>warning</p></td>
 <td><p>A visitor sent more submissions than <code class="docutils literal notranslate"><span class="pre">MCMS_FORMS_RATE_LIMIT</span></code> allows (answered 429)</p></td>
 </tr>
@@ -1412,11 +1480,15 @@ one with <code class="docutils literal notranslate"><span class="pre">SILENCED_S
 <td><p>info</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MCMS_PLUGINS_ROOT</span></code> is not set: only bundled plugins work</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_plugins.E001</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_files.I001</span></code></p></td>
+<td><p>info</p></td>
+<td><p>Pillow is not installed: images are shown at their original size (install <code class="docutils literal notranslate"><span class="pre">django-mcms[images]</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_plugins.E001</span></code></p></td>
 <td><p>error</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MCMS_PLUGINS_ROOT</span></code> is inside the MCMS code</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_plugins.W001</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mcms_plugins.W001</span></code></p></td>
 <td><p>warning</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MCMS_PLUGINS_ROOT</span></code> is not writable</p></td>
 </tr>

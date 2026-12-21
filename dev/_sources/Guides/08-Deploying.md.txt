@@ -87,6 +87,23 @@ location /media/ {
 MCMS refuses HTML, script and SVG uploads by default; keep
 `MCMS_FILES_ALLOW_SVG` off unless every uploader is trusted.
 
+### Images
+
+Install django-mcms with Pillow (`pip install "django-mcms[images]"`) so
+pages offer phones smaller copies of each image. Things to know:
+
+- **Updates.** Pillow reads files that people upload; keep it up to date,
+  as you do Django.
+- **Upload time.** The copies are made when an image is uploaded, which
+  takes a moment for large photos. Images larger than
+  `MCMS_IMAGE_MAX_PIXELS` (50 million pixels) are stored but not read.
+- **Space.** The copies are WebP files under `renditions/` in
+  `MCMS_FILES_STORAGE_ROOT`, usually less than the originals together.
+  They are deleted with their image; serve and back them up with the other
+  files.
+- **Images uploaded before** Pillow was installed, or after
+  `MCMS_IMAGE_WIDTHS` changes: run `python manage.py mcms_images rebuild`.
+
 ## Content-Security-Policy
 
 If you send a `Content-Security-Policy` header, allow inline styles: the
@@ -136,6 +153,14 @@ Back up three things together:
 4. `python manage.py collectstatic`
 5. `python manage.py mcms_reindex` (rebuilds the search text)
 6. Restart the application servers.
+
+**To 0.3 on Postgres.** Before 0.3, Postgres stored themes with their
+styles in another order than their file (it sorts the keys of JSON), which
+could change which of two styles wins on an element. From 0.3 the order is
+kept, but a theme stored before keeps the order Postgres gave it until it
+is saved from its file again: re-import each theme from the file it was made from (not an export made on Postgres before 0.3)
+(`mcms_theme import FILE --replace`) or load its seed bundle again. SQLite
+and other databases are not affected.
 
 Until version 1.0, a minor version (0.2 after 0.1) may change documented
 behaviour; the changelog says what and how to adapt.

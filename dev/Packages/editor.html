@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Packages/editor';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1284,7 +1340,11 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">LayoutEditorView</span></code></p></td>
 <td><p>Editors of the layout’s site</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">themes/&lt;id&gt;/edit/</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sections/&lt;id&gt;/edit/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SectionEditorView</span></code></p></td>
+<td><p>Editors of the section’s site</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">themes/&lt;id&gt;/edit/</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">ThemeEditorView</span></code></p></td>
 <td><p>Editors</p></td>
 </tr>
@@ -1312,7 +1372,11 @@ placeholder that can be selected and fixed or removed. Unknown ids are 404.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">perform_layout_operation</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{&quot;operation&quot;:</span> <span class="pre">…,</span> <span class="pre">…}</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">theme/&lt;theme</span> <span class="pre">id&gt;/</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">section/&lt;section</span> <span class="pre">id&gt;/</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">perform_section_operation</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{&quot;operation&quot;:</span> <span class="pre">…,</span> <span class="pre">…}</span></code>: the section’s draft; <code class="docutils literal notranslate"><span class="pre">publish</span></code> publishes it; refused if the result holds a shared section</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">theme/&lt;theme</span> <span class="pre">id&gt;/</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">perform_theme_operation</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{&quot;section&quot;:</span> <span class="pre">…,</span> <span class="pre">&quot;theme&quot;:</span> <span class="pre">{…},</span> <span class="pre">…}</span></code></p></td>
 </tr>
@@ -1320,7 +1384,8 @@ placeholder that can be selected and fixed or removed. Unknown ids are 404.</p>
 </table>
 </div>
 <p>Tree operations: <code class="docutils literal notranslate"><span class="pre">add_child</span></code>, <code class="docutils literal notranslate"><span class="pre">add_template</span></code>, <code class="docutils literal notranslate"><span class="pre">update_node</span></code>, <code class="docutils literal notranslate"><span class="pre">remove</span></code>, <code class="docutils literal notranslate"><span class="pre">move</span></code>,
-<code class="docutils literal notranslate"><span class="pre">reorder</span></code>, <code class="docutils literal notranslate"><span class="pre">duplicate</span></code>, <code class="docutils literal notranslate"><span class="pre">paste</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code>, <code class="docutils literal notranslate"><span class="pre">publish</span></code>. Theme sections:
+<code class="docutils literal notranslate"><span class="pre">reorder</span></code>, <code class="docutils literal notranslate"><span class="pre">duplicate</span></code>, <code class="docutils literal notranslate"><span class="pre">paste</span></code>, <code class="docutils literal notranslate"><span class="pre">restore</span></code>, <code class="docutils literal notranslate"><span class="pre">save</span></code>, <code class="docutils literal notranslate"><span class="pre">publish</span></code>,
+<code class="docutils literal notranslate"><span class="pre">detach_section</span></code>. Theme sections:
 <code class="docutils literal notranslate"><span class="pre">token</span></code>, <code class="docutils literal notranslate"><span class="pre">token_add</span></code>, <code class="docutils literal notranslate"><span class="pre">breakpoint</span></code>, <code class="docutils literal notranslate"><span class="pre">style</span></code>, <code class="docutils literal notranslate"><span class="pre">style_add</span></code>, <code class="docutils literal notranslate"><span class="pre">preview</span></code> (these only
 change the editor’s working copy) and <code class="docutils literal notranslate"><span class="pre">save</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -1335,19 +1400,23 @@ change the editor’s working copy) and <code class="docutils literal notranslat
 <td><p><code class="docutils literal notranslate"><span class="pre">nodeId</span></code></p></td>
 <td><p>Copies the node and its children (new ids) right after it</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">paste</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">detach_section</span></code> (pages, layouts)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nodeId</span></code></p></td>
+<td><p>Replaces a <code class="docutils literal notranslate"><span class="pre">shared_section</span></code> element with a copy (new ids) of the section’s published tree; 422 if the section is not published</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">paste</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">parentId</span></code>, <code class="docutils literal notranslate"><span class="pre">tree</span></code>, <code class="docutils literal notranslate"><span class="pre">index</span></code>?</p></td>
 <td><p>Inserts a copied branch (new ids) under <code class="docutils literal notranslate"><span class="pre">parentId</span></code>, at <code class="docutils literal notranslate"><span class="pre">index</span></code> or at the end</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">restore</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">restore</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">tree</span></code></p></td>
 <td><p>Replaces the whole tree (undo and redo); the root must stay the same</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">preview</span></code> (theme)</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">preview</span></code> (theme)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">page</span></code>?</p></td>
 <td><p>Changes nothing; returns the working copy’s CSS, and with <code class="docutils literal notranslate"><span class="pre">page</span></code> (a page id, or <code class="docutils literal notranslate"><span class="pre">&quot;sample&quot;</span></code>) also the <code class="docutils literal notranslate"><span class="pre">html</span></code> of that preview page</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">token</span></code>, <code class="docutils literal notranslate"><span class="pre">token_add</span></code> (theme)</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">token</span></code>, <code class="docutils literal notranslate"><span class="pre">token_add</span></code> (theme)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">identifier</span></code>, <code class="docutils literal notranslate"><span class="pre">token</span></code> (<code class="docutils literal notranslate"><span class="pre">type</span></code>, <code class="docutils literal notranslate"><span class="pre">value</span></code>)</p></td>
 <td><p>The value is checked as the theme checker does (a colour is <code class="docutils literal notranslate"><span class="pre">#RGB</span></code>, <code class="docutils literal notranslate"><span class="pre">#RGBA</span></code>, <code class="docutils literal notranslate"><span class="pre">#RRGGBB</span></code> or <code class="docutils literal notranslate"><span class="pre">#RRGGBBAA</span></code>) before the working copy changes; a bad one is a 422 naming the token</p></td>
 </tr>
@@ -1365,7 +1434,8 @@ answer (the new working copy) arrives.</p>
 <code class="docutils literal notranslate"><span class="pre">parent_mapping</span></code>, <code class="docutils literal notranslate"><span class="pre">html</span></code>, <code class="docutils literal notranslate"><span class="pre">root_node</span></code>, <code class="docutils literal notranslate"><span class="pre">published</span></code>, <code class="docutils literal notranslate"><span class="pre">selected_layout</span></code>, plus
 <code class="docutils literal notranslate"><span class="pre">tree</span></code> (the whole tree in its stored form, <code class="docutils literal notranslate"><span class="pre">{&quot;version&quot;:</span> <span class="pre">1,</span> <span class="pre">&quot;tree&quot;:</span> <span class="pre">{…}}</span></code>, which
 the editor keeps for undo and copy) and <code class="docutils literal notranslate"><span class="pre">created_node</span></code> (the root of what
-<code class="docutils literal notranslate"><span class="pre">add_child</span></code>, <code class="docutils literal notranslate"><span class="pre">add_template</span></code>, <code class="docutils literal notranslate"><span class="pre">duplicate</span></code> or <code class="docutils literal notranslate"><span class="pre">paste</span></code> added, else <code class="docutils literal notranslate"><span class="pre">null</span></code>).</p>
+<code class="docutils literal notranslate"><span class="pre">add_child</span></code>, <code class="docutils literal notranslate"><span class="pre">add_template</span></code>, <code class="docutils literal notranslate"><span class="pre">duplicate</span></code>, <code class="docutils literal notranslate"><span class="pre">paste</span></code> or <code class="docutils literal notranslate"><span class="pre">detach_section</span></code> added,
+else <code class="docutils literal notranslate"><span class="pre">null</span></code>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">paste</span></code> and <code class="docutils literal notranslate"><span class="pre">restore</span></code> validate like the other operations: pasted nodes, and
 restored nodes that differ from the current tree, must be valid for their
 components. Unchanged nodes are not checked again, so an old problem does not

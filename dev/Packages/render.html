@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="../_static/documentation_options.js?v=e259d695"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Packages/render';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
+  <meta name="docsearch:version" content="0.3.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -476,6 +476,20 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="core.html">
     mcms.core
   </a>
@@ -555,6 +569,20 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1027,6 +1055,20 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="core.html">
     mcms.core
   </a>
@@ -1106,6 +1148,20 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="plugins.html">
     mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="menus.html">
+    mcms.menus
   </a>
 </li>
 
@@ -1275,7 +1331,19 @@ context, and a permanent id (also its <code class="docutils literal notranslate"
 structure and checks it (<code class="docutils literal notranslate"><span class="pre">validate()</span></code>); <code class="docutils literal notranslate"><span class="pre">validate_values(registry,</span> <span class="pre">node_ids)</span></code>
 checks node values against their components.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">RenderTreeSerializer</span></code>: the versioned JSON format of trees, styles included.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">Renderer</span></code>: renders a tree with a design context, request data and CSRF token.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Renderer</span></code>: renders a tree with a design context, request data and CSRF token.
+With an <code class="docutils literal notranslate"><span class="pre">image_lookup</span></code> (the runtime passes the file library), an <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code>
+whose <code class="docutils literal notranslate"><span class="pre">src</span></code> is a library file also gets <code class="docutils literal notranslate"><span class="pre">srcset</span></code>, <code class="docutils literal notranslate"><span class="pre">sizes</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code>,
+<code class="docutils literal notranslate"><span class="pre">height</span></code>, the file’s alt text when its own is empty, and its focal point
+(<code class="docutils literal notranslate"><span class="pre">--mcms-focal</span></code>); each URL is looked up once per render, and a failed
+lookup leaves the image as it is.
+With <code class="docutils literal notranslate"><span class="pre">sections</span></code> (a <code class="docutils literal notranslate"><span class="pre">SectionLookup</span></code>, passed to <code class="docutils literal notranslate"><span class="pre">render()</span></code>), a
+<code class="docutils literal notranslate"><span class="pre">shared_section</span></code> element shows the section’s tree inside it, rendered with
+the data every element starts with (URL, query, viewer), not the page’s;
+a section inside a section is left out (<a class="reference internal" href="../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.html"><span class="std std-doc">ADR-019</span></a>).
+With <code class="docutils literal notranslate"><span class="pre">menus</span></code> (a <code class="docutils literal notranslate"><span class="pre">MenuLookup</span></code>), a <code class="docutils literal notranslate"><span class="pre">menu</span></code> element shows the menu’s links
+(<code class="docutils literal notranslate"><span class="pre">mcms.render.menus</span></code>), the request’s path marked as the current page and
+links the viewer may not see left out (<a class="reference internal" href="../Architecture/Architecture-Decision-Records/ADR-020-Menus.html"><span class="std std-doc">ADR-020</span></a>).</p></li>
 </ul>
 </section>
 <section id="safety">
@@ -1371,7 +1439,8 @@ component ids, logged to the <code class="docutils literal notranslate"><span cl
 </section>
 <section id="dependencies">
 <h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">mcms.core</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.components</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.data</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.design</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.core</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.components</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.data</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.design</span></code>,
+and the <code class="docutils literal notranslate"><span class="pre">ImageDetails</span></code> type of <code class="docutils literal notranslate"><span class="pre">mcms.files</span></code> (the lookup itself is passed in).</p>
 </section>
 <section id="development">
 <h2>Development<a class="headerlink" href="#development" title="Link to this heading">#</a></h2>
