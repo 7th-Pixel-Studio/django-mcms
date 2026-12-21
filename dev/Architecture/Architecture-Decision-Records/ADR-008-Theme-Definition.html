@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values &#8212; django-mcms dev</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mcms.css?v=c394ad0d" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=01f34227"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'Architecture/Architecture-Decision-Records/ADR-008-Theme-Definition';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="ADR-009: Recursive Component Tree and Layout Composition Architecture" href="ADR-009-Rendering-Tree-Component-Architecture.html" />
+    <link rel="prev" title="ADR-007: Design Language and Style Values" href="ADR-007-Design-Language-and-Style-Values.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.1.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">django-mcms dev</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="adr-008-semantic-token-based-theme-definition-and-restricted-css-values">
+<h1>ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values<a class="headerlink" href="#adr-008-semantic-token-based-theme-definition-and-restricted-css-values" title="Link to this heading">#</a></h1>
+<ul class="simple">
+<li><p><strong>Status:</strong> Accepted; amended 2026-12-17 (see “Amendment 1” below, which takes precedence)</p></li>
+<li><p><strong>Date:</strong> 2026-07-22</p></li>
+<li><p><strong>Decision Owners:</strong> 7th Pixel Studio</p></li>
+<li><p><strong>Scope:</strong> <code class="docutils literal notranslate"><span class="pre">mcms.design</span></code></p></li>
+<li><p><strong>Related Components:</strong> <code class="docutils literal notranslate"><span class="pre">Theme</span></code>, <code class="docutils literal notranslate"><span class="pre">Token</span></code>, <code class="docutils literal notranslate"><span class="pre">Style</span></code>, <code class="docutils literal notranslate"><span class="pre">StyleResolver</span></code>, <code class="docutils literal notranslate"><span class="pre">JSONLoader</span></code>, <code class="docutils literal notranslate"><span class="pre">JSONExporter</span></code></p></li>
+</ul>
+<hr class="docutils" />
+<section id="amendment-1-2026-12-17-m4">
+<h2>Amendment 1 (2026-12-17, M4)<a class="headerlink" href="#amendment-1-2026-12-17-m4" title="Link to this heading">#</a></h2>
+<p>Where this amendment and the original text disagree, the amendment applies.</p>
+<ol class="arabic simple">
+<li><p><strong>Tokens are shared roles, not per-component values.</strong> A theme defines a
+fixed set of 51 role tokens (<code class="docutils literal notranslate"><span class="pre">mcms.design.roles.ROLE_TOKENS</span></code>) in nine groups:
+<code class="docutils literal notranslate"><span class="pre">color</span></code> (19: text, text-muted, text-inverse, link, link-hover, page, surface,
+surface-alt, overlay, border, border-strong, focus, accent, accent-hover,
+on-accent, success, warning, danger, info), <code class="docutils literal notranslate"><span class="pre">font</span></code> (13: three families,
+six sizes sm–3xl, two weights, two line heights), <code class="docutils literal notranslate"><span class="pre">space</span></code> (xs–2xl), <code class="docutils literal notranslate"><span class="pre">size</span></code>
+(control-height, icon), <code class="docutils literal notranslate"><span class="pre">radius</span></code> (sm, md, lg, full), <code class="docutils literal notranslate"><span class="pre">border</span></code> (width),
+<code class="docutils literal notranslate"><span class="pre">shadow</span></code> (sm, lg), <code class="docutils literal notranslate"><span class="pre">motion</span></code> (duration, easing) and <code class="docutils literal notranslate"><span class="pre">layout</span></code>
+(content-width, reading-width). Components share them: a button and a card
+both use <code class="docutils literal notranslate"><span class="pre">--radius-md</span></code>. Tokens such as <code class="docutils literal notranslate"><span class="pre">button.radius</span></code> are no longer used.
+A theme may add tokens; the checker warns so typos are noticed.</p></li>
+<li><p><strong>CSS names</strong> are <code class="docutils literal notranslate"><span class="pre">--&lt;group&gt;-&lt;name&gt;</span></code>: <code class="docutils literal notranslate"><span class="pre">--color-accent</span></code>, <code class="docutils literal notranslate"><span class="pre">--space-2xl</span></code>.
+Name segments after the group may start with a digit.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">clamp()</span></code> is allowed</strong> for length tokens and values:
+<code class="docutils literal notranslate"><span class="pre">clamp(min,</span> <span class="pre">preferred,</span> <span class="pre">max)</span></code> with lengths (the preferred value may be
+<code class="docutils literal notranslate"><span class="pre">Nvw</span> <span class="pre">+</span> <span class="pre">Nrem</span></code>). <code class="docutils literal notranslate"><span class="pre">var()</span></code> remains allowed. Other functions that produce
+colours or fetch resources are not.</p></li>
+<li><p><strong>No <code class="docutils literal notranslate"><span class="pre">rgb()</span></code>/<code class="docutils literal notranslate"><span class="pre">rgba()</span></code>/<code class="docutils literal notranslate"><span class="pre">hsl()</span></code></strong>: colours are hexadecimal, <code class="docutils literal notranslate"><span class="pre">#RGB</span></code>, <code class="docutils literal notranslate"><span class="pre">#RGBA</span></code>,
+<code class="docutils literal notranslate"><span class="pre">#RRGGBB</span></code> or <code class="docutils literal notranslate"><span class="pre">#RRGGBBAA</span></code>; transparency uses the eight-digit form
+(<code class="docutils literal notranslate"><span class="pre">rgba(0,</span> <span class="pre">0,</span> <span class="pre">0,</span> <span class="pre">0.5)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">#00000080</span></code>).</p></li>
+<li><p><strong>Breakpoints</strong> are mobile-first <code class="docutils literal notranslate"><span class="pre">min-width</span></code> queries that do not overlap.
+The standard set is sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem; a
+theme may declare its own, which are compiled in the order declared.</p></li>
+<li><p><strong>Animations</strong> are keyframes in the theme (<code class="docutils literal notranslate"><span class="pre">&quot;animations&quot;</span></code>), compiled to
+<code class="docutils literal notranslate"><span class="pre">&#64;keyframes</span></code>. Elements choose one (Amendment 2).</p></li>
+<li><p><strong>Enforcement.</strong> The theme checker (<code class="docutils literal notranslate"><span class="pre">mcms.design.checker</span></code>,
+<code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_theme</span> <span class="pre">check</span></code>) verifies the role tokens, the value language,
+that every <code class="docutils literal notranslate"><span class="pre">var()</span></code> names a token, that <code class="docutils literal notranslate"><span class="pre">extends</span></code> and breakpoints exist,
+and that no value contains <code class="docutils literal notranslate"><span class="pre">;</span></code>, <code class="docutils literal notranslate"><span class="pre">{</span></code>, <code class="docutils literal notranslate"><span class="pre">}</span></code>, <code class="docutils literal notranslate"><span class="pre">&lt;</span></code>, <code class="docutils literal notranslate"><span class="pre">&gt;</span></code>, <code class="docutils literal notranslate"><span class="pre">\</span></code>, <code class="docutils literal notranslate"><span class="pre">url()</span></code> or
+<code class="docutils literal notranslate"><span class="pre">expression()</span></code>. Importing a theme with errors is refused.</p></li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="amendment-2-m8-0-2-0-effects-and-element-motion">
+<span id="amendment-2-m8-020-effects-and-element-motion"></span><h2>Amendment 2 (M8, 0.2.0): effects and element motion<a class="headerlink" href="#amendment-2-m8-0-2-0-effects-and-element-motion" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>Effects</strong> are named styles in the theme (<code class="docutils literal notranslate"><span class="pre">&quot;effects&quot;:</span> <span class="pre">{&quot;lift&quot;:</span> <span class="pre">{...}}</span></code>):
+properties, states and responsive rules, without <code class="docutils literal notranslate"><span class="pre">extends</span></code> or effects of
+their own. Each compiles to <code class="docutils literal notranslate"><span class="pre">.effect-&lt;name&gt;</span></code>. A style lists effects
+(<code class="docutils literal notranslate"><span class="pre">&quot;effects&quot;:</span> <span class="pre">[&quot;glass&quot;]</span></code>); they are merged under its own properties. An
+element’s style lists them too, and the element gets the classes.</p></li>
+<li><p><strong>Element motion</strong>: every component has the fields <code class="docutils literal notranslate"><span class="pre">motion</span></code> (an
+animation name), <code class="docutils literal notranslate"><span class="pre">motion_trigger</span></code> (<code class="docutils literal notranslate"><span class="pre">in-view</span></code>, <code class="docutils literal notranslate"><span class="pre">load</span></code>, <code class="docutils literal notranslate"><span class="pre">loop</span></code>),
+<code class="docutils literal notranslate"><span class="pre">motion_duration</span></code> and <code class="docutils literal notranslate"><span class="pre">motion_delay</span></code>. The renderer writes them as the
+class <code class="docutils literal notranslate"><span class="pre">mcms-motion</span></code>, <code class="docutils literal notranslate"><span class="pre">data-mcms-motion</span></code> and CSS custom properties; the
+theme’s CSS plays the animation and the bundled <code class="docutils literal notranslate"><span class="pre">mcms_motion</span></code> plugin
+starts <code class="docutils literal notranslate"><span class="pre">in-view</span></code> ones. Without JavaScript the animation plays on load.</p></li>
+<li><p><strong>Reduced motion</strong> is part of every theme’s CSS: with
+<code class="docutils literal notranslate"><span class="pre">prefers-reduced-motion:</span> <span class="pre">reduce</span></code>, animations and transitions finish at
+once.</p></li>
+<li><p><strong>Optional tokens</strong> (<code class="docutils literal notranslate"><span class="pre">mcms.design.roles.OPTIONAL_TOKENS</span></code>): known, typed,
+not required: <code class="docutils literal notranslate"><span class="pre">motion.duration-entrance</span></code>, <code class="docutils literal notranslate"><span class="pre">motion.easing-entrance</span></code>,
+<code class="docutils literal notranslate"><span class="pre">motion.distance</span></code>, <code class="docutils literal notranslate"><span class="pre">shadow.md</span></code>.</p></li>
+<li><p><strong>Document base</strong>: every theme’s CSS starts with <code class="docutils literal notranslate"><span class="pre">box-sizing</span></code>, no body
+margin, heading sizes by level from <code class="docutils literal notranslate"><span class="pre">font.size-*</span></code>, and fitting pictures;
+the <code class="docutils literal notranslate"><span class="pre">body</span></code> style also applies to <code class="docutils literal notranslate"><span class="pre">&lt;body&gt;</span></code>.</p></li>
+</ol>
+</section>
+<section id="context">
+<span id="1-context"></span><h2>1. Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">mcms.design</span></code> package requires a comprehensive theme system capable of defining the visual language used by the Modular CMS.</p>
+<p>The theme must support:</p>
+<ul class="simple">
+<li><p>colors</p></li>
+<li><p>typography</p></li>
+<li><p>spacing</p></li>
+<li><p>sizing</p></li>
+<li><p>layout</p></li>
+<li><p>component dimensions</p></li>
+<li><p>borders</p></li>
+<li><p>radii</p></li>
+<li><p>shadows</p></li>
+<li><p>transitions</p></li>
+<li><p>interaction states</p></li>
+<li><p>responsive behavior</p></li>
+<li><p>animations</p></li>
+<li><p>predefined component styles</p></li>
+</ul>
+<p>The theme is intended to provide a coherent and editable design system for predefined CMS components.</p>
+<p>It is not intended to become:</p>
+<ul class="simple">
+<li><p>a general-purpose CSS framework</p></li>
+<li><p>a utility-class framework</p></li>
+<li><p>a Tailwind-like primitive design system</p></li>
+<li><p>a CSS preprocessor</p></li>
+<li><p>a general CSS expression language</p></li>
+</ul>
+<p>The theme must therefore provide enough flexibility for component styling while remaining predictable, portable, easy to validate, and straightforward to export into CSS.</p>
+</section>
+<hr class="docutils" />
+<section id="decision">
+<span id="2-decision"></span><h2>2. Decision<a class="headerlink" href="#decision" title="Link to this heading">#</a></h2>
+<p>The theme will use:</p>
+<ol class="arabic simple">
+<li><p><strong>Semantic tokens</strong></p></li>
+<li><p><strong>Atomic token values</strong></p></li>
+<li><p><strong>CSS custom-property references through <code class="docutils literal notranslate"><span class="pre">var()</span></code></strong></p></li>
+<li><p><strong>A restricted CSS value subset</strong></p></li>
+<li><p><strong>Hexadecimal color values exclusively</strong></p></li>
+<li><p><strong>Direct style identifiers as component class identifiers</strong></p></li>
+<li><p><strong>Mobile-first responsive styles with fluid units where appropriate</strong></p></li>
+</ol>
+<p>The central model is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Semantic Token
+      ↓
+CSS Custom Property
+      ↓
+Component Style
+      ↓
+Generated CSS
+</pre></div>
+</div>
+<p>For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Token:
+color.text.primary
+        ↓
+CSS Variable:
+--color-text-primary
+        ↓
+Style:
+color: var(--color-text-primary)
+        ↓
+Generated CSS:
+color: var(--color-text-primary);
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="semantic-tokens">
+<span id="3-semantic-tokens"></span><h2>3. Semantic Tokens<a class="headerlink" href="#semantic-tokens" title="Link to this heading">#</a></h2>
+<p>The theme will use semantic tokens as its public design-system API.</p>
+<p>Tokens describe the purpose or role of a value rather than its primitive magnitude.</p>
+<section id="preferred">
+<h3>Preferred<a class="headerlink" href="#preferred" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color.text.primary
+color.surface.primary
+color.border.default
+
+typography.font.size.body
+typography.font.weight.heading
+
+layout.page.content.max.width
+layout.sidebar.width
+
+component.button.radius
+component.card.padding
+
+interaction.focus.ring.width
+motion.transition.normal
+elevation.card
+</pre></div>
+</div>
+</section>
+<section id="discouraged">
+<h3>Discouraged<a class="headerlink" href="#discouraged" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gray-900
+gray-100
+spacing-4
+radius-lg
+font-size-xl
+shadow-md
+</pre></div>
+</div>
+<p>The design system must not expose a primitive token scale merely for the purpose of recreating a utility-first CSS framework.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="atomic-token-values">
+<span id="4-atomic-token-values"></span><h2>4. Atomic Token Values<a class="headerlink" href="#atomic-token-values" title="Link to this heading">#</a></h2>
+<p>Every token must be an independent atomic value.</p>
+<p>A token must not reference another token.</p>
+<section id="valid">
+<h3>Valid<a class="headerlink" href="#valid" title="Link to this heading">#</a></h3>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"color.text.primary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"color"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#111827"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"color.surface.primary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"color"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#FFFFFF"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="invalid">
+<h3>Invalid<a class="headerlink" href="#invalid" title="Link to this heading">#</a></h3>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"color.text.primary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"token"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"color.gray.900"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The theme must not require token dependency resolution.</p>
+<p>The intended loading model is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>JSON
+  ↓
+Token
+  ↓
+CSS Custom Property
+</pre></div>
+</div>
+<p>rather than:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>JSON
+  ↓
+Token
+  ↓
+Referenced Token
+  ↓
+Resolved Token
+  ↓
+CSS Custom Property
+</pre></div>
+</div>
+<p>This makes token loading deterministic and avoids unnecessary runtime dependency graphs.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="css-custom-properties">
+<span id="5-css-custom-properties"></span><h2>5. CSS Custom Properties<a class="headerlink" href="#css-custom-properties" title="Link to this heading">#</a></h2>
+<p>Tokens are exposed to CSS using custom properties.</p>
+<p>A canonical dotted token identifier:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color.text.primary
+</pre></div>
+</div>
+<p>is converted to:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">--color-text-primary</span>
+</pre></div>
+</div>
+<p>The conversion is deterministic:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.
+↓
+-
+</pre></div>
+</div>
+<p>The canonical token identifier remains:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color.text.primary
+</pre></div>
+</div>
+<p>while the CSS representation becomes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--color-text-primary
+</pre></div>
+</div>
+<p>The domain model therefore remains independent of CSS naming conventions.</p>
+</section>
+<hr class="docutils" />
+<section id="restricted-css-value-language">
+<span id="6-restricted-css-value-language"></span><h2>6. Restricted CSS Value Language<a class="headerlink" href="#restricted-css-value-language" title="Link to this heading">#</a></h2>
+<p>The theme does not support arbitrary CSS values.</p>
+<p>The theme uses a deliberately restricted subset of CSS values.</p>
+<p>The purpose of this restriction is to ensure that:</p>
+<ul class="simple">
+<li><p>values can be validated consistently</p></li>
+<li><p>values remain portable</p></li>
+<li><p>JSON serialization remains predictable</p></li>
+<li><p>CSS generation does not require a CSS expression parser</p></li>
+<li><p>theme values remain easy to understand</p></li>
+<li><p>the design system does not become a CSS preprocessor</p></li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="css-functions">
+<span id="7-css-functions"></span><h2>7. CSS Functions<a class="headerlink" href="#css-functions" title="Link to this heading">#</a></h2>
+<p>The only permitted CSS function is:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">var</span><span class="o">(...)</span>
+</pre></div>
+</div>
+<section id="id1">
+<span id="valid-1"></span><h3>Valid<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">var</span><span class="o">(</span><span class="nt">--color-text-primary</span><span class="o">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id2">
+<span id="invalid-1"></span><h3>Invalid<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">calc</span><span class="o">(</span><span class="nt">100</span><span class="o">%</span><span class="w"> </span><span class="nt">-</span><span class="w"> </span><span class="nt">2rem</span><span class="o">)</span>
+<span class="nt">clamp</span><span class="o">(</span><span class="nt">1rem</span><span class="o">,</span><span class="w"> </span><span class="nt">4vw</span><span class="o">,</span><span class="w"> </span><span class="nt">4rem</span><span class="o">)</span>
+<span class="nt">min</span><span class="o">(</span><span class="nt">100</span><span class="o">%,</span><span class="w"> </span><span class="nt">40rem</span><span class="o">)</span>
+<span class="nt">max</span><span class="o">(</span><span class="nt">1rem</span><span class="o">,</span><span class="w"> </span><span class="nt">2vw</span><span class="o">)</span>
+<span class="nt">rgb</span><span class="o">(</span><span class="nt">255</span><span class="w"> </span><span class="nt">255</span><span class="w"> </span><span class="nt">255</span><span class="o">)</span>
+<span class="nt">rgba</span><span class="o">(</span><span class="nt">0</span><span class="o">,</span><span class="w"> </span><span class="nt">0</span><span class="o">,</span><span class="w"> </span><span class="nt">0</span><span class="o">,</span><span class="w"> </span><span class="nt">0</span><span class="p">.</span><span class="nc">5</span><span class="o">)</span>
+<span class="nt">hsl</span><span class="o">(...)</span>
+<span class="nt">linear-gradient</span><span class="o">(...)</span>
+<span class="nt">url</span><span class="o">(...)</span>
+</pre></div>
+</div>
+<p>The following rule applies:</p>
+<blockquote>
+<div><p>Any CSS function other than <code class="docutils literal notranslate"><span class="pre">var()</span></code> is invalid within the theme.</p>
+</div></blockquote>
+<p>This restriction applies to both:</p>
+<ul class="simple">
+<li><p>token values</p></li>
+<li><p>style property values</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="color-representation">
+<span id="8-color-representation"></span><h2>8. Color Representation<a class="headerlink" href="#color-representation" title="Link to this heading">#</a></h2>
+<p>All colors must be represented using hexadecimal notation.</p>
+<p>Supported forms are:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#RGB
+#RGBA
+#RRGGBB
+#RRGGBBAA
+</pre></div>
+</div>
+<p>The preferred representation is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#RRGGBB
+</pre></div>
+</div>
+<p>or, when alpha is required:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#RRGGBBAA
+</pre></div>
+</div>
+<section id="id3">
+<span id="valid-2"></span><h3>Valid<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#FFFFFF
+#111827
+#2563EB
+#00000080
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<span id="invalid-2"></span><h3>Invalid<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>rgb(255 255 255)
+rgba(0, 0, 0, 0.5)
+hsl(220 20% 10%)
+hsla(...)
+</pre></div>
+</div>
+<p>The keyword:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>transparent
+</pre></div>
+</div>
+<p>is also not used as a color representation.</p>
+<p>Transparency must be represented using an eight-digit hexadecimal color.</p>
+<p>Example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#00000080
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils" />
+<section id="supported-css-value-categories">
+<span id="9-supported-css-value-categories"></span><h2>9. Supported CSS Value Categories<a class="headerlink" href="#supported-css-value-categories" title="Link to this heading">#</a></h2>
+<p>The theme supports typed values such as:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Color
+Length
+Duration
+Angle
+Number
+Integer
+String
+Boolean
+</pre></div>
+</div>
+<p>The exact type system is represented by <code class="docutils literal notranslate"><span class="pre">StyleValue</span></code> implementations.</p>
+<p>Examples:</p>
+<section id="color">
+<h3>Color<a class="headerlink" href="#color" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>#FFFFFF
+#111827
+#00000080
+</pre></div>
+</div>
+</section>
+<section id="length">
+<h3>Length<a class="headerlink" href="#length" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>1rem
+1.5rem
+2px
+100%
+80rem
+65ch
+</pre></div>
+</div>
+</section>
+<section id="duration">
+<h3>Duration<a class="headerlink" href="#duration" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>100ms
+200ms
+1s
+</pre></div>
+</div>
+</section>
+<section id="angle">
+<h3>Angle<a class="headerlink" href="#angle" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0deg
+90deg
+180deg
+</pre></div>
+</div>
+</section>
+<section id="number">
+<h3>Number<a class="headerlink" href="#number" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0
+0.5
+1
+1.5
+</pre></div>
+</div>
+</section>
+<section id="string">
+<h3>String<a class="headerlink" href="#string" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>flex
+block
+solid
+pointer
+</pre></div>
+</div>
+<p>The type system is responsible for validating values where a value has a known semantic type.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="css-units">
+<span id="10-css-units"></span><h2>10. CSS Units<a class="headerlink" href="#css-units" title="Link to this heading">#</a></h2>
+<p>The design system may support CSS length units, including:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>px
+rem
+em
+%
+vw
+vh
+dvw
+dvh
+ch
+ex
+</pre></div>
+</div>
+<p>The preferred units are:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>rem
+em
+%
+</pre></div>
+</div>
+<p>These units are preferred because they allow values to respond naturally to:</p>
+<ul class="simple">
+<li><p>user font-size preferences</p></li>
+<li><p>inherited font-size changes</p></li>
+<li><p>container dimensions</p></li>
+<li><p>relative layout sizing</p></li>
+</ul>
+<p>Viewport units may be used where appropriate, but should not be used to create unnecessary breakpoint-specific behavior.</p>
+</section>
+<hr class="docutils" />
+<section id="responsive-design">
+<span id="11-responsive-design"></span><h2>11. Responsive Design<a class="headerlink" href="#responsive-design" title="Link to this heading">#</a></h2>
+<p>The theme follows a mobile-first and fluid-first design philosophy.</p>
+<p>The base style represents the default layout.</p>
+<p>Responsive styles are reserved for meaningful structural changes.</p>
+<p>Examples include:</p>
+<ul class="simple">
+<li><p>changing a row into a column</p></li>
+<li><p>changing grid structure</p></li>
+<li><p>moving a sidebar</p></li>
+<li><p>changing navigation visibility</p></li>
+<li><p>changing component layout modes</p></li>
+</ul>
+<p>Responsive overrides should not be used merely to define every dimensional value at every breakpoint.</p>
+<section id="base-style">
+<h3>Base style<a class="headerlink" href="#base-style" title="Link to this heading">#</a></h3>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"padding"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1rem"</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="structural-responsive-override">
+<h3>Structural responsive override<a class="headerlink" href="#structural-responsive-override" title="Link to this heading">#</a></h3>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"responsive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"md"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"properties"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"flex-direction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"row"</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The design system intentionally avoids relying on CSS functions such as:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">clamp</span><span class="o">()</span>
+<span class="nt">calc</span><span class="o">()</span>
+<span class="nt">min</span><span class="o">()</span>
+<span class="nt">max</span><span class="o">()</span>
+</pre></div>
+</div>
+<p>for fluid interpolation.</p>
+<p>Where a value must change significantly across viewport sizes, a responsive style override should be used instead.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="styles-may-use-tokens-or-direct-values">
+<span id="12-styles-may-use-tokens-or-direct-values"></span><h2>12. Styles May Use Tokens or Direct Values<a class="headerlink" href="#styles-may-use-tokens-or-direct-values" title="Link to this heading">#</a></h2>
+<p>A style may reference a CSS custom property:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"color"</span><span class="p">:</span><span class="w"> </span><span class="s2">"var(--color-text-primary)"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>A style may also use a direct value:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"display"</span><span class="p">:</span><span class="w"> </span><span class="s2">"flex"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>This is intentional.</p>
+<p>Tokens represent reusable design decisions.</p>
+<p>Direct values represent local CSS behavior or structural declarations.</p>
+<p>The theme therefore does not require every style property to be represented as a token.</p>
+</section>
+<hr class="docutils" />
+<section id="style-identifiers-and-css-classes">
+<span id="13-style-identifiers-and-css-classes"></span><h2>13. Style Identifiers and CSS Classes<a class="headerlink" href="#style-identifiers-and-css-classes" title="Link to this heading">#</a></h2>
+<p>Style identifiers directly become CSS class identifiers.</p>
+<p>Example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>header
+navbar
+sidebar
+button
+card
+modal
+</pre></div>
+</div>
+<p>become:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="p">.</span><span class="nc">header</span>
+<span class="p">.</span><span class="nc">navbar</span>
+<span class="p">.</span><span class="nc">sidebar</span>
+<span class="p">.</span><span class="nc">button</span>
+<span class="p">.</span><span class="nc">card</span>
+<span class="p">.</span><span class="nc">modal</span>
+</pre></div>
+</div>
+<p>No unnecessary prefix is added.</p>
+<p>The following forms are intentionally avoided:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>mcms-header
+mcms-button
+component-button
+mcms-component-button
+</pre></div>
+</div>
+<p>The system is designed around predefined CMS components, so an additional semantic-role namespace is unnecessary.</p>
+</section>
+<hr class="docutils" />
+<section id="base-theme-and-component-overrides">
+<span id="14-base-theme-and-component-overrides"></span><h2>14. Base Theme and Component Overrides<a class="headerlink" href="#base-theme-and-component-overrides" title="Link to this heading">#</a></h2>
+<p>The base theme defines the global design system and predefined component styles.</p>
+<p>The base theme should not contain instance-specific overrides.</p>
+<p>Component-specific overrides are applied separately to the component instance.</p>
+<p>Conceptually:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Base Theme
+    ↓
+Global CSS
+    ↓
+Component Style
+    ↓
+Component Instance Override
+</pre></div>
+</div>
+<p>This mirrors the CSS model in which a component may override inherited or global styles by applying more specific declarations directly to itself.</p>
+<p>The base theme therefore defines:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Global design language
+Predefined component classes
+Default states
+Default responsive behavior
+</pre></div>
+</div>
+<p>while component instances may define:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Local property overrides
+Local style values
+Local token references
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="theme-structure">
+<span id="15-theme-structure"></span><h2>15. Theme Structure<a class="headerlink" href="#theme-structure" title="Link to this heading">#</a></h2>
+<p>The theme is divided into:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>metadata
+tokens
+styles
+animations
+</pre></div>
+</div>
+<p>Conceptually:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"tokens"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"styles"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"animations"</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<section id="metadata">
+<h3>Metadata<a class="headerlink" href="#metadata" title="Link to this heading">#</a></h3>
+<p>Defines:</p>
+<ul class="simple">
+<li><p>theme identity</p></li>
+<li><p>theme name</p></li>
+<li><p>version</p></li>
+<li><p>schema version</p></li>
+<li><p>responsive strategy</p></li>
+<li><p>CSS generation strategy</p></li>
+<li><p>supported states</p></li>
+</ul>
+</section>
+<section id="tokens">
+<h3>Tokens<a class="headerlink" href="#tokens" title="Link to this heading">#</a></h3>
+<p>Define semantic design values.</p>
+</section>
+<section id="styles">
+<h3>Styles<a class="headerlink" href="#styles" title="Link to this heading">#</a></h3>
+<p>Define predefined component and layout styles.</p>
+</section>
+<section id="animations">
+<h3>Animations<a class="headerlink" href="#animations" title="Link to this heading">#</a></h3>
+<p>Define reusable animation definitions.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="token-categories">
+<span id="16-token-categories"></span><h2>16. Token Categories<a class="headerlink" href="#token-categories" title="Link to this heading">#</a></h2>
+<p>The default theme may organize semantic tokens into domains such as:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color
+typography
+spacing
+layout
+component
+shape
+border
+interaction
+elevation
+motion
+layer
+</pre></div>
+</div>
+<p>These categories are semantic domains rather than primitive value scales.</p>
+<p>For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>component.button.radius
+</pre></div>
+</div>
+<p>is preferred over:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>radius.medium
+</pre></div>
+</div>
+<p>and:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color.text.primary
+</pre></div>
+</div>
+<p>is preferred over:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gray.900
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="token-naming">
+<span id="17-token-naming"></span><h2>17. Token Naming<a class="headerlink" href="#token-naming" title="Link to this heading">#</a></h2>
+<p>Token identifiers must describe intended usage.</p>
+<section id="id5">
+<span id="preferred-1"></span><h3>Preferred<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color.text.primary
+color.surface.primary
+color.border.default
+
+layout.page.content.max.width
+layout.sidebar.width
+
+component.button.height
+component.button.radius
+
+interaction.focus.ring.width
+motion.transition.normal
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<span id="discouraged-1"></span><h3>Discouraged<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gray.900
+spacing.4
+blue.600
+radius.large
+shadow.medium
+</pre></div>
+</div>
+<p>A token should be introduced when the value represents a reusable design decision.</p>
+<p>Not every literal CSS value requires a token.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="consequences">
+<span id="18-consequences"></span><h2>18. Consequences<a class="headerlink" href="#consequences" title="Link to this heading">#</a></h2>
+<section id="positive-consequences">
+<h3>Positive Consequences<a class="headerlink" href="#positive-consequences" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The theme communicates design intent.</p></li>
+<li><p>The system avoids becoming Tailwind-like.</p></li>
+<li><p>Token loading remains simple and deterministic.</p></li>
+<li><p>Token dependency resolution is unnecessary.</p></li>
+<li><p>CSS generation is straightforward.</p></li>
+<li><p>Values can be validated before CSS generation.</p></li>
+<li><p>Color handling is consistent.</p></li>
+<li><p>CSS functions cannot introduce hidden computation.</p></li>
+<li><p>Responsive behavior remains explicit.</p></li>
+<li><p>Semantic tokens can be changed without rewriting component styles.</p></li>
+<li><p>Direct style values remain available for structural declarations.</p></li>
+</ul>
+</section>
+<section id="negative-consequences">
+<h3>Negative Consequences<a class="headerlink" href="#negative-consequences" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Token naming requires discipline.</p></li>
+<li><p>The system does not support arbitrary CSS expressions.</p></li>
+<li><p>Some complex CSS layouts require explicit responsive overrides.</p></li>
+<li><p>The theme cannot directly use modern CSS functions such as <code class="docutils literal notranslate"><span class="pre">clamp()</span></code> or <code class="docutils literal notranslate"><span class="pre">calc()</span></code>.</p></li>
+<li><p>Some CSS features may require future extensions to the value system.</p></li>
+<li><p>Semantic token vocabulary may grow as more predefined components are added.</p></li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="rejected-alternatives">
+<span id="19-rejected-alternatives"></span><h2>19. Rejected Alternatives<a class="headerlink" href="#rejected-alternatives" title="Link to this heading">#</a></h2>
+<section id="primitive-token-scales">
+<span id="191-primitive-token-scales"></span><h3>19.1 Primitive Token Scales<a class="headerlink" href="#primitive-token-scales" title="Link to this heading">#</a></h3>
+<p>Rejected:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>gray-900
+spacing-4
+radius-lg
+font-size-xl
+</pre></div>
+</div>
+<p>Reason:</p>
+<p>This exposes implementation details and creates a utility-framework-like system.</p>
+</section>
+<hr class="docutils" />
+<section id="token-to-token-references">
+<span id="192-token-to-token-references"></span><h3>19.2 Token-to-Token References<a class="headerlink" href="#token-to-token-references" title="Link to this heading">#</a></h3>
+<p>Rejected:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>color.text.primary → color.gray.900
+</pre></div>
+</div>
+<p>Reason:</p>
+<p>This introduces unnecessary dependency resolution.</p>
+<p>Every token must be atomic.</p>
+</section>
+<hr class="docutils" />
+<section id="arbitrary-css-functions">
+<span id="193-arbitrary-css-functions"></span><h3>19.3 Arbitrary CSS Functions<a class="headerlink" href="#arbitrary-css-functions" title="Link to this heading">#</a></h3>
+<p>Rejected:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">clamp</span><span class="o">(...)</span>
+<span class="nt">calc</span><span class="o">(...)</span>
+<span class="nt">min</span><span class="o">(...)</span>
+<span class="nt">max</span><span class="o">(...)</span>
+<span class="nt">rgb</span><span class="o">(...)</span>
+<span class="nt">hsl</span><span class="o">(...)</span>
+</pre></div>
+</div>
+<p>Reason:</p>
+<p>The theme should use a restricted, predictable CSS value language.</p>
+<p>The only permitted CSS function is:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">var</span><span class="o">(...)</span>
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="non-hexadecimal-colors">
+<span id="194-non-hexadecimal-colors"></span><h3>19.4 Non-Hexadecimal Colors<a class="headerlink" href="#non-hexadecimal-colors" title="Link to this heading">#</a></h3>
+<p>Rejected:</p>
+<div class="highlight-css notranslate"><div class="highlight"><pre><span></span><span class="nt">rgb</span><span class="o">(...)</span>
+<span class="nt">rgba</span><span class="o">(...)</span>
+<span class="nt">hsl</span><span class="o">(...)</span>
+<span class="nt">hsla</span><span class="o">(...)</span>
+<span class="nt">transparent</span>
+</pre></div>
+</div>
+<p>Reason:</p>
+<p>The theme should use one canonical color representation.</p>
+<p>Hexadecimal is selected as the canonical format, with eight-digit hexadecimal values supporting alpha transparency.</p>
+</section>
+<hr class="docutils" />
+<section id="breakpoint-heavy-token-definitions">
+<span id="195-breakpoint-heavy-token-definitions"></span><h3>19.5 Breakpoint-Heavy Token Definitions<a class="headerlink" href="#breakpoint-heavy-token-definitions" title="Link to this heading">#</a></h3>
+<p>Rejected:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>page.padding:
+  sm: ...
+  md: ...
+  lg: ...
+</pre></div>
+</div>
+<p>Reason:</p>
+<p>This creates unnecessary theme complexity.</p>
+<p>Responsive styles are reserved for meaningful structural changes.</p>
+</section>
+<hr class="docutils" />
+<section id="css-selector-abstraction">
+<span id="196-css-selector-abstraction"></span><h3>19.6 CSS Selector Abstraction<a class="headerlink" href="#css-selector-abstraction" title="Link to this heading">#</a></h3>
+<p>Rejected:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>semantic.button
+component.button
+selector.button
+</pre></div>
+</div>
+<p>Reason:</p>
+<p>Style identifiers directly represent predefined component classes.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="result">
+<span id="20-result"></span><h2>20. Result<a class="headerlink" href="#result" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">mcms.design</span></code> theme is a semantic, typed, restricted design system.</p>
+<p>Its core model is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Semantic Token
+      ↓
+CSS Custom Property
+      ↓
+Style
+      ↓
+Predefined Component Class
+      ↓
+Generated CSS
+</pre></div>
+</div>
+<p>The theme uses:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Semantic token names
+Atomic token values
+Hexadecimal colors
+Relative CSS units
+Direct CSS custom-property references
+var() as the only CSS function
+Explicit responsive overrides
+</pre></div>
+</div>
+<p>The theme deliberately does not attempt to become:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>A primitive design scale
+A Tailwind-like utility framework
+A CSS preprocessor
+A general CSS expression engine
+</pre></div>
+</div>
+<p>The design system prioritizes:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Semantic meaning
+Predictability
+Validation
+Portability
+CSS compatibility
+Runtime simplicity
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ADR-007-Design-Language-and-Style-Values.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">ADR-007: Design Language and Style Values</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ADR-009-Rendering-Tree-Component-Architecture.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ADR-009: Recursive Component Tree and Layout Composition Architecture</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amendment-1-2026-12-17-m4">Amendment 1 (2026-12-17, M4)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amendment-2-m8-0-2-0-effects-and-element-motion">Amendment 2 (M8, 0.2.0): effects and element motion</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">1. Context</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision">2. Decision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#semantic-tokens">3. Semantic Tokens</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#preferred">Preferred</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#discouraged">Discouraged</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#atomic-token-values">4. Atomic Token Values</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#valid">Valid</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#invalid">Invalid</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#css-custom-properties">5. CSS Custom Properties</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#restricted-css-value-language">6. Restricted CSS Value Language</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#css-functions">7. CSS Functions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">Valid</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Invalid</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#color-representation">8. Color Representation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Valid</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Invalid</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-css-value-categories">9. Supported CSS Value Categories</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#color">Color</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#length">Length</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#duration">Duration</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#angle">Angle</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#number">Number</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#string">String</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#css-units">10. CSS Units</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#responsive-design">11. Responsive Design</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#base-style">Base style</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#structural-responsive-override">Structural responsive override</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#styles-may-use-tokens-or-direct-values">12. Styles May Use Tokens or Direct Values</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#style-identifiers-and-css-classes">13. Style Identifiers and CSS Classes</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#base-theme-and-component-overrides">14. Base Theme and Component Overrides</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#theme-structure">15. Theme Structure</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#metadata">Metadata</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tokens">Tokens</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#styles">Styles</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#animations">Animations</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#token-categories">16. Token Categories</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#token-naming">17. Token Naming</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Preferred</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Discouraged</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consequences">18. Consequences</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#positive-consequences">Positive Consequences</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#negative-consequences">Negative Consequences</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rejected-alternatives">19. Rejected Alternatives</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#primitive-token-scales">19.1 Primitive Token Scales</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#token-to-token-references">19.2 Token-to-Token References</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#arbitrary-css-functions">19.3 Arbitrary CSS Functions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#non-hexadecimal-colors">19.4 Non-Hexadecimal Colors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#breakpoint-heavy-token-definitions">19.5 Breakpoint-Heavy Token Definitions</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#css-selector-abstraction">19.6 CSS Selector Abstraction</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#result">20. Result</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, 7th Pixel Studio.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
