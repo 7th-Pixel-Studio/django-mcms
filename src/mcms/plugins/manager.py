@@ -26,7 +26,7 @@ import tempfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import IO, Final
+from typing import IO, Any, Final
 
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import format_html_join
@@ -54,6 +54,7 @@ from mcms.plugins.plugin import (
 )
 from mcms.plugins.registry import PluginRegistry
 from mcms.plugins.repository import PluginRecord, PluginRepository, VersionRecord
+from mcms.plugins.setting_fields import resolve_values
 from mcms.plugins.store import StoreClient, StoreIndex, StoreRelease, version_key
 from mcms.templates.definition import TemplateDefinition
 
@@ -251,6 +252,40 @@ class PluginManager:
         return definition
 
     # --- Assets ------------------------------------------------------------------------
+
+    # --- Settings (M13a) --------------------------------------------------------------
+
+    def plugins_with_settings(self) -> list[MCMSPlugin]:
+        """The plugins that are on and declare settings, by identifier."""
+        return sorted(
+            (enabled.plugin for enabled in self.enabled() if enabled.plugin.settings),
+            key=lambda plugin: plugin.identifier,
+        )
+
+    def settings_for(self, site_id: int) -> dict[str, dict[str, Any]]:
+        """
+        Return the setting values of every plugin that is on, for one site.
+
+        ``{plugin identifier: {setting name: value}}``; a site's value when it
+        has set a valid one, else the plugin's default. Values are JSON (dates
+        and times as ISO text).
+        """
+        from mcms.plugins.models.settings import PluginSettingsModel
+
+        plugins = self.plugins_with_settings()
+        if not plugins:
+            return {}
+        stored = dict(
+            PluginSettingsModel.objects.filter(
+                site_id=site_id, plugin__in=[plugin.identifier for plugin in plugins]
+            ).values_list("plugin", "values")
+        )
+        return {
+            plugin.identifier: resolve_values(
+                plugin.settings, stored.get(plugin.identifier)
+            )
+            for plugin in plugins
+        }
 
     def asset_urls(self, kind: str) -> list[str]:
         """

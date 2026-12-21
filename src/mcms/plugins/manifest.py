@@ -28,6 +28,7 @@ from mcms.plugins.limits import (
     MAX_VERSION_LENGTH,
 )
 from mcms.plugins.plugin import RESOURCE_DIRECTORIES, RESOURCE_EXTENSIONS, MCMSPlugin
+from mcms.plugins.setting_fields import parse_settings
 
 #: Plugin identifiers: lower case letters, digits and ``_``, starting with a letter.
 IDENTIFIER_PATTERN: Final[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -62,7 +63,7 @@ class PluginManifestLoader:
     RESOURCE_DIRECTORIES: ClassVar[dict[str, str]] = RESOURCE_DIRECTORIES
 
     ALLOWED_FIELDS: ClassVar[frozenset[str]] = (
-        REQUIRED_FIELDS | frozenset(RESOURCE_DIRECTORIES) | {"dependencies"}
+        REQUIRED_FIELDS | frozenset(RESOURCE_DIRECTORIES) | {"dependencies", "settings"}
     )
 
     METADATA_LIMITS: ClassVar[dict[str, int]] = {
@@ -115,6 +116,7 @@ class PluginManifestLoader:
             editor_js=list(data.get("editor_js", [])),
             editor_css=list(data.get("editor_css", [])),
             dependencies=list(data.get("dependencies", [])),
+            settings=parse_settings(data.get("settings")),
         )
 
     def read(self, manifest_path: Path) -> dict[str, Any]:

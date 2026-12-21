@@ -272,6 +272,7 @@ def render_canvas(
         # Shared sections as visitors see them: their published version.
         sections=runtime.sections_for(site_id),
         menus=runtime.menus_for(site_id),
+        plugin_settings=runtime.plugin_settings_for(site_id),
     )
 
 

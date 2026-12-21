@@ -55,6 +55,16 @@ All notable changes to django-mcms are recorded here. The format follows
   reachable). Event code
   `render.menu_missing`. New app `mcms.menus.apps.MCMSMenusConfig` in
   `MCMS_APPS` (migration `mcms_menus.0001`).
+- Plugin settings (M13a): plugins declare `"settings"` in `plugin.json`,
+  each an MCMS content field (`text`, `long_text`, `integer`, `float`,
+  `boolean`, `choice`, `color`, `url`, `email`, `date`, `time`,
+  `datetime`) with a default, checked with the manifest; names that look
+  like secrets are refused (settings are public). Superusers set values per
+  site in **MCMS Plugins › Plugin settings** (migration
+  `mcms_plugins.0004`). Pages get them as `--plugin.<plugin>.<setting>--`,
+  through `window.MCMS.pluginSettings()` (`static/mcms/plugin_settings.js`)
+  and as CSS custom properties for colours and numbers.
+- `mcms.content.fields.ColorField` (`color`).
 - CI runs the tests once without the optional extras.
 
 ### Changed

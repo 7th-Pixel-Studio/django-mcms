@@ -915,6 +915,58 @@ with DevTools' device mode at 390 pixels wide.
 - [ ] **17.10 Theme.** Switch the site's theme to another baseline theme:
   the menu takes its colours and spacing.
 
+## 18. Plugin settings (superuser)
+
+A plugin with settings is needed. Make a folder `notice_bar` outside the
+repository with `js/notice_bar.js` holding
+`console.log(window.MCMS.pluginSettings("notice_bar"));` and this
+`plugin.json`:
+
+```json
+{
+  "identifier": "notice_bar",
+  "name": "Notice bar",
+  "version": "1.0.0",
+  "author": "Tester",
+  "description": "A test plugin with settings.",
+  "js": ["notice_bar.js"],
+  "settings": {
+    "message": {"type": "long_text", "default": "Free delivery this week."},
+    "background": {"type": "color", "default": "#111827"},
+    "days": {"type": "integer", "default": 7, "minimum": 1, "maximum": 30},
+    "position": {"type": "choice", "default": "top",
+                 "choices": [{"value": "top", "label": "Top"}, {"value": "bottom", "label": "Bottom"}]}
+  }
+}
+```
+
+Install it: `uv run python manage.py mcms_plugins install ../notice_bar
+--activate` (with `MCMS_PLUGINS_ROOT` set).
+
+- [ ] **18.1 Checked.** Change one setting's name to `api_key` and run
+  `uv run python manage.py mcms_plugins check ../notice_bar`: refused ("looks like
+  a secret"). Give a colour setting the default `red`: refused. Put them
+  back.
+- [ ] **18.2 Set values.** **MCMS Plugins › Plugin settings › Add**: the
+  site and the plugin, **Save**: the plugin's settings show, each with the
+  default (empty text fields show it as a hint). A colour setting has a
+  colour picker.
+- [ ] **18.3 Refused values.** Type a number above the setting's maximum,
+  save: refused, naming the limit; nothing saved.
+- [ ] **18.4 On the page.** Set a message and a colour, save. On a page,
+  add a paragraph `--plugin.notice_bar.message--` and publish: the page
+  shows the message. In DevTools, the page has `<script
+  type="application/json" id="mcms-plugin-settings">` with the values, and
+  `:root { --plugin-notice-bar-background: … }` in its style; the Console
+  shows the values (logged by the plugin's script), and
+  `window.MCMS.pluginSettings("notice_bar")` returns them.
+- [ ] **18.5 Defaults.** Empty the message and save: the page shows the
+  plugin's default message again.
+- [ ] **18.6 Per site (optional, several sites).** Another site shows its
+  own values, or the defaults.
+- [ ] **18.7 Superusers only.** Signed in as an editor (not a superuser),
+  **MCMS Plugins** is not in the admin and the settings URL is refused.
+
 ---
 
 ## Recording a run
@@ -928,7 +980,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18
 Failed tests (id, browser, what happened, error id):
 
 Notes:

@@ -436,3 +436,7 @@ class PluginAdmin(_ModelAdmin):
         """Remove each selected plugin like :meth:`delete_model`."""
         for obj in queryset:
             self.delete_model(request, obj)
+
+
+# The settings a site gives a plugin (M13a).
+from mcms.plugins import settings_admin  # noqa: E402, F401

@@ -127,6 +127,17 @@ dependency order, on every page while the plugin is on. They see only the
 page's HTML: use classes and `data-` attributes of the elements your
 templates create.
 
+When plugins have settings, the page also has their values for its site,
+before the plugins' scripts:
+
+| What | Contents |
+| --- | --- |
+| `<script type="application/json" id="mcms-plugin-settings">` | `{plugin: {setting: value}}` |
+| `window.MCMS.pluginSettings(identifier)` | A copy of one plugin's values (`{}` for none); from `static/mcms/plugin_settings.js` |
+| `:root { --plugin-<plugin>-<setting>: … }` | Colour and number settings, in the page's `<style>` |
+
+The values are public: anyone can read them in the page.
+
 Editor scripts are loaded with `defer` after the editor's own modules. They
 can use:
 

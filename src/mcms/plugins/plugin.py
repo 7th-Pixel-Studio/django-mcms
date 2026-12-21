@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Final
+from typing import TYPE_CHECKING, Final
+
+if TYPE_CHECKING:
+    from mcms.plugins.setting_fields import PluginSetting
 
 #: Folder of each resource list inside a plugin package.
 RESOURCE_DIRECTORIES: Final[dict[str, str]] = {
@@ -71,6 +74,9 @@ class MCMSPlugin:
 
     #: Identifiers of plugins that must be active for this one to work.
     dependencies: list[str] = field(default_factory=list)
+
+    #: Settings a superuser can change per site (``"settings"``, M13a).
+    settings: tuple[PluginSetting, ...] = ()
 
     def resources(self, kind: str) -> list[str]:
         """Return the files of one resource list (``"js"``, ``"editor_css"``…)."""

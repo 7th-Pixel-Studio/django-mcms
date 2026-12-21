@@ -55,7 +55,8 @@ example/
   "css": ["example.css"],
   "editor_js": ["example_editor.js"],
   "editor_css": [],
-  "dependencies": []
+  "dependencies": [],
+  "settings": {}
 }
 ```
 
@@ -66,11 +67,62 @@ example/
 - Resource lists name files inside their folder; sub-folders are allowed
   (`"js": ["parts/menu.js"]`).
 - `dependencies`: identifiers of plugins that must be on first.
+- `settings`: what a superuser can set per site (see [Plugin settings](#plugin-settings)).
 
 A ZIP may have `plugin.json` at its top level or inside a single folder (as
 GitHub and most ZIP tools make them); store releases may name a deeper folder
 (`path`). `__MACOSX` folders and `.DS_Store` files
 are ignored.
+
+## Plugin settings
+
+A plugin declares settings under `"settings"`, by name. Each is an MCMS
+content field ([mcms.content](content.md)), checked when the plugin is
+checked or installed:
+
+```json
+"settings": {
+  "message": {"type": "long_text", "label": "Message", "default": "We use cookies.", "max_length": 500},
+  "position": {"type": "choice", "default": "bottom",
+               "choices": [{"value": "bottom", "label": "Bottom"}, {"value": "top", "label": "Top"}]},
+  "background": {"type": "color", "default": "#111827"},
+  "days": {"type": "integer", "default": 180, "minimum": 1, "maximum": 3650},
+  "ends": {"type": "datetime", "help_text": "When the offer ends."}
+}
+```
+
+| Key | Types | Meaning |
+| --- | --- | --- |
+| `type` | all | `text`, `long_text`, `integer`, `float`, `boolean`, `choice`, `color`, `url`, `email`, `date`, `time`, `datetime` |
+| `label`, `help_text` | all | Shown in the admin (at most 100 and 500 characters); the label defaults to the name |
+| `default` | all | The value until a site sets one; checked like any value |
+| `required` | all | The value cannot be emptied; needs a `default` |
+| `max_length` | `text`, `long_text`, `url`, `email` | Longest value (at most 5000, the default) |
+| `minimum`, `maximum` | `integer`, `float` | Bounds |
+| `choices` | `choice` | `[{"value": …, "label": …}]`, values text or whole numbers |
+
+Names are lowercase letters, digits and `_` (at most 40 characters, at most
+40 settings). Settings are **public**: every value is sent to visitors'
+browsers, so names that look like a secret (`password`, `secret`, `token`,
+`api_key`, `private`, `credential`) are refused, and a plugin must never ask
+for one. A `url` accepts full addresses and site paths (`/privacy/`, `#top`,
+`mailto:`), never `javascript:`.
+
+Values are set per site, by superusers, in **MCMS Plugins › Plugin
+settings** (`PluginSettingsModel`, one row per site and plugin). Empty
+values, values the plugin no longer accepts, and settings a site has not set
+use the default; values of settings the plugin no longer declares are
+ignored. `PluginManager.settings_for(site_id)` returns
+`{plugin: {setting: value}}` for the plugins that are on (dates and times as
+ISO text).
+
+On every page of the site, the values reach the plugin three ways:
+
+| Where | How |
+| --- | --- |
+| Page text and templates | `--plugin.<plugin>.<setting>--`, like any data (escaped) |
+| Scripts | `window.MCMS.pluginSettings("<plugin>")`, from a JSON element written before the plugins' scripts |
+| Styles | Colour and number settings as custom properties on `:root`: `var(--plugin-<plugin>-<setting>)`, `_` written as `-` |
 
 ## Checks when installing
 

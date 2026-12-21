@@ -276,6 +276,12 @@ A list of links of a site, to its pages or to addresses, up to three levels deep
 
 ---
 
+## Plugin setting
+
+A value a plugin lets a superuser set per site (a message, a colour, an ID), declared in `plugin.json` as an MCMS content field with a default. Settings are public: they reach templates (`--plugin.<plugin>.<setting>--`), scripts and CSS on every page (added after 0.2.0).
+
+---
+
 ## Rendition
 
 A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image's renditions in `srcset` and the browser downloads the smallest one that is sharp on its screen. The original is never changed.

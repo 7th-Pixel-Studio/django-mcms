@@ -65,7 +65,19 @@ All sub-commands: [API: commands](../API/commands.md#mcms_plugins).
   (styles before the theme, so the theme wins; scripts deferred at the end).
 - **Editor scripts and styles** extend the editor (for example the popup
   plugin's editing aid). They can read `window.MCMS_EDITOR`.
+- **Settings** a superuser sets for each site in **MCMS Plugins › Plugin
+  settings**: a message, a colour, an ID. See [Settings](#settings).
 
+## Settings
+
+When a plugin has settings, a superuser sets them for each site: **MCMS
+Plugins › Plugin settings › Add**, choose the site and the plugin, save, and
+the plugin's settings appear. Leave a value empty to use the plugin's
+default. Changes show on the site at once.
+
+Settings are visible to every visitor (they are part of the page). Never
+enter a password or private key; a plugin that needs one cannot be a
+plugin (MCMS plugins never run code on the server).
 ## Writing a plugin
 
 A plugin is a folder with a `plugin.json`:
@@ -126,6 +138,30 @@ document.querySelectorAll(".price-cards").forEach((element) => {
 
 Keep styles to your own class names and use the theme's custom properties
 (`var(--color-accent)`), so the plugin fits every theme.
+
+### Settings
+
+Declare what a site can change under `"settings"` in `plugin.json`, each
+with a content field type (`text`, `long_text`, `integer`, `float`,
+`boolean`, `choice`, `color`, `url`, `email`, `date`, `time`, `datetime`)
+and a default:
+
+```json
+"settings": {
+  "message": {"type": "long_text", "label": "Message", "default": "We use cookies."},
+  "background": {"type": "color", "default": "#111827"}
+}
+```
+
+Use them in a template's text as `--plugin.price_cards.message--`, in CSS
+as `var(--plugin-price-cards-background)` (colours and numbers), and in
+scripts:
+
+```js
+const { message } = window.MCMS.pluginSettings("price_cards");
+```
+
+The full rules are in [mcms.plugins](../Packages/plugins.md#plugin-settings).
 
 ### Publishing in the store
 

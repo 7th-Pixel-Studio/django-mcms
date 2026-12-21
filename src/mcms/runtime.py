@@ -13,6 +13,7 @@ are prepared the first time they are needed.
 from __future__ import annotations
 
 import functools
+import json
 import threading
 from collections.abc import Mapping
 from html import escape
@@ -33,6 +34,7 @@ from django.http import (
 )
 from django.middleware.csrf import get_token
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
@@ -60,6 +62,7 @@ from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
 from mcms.pages.routing import PageMatch, RedirectMatch, find_page, is_pattern
 from mcms.plugins.manager import PluginManager
+from mcms.plugins.setting_fields import css_name
 from mcms.render.exceptions import RenderTreeValidationError
 from mcms.render.node import RenderNode
 from mcms.render.renderer import Renderer, RenderMode, RenderReport
@@ -290,8 +293,23 @@ class MCMSRuntime:
 
     # --- Pages ------------------------------------------------------------
 
+    def plugin_settings_for(self, site_id: int | None) -> dict[str, dict[str, Any]]:
+        """
+        The setting values of the plugins that are on, for a site
+        (``{plugin: {setting: value}}``); none without a site.
+        """
+        try:
+            return self.plugin_manager.settings_for(resolve_site_id(site_id))
+        except MCMSError:
+            return {}
+
     def page_document(
-        self, request: HttpRequest, page: Page, body: str, css: str
+        self,
+        request: HttpRequest,
+        page: Page,
+        body: str,
+        css: str,
+        plugin_settings: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> str:
         """
         Return the complete HTML document for a rendered page.
@@ -307,6 +325,11 @@ class MCMSRuntime:
             if site.name
             else page.title
         )
+        if plugin_settings is None:
+            plugin_settings = self.plugin_settings_for(page.site_id)
+        css += settings_css(
+            plugin_settings, self.plugin_manager.plugins_with_settings()
+        )
         context = {
             "language": page.language or settings.LANGUAGE_CODE,
             "title": title,
@@ -316,7 +339,9 @@ class MCMSRuntime:
             # Theme CSS comes from the admin; "</" could end the <style> element.
             "css": mark_safe(css.replace("</", "<\\/")),
             "body": mark_safe(body),  # escaped by the renderer
-            "scripts": mark_safe(self.plugin_script_tags()),
+            "scripts": mark_safe(
+                settings_script_tags(plugin_settings) + self.plugin_script_tags()
+            ),
             "styles": mark_safe(self.plugin_style_tags()),
             "page": page,
             "site": site,
@@ -370,6 +395,7 @@ class MCMSRuntime:
         )
         tree = self.page_tree(page, events)
         who = viewer if viewer is not None else viewer_for(request)
+        plugin_settings = self.plugin_settings_for(page.site_id)
 
         def render(tree: RenderTree) -> str:
             return self.renderer.render(
@@ -384,6 +410,7 @@ class MCMSRuntime:
                 report=report,
                 sections=self.sections_for(page.site_id),
                 menus=self.menus_for(page.site_id),
+                plugin_settings=plugin_settings,
             )
 
         try:
@@ -406,7 +433,9 @@ class MCMSRuntime:
                 traceback=format_exception_traceback(error),
             )
             body = render(page.render_tree)
-        return self.page_document(request, page, body, design_context.compile())
+        return self.page_document(
+            request, page, body, design_context.compile(), plugin_settings
+        )
 
     def not_found_response(
         self,
@@ -624,6 +653,44 @@ class MCMSRuntime:
                 body = NO_ACCESS_FALLBACK
             response = HttpResponse(body, status=403)
         return private(response)
+
+
+def settings_script_tags(plugin_settings: Mapping[str, Mapping[str, Any]]) -> str:
+    """
+    The plugins' settings as JSON, and the script that offers them to plugin
+    scripts (``window.MCMS.pluginSettings``); nothing when there are none.
+    """
+    if not plugin_settings:
+        return ""
+    data = json.dumps(plugin_settings, ensure_ascii=False, separators=(",", ":"))
+    # As Django's json_script: nothing in the values can end the element.
+    data = data.replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+    return (
+        f'<script type="application/json" id="mcms-plugin-settings">{data}</script>\n'
+        f'<script src="{escape(static("mcms/plugin_settings.js"))}" defer></script>\n'
+    )
+
+
+def settings_css(
+    plugin_settings: Mapping[str, Mapping[str, Any]], plugins: list[Any]
+) -> str:
+    """
+    The colour and number settings as CSS custom properties on ``:root``
+    (``--plugin-cookie-consent-background: #111827;``).
+    """
+    lines: list[str] = []
+    for plugin in plugins:
+        values = plugin_settings.get(plugin.identifier, {})
+        for setting in plugin.settings:
+            value = values.get(setting.name)
+            if setting.css and value is not None and not isinstance(value, bool):
+                # Colours are checked (#RGB…) and numbers are numbers: safe in CSS.
+                lines.append(
+                    f"    {css_name(plugin.identifier, setting.name)}: {value};"
+                )
+    if not lines:
+        return ""
+    return "\n/* Plugin settings */\n:root {\n" + "\n".join(lines) + "\n}\n"
 
 
 def private(response: HttpResponse) -> HttpResponse:

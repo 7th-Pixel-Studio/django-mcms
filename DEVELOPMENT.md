@@ -177,8 +177,9 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Done (21 Dec 2026): **django-mcms 0.2.0 released** |
 | M12a | Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and `srcset` (Pillow optional): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
-| M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Delivered (awaiting checks) |
-| M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
+| M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
+| M13a | Plugin settings (content fields, per site, superusers; public): see [M13](#m13-plugin-settings-and-common-plugins) | Delivered (awaiting checks) |
+| M13b | The ten common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0; no MCMS release needed) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
 | M16 | API freeze and release 1.0.0: see [M16](#m16-release-100) | Not started (1.0.0) |
@@ -583,24 +584,44 @@ layouts; a section sees only the visitor's and the address's data)
 - [x] Package page, ADR, API reference (frontend, Python, codes), guides
   (*Editing pages*, *Themes*, *Plugins*), glossary, CHANGELOG, `TESTS.md`
   section 17
-- [ ] Checks pass on your machine (migration `mcms_menus.0001`)
-- [ ] `TESTS.md` section 17 passed by hand
+- [x] Checks pass on your machine (migration `mcms_menus.0001`), after
+  M12c-fix1 (phone panel over the page, a chosen link closes the menu, at
+  the owner's request) and M12c-fix2 (a test)
+- [x] `TESTS.md` section 17 passed by hand (21 Dec 2026)
 
 ### M13: Plugin settings and common plugins
 
-Toward 1.0.0. Plugins still never run Python.
+Toward 1.0.0. Plugins still never run Python. In two parts (decisions:
+settings per site, superusers only, public with secret-looking names
+refused, values reach templates, scripts and CSS; setting types are the
+existing content fields).
 
-- [ ] Plugins declare settings in their manifest (text, number, yes/no,
-  choice, colour, URL), checked like other manifest values
-- [ ] A settings form per active plugin in the admin; values available to
-  the plugin's templates and scripts
-- [ ] Common plugins published in `mcms-plugin-store` (each in its own
-  repository, reviewed): cookie consent, gallery with lightbox, slider,
-  tabs and accordion, pricing table, testimonials, map embed, social
-  sharing, analytics snippet, countdown. They can be added at any time
-  after this milestone, separately from releases
-- [ ] Guide (*Plugins*), plugin format reference and `TESTS.md`
-- [ ] Checks pass on your machine
+**M13a: plugin settings**
+
+- [x] `"settings"` in `plugin.json`: each an MCMS content field (`text`,
+  `long_text`, `integer`, `float`, `boolean`, `choice`, `color`, `url`,
+  `email`, `date`, `time`, `datetime`) with label, help text, default,
+  required and per-type limits, checked with the manifest
+  (`mcms.plugins.setting_fields`); `ColorField` added to `mcms.content`
+- [x] Values per site (`PluginSettingsModel`, migration
+  `mcms_plugins.0004`); empty or no longer valid values use the default
+- [x] **MCMS Plugins › Plugin settings** for superusers: a form built from
+  the plugin's settings
+- [x] On pages: `--plugin.<plugin>.<setting>--`; JSON and
+  `window.MCMS.pluginSettings()` (`static/mcms/plugin_settings.js`) before
+  the plugins' scripts; colour and number settings as CSS custom properties
+- [x] Plugin format reference, guide (*Plugins*), API reference
+  (frontend), content fields, glossary, CHANGELOG, `TESTS.md` section 18
+- [ ] Checks pass on your machine (migration `mcms_plugins.0004`)
+- [ ] `TESTS.md` section 18 passed by hand
+
+**M13b: common plugins** (each in its own repository, listed in
+`mcms-plugin-store` after review; no MCMS release needed)
+
+- [ ] Cookie consent, gallery with lightbox, slider, tabs and accordion,
+  pricing table, testimonials, map embed, social sharing, analytics
+  snippet, countdown: built in small batches, each checked in a browser
+  with the baseline themes, using settings where a site needs a choice
 
 ### M14: Theme store
 
@@ -723,6 +744,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the `gh-pages` branch, one folder per version | M11 |
 | 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
 | 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
+| 2026-12-21 | Plugin settings: declared as MCMS content fields, set per site by superusers, public (secret-looking names refused); reach templates (`--plugin.…--`), scripts (`window.MCMS.pluginSettings`) and CSS (custom properties) | M13a |
 | 2026-12-21 | Menus are a package of their own (`mcms.menus`, Features), saved live; links to pages (following them) or checked addresses, three levels; responsive from the theme's `md` breakpoint and tokens; bundled `mcms_menu` plugin, every link reachable without it | ADR-020 |
 | 2026-12-21 | Shared sections are a package of their own (`mcms.sections`, Features, after `pages` and `layouts`), with drafts; in use means not deletable; no nesting; pages and layouts may place them; a section sees only the visitor's and the address's data | ADR-019 |
 | 2026-12-21 | M12 is split into M12a (media and O7), M12b (shared sections, linked, with "make it part of this page") and M12c (menus: pages or links, three levels, one editor per site, responsive) | M12 |

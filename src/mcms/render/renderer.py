@@ -326,6 +326,7 @@ class Renderer:
         report: RenderReport | None = None,
         sections: SectionLookup | None = None,
         menus: MenuLookup | None = None,
+        plugin_settings: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -361,6 +362,10 @@ class Renderer:
         menus:
             Where menu elements find their menu (the site's menus). Without
             it they show nothing. The request's path marks the current page.
+        plugin_settings:
+            The setting values of the plugins that are on
+            (``{plugin: {setting: value}}``), readable as
+            ``--plugin.<plugin>.<setting>--``.
 
         Raises
         ------
@@ -396,6 +401,10 @@ class Renderer:
                     "url": dict(url_parameters or {}),
                     "query": query,
                     "viewer": ViewerData(who.as_data()),
+                    "plugin": {
+                        identifier: dict(values)
+                        for identifier, values in (plugin_settings or {}).items()
+                    },
                 },
                 request=request,
                 viewer=who,
