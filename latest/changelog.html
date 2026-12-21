@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Changelog &#8212; django-mcms 0.2.0</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/mcms.css?v=c394ad0d" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=938c9ccc"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'changelog';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.2.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="django-mcms documentation" href="README.html" />
+    <link rel="prev" title="Codes" href="API/codes.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">django-mcms 0.2.0</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Changelog</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="changelog">
+<h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading">#</a></h1>
+<p>All notable changes to django-mcms are recorded here. The format follows
+<a class="reference external" href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and the project uses
+<a class="reference external" href="https://semver.org/">Semantic Versioning</a>.</p>
+<section id="unreleased">
+<h2>[Unreleased]<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+<section id="added">
+<h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Element animations: every element can play one of its theme’s animations
+when it is scrolled into view, when the page loads, or in a loop, with its
+own duration and delay (<strong>Animation</strong> in the editor’s properties; the
+<code class="docutils literal notranslate"><span class="pre">motion</span></code>, <code class="docutils literal notranslate"><span class="pre">motion_trigger</span></code>, <code class="docutils literal notranslate"><span class="pre">motion_duration</span></code> and <code class="docutils literal notranslate"><span class="pre">motion_delay</span></code> fields).
+The bundled <code class="docutils literal notranslate"><span class="pre">mcms_motion</span></code> plugin starts animations as elements come into
+view; without JavaScript they play on load.</p></li>
+<li><p>Effects: named, reusable styles in themes (<code class="docutils literal notranslate"><span class="pre">&quot;effects&quot;</span></code>), compiled to
+<code class="docutils literal notranslate"><span class="pre">.effect-&lt;name&gt;</span></code>, switched on per element (<strong>Effects</strong> in the editor) or
+per theme style (<code class="docutils literal notranslate"><span class="pre">&quot;effects&quot;:</span> <span class="pre">[&quot;glass&quot;]</span></code>, merged under the style).</p></li>
+<li><p>Theme editor: <strong>Animations</strong> and <strong>Effects</strong> in the tree, a keyframe
+editor, <strong>Add</strong>/<strong>Delete</strong>, <strong>Play on the sample page</strong>; the sample page
+shows every animation and effect. Theme operations <code class="docutils literal notranslate"><span class="pre">animation</span></code>,
+<code class="docutils literal notranslate"><span class="pre">animation_add</span></code>, <code class="docutils literal notranslate"><span class="pre">animation_delete</span></code>, <code class="docutils literal notranslate"><span class="pre">effect</span></code>, <code class="docutils literal notranslate"><span class="pre">effect_add</span></code>,
+<code class="docutils literal notranslate"><span class="pre">effect_delete</span></code>.</p></li>
+<li><p>Starter animations (<code class="docutils literal notranslate"><span class="pre">rise-in</span></code>, <code class="docutils literal notranslate"><span class="pre">zoom-in</span></code>, <code class="docutils literal notranslate"><span class="pre">blur-in</span></code>, <code class="docutils literal notranslate"><span class="pre">slide-in-left</span></code>,
+<code class="docutils literal notranslate"><span class="pre">slide-in-right</span></code>) and effects (<code class="docutils literal notranslate"><span class="pre">lift</span></code>, <code class="docutils literal notranslate"><span class="pre">glow</span></code>, <code class="docutils literal notranslate"><span class="pre">grow</span></code>, <code class="docutils literal notranslate"><span class="pre">raised</span></code>, <code class="docutils literal notranslate"><span class="pre">glass</span></code>)
+in the default and baseline themes; optional tokens
+<code class="docutils literal notranslate"><span class="pre">motion.duration-entrance</span></code>, <code class="docutils literal notranslate"><span class="pre">motion.easing-entrance</span></code>, <code class="docutils literal notranslate"><span class="pre">motion.distance</span></code>
+and <code class="docutils literal notranslate"><span class="pre">shadow.md</span></code> (<code class="docutils literal notranslate"><span class="pre">mcms.design.roles.OPTIONAL_TOKENS</span></code>).</p></li>
+<li><p>Variants: section <code class="docutils literal notranslate"><span class="pre">hero</span></code>, cluster <code class="docutils literal notranslate"><span class="pre">center</span></code> and <code class="docutils literal notranslate"><span class="pre">spread</span></code>, paragraph <code class="docutils literal notranslate"><span class="pre">lead</span></code>
+and <code class="docutils literal notranslate"><span class="pre">muted</span></code>.</p></li>
+<li><p>Event code <code class="docutils literal notranslate"><span class="pre">render.motion_ignored</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/build_baseline_bundles.py</span></code> generates the baseline bundles.</p></li>
+<li><p>Theme export and import: <strong>Export</strong> on each theme in the admin and in the
+theme editor (the working copy, unsaved changes included), <strong>Import
+theme</strong> in the admin (checked first; a taken identifier asks to replace
+the theme or import a copy), <code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">export</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">import</span></code>
+(<code class="docutils literal notranslate"><span class="pre">--replace</span></code>, <code class="docutils literal notranslate"><span class="pre">--as-copy</span></code>), and <code class="docutils literal notranslate"><span class="pre">mcms.design.transfer</span></code>. Needs the add and
+change permissions on themes.</p></li>
+<li><p>Access rules and the viewer (ADR-018): who may see a page (admin: <strong>Who
+can see this page</strong>; guests are sent to sign in, to another page, or get
+a 404; signed-in visitors without access get a 403 “No access” page), an
+element (<strong>Access</strong> in the editor, the <code class="docutils literal notranslate"><span class="pre">access*</span></code> fields), or a data source
+(<code class="docutils literal notranslate"><span class="pre">access</span></code>, <code class="docutils literal notranslate"><span class="pre">for_viewer</span></code>, and <code class="docutils literal notranslate"><span class="pre">field_access</span></code> for single fields). Audiences: everyone, guests, signed-in
+visitors, staff, members of groups, or a condition on a viewer field.
+<code class="docutils literal notranslate"><span class="pre">MCMS_VIEWER_CONTEXT</span></code> adds a project’s fields to the viewer;
+<code class="docutils literal notranslate"><span class="pre">--viewer.&lt;field&gt;--</span></code> in expressions. <strong>Preview as</strong> in the page editor.
+Event code <code class="docutils literal notranslate"><span class="pre">render.access_invalid</span></code>. Migration
+<code class="docutils literal notranslate"><span class="pre">mcms_pages.0004_pagemodel_access</span></code>.</p></li>
+<li><p>The demo has a sign-in page for visitors (<code class="docutils literal notranslate"><span class="pre">/accounts/login/</span></code>).</p></li>
+<li><p>Documentation site, <a class="reference external" href="https://7th-pixel-studio.github.io/django-mcms/">https://7th-pixel-studio.github.io/django-mcms/</a>:
+the Markdown in <code class="docutils literal notranslate"><span class="pre">docs/</span></code> built with Sphinx and published on GitHub Pages,
+one copy per release plus <code class="docutils literal notranslate"><span class="pre">dev/</span></code>, with a version menu and search
+(<code class="docutils literal notranslate"><span class="pre">docs/conf.py</span></code>, <code class="docutils literal notranslate"><span class="pre">.github/workflows/docs.yml</span></code>, <code class="docutils literal notranslate"><span class="pre">scripts/publish_docs.py</span></code>;
+build it with <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--group</span> <span class="pre">docs</span></code>).</p></li>
+<li><p><em>How MCMS works</em>: nine diagrams of the layers, a page request, rendering,
+data contexts, editing, themes, plugin installs, forms and seeds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/check.py</span></code> has a <code class="docutils literal notranslate"><span class="pre">docs</span></code> check, skipped until the docs tools are
+installed.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The package’s Documentation link points at the documentation site.</p></li>
+<li><p>Pages that depend on the visitor are sent with <code class="docutils literal notranslate"><span class="pre">Cache-Control:</span> <span class="pre">private</span></code>
+and <code class="docutils literal notranslate"><span class="pre">Vary:</span> <span class="pre">Cookie</span></code>; pages with a rule are left out of the sitemap and
+search, and members-only text is not stored for search.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Renderer.render()</span></code> takes <code class="docutils literal notranslate"><span class="pre">viewer</span></code> (a guest when omitted) and <code class="docutils literal notranslate"><span class="pre">report</span></code>;
+<code class="docutils literal notranslate"><span class="pre">MCMSRuntime.render_page()</span></code> takes <code class="docutils literal notranslate"><span class="pre">viewer</span></code> and <code class="docutils literal notranslate"><span class="pre">report</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">check</span></code> on a stored theme now checks its effects too.</p></li>
+<li><p>Reduced motion: every theme’s CSS makes animations and transitions finish
+at once for visitors who ask for reduced motion.</p></li>
+<li><p>Every theme’s CSS starts with a document base (<code class="docutils literal notranslate"><span class="pre">box-sizing</span></code>, no body
+margin, heading sizes by level from the <code class="docutils literal notranslate"><span class="pre">font.size-*</span></code> tokens, pictures that
+fit) and its <code class="docutils literal notranslate"><span class="pre">body</span></code> style also applies to <code class="docutils literal notranslate"><span class="pre">&lt;body&gt;</span></code>.</p></li>
+<li><p>The default theme’s layout styles were overhauled: containers stack their
+content with even gaps, <code class="docutils literal notranslate"><span class="pre">main</span></code> no longer becomes a row on wide screens, the
+header is sticky with the navigation on the right, sections no longer pad
+their sides twice, buttons have no stray margins, and text in dark
+(inverse) sections and the footer is readable (links, muted text, borders
+and accent buttons switch colours there). The <code class="docutils literal notranslate"><span class="pre">fieldset</span></code> style is now
+<code class="docutils literal notranslate"><span class="pre">field_set</span></code>, matching the component.</p></li>
+<li><p>The six baseline bundles have a new layout and home page (hero, cards,
+two-column section, quote, call to action) using animations and effects;
+their themes are version 1.1.0.</p></li>
+</ul>
+</section>
+</section>
+<section id="id1">
+<span id="010---2026-12-19"></span><h2>[0.1.0] - 2026-12-19<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<section id="security">
+<h3>Security<a class="headerlink" href="#security" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>An element’s own style is checked like a theme style when it is saved and
+when it is rendered (property names, no <code class="docutils literal notranslate"><span class="pre">;</span> <span class="pre">{</span> <span class="pre">}</span> <span class="pre">&lt;</span> <span class="pre">&gt;</span> <span class="pre">\</span></code> or <code class="docutils literal notranslate"><span class="pre">url()</span></code>, known
+states), so it can be written into a <code class="docutils literal notranslate"><span class="pre">&lt;style&gt;</span></code> element safely.</p></li>
+<li><p>URL attributes (<code class="docutils literal notranslate"><span class="pre">href</span></code>, <code class="docutils literal notranslate"><span class="pre">src</span></code>, <code class="docutils literal notranslate"><span class="pre">action</span></code>, <code class="docutils literal notranslate"><span class="pre">formaction</span></code>, <code class="docutils literal notranslate"><span class="pre">poster</span></code>, <code class="docutils literal notranslate"><span class="pre">cite</span></code>,
+<code class="docutils literal notranslate"><span class="pre">data</span></code>, <code class="docutils literal notranslate"><span class="pre">srcset</span></code>) no longer render <code class="docutils literal notranslate"><span class="pre">javascript:</span></code>, <code class="docutils literal notranslate"><span class="pre">vbscript:</span></code> or <code class="docutils literal notranslate"><span class="pre">data:</span></code>
+URLs, however they are written and whether they come from an editor or from
+data; <code class="docutils literal notranslate"><span class="pre">data:image/…</span></code> (not SVG) stays allowed where images load. Such
+attributes are left out and reported as <code class="docutils literal notranslate"><span class="pre">render.attribute_unsafe</span></code>.</p></li>
+<li><p>The file library’s bulk delete now requires the delete permission (a staff
+user allowed only to view files could delete them).</p></li>
+<li><p>Data expressions read only keys of records and JSON objects, list positions
+and dataclass fields; database records show only the fields their data source
+allows. Before, any attribute of a model instance (and its related objects)
+could be read by a page.</p></li>
+<li><p>Editor pages and operation endpoints now require an editor: an active staff
+user who is a superuser or in the “MCMS Editors” group. Before, anyone with a
+CSRF token could edit and publish pages, layouts and themes.</p></li>
+<li><p>The file picker requires an editor. Uploads are checked against an extension
+allow-list and a size limit (<code class="docutils literal notranslate"><span class="pre">MCMS_FILES_MAX_UPLOAD_SIZE</span></code>, default 20 MiB); the
+MIME type comes from the extension, not the browser. HTML, JavaScript and SVG
+are refused (SVG can be allowed with <code class="docutils literal notranslate"><span class="pre">MCMS_FILES_ALLOW_SVG</span></code>).</p></li>
+<li><p>Data values and text in page content are HTML-escaped; attribute values are
+always quoted and escaped.</p></li>
+<li><p>Data expressions can no longer use names starting with <code class="docutils literal notranslate"><span class="pre">_</span></code>.</p></li>
+<li><p>JSON data sources must be <code class="docutils literal notranslate"><span class="pre">.json</span></code> files among the static files.</p></li>
+<li><p>The renderer keeps each request’s CSRF token separate.</p></li>
+<li><p>Publishing: the public site served the newest draft of a page instead of its
+published version, so unpublished edits were visible.</p></li>
+<li><p>Plugins can only be managed by superusers.</p></li>
+</ul>
+</section>
+<section id="id2">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Package metadata for PyPI (maintainer, e-mail, documentation and issue
+links, classifiers, keywords).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/smoke_test_wheel.py</span></code>: tests the built package in a new
+environment and a new project made with <em>Getting started</em>; CI runs it
+(job <strong>Package</strong>), and the release workflow runs it before publishing.</p></li>
+<li><p>The release workflow can publish to TestPyPI as a dry run (run by hand);
+a <code class="docutils literal notranslate"><span class="pre">v*</span></code> tag publishes to PyPI. Both use Trusted Publishing.</p></li>
+<li><p>Form submissions are e-mailed to the site’s <strong>form notification e-mails</strong>
+(Site settings) or <code class="docutils literal notranslate"><span class="pre">MCMS_FORMS_NOTIFY_EMAILS</span></code>, with the visitor as
+Reply-To; a failed e-mail is logged (<code class="docutils literal notranslate"><span class="pre">form.notification_failed</span></code>).</p></li>
+<li><p>A limit on form submissions per visitor (<code class="docutils literal notranslate"><span class="pre">MCMS_FORMS_RATE_LIMIT</span></code>, default
+5 in 10 minutes; <code class="docutils literal notranslate"><span class="pre">MCMS_FORMS_CLIENT_IP_HEADER</span></code> behind a proxy); over it,
+status 429 and <code class="docutils literal notranslate"><span class="pre">form.rate_limited</span></code>.</p></li>
+<li><p>The <strong>Form submissions</strong> admin list shows the submitted fields; a
+submission’s page shows them in a table.</p></li>
+<li><p>Plugin scripts can stop a submission by cancelling <code class="docutils literal notranslate"><span class="pre">mcms:form:submit</span></code>
+(documented as the way plugins hook into forms).</p></li>
+<li><p>Templates <strong>Search Box</strong> (a GET form to <code class="docutils literal notranslate"><span class="pre">/search/</span></code>) and <strong>Search
+Results</strong> (a Search data context listing the pages found).</p></li>
+<li><p>A search in the properties panels of the page and theme editors: it
+filters properties by name (token names, style properties, component
+fields), never their values; the page editor’s Data Context box always
+stays. The theme editor lists tokens and style properties alphabetically.</p></li>
+<li><p>The theme editor’s <strong>Preview on</strong> list: the sample page (every component,
+in every variant, without a layout; <code class="docutils literal notranslate"><span class="pre">mcms.editor.theme_sample</span></code>) or any page
+of the sites the user may edit. The theme operation <code class="docutils literal notranslate"><span class="pre">preview</span></code> takes a
+<code class="docutils literal notranslate"><span class="pre">page</span></code> and then also returns the page’s <code class="docutils literal notranslate"><span class="pre">html</span></code>.</p></li>
+<li><p>Theme list columns <strong>Active (default)</strong> and <strong>Chosen by sites</strong>.</p></li>
+<li><p>The template <strong>Layout Data Content</strong> (kind <code class="docutils literal notranslate"><span class="pre">layout</span></code>, offered only in the
+layout editor): where pages go in a layout. <code class="docutils literal notranslate"><span class="pre">TemplateKind.LAYOUT</span></code>,
+<code class="docutils literal notranslate"><span class="pre">default_layout_tree()</span></code>, <code class="docutils literal notranslate"><span class="pre">require_content_node()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">LayoutContentMissingError</span></code>, event codes <code class="docutils literal notranslate"><span class="pre">render.layout_unusable</span></code> and
+<code class="docutils literal notranslate"><span class="pre">render.query_keys_ignored</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.data.query.unknown_query_keys()</span></code>.</p></li>
+<li><p>A 404 page in the site’s theme: choose one of the site’s pages as the
+<strong>404 page</strong> in Site settings, or MCMS shows a default “Page not found”
+page. It is rendered with status 404 at the requested address;
+<code class="docutils literal notranslate"><span class="pre">handler404</span> <span class="pre">=</span> <span class="pre">&quot;mcms.views.not_found&quot;</span></code> uses it for every missing URL.
+New: <code class="docutils literal notranslate"><span class="pre">SiteSettings.not_found_path</span></code>, <code class="docutils literal notranslate"><span class="pre">MCMSRuntime.not_found_response()</span></code>,
+event code <code class="docutils literal notranslate"><span class="pre">render.not_found_page_unusable</span></code>.</p></li>
+<li><p>The data context’s query editor: buttons for lookup, required, filter,
+order, limit and pagination, each with the right inputs, then <strong>Other
+properties</strong> for anything else.</p></li>
+<li><p>Insert data lists the fields of records read through a <em>Context</em> source
+and the page’s URL parameters (<code class="docutils literal notranslate"><span class="pre">--url.title--</span></code>); a navigation button’s
+<code class="docutils literal notranslate"><span class="pre">data-key</span></code> offers the page’s pagination keys.</p></li>
+<li><p>A search field in the editor’s Components tab.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PageRepository.has_unpublished_changes()</span></code>.</p></li>
+<li><p>The page editor’s <strong>Style</strong> box is a style editor: <strong>Properties</strong>, <strong>States</strong>
+and <strong>Responsive</strong> open and close, with <strong>+ Add property</strong>, <strong>+ Add state</strong>
+(<code class="docutils literal notranslate"><span class="pre">:hover</span></code>, <code class="docutils literal notranslate"><span class="pre">:focus-visible</span></code>…) and <strong>+ Add breakpoint</strong> (the theme’s).
+Property names are suggested as you type.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code>: manual tests in the browser for the admin, the editors and the
+public site, to run before every release.</p></li>
+<li><p>The query editor has a <em>List</em> type (entered as JSON), so a data context’s
+<code class="docutils literal notranslate"><span class="pre">filter</span></code> and <code class="docutils literal notranslate"><span class="pre">order</span></code> can be set in the editor.</p></li>
+<li><p>Documentation: guides (getting started, editing pages, themes, showing
+your data, adding components, plugins, several sites, deploying), an API
+reference (settings, URLs, Python extension points, commands, the page
+template, event and check codes), package pages for the runtime and seed
+bundles, and a new README.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tests/test_layers.py</span></code> checks that sub-packages import only from lower
+layers, as <code class="docutils literal notranslate"><span class="pre">docs/Architecture/04-Package-Architecture.md</span></code> defines them.</p></li>
+<li><p>Plugins: updates and rollback. Installing another version (upload, command
+or store) updates a plugin and keeps it on or off; the newest three versions
+keep their files and the plugin’s page can roll back to them. Version history
+in <code class="docutils literal notranslate"><span class="pre">PluginVersionModel</span></code> (migration <code class="docutils literal notranslate"><span class="pre">mcms_plugins/0003</span></code>).</p></li>
+<li><p>Plugins: newer store versions are shown in the plugin list, the store page
+and the plugin’s page, with an Update button; <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_plugins</span> <span class="pre">updates</span></code>, <code class="docutils literal notranslate"><span class="pre">versions</span></code> and <code class="docutils literal notranslate"><span class="pre">rollback</span></code>.</p></li>
+<li><p>Plugins: their MCMS templates are offered in the editor (<code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;/&lt;template&gt;</span></code>).</p></li>
+<li><p>The editor’s <code class="docutils literal notranslate"><span class="pre">templates</span></code> list holds <code class="docutils literal notranslate"><span class="pre">{id,</span> <span class="pre">name,</span> <span class="pre">plugin}</span></code> objects (plain
+identifiers are still accepted by the editor).</p></li>
+<li><p>Plugin store: the admin’s <strong>Plugin store</strong> page and <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_plugins</span> <span class="pre">install-store</span></code> install reviewed plugins from
+<code class="docutils literal notranslate"><span class="pre">7th-Pixel-Studio/mcms-plugin-store</span></code>: the pinned commit is downloaded from
+GitHub and installed only if its identifier, version and files’ digest match
+the index. Settings <code class="docutils literal notranslate"><span class="pre">MCMS_PLUGIN_STORE_URL</span></code>, <code class="docutils literal notranslate"><span class="pre">MCMS_PLUGIN_STORE_TIMEOUT</span></code>,
+<code class="docutils literal notranslate"><span class="pre">MCMS_PLUGIN_STORE_CACHE</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_plugins</span></code> (list, check, install, store, install-store,
+activate, deactivate, remove, allow-editor); <code class="docutils literal notranslate"><span class="pre">check</span></code> prints a package’s
+digest for store listings.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PluginInstaller.install</span></code> takes <code class="docutils literal notranslate"><span class="pre">subdirectory</span></code> (a plugin in a folder of a
+repository) and <code class="docutils literal notranslate"><span class="pre">verify</span></code>.</p></li>
+<li><p>Plugins: <code class="docutils literal notranslate"><span class="pre">MCMS_PLUGINS_ROOT</span></code> (where installed plugins live, outside the
+code) and <code class="docutils literal notranslate"><span class="pre">MCMS_PLUGINS_MAX_UPLOAD_SIZE</span></code>; system checks
+<code class="docutils literal notranslate"><span class="pre">mcms_plugins.I001</span></code>, <code class="docutils literal notranslate"><span class="pre">E001</span></code>, <code class="docutils literal notranslate"><span class="pre">W001</span></code>.</p></li>
+<li><p>Plugins: the upload page asks the superuser to accept that uploaded plugins
+are not reviewed; refused packages are explained.</p></li>
+<li><p>Plugins: package checks (only declared files, extensions, UTF-8, valid
+templates); ZIPs wrapped in one folder are accepted.</p></li>
+<li><p>Plugins: dependencies are enforced; unreviewed plugins’ editor scripts and
+styles need a superuser’s permission (“Allow editor scripts”).</p></li>
+<li><p>Plugins: styles are loaded (site <code class="docutils literal notranslate"><span class="pre">&lt;head&gt;</span></code> and editor); <code class="docutils literal notranslate"><span class="pre">mcms/page.html</span></code> has a
+<code class="docutils literal notranslate"><span class="pre">styles</span></code> variable.</p></li>
+<li><p>Page and layout editor: edit text on the canvas (double-click, Enter or F2;
+Escape cancels); breadcrumbs above the canvas; an “Insert data…” menu for
+text and link fields that lists the data expressions the node can use; theme
+token suggestions (<code class="docutils literal notranslate"><span class="pre">var(--…)</span></code>) for style values; shortcuts Delete, Escape
+(select parent), Alt+↑/↓ (move), and a shortcuts list (? button or key).</p></li>
+<li><p>Choice fields describe their typed <code class="docutils literal notranslate"><span class="pre">values</span></code> for the editor.</p></li>
+<li><p>Editor: a save queue sends changes one at a time, in order; a status line
+shows “Unsaved changes”, “Saving…”, “All changes saved” or why a change was
+not saved; the browser asks before leaving with unsaved changes.</p></li>
+<li><p>Editor: undo and redo (buttons and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl+Y) in
+the page, layout and theme editors, through the new <code class="docutils literal notranslate"><span class="pre">restore</span></code> tree
+operation and theme <code class="docutils literal notranslate"><span class="pre">preview</span></code> section.</p></li>
+<li><p>Page and layout editor: duplicate, copy and paste elements (tree buttons,
+a Paste button, Ctrl/Cmd+D, C, V), also between pages and layouts; new tree
+operations <code class="docutils literal notranslate"><span class="pre">duplicate</span></code> and <code class="docutils literal notranslate"><span class="pre">paste</span></code>. Ctrl/Cmd+S saves.</p></li>
+<li><p>The editor state includes <code class="docutils literal notranslate"><span class="pre">tree</span></code> (the stored form) and <code class="docutils literal notranslate"><span class="pre">created_node</span></code>; a
+node just added is selected.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderTree.subtree()</span></code>; <code class="docutils literal notranslate"><span class="pre">RenderTree.insert_tree()</span></code> takes an <code class="docutils literal notranslate"><span class="pre">index</span></code>.</p></li>
+<li><p>Six baseline themes as built-in seed bundles: <code class="docutils literal notranslate"><span class="pre">baseline-business</span></code>,
+<code class="docutils literal notranslate"><span class="pre">baseline-editorial</span></code>, <code class="docutils literal notranslate"><span class="pre">baseline-portfolio</span></code>, <code class="docutils literal notranslate"><span class="pre">baseline-product</span></code>,
+<code class="docutils literal notranslate"><span class="pre">baseline-community</span></code> and <code class="docutils literal notranslate"><span class="pre">baseline-minimal</span></code>, each with a sample layout and
+home page. Text, links and buttons meet WCAG AA contrast.</p></li>
+<li><p>Length units <code class="docutils literal notranslate"><span class="pre">%</span></code>, <code class="docutils literal notranslate"><span class="pre">ch</span></code>, <code class="docutils literal notranslate"><span class="pre">ex</span></code>, <code class="docutils literal notranslate"><span class="pre">dvw</span></code>, <code class="docutils literal notranslate"><span class="pre">dvh</span></code>, <code class="docutils literal notranslate"><span class="pre">svh</span></code>, <code class="docutils literal notranslate"><span class="pre">lvh</span></code>, container units and
+<code class="docutils literal notranslate"><span class="pre">fr</span></code>.</p></li>
+<li><p>Component variants: components declare <code class="docutils literal notranslate"><span class="pre">variants</span></code>; the editor offers them and
+the element gets the class <code class="docutils literal notranslate"><span class="pre">&lt;component&gt;--&lt;variant&gt;</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">button--ghost</span></code>).
+Built-in variants for button, link, section, article, container, alert,
+toast and badge, styled in the default and demo themes.</p></li>
+<li><p>“Do not translate” on every component (<code class="docutils literal notranslate"><span class="pre">no_translate</span></code> → <code class="docutils literal notranslate"><span class="pre">translate=&quot;no&quot;</span></code>).</p></li>
+<li><p>Theme checker (<code class="docutils literal notranslate"><span class="pre">mcms.design.checker</span></code>) and <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_theme</span> <span class="pre">check</span></code>;
+importing a theme with errors is refused (<code class="docutils literal notranslate"><span class="pre">ThemeCheckError</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clamp()</span></code> lengths in themes; keyframe animations are compiled.</p></li>
+<li><p>Site search: published pages’ text is stored for search; a <code class="docutils literal notranslate"><span class="pre">Search</span></code> data
+context lists results (PostgreSQL full-text, or word matching elsewhere);
+<code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_reindex</span></code>. URL query parameters are readable as <code class="docutils literal notranslate"><span class="pre">--query.q--</span></code>.</p></li>
+<li><p>Form handlers: forms post to <code class="docutils literal notranslate"><span class="pre">/forms/&lt;handler&gt;/</span></code>; the built-in <code class="docutils literal notranslate"><span class="pre">store</span></code>
+handler saves submissions (admin: Form submissions); register your own with
+<code class="docutils literal notranslate"><span class="pre">mcms.pages.forms.form_handlers</span></code>. Honeypot field and size limits included.
+Migration <code class="docutils literal notranslate"><span class="pre">mcms_pages.0003</span></code>.</p></li>
+<li><p>Public pages: include <code class="docutils literal notranslate"><span class="pre">mcms.urls</span></code> last. Every published page is served as a
+complete HTML document (<code class="docutils literal notranslate"><span class="pre">mcms/page.html</span></code>, overridable) with <code class="docutils literal notranslate"><span class="pre">&lt;html</span> <span class="pre">lang&gt;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&lt;title&gt;</span></code> (<code class="docutils literal notranslate"><span class="pre">MCMS_PAGE_TITLE</span></code>), meta description, canonical link and, for
+“noindex” pages, a robots meta tag. Also <code class="docutils literal notranslate"><span class="pre">/sitemap.xml</span></code> and <code class="docutils literal notranslate"><span class="pre">/robots.txt</span></code>.</p></li>
+<li><p>Page paths with parameters (<code class="docutils literal notranslate"><span class="pre">/blog/&lt;slug&gt;/</span></code>, <code class="docutils literal notranslate"><span class="pre">/shop/&lt;int:id&gt;/</span></code>), read as
+<code class="docutils literal notranslate"><span class="pre">--url.slug--</span></code>. A data context with <code class="docutils literal notranslate"><span class="pre">&quot;required&quot;:</span> <span class="pre">true</span></code> makes the page a 404
+when it finds nothing.</p></li>
+<li><p>Pages have <code class="docutils literal notranslate"><span class="pre">description</span></code>, <code class="docutils literal notranslate"><span class="pre">language</span></code> and <code class="docutils literal notranslate"><span class="pre">noindex</span></code> fields (migration
+<code class="docutils literal notranslate"><span class="pre">mcms_pages.0002</span></code>).</p></li>
+<li><p>Redirects (admin, per site). Changing a page’s path redirects the old path.</p></li>
+<li><p>Data sources with field allow-lists: <code class="docutils literal notranslate"><span class="pre">data_registry.register(name,</span> <span class="pre">Model,</span> <span class="pre">fields=[...],</span> <span class="pre">lookup_fields=[...],</span> <span class="pre">queryset=...,</span> <span class="pre">ordering=[...],</span> <span class="pre">max_limit=...)</span></code>.</p></li>
+<li><p>Data context queries: <code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">order</span></code>, <code class="docutils literal notranslate"><span class="pre">limit</span></code>, <code class="docutils literal notranslate"><span class="pre">pagination</span></code> and <code class="docutils literal notranslate"><span class="pre">lookup</span></code>
+(one record, for detail pages); values may be data expressions. They work on
+database sources, JSON files and data from a parent.</p></li>
+<li><p>Rendering keeps going when a component fails: the component is left out on
+the public site, shown as a selectable placeholder in the editor, and reported
+as an event with an error id (<code class="docutils literal notranslate"><span class="pre">RenderMode</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.core.event_codes</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MCMSRuntime.page_response()</span></code>: a page that cannot be rendered gets a plain 500
+page with the error id (Django’s debug page when <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code> is on).</p></li>
+<li><p>Editor endpoints share one contract (<code class="docutils literal notranslate"><span class="pre">mcms.editor.endpoints.editor_endpoint</span></code>):
+JSON envelope with <code class="docutils literal notranslate"><span class="pre">ok</span></code>, <code class="docutils literal notranslate"><span class="pre">error</span></code>, <code class="docutils literal notranslate"><span class="pre">code</span></code>, <code class="docutils literal notranslate"><span class="pre">error_id</span></code> and <code class="docutils literal notranslate"><span class="pre">events</span></code>; 400, 404,
+405 and 422 for bad requests; 500 with an error id for anything unexpected.
+Tracebacks only for superusers or with <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>.</p></li>
+<li><p>Events carry the node, component and field, and are logged to <code class="docutils literal notranslate"><span class="pre">mcms.events</span></code>.</p></li>
+<li><p>Several sites from one installation (<code class="docutils literal notranslate"><span class="pre">mcms.sites</span></code>, ADR-017). Requires
+<code class="docutils literal notranslate"><span class="pre">django.contrib.sites</span></code>. Pages and layouts belong to a site; themes, plugins and
+media are shared. Site settings choose each site’s theme and editors.</p></li>
+<li><p>Editors are limited to the sites they are assigned to, in the admin and the editor.</p></li>
+<li><p>Seed bundles and <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_seed</span> <span class="pre">list|load</span> <span class="pre">[--site]</span> <span class="pre">[--activate-theme]</span></code>.</p></li>
+<li><p>Migrations check in <code class="docutils literal notranslate"><span class="pre">scripts/check.py</span></code> and CI.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms</span></code> runtime app with <code class="docutils literal notranslate"><span class="pre">mcms.runtime.get_runtime()</span></code>; <code class="docutils literal notranslate"><span class="pre">mcms.installed_apps.MCMS_APPS</span></code>.</p></li>
+<li><p>“MCMS Editors” group, with admin permissions for pages, layouts, themes, files
+and templates, created after <code class="docutils literal notranslate"><span class="pre">migrate</span></code>.</p></li>
+<li><p>A bundled default theme, used when no theme is active.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/check.py</span></code> runs lint, format, type and test checks and writes one report.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/new_subpackage.py</span></code> creates a new sub-package skeleton.</p></li>
+<li><p>GitHub Actions for CI (SQLite and Postgres) and for releases to PyPI.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DEVELOPMENT.md</span></code> with the milestone tracker, conventions and release steps.</p></li>
+</ul>
+</section>
+<section id="id3">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><em>Getting started</em> and the README add <code class="docutils literal notranslate"><span class="pre">handler404</span> <span class="pre">=</span> <span class="pre">&quot;mcms.views.not_found&quot;</span></code>
+to the project’s URLs.</p></li>
+<li><p>Ticking <strong>Active</strong> on a theme makes it the only active theme.</p></li>
+<li><p>Theme token operations check the value (as the theme checker does) before
+changing the working copy.</p></li>
+<li><p>A layout must have a content node: new layouts start with one, and
+<code class="docutils literal notranslate"><span class="pre">LayoutManager.create_new()</span></code>/<code class="docutils literal notranslate"><span class="pre">update()</span></code> and the layout editor refuse a
+layout without one, and a seed bundle with such a layout is a
+<code class="docutils literal notranslate"><span class="pre">SeedError</span></code> naming its file. The editor’s Structure labels it <strong>Page content</strong>.</p></li>
+<li><p>MCMS’s queries ignore keys they do not use instead of failing (they stay
+in the stored query for a project’s own resolver).</p></li>
+<li><p>Filter and order rows in the query editor use the panel’s full width.</p></li>
+<li><p>The editor shows <strong>Publish</strong> only when there are unpublished changes.</p></li>
+<li><p>Components and templates are listed alphabetically.</p></li>
+<li><p>A data context’s Source is chosen from a list for <em>Internal</em> (the
+registered sources) and <em>Context</em> (what the ancestors load) contexts.</p></li>
+<li><p>Number fields take a number or a data expression.</p></li>
+<li><p>A <em>required</em> data context whose query fails makes the page a 404.</p></li>
+<li><p>The data mapping given to the editor describes each field as
+<code class="docutils literal notranslate"><span class="pre">{&quot;type&quot;:</span> <span class="pre">…,</span> <span class="pre">&quot;lookup&quot;:</span> <span class="pre">…}</span></code>.</p></li>
+<li><p>Theme and element styles may only use the states in
+<code class="docutils literal notranslate"><span class="pre">mcms.design.checker.STATES</span></code>; a theme with another state no longer passes
+the checker.</p></li>
+<li><p>The editor, the file picker and the editor’s login redirect find their URLs
+by name, so <code class="docutils literal notranslate"><span class="pre">mcms.editor.urls</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms.files.urls</span></code> may be included under
+any prefix (before, they had to be under <code class="docutils literal notranslate"><span class="pre">admin/</span></code>).</p></li>
+<li><p>Architecture documents and ADRs match the code: layers redefined from the
+actual imports; ADR-010 superseded by ADR-014; implementation notes added to
+ADR-004, ADR-005, ADR-009 and ADR-014; ADR-015 marked accepted.</p></li>
+<li><p>Every package is fully typed and documented; the typing and docstring
+exceptions for <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.templates</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.files</span></code> and
+<code class="docutils literal notranslate"><span class="pre">mcms.layouts</span></code> are gone.</p></li>
+<li><p>The content app registers every built-in field type (not only text).</p></li>
+<li><p>Django model field builders are generic (<code class="docutils literal notranslate"><span class="pre">DjangoModelFieldBuilder[TextField]</span></code>).</p></li>
+<li><p>File storages accept anything readable (<code class="docutils literal notranslate"><span class="pre">Readable</span></code>), e.g. Django’s uploads.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TemplateSerializer.from_json</span></code> raises <code class="docutils literal notranslate"><span class="pre">TemplateValidationError</span></code> with a clear
+message, and accepts the tree as a JSON object as well as a string.</p></li>
+<li><p>Plugin scripts and styles are served from the plugin’s folder at
+<code class="docutils literal notranslate"><span class="pre">/_mcms/plugins/…</span></code> (in <code class="docutils literal notranslate"><span class="pre">mcms.urls</span></code>) instead of being copied into the code’s
+static folders. <code class="docutils literal notranslate"><span class="pre">PluginAssetResolver</span></code> and <code class="docutils literal notranslate"><span class="pre">MCMSRuntime.ensure_plugin_assets</span></code>
+are removed; <code class="docutils literal notranslate"><span class="pre">PluginInstaller.install</span></code> returns an <code class="docutils literal notranslate"><span class="pre">InstalledPackage</span></code> and no
+longer writes to the database (<code class="docutils literal notranslate"><span class="pre">PluginManager.install</span></code> does).</p></li>
+<li><p>The editors’ JavaScript is a set of native ES modules (<code class="docutils literal notranslate"><span class="pre">core/</span></code>, <code class="docutils literal notranslate"><span class="pre">page/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">theme/</span></code>, <code class="docutils literal notranslate"><span class="pre">widgets/</span></code>) with JSDoc types, replacing <code class="docutils literal notranslate"><span class="pre">page_editor.js</span></code>,
+<code class="docutils literal notranslate"><span class="pre">theme_editor.js</span></code> and <code class="docutils literal notranslate"><span class="pre">object_editor.js</span></code>. Plugin editor scripts are loaded
+with <code class="docutils literal notranslate"><span class="pre">defer</span></code> after the editor; <code class="docutils literal notranslate"><span class="pre">window.MCMS_EDITOR</span></code>, <code class="docutils literal notranslate"><span class="pre">window.ObjectEditor</span></code>
+and <code class="docutils literal notranslate"><span class="pre">window.MCMSEventConsole</span></code> remain available to them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scripts/check.py</span></code> and CI run the editor’s Node tests
+(<code class="docutils literal notranslate"><span class="pre">tests/editor/js/*.test.mjs</span></code>).</p></li>
+<li><p><strong>Themes use 51 shared role tokens</strong> (ADR-008 Amendment 1), e.g.
+<code class="docutils literal notranslate"><span class="pre">--color-accent</span></code>, <code class="docutils literal notranslate"><span class="pre">--space-md</span></code>, <code class="docutils literal notranslate"><span class="pre">--radius-md</span></code>, instead of per-component
+tokens. The default and demo themes were converted; themes made for earlier
+versions must be converted too (they fail the checker).</p></li>
+<li><p>Standard breakpoints are mobile-first min-widths that no longer overlap
+(sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem); themes’ own
+breakpoints are used in the order declared.</p></li>
+<li><p>Token names may have segments starting with a digit after the group
+(<code class="docutils literal notranslate"><span class="pre">space.2xl</span></code>).</p></li>
+<li><p>Forms with <code class="docutils literal notranslate"><span class="pre">method</span></code> “get” or “dialog” no longer get a CSRF token (it ended
+up in the URL of search forms).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MCMSRuntime.render_page()</span></code> returns a complete HTML document;
+<code class="docutils literal notranslate"><span class="pre">configure_page()</span></code> is replaced by <code class="docutils literal notranslate"><span class="pre">page_document()</span></code>. <code class="docutils literal notranslate"><span class="pre">page_response()</span></code> follows
+redirects and adds the trailing slash.</p></li>
+<li><p>The demo serves pages through <code class="docutils literal notranslate"><span class="pre">mcms.urls</span></code> instead of fixed routes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DataRegistry.register()</span></code> requires <code class="docutils literal notranslate"><span class="pre">fields</span></code> for a model; the editor’s data
+panel lists only allowed fields.</p></li>
+<li><p>Text mixing words and expressions (<code class="docutils literal notranslate"><span class="pre">&quot;By</span> <span class="pre">--post.author--&quot;</span></code>) is resolved; a
+missing value in text shows as nothing instead of <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p>Removed <code class="docutils literal notranslate"><span class="pre">DjangoModelDataRetriever</span></code> and <code class="docutils literal notranslate"><span class="pre">JsonModelDataRetriever</span></code>
+(see <code class="docutils literal notranslate"><span class="pre">mcms.data.query</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms.data.retrieval.json.read_json_source</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Renderer.render()</span></code> no longer raises for a bad node; pass
+<code class="docutils literal notranslate"><span class="pre">mode=RenderMode.STRICT</span></code> for the old behaviour. <code class="docutils literal notranslate"><span class="pre">render.validate()</span></code> checks
+structure only; node values are checked per node while rendering.</p></li>
+<li><p>Editor endpoint responses always include <code class="docutils literal notranslate"><span class="pre">&quot;ok&quot;</span></code>; errors use 4xx/5xx statuses
+(before, most errors were 200 with an error event).</p></li>
+<li><p>All migrations were regenerated as <code class="docutils literal notranslate"><span class="pre">0001_initial</span></code> (existing databases must be
+recreated). Page and layout identifiers are unique per site.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Registry.unregister()</span></code> returns the removed item.</p></li>
+<li><p>The demo’s <code class="docutils literal notranslate"><span class="pre">mcms_load_demo</span></code> command is replaced by seed bundles in
+<code class="docutils literal notranslate"><span class="pre">mcms-demo/seeds/</span></code>.</p></li>
+<li><p>The 12 <code class="docutils literal notranslate"><span class="pre">mcms-*</span></code> distributions are now one distribution, <code class="docutils literal notranslate"><span class="pre">django-mcms</span></code>, with
+sub-packages <code class="docutils literal notranslate"><span class="pre">mcms.core</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code>, … <code class="docutils literal notranslate"><span class="pre">mcms.editor</span></code> (ADR-016). Import paths
+change from <code class="docutils literal notranslate"><span class="pre">mcms_&lt;name&gt;</span></code> to <code class="docutils literal notranslate"><span class="pre">mcms.&lt;name&gt;</span></code>; Django app labels are unchanged.</p></li>
+<li><p>Bundled plugins moved to <code class="docutils literal notranslate"><span class="pre">mcms/plugins/bundled/</span></code>.</p></li>
+<li><p>Tests moved to <code class="docutils literal notranslate"><span class="pre">tests/&lt;sub-package&gt;/</span></code> and run without the demo application.</p></li>
+<li><p>The demo application moved to <code class="docutils literal notranslate"><span class="pre">mcms-demo/</span></code> and uses SQLite by default.</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><strong>MCMS Plugins › Plugins</strong> lists the bundled plugins (always on) above the
+installed ones.</p></li>
+<li><p>Installing a plugin checks that its templates’ values suit the installed
+components; before, such a template installed and then failed in the
+editor.</p></li>
+<li><p>The form spam trap works: every POST form carries it (<code class="docutils literal notranslate"><span class="pre">mcms_website</span></code>,
+off-screen). It was checked but never rendered, and its old name
+(<code class="docutils literal notranslate"><span class="pre">website</span></code>) dropped real “website” fields as spam.</p></li>
+<li><p>Search boxes open the results page: the bundled form plugin no longer
+stops GET forms. POST forms sent by it show the handler’s message in the
+form (<code class="docutils literal notranslate"><span class="pre">mcms:form:success</span></code>/<code class="docutils literal notranslate"><span class="pre">error</span></code> are now cancelable to replace that).</p></li>
+<li><p>The Contact Form template works: it posts name, e-mail and message to
+<code class="docutils literal notranslate"><span class="pre">/forms/store/</span></code> (before: to <code class="docutils literal notranslate"><span class="pre">#</span></code>, with no fields).</p></li>
+<li><p>The admin’s <strong>Upload files</strong> page shows why files were refused (type,
+size), naming each file; before, nothing was stored and nothing was said.</p></li>
+<li><p>Theme editor: after a refused change (a style naming a missing token), the
+corrected value no longer fails with the old error; refused operations
+never enter the working copy, and a new, empty style is kept.</p></li>
+<li><p>A half-typed colour in the theme editor no longer makes every later change
+fail with “The theme is not valid”; the colour picker keeps the picked
+colour.</p></li>
+<li><p>A page whose layout has no content node (or fails to render around it) is
+shown without the layout instead of an error page.</p></li>
+<li><p>Adding a key under the query’s <strong>Other properties</strong> no longer empties the
+element’s data on the canvas.</p></li>
+<li><p>Choosing a data context’s Type and then its Source for the first time
+lost the Source (”’’ is not registered”).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/dests/Nowhere/</span></code> (a required lookup that fails) answered 200 instead of
+404.</p></li>
+<li><p>The canvas of a page per record shows the source’s first record instead
+of nothing.</p></li>
+<li><p>An element’s states (<code class="docutils literal notranslate"><span class="pre">:hover</span></code>) and responsive rules are rendered; before,
+only its properties were, and the rest was silently dropped.</p></li>
+<li><p>The page editor’s canvas shows the page inside its layout. Choosing a layout
+saves it at once; <em>None</em> removes it (it was refused before), and the
+selector shows the page’s layout when the editor opens. The layout editor no
+longer shows <strong>Select Layout</strong> and <strong>Publish</strong>.</p></li>
+<li><p>Permanent (301) redirects are sent with <code class="docutils literal notranslate"><span class="pre">Cache-Control:</span> <span class="pre">max-age=3600</span></code>, so
+browsers stop following a deleted or changed redirect within an hour
+(before, they kept it indefinitely).</p></li>
+<li><p>The editors’ scripts, styles and ES modules are requested with a version that
+follows their content (<code class="docutils literal notranslate"><span class="pre">?v=…</span></code> and an import map), so browsers no longer run
+cached copies after an upgrade. A cached file picker script requested
+<code class="docutils literal notranslate"><span class="pre">…/undefined</span></code> and showed no files.</p></li>
+<li><p>The file picker shows its errors (a refused upload, a failed request)
+instead of only logging them.</p></li>
+<li><p>File picker uploads work when the CSRF cookie cannot be read by scripts
+(<code class="docutils literal notranslate"><span class="pre">CSRF_COOKIE_HTTPONLY</span></code>, <code class="docutils literal notranslate"><span class="pre">CSRF_USE_SESSIONS</span></code>).</p></li>
+<li><p>On PostgreSQL, site search now requires every word to match, as on other
+databases; before, a page matching only some of the words was found.</p></li>
+<li><p>Themes may use a bare <code class="docutils literal notranslate"><span class="pre">0</span></code> for lengths, durations and angles (<code class="docutils literal notranslate"><span class="pre">&quot;margin&quot;:</span> <span class="pre">&quot;0&quot;</span></code>),
+as CSS and the theme checker allow; the importer refused it, so four seed
+bundles (<code class="docutils literal notranslate"><span class="pre">blog</span></code>, <code class="docutils literal notranslate"><span class="pre">minimal</span></code> in the demo; <code class="docutils literal notranslate"><span class="pre">baseline-minimal</span></code>,
+<code class="docutils literal notranslate"><span class="pre">baseline-portfolio</span></code>) could not be loaded. It is stored as <code class="docutils literal notranslate"><span class="pre">0px</span></code>, <code class="docutils literal notranslate"><span class="pre">0ms</span></code> or
+<code class="docutils literal notranslate"><span class="pre">0deg</span></code>.</p></li>
+<li><p>The data context editor kept a query’s pagination only until another field
+was edited, replaced the whole query when Key or Per Page changed, and
+showed those fields only after selecting the node again.</p></li>
+<li><p>Editing a query in the editor turned its <code class="docutils literal notranslate"><span class="pre">filter</span></code> and <code class="docutils literal notranslate"><span class="pre">order</span></code> lists into
+text.</p></li>
+<li><p>A component attribute filled from a field of another name (the form’s
+<code class="docutils literal notranslate"><span class="pre">accept-charset</span></code>, from <code class="docutils literal notranslate"><span class="pre">accept_charset</span></code>) dropped the whole element when it
+had a value; its value is now rendered and validated under the field’s
+name.</p></li>
+<li><p>The “Page Navigation” template could not be added in the editor.</p></li>
+<li><p>Selection fields’ item limits counted the choices instead of the selected
+values; selection fields with no choices crashed; decimal, URL and slug
+validation crashed on empty values; decimal values that are not finite are
+refused.</p></li>
+<li><p>The file picker lists the newest files first.</p></li>
+<li><p>Layouts: a clear error when a layout has no content node.</p></li>
+<li><p>Removing a plugin that another active plugin needs showed “deleted
+successfully” although nothing was removed; it is now refused before the
+confirmation page.</p></li>
+<li><p>Uploaded plugins were installed inside the MCMS package, and the upload was
+written next to the code under the browser’s file name; installed plugins
+were not loaded again after a restart.</p></li>
+<li><p>A refused plugin upload gave a server error; a second version of an
+installed plugin failed with a database error.</p></li>
+<li><p>Page editor: changes to a heading’s level, check boxes and other fields
+that are not the text, style or an attribute were not saved; choice values
+were sent as text.</p></li>
+<li><p>Page editor: each change reloaded the canvas (losing the scroll position)
+and redrew the Properties panel (losing the focus while typing). The canvas
+is now updated in place.</p></li>
+<li><p>Editor requests could overtake each other; theme previews sent together
+could drop a change; saving a theme right after an edit could leave the
+edit out.</p></li>
+<li><p>The canvas kept the selection outline only until the next change.</p></li>
+<li><p>The page editor did not start: <code class="docutils literal notranslate"><span class="pre">page_editor.js</span></code> had a syntax error.</p></li>
+<li><p>Page editor: data context query edits were always rejected; the layout
+returned after an operation was stored under the wrong key.</p></li>
+<li><p>Theme editor: editing a colour token raised an error; the “add property”
+dialog crashed when the responsive type was missing; token names such as
+<code class="docutils literal notranslate"><span class="pre">space.2xl</span></code> were refused.</p></li>
+<li><p>Lengths, durations and angles were never validated (their check was
+skipped); units given as text are converted and checked.</p></li>
+<li><p>Creating a theme in the admin without cloning failed; cloning dropped the
+theme’s animations.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DesignContext.export()</span></code>/<code class="docutils literal notranslate"><span class="pre">save()</span></code> and <code class="docutils literal notranslate"><span class="pre">DesignManager.import_theme()</span></code>/
+<code class="docutils literal notranslate"><span class="pre">export_theme()</span></code> called methods that did not exist.</p></li>
+<li><p>Number and integer tokens with text that is not a number gave a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> instead of a serialization error.</p></li>
+<li><p>Animations were never compiled; custom breakpoints were ignored and <code class="docutils literal notranslate"><span class="pre">sm</span></code>
+and <code class="docutils literal notranslate"><span class="pre">md</span></code> overlapped (C15–C16). Themes referenced tokens that did not exist
+(<code class="docutils literal notranslate"><span class="pre">--line-height-body</span></code>, <code class="docutils literal notranslate"><span class="pre">--letter-spacing-body</span></code>) and used <code class="docutils literal notranslate"><span class="pre">rgba()</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Theme</span> <span class="pre">==</span></code> another type raised instead of returning <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
+<li><p>Expressions inside text and names without dots were not resolved; text with
+dashes was misread as an expression (C1–C3).</p></li>
+<li><p>A data-bound link (<code class="docutils literal notranslate"><span class="pre">href=&quot;--post.url--&quot;</span></code>) failed validation (C4).</p></li>
+<li><p>Database pagination read the wrong URL parameter, and queries had no order
+(C5–C6). An unknown data context type crashed; a bad page number returned an
+error object (C7–C8).</p></li>
+<li><p>Editor operations are validated on a copy and saved only when valid; before,
+a failed operation was still saved.</p></li>
+<li><p>Node styles keep <code class="docutils literal notranslate"><span class="pre">effects</span></code>, <code class="docutils literal notranslate"><span class="pre">animations</span></code>, <code class="docutils literal notranslate"><span class="pre">extends</span></code> and breakpoint styles when
+saved, and state styles load as styles. <code class="docutils literal notranslate"><span class="pre">Style.clone()</span></code> keeps <code class="docutils literal notranslate"><span class="pre">effects</span></code>.</p></li>
+<li><p>The theme editor can add tokens again.</p></li>
+<li><p>Trees created without a root no longer share one root node.</p></li>
+<li><p>Every theme created without an explicit id got the same id (<code class="docutils literal notranslate"><span class="pre">uuid.uuid4()</span></code>
+was called once at import instead of per row).</p></li>
+<li><p>System checks crashed on an invalid, empty or deprecated MCMS setting (missing
+check ids). <code class="docutils literal notranslate"><span class="pre">PageSerializer</span></code> keeps the layout and site. The page editor opens in
+a fresh process.</p></li>
+<li><p>Starting Django no longer writes to the database or loads demo data; demo
+content is loaded with <code class="docutils literal notranslate"><span class="pre">manage.py</span> <span class="pre">mcms_load_demo</span></code>.</p></li>
+<li><p>Layouts are read from the database when used, so every server process sees
+edits. Missing pages return 404.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Page.clone()</span></code> keeps the layout; adding a layout or a theme in the admin works;
+layouts no longer share one default tree; repositories raise their documented
+errors; plugin and demo loading no longer hide errors.</p></li>
+<li><p>Circular imports in <code class="docutils literal notranslate"><span class="pre">mcms.design</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms.data</span></code> after import sorting. Modules
+inside <code class="docutils literal notranslate"><span class="pre">mcms</span></code> now import names from their defining modules; a test enforces this.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">RenderTreeSerializer</span></code> replaced validation errors with a bare <code class="docutils literal notranslate"><span class="pre">Exception</span></code>, hiding
+which field was wrong. It now raises <code class="docutils literal notranslate"><span class="pre">InvalidRenderTreeDataError</span></code> with the reason.</p></li>
+</ul>
+</section>
+<section id="removed">
+<h3>Removed<a class="headerlink" href="#removed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.content.adapters</span></code> (builders from MCMS fields to Django model fields):
+nothing used them, and ADR-005 argued against them.</p></li>
+<li><p>The unused settings <code class="docutils literal notranslate"><span class="pre">MCMS_SITE_NAME</span></code>, <code class="docutils literal notranslate"><span class="pre">MCMS_ENABLE_CACHE</span></code> and
+<code class="docutils literal notranslate"><span class="pre">MCMS_JSON_INDENT</span></code>, and two system checks that did nothing.</p></li>
+<li><p>Unused modules: <code class="docutils literal notranslate"><span class="pre">mcms/files/storage.py</span></code> (shadowed by the <code class="docutils literal notranslate"><span class="pre">storage</span></code> package),
+and the empty <code class="docutils literal notranslate"><span class="pre">settings.py</span></code> of the files, layouts and templates apps and
+<code class="docutils literal notranslate"><span class="pre">files/registry.py</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docs/Roadmap.md</span></code> (replaced by the tracker in <code class="docutils literal notranslate"><span class="pre">DEVELOPMENT.md</span></code>),
+<code class="docutils literal notranslate"><span class="pre">docs/Package-Publishing.md</span></code> (replaced by “Releasing” in <code class="docutils literal notranslate"><span class="pre">DEVELOPMENT.md</span></code>),
+<code class="docutils literal notranslate"><span class="pre">scripts/create-package.bat</span></code>, the root <code class="docutils literal notranslate"><span class="pre">main.py</span></code> and <code class="docutils literal notranslate"><span class="pre">test.css</span></code>.</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="API/codes.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Codes</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="README.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">django-mcms documentation</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">[Unreleased]</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">[0.1.0] - 2026-12-19</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#security">Security</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#removed">Removed</a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, 7th Pixel Studio.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

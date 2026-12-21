@@ -1,0 +1,34 @@
+# API reference
+
+What a project built on django-mcms may rely on: the names, options and
+formats on these pages. The [Guides](../Guides/README.md) show how to use
+them; the [package pages](../Packages/README.md) explain how each part works.
+
+| Page | Covers |
+| --- | --- |
+| [Settings](settings.md) | Every `MCMS_*` setting, and the Django settings MCMS needs |
+| [URLs](urls.md) | What to include in your URLconf; public URLs and editor endpoints |
+| [Python](python.md) | Extension points: components, data sources, fields, templates, form handlers, the runtime, permissions, events, exceptions |
+| [Commands](commands.md) | `manage.py` commands |
+| [Pages and scripts](frontend.md) | The `mcms/page.html` template, the HTML MCMS renders, globals for plugin scripts |
+| [Codes](codes.md) | Event codes and system-check ids |
+
+## What is public
+
+The public API is what these pages document, plus the formats they refer
+to (theme JSON, template JSON, render-tree JSON, `plugin.json`, seed
+bundles). Everything else in `mcms` is internal: it is typed and has
+docstrings, but it may change in any release. Import public names from
+the module shown on these pages.
+
+## Versions
+
+django-mcms follows [semantic versioning](https://semver.org/). Until 1.0:
+
+- a **patch** release (0.1.1) fixes bugs and does not change the public API;
+- a **minor** release (0.2.0) may change it, and `CHANGELOG.md` says what
+  changed and how to adapt.
+
+From 1.0, the public API changes incompatibly only in a major release.
+Stored data (pages, layouts, themes, the render-tree format) is always
+upgraded by migrations, never left behind.
