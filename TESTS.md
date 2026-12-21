@@ -969,6 +969,125 @@ Install it: `uv run python manage.py mcms_plugins install ../notice_bar
 
 ---
 
+## 19. Plugin hooks and the first common plugins
+
+Unzip the plugins delivery next to the repository, so the folders are
+`../mcms-plugins/mcms-plugin-cookie-consent`, `…-analytics` and
+`…-countdown`. Install and turn on all three (with `MCMS_PLUGINS_ROOT` set):
+
+```bash
+uv run python manage.py mcms_plugins check ../mcms-plugins/mcms-plugin-cookie-consent
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-cookie-consent --activate
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-analytics --activate
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-countdown --activate
+```
+
+Use a private window for each visitor test, or clear the site's local
+storage (DevTools › Application › Local storage) between tests.
+
+- [ ] **19.1 Hooks.** In the page editor, select any element: its
+  properties have **Plugin** and **Plugin options**. Set **Plugin** to
+  `test` on a paragraph and publish: the public page's paragraph has
+  `data-mcms-plugin="test"`; other elements have no such attribute. Clear
+  it again.
+- [ ] **19.2 Checked.** Each `mcms_plugins check` above prints the
+  plugin's identifier, version and checksum, with no error.
+- [ ] **19.3 Banner.** Open a public page: the cookie banner shows at the
+  bottom with **Reject** and **Accept** looking the same. At 390 px wide
+  (DevTools) it spans the screen's width and the buttons share the row.
+- [ ] **19.4 Settings.** **MCMS Plugins › Plugin settings › Add**, the
+  site and `cookie_consent`: set the message, a privacy policy address
+  (`/privacy/`), position **Top** and a background colour. Save; reload
+  the page in a new private window: the banner is at the top, with the new
+  message, the link and the colour.
+- [ ] **19.5 Remembered.** Click **Reject**: the banner closes. Reload:
+  it stays closed. In the Console, `MCMS.consent.status()` is
+  `"rejected"`.
+- [ ] **19.6 Cookie settings link.** In the editor, insert the **Cookie settings link**
+  template (from Cookie consent) into the footer and publish.
+  Click it on the public page: the banner opens with focus on **Reject**;
+  **Escape** closes it and focus returns to the link.
+- [ ] **19.7 Analytics waits.** Plugin settings for `analytics`: **Google
+  Analytics 4** and the ID `G-TEST12345`. In a new private window, open a
+  page with DevTools › Network filtered by `googletagmanager`: nothing
+  loads while the banner is open. Click **Accept**: `gtag/js?id=G-TEST12345`
+  loads. Reload: it loads at once and the banner stays closed.
+- [ ] **19.8 Plausible at once.** Set the service to **Plausible** and the
+  ID to your domain: in a new private window `plausible.io/js/script.js`
+  loads before any choice, with `data-domain`. (Clear the setting, or turn
+  the plugin off, after the test.)
+- [ ] **19.9 Bad ID.** Set the service to **Google Analytics 4** and the
+  ID to `hello`: nothing loads and the Console says the ID is not a ga4
+  site ID.
+- [ ] **19.10 Countdown.** Insert the **Countdown** template,
+  set the Time element's **Datetime** to a time a few minutes ahead (for
+  example `2026-12-31T18:05:00+03:00`) and publish: the page shows days,
+  hours, minutes and seconds, counting down each second; at 390 px the
+  four boxes share one row.
+- [ ] **19.11 Countdown ends.** Set the **Datetime** to a time in the past
+  and publish: the page shows "The offer has ended." (from **Plugin
+  options**). Clear the options: it shows the plugin's **Text when it
+  ends**.
+- [ ] **19.12 Without JavaScript.** With JavaScript off (DevTools ›
+  Command menu › Disable JavaScript), the countdown shows its text
+  (`1 January 2027`) and no banner appears.
+
+---
+
+## 20. Charts, Back to Top 1.2.0 and plugin requirements
+
+Unzip the plugins delivery as for section 19; it also holds
+`mcms-plugin-charts` and `mcms-plugin-back-to-top` (whose plugin is in its
+`plugin` folder). Install and turn on both:
+
+```bash
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-charts --activate
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-back-to-top/plugin --activate
+```
+
+- [ ] **20.1 Requirement.** Copy `mcms-plugin-charts` to `charts-test`, set
+  its `"requires_mcms"` to `">=9.0.0"` and run `uv run python manage.py
+  mcms_plugins check ../mcms-plugins/charts-test`: refused, saying it needs
+  MCMS >=9.0.0 and this site runs 0.3.0. Set it to `"9"`: refused, naming
+  `requires_mcms`. Delete the copy.
+- [ ] **20.2 Bar chart.** Insert the **Bar chart** template and publish:
+  the public page shows four bars and a **Show data** button; the list
+  itself is hidden. Hover a bar: a tooltip shows `Guides: 8 posts`.
+- [ ] **20.3 Keyboard.** Tab to the chart (one stop), then the arrow keys
+  move between bars with the tooltip following; **Tab** leaves the chart.
+- [ ] **20.4 Show data.** **Show data** shows the list under the chart
+  (the button becomes **Hide data**); click again to hide it.
+- [ ] **20.5 Phone.** At 390 px wide, the bars of a chart with long labels
+  (change one label to `Events and meetups in East Africa`) are drawn
+  horizontally and nothing scrolls sideways.
+- [ ] **20.6 Filter.** Insert **Chart that filters** and publish. Click
+  **Guides**: only the two Guides articles stay, the other bars fade, and
+  "Showing 2 of 5: Guides" appears with **Show all**. Click **Guides**
+  again (or **Show all**): all five articles come back.
+- [ ] **20.7 Link.** On the bar chart's List, add `; link=/blog/?category={label}`
+  to **Plugin options** and publish: clicking **News** opens
+  `/blog/?category=News`.
+- [ ] **20.8 Line and donut.** Insert **Line chart** and **Donut chart**.
+  The line chart's legend shows 2025 (solid) and 2026 (dotted); clicking
+  2025 hides that line, and clicking again shows it. The donut shows
+  `100%` in its centre and a legend with each share.
+- [ ] **20.9 Your data (optional).** Repeat the bar chart's List item over
+  a data source of the demo (data context **Internal**), with **Plugin
+  options** `label=--row.<field>--; value=--row.<number field>--`: one bar
+  per record.
+- [ ] **20.10 Back to Top settings.** Plugin settings for
+  `pixel_back_to_top`: label `Nach oben`, side **Left**, appears after
+  `0.5`. On a long page the button appears on the left after half a
+  screen, and its tooltip says "Nach oben".
+- [ ] **20.11 Above the banner.** With cookie_consent on, in a new private
+  window at 390 px, scroll down: the button sits above the cookie banner.
+  Click **Reject**: the button moves down to the corner.
+- [ ] **20.12 Store requirement (optional, needs a store index you
+  control).** A release with `"requires_mcms": ">=9.0.0"` shows **Needs
+  MCMS >=9.0.0** in **Plugin store** and has no **Install** button.
+
+---
+
 ## Recording a run
 
 Copy this into the release issue or pull request.
@@ -980,7 +1099,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
 Failed tests (id, browser, what happened, error id):
 
 Notes:

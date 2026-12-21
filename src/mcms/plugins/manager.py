@@ -54,6 +54,7 @@ from mcms.plugins.plugin import (
 )
 from mcms.plugins.registry import PluginRegistry
 from mcms.plugins.repository import PluginRecord, PluginRepository, VersionRecord
+from mcms.plugins.requirements import normalise, running_version
 from mcms.plugins.setting_fields import resolve_values
 from mcms.plugins.store import StoreClient, StoreIndex, StoreRelease, version_key
 from mcms.templates.definition import TemplateDefinition
@@ -564,6 +565,12 @@ class PluginManager:
             raise PluginStoreError(
                 f"The store has no version {version} of {listed.name}."
             )
+        if not release.compatible:
+            raise PluginStoreError(
+                f"{listed.name} {release.version} needs MCMS "
+                f"{normalise(release.requires_mcms)}; this site runs MCMS "
+                f"{running_version()}. Update MCMS first."
+            )
         if self.repository.exists(identifier):
             installed = self.repository.get(identifier)
             if installed.version == release.version:
@@ -620,8 +627,9 @@ class PluginManager:
             listed = index.get(record.identifier)
             if listed is None:
                 continue
-            latest = listed.latest.version
-            if version_key(latest) > version_key(record.version):
+            release = listed.latest
+            latest = release.version
+            if release.compatible and version_key(latest) > version_key(record.version):
                 updates[record.identifier] = latest
         return updates
 

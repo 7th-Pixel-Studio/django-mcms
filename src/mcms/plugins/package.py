@@ -35,6 +35,12 @@ EXTRA_FILES: Final[frozenset[str]] = frozenset(
 #: Files created by operating systems; ignored inside packages.
 IGNORED_FILES: Final[frozenset[str]] = frozenset({".DS_Store", "Thumbs.db"})
 
+#: Version-control data (a ``.git`` folder, or the ``.git`` file of a
+#: worktree), at any depth: left out of checks, checksums and installs, so a
+#: plugin can be checked or installed straight from its clone. GitHub's
+#: archives never contain them, so checksums match the store's.
+IGNORED_VCS: Final[frozenset[str]] = frozenset({".git", ".hg", ".svn"})
+
 
 @dataclass(frozen=True, slots=True)
 class PackageSummary:
@@ -66,13 +72,14 @@ def check_package(directory: Path, plugin: MCMSPlugin) -> PackageSummary:
 
     for current_root, directories, filenames in os.walk(directory, followlinks=False):
         current = Path(current_root)
+        directories[:] = [name for name in directories if name not in IGNORED_VCS]
         for name in directories:
             if stat.S_ISLNK((current / name).lstat().st_mode):
                 raise PluginPackageError(f"Symbolic links are not allowed: {name}")
         for name in filenames:
             path = current / name
             relative = path.relative_to(directory).as_posix()
-            if name in IGNORED_FILES:
+            if name in IGNORED_FILES or name in IGNORED_VCS:
                 continue
             mode = path.lstat().st_mode
             if not stat.S_ISREG(mode):

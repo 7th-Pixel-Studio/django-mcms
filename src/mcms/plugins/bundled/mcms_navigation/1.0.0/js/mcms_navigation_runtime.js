@@ -37,7 +37,6 @@
    * @param {string} key
    */
   function navigate(direction, key, total) {
-    console.log("Navigating");
     if (!key || !["next", "previous"].includes(direction) || !total) {
       return;
     }
@@ -47,7 +46,6 @@
     const parameterName = `${key}_page`;
 
     const currentPage = getCurrentPage(params, parameterName) ?? 1;
-    console.log("Current Page: ", currentPage);
 
     // Do not navigate to a page below page 1.
     const nextPage =
@@ -71,7 +69,6 @@
     }
 
     const button = event.target.closest(".navigation_button");
-    console.log("Button: ", button);
 
     if (!button) {
       return;

@@ -78,6 +78,9 @@ class MCMSPlugin:
     #: Settings a superuser can change per site (``"settings"``, M13a).
     settings: tuple[PluginSetting, ...] = ()
 
+    #: The MCMS versions it works with (``">=0.3.0"``; empty: any), 0.3.0.
+    requires_mcms: str = ""
+
     def resources(self, kind: str) -> list[str]:
         """Return the files of one resource list (``"js"``, ``"editor_css"``…)."""
         if kind not in RESOURCE_DIRECTORIES:

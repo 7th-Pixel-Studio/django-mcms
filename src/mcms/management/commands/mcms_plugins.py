@@ -27,6 +27,7 @@ from django.core.management.base import BaseCommand, CommandError, CommandParser
 from mcms.plugins.exceptions import PluginError
 from mcms.plugins.installer import PluginInstaller
 from mcms.plugins.manager import PluginManager
+from mcms.plugins.requirements import normalise
 
 
 def _manager() -> PluginManager:
@@ -145,9 +146,14 @@ class Command(BaseCommand):
             self.stdout.write("The store has no plugins yet.")
         for plugin in index.plugins:
             latest = plugin.latest
+            needs = (
+                ""
+                if latest.compatible
+                else f"  [needs MCMS {normalise(latest.requires_mcms)}]"
+            )
             self.stdout.write(
                 f"{plugin.identifier} {latest.version}  {plugin.name} by {plugin.author}"
-                f"  ({latest.repository}@{latest.commit[:7]})"
+                f"  ({latest.repository}@{latest.commit[:7]}){needs}"
             )
 
     def _install_store(self, options: dict[str, Any]) -> None:

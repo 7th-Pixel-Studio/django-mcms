@@ -4,8 +4,8 @@ Reading and checking a plugin's ``plugin.json``.
 :class:`PluginManifestLoader` turns a plugin folder into an
 :class:`~mcms.plugins.plugin.MCMSPlugin` only when the manifest is valid:
 known keys, metadata of the right form and length, safe resource paths with
-the right extension, and every declared file present as a regular file (no
-symbolic links). The rest of the package is checked by
+the right extension, every declared file present as a regular file (no
+symbolic links), and a ``requires_mcms`` the running MCMS meets. The rest of the package is checked by
 :mod:`mcms.plugins.package`.
 """
 
@@ -28,6 +28,7 @@ from mcms.plugins.limits import (
     MAX_VERSION_LENGTH,
 )
 from mcms.plugins.plugin import RESOURCE_DIRECTORIES, RESOURCE_EXTENSIONS, MCMSPlugin
+from mcms.plugins.requirements import check_requirement, parse_requirement
 from mcms.plugins.setting_fields import parse_settings
 
 #: Plugin identifiers: lower case letters, digits and ``_``, starting with a letter.
@@ -63,7 +64,9 @@ class PluginManifestLoader:
     RESOURCE_DIRECTORIES: ClassVar[dict[str, str]] = RESOURCE_DIRECTORIES
 
     ALLOWED_FIELDS: ClassVar[frozenset[str]] = (
-        REQUIRED_FIELDS | frozenset(RESOURCE_DIRECTORIES) | {"dependencies", "settings"}
+        REQUIRED_FIELDS
+        | frozenset(RESOURCE_DIRECTORIES)
+        | {"dependencies", "settings", "requires_mcms"}
     )
 
     METADATA_LIMITS: ClassVar[dict[str, int]] = {
@@ -84,8 +87,8 @@ class PluginManifestLoader:
         Raises
         ------
         PluginManifestError
-            If the manifest or a declared resource is invalid; the message
-            says what is wrong.
+            If the manifest or a declared resource is invalid, or the plugin
+            needs another MCMS version; the message says what is wrong.
         """
         try:
             directory = Path(directory).resolve(strict=True)
@@ -102,7 +105,9 @@ class PluginManifestLoader:
         self._validate_schema(data)
         self._validate_metadata(data)
         self._validate_dependencies(data)
+        requires_mcms = self._validate_requirement(data)
         self._validate_resources(directory, data)
+        check_requirement(requires_mcms, data["name"])
 
         return MCMSPlugin(
             identifier=data["identifier"],
@@ -117,6 +122,7 @@ class PluginManifestLoader:
             editor_css=list(data.get("editor_css", [])),
             dependencies=list(data.get("dependencies", [])),
             settings=parse_settings(data.get("settings")),
+            requires_mcms=requires_mcms,
         )
 
     def read(self, manifest_path: Path) -> dict[str, Any]:
@@ -210,6 +216,20 @@ class PluginManifestLoader:
             )
         if not self.VERSION_PATTERN.fullmatch(data["version"]):
             raise PluginManifestError("Version must use MAJOR.MINOR.PATCH format.")
+
+    @staticmethod
+    def _validate_requirement(data: dict[str, Any]) -> str:
+        """Check ``requires_mcms`` and return it (``""`` when absent)."""
+        value = data.get("requires_mcms", "")
+        if not isinstance(value, str):
+            raise PluginManifestError(
+                "'requires_mcms' must be a string, such as '>=0.3.0'."
+            )
+        try:
+            parse_requirement(value)
+        except ValueError as error:
+            raise PluginManifestError(f"'requires_mcms': {error}.") from error
+        return value.strip()
 
     def _validate_dependencies(self, data: dict[str, Any]) -> None:
         """Check the dependency list: valid, distinct identifiers, not itself."""

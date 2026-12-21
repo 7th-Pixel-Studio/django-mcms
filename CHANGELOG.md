@@ -6,6 +6,8 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 
 - Optional extras: `pip install "django-mcms[images]"` installs Pillow;
@@ -65,6 +67,17 @@ All notable changes to django-mcms are recorded here. The format follows
   through `window.MCMS.pluginSettings()` (`static/mcms/plugin_settings.js`)
   and as CSS custom properties for colours and numbers.
 - `mcms.content.fields.ColorField` (`color`).
+- Plugin hooks (M13b): every element has the optional fields `plugin` and
+  `plugin_options`, rendered as `data-mcms-plugin` and
+  `data-mcms-plugin-options`, so plugin templates can mark the elements
+  their scripts look for and pass them options.
+- `"requires_mcms"` in `plugin.json` (`">=0.3.0"`, `">=0.3.0, <2.0.0"`):
+  a plugin that needs another MCMS version is refused when checked or
+  installed, with a message naming both versions, and an active one is
+  left out of pages and logged (`mcms.plugins.requirements`). Store
+  releases may list it too: the store installs and offers as an update
+  only the newest release the site's MCMS meets, and shows **Needs MCMS …**
+  for the others, refusing them before downloading.
 - CI runs the tests once without the optional extras.
 
 ### Changed
@@ -76,9 +89,21 @@ All notable changes to django-mcms are recorded here. The format follows
   `sections` too, to include their text. `MCMSRuntime.sections_for(site_id)`.
 - The "MCMS Editors" group also gets the shared sections' and menus'
   permissions (on the next `migrate`).
+- `StorePlugin.latest` is the newest release the running MCMS meets (the
+  newest of all when none does). `MCMSPlugin` and `StoreRelease` have
+  `requires_mcms`.
+- Every component has the fields `plugin` and `plugin_options`, so
+  `Component.fields` and serialized component definitions list them.
 
 ### Fixed
 
+- A plugin's git clone can be checked and installed as it is: version-control
+  data (`.git`, `.hg`, `.svn`) is left out of checks, checksums and
+  installs, in folders and ZIPs, instead of being refused as undeclared
+  files.
+- When a package has no `plugin.json` at its top but one of its folders
+  does (a plugin in `plugin/` of its repository), the error names that
+  folder and the `--path` to use.
 - On Postgres, themes, page and layout trees, and form submissions kept
   their JSON in the order Postgres sorts keys, not their own; a theme's
   styles could then compile to CSS rules in another order than on SQLite

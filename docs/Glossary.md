@@ -266,19 +266,31 @@ Animation definitions are keyframes in the theme, compiled to `@keyframes`. Elem
 
 ## Shared section
 
-A part of a page edited once and placed on many pages and layouts of a site, by its identifier. It has a draft and a published version; pages show the published one, so publishing it changes every page at once. Unlike a template, it is not copied into the page (added after 0.2.0).
+A part of a page edited once and placed on many pages and layouts of a site, by its identifier. It has a draft and a published version; pages show the published one, so publishing it changes every page at once. Unlike a template, it is not copied into the page (since 0.3.0).
 
 ---
 
 ## Menu
 
-A list of links of a site, to its pages or to addresses, up to three levels deep, edited in the admin and shown by a Menu element with the current page marked. Page links follow their page's path and title (added after 0.2.0).
+A list of links of a site, to its pages or to addresses, up to three levels deep, edited in the admin and shown by a Menu element with the current page marked. Page links follow their page's path and title (since 0.3.0).
+
+---
+
+## Plugin hook
+
+The optional `plugin` and `plugin_options` fields every element has, rendered as `data-mcms-plugin` and `data-mcms-plugin-options`. A plugin's templates set them so its script can find its elements and read their options (since 0.3.0).
+
+---
+
+## Plugin requirement
+
+`requires_mcms` in `plugin.json` (and in store releases): the MCMS versions a plugin works with, such as `>=0.3.0`. Sites that do not meet it refuse the plugin, saying why, and the store offers them the newest release they meet (since 0.3.0).
 
 ---
 
 ## Plugin setting
 
-A value a plugin lets a superuser set per site (a message, a colour, an ID), declared in `plugin.json` as an MCMS content field with a default. Settings are public: they reach templates (`--plugin.<plugin>.<setting>--`), scripts and CSS on every page (added after 0.2.0).
+A value a plugin lets a superuser set per site (a message, a colour, an ID), declared in `plugin.json` as an MCMS content field with a default. Settings are public: they reach templates (`--plugin.<plugin>.<setting>--`), scripts and CSS on every page (since 0.3.0).
 
 ---
 

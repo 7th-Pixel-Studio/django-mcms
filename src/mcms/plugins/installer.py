@@ -46,7 +46,12 @@ from mcms.plugins.manifest import (
     is_valid_identifier,
     is_valid_version,
 )
-from mcms.plugins.package import IGNORED_FILES, PackageSummary, check_package
+from mcms.plugins.package import (
+    IGNORED_FILES,
+    IGNORED_VCS,
+    PackageSummary,
+    check_package,
+)
 from mcms.plugins.plugin import MCMSPlugin
 
 #: Folder (inside the root) where packages are prepared before publishing.
@@ -253,7 +258,24 @@ class PluginInstaller:
                 if subdirectory
                 else ("at its top level (or inside a single folder)")
             )
-            raise PluginInstallationError(f"The package has no plugin.json {where}.")
+            hint = ""
+            if not subdirectory:
+                inside = sorted(
+                    entry.name
+                    for entry in base.iterdir()
+                    if entry.is_dir()
+                    and not entry.is_symlink()
+                    and (entry / PluginManifestLoader.MANIFEST_FILENAME).is_file()
+                )
+                if inside:
+                    hint = (
+                        f" It is in the folder {inside[0]!r}: name that folder "
+                        f"(--path {inside[0]} on the command line, "
+                        f'"path": "{inside[0]}" in the store).'
+                    )
+            raise PluginInstallationError(
+                f"The package has no plugin.json {where}.{hint}"
+            )
         return root
 
     def _copy_directory(self, source: Path, destination: Path) -> None:
@@ -270,6 +292,8 @@ class PluginInstaller:
             source, topdown=True, followlinks=False
         ):
             current = Path(current_root)
+            # Never copy version-control data (a clone's .git folder).
+            directories[:] = [name for name in directories if name not in IGNORED_VCS]
 
             for directory in directories:
                 path = current / directory
@@ -286,6 +310,8 @@ class PluginInstaller:
             target_directory.mkdir(parents=True, exist_ok=True)
 
             for filename in filenames:
+                if filename in IGNORED_VCS:
+                    continue
                 file_count += 1
                 if file_count > MAX_PLUGIN_FILES:
                     raise PluginInstallationError("Plugin contains too many files.")
@@ -341,9 +367,13 @@ class PluginInstaller:
 
     @staticmethod
     def _skipped(name: str) -> bool:
-        """Whether a ZIP entry is operating-system clutter to leave out."""
+        """Whether a ZIP entry is clutter to leave out (OS files, version control)."""
         parts = name.rstrip("/").split("/")
-        return parts[0] == "__MACOSX" or parts[-1] in IGNORED_FILES
+        return (
+            parts[0] == "__MACOSX"
+            or parts[-1] in IGNORED_FILES
+            or any(part in IGNORED_VCS for part in parts)
+        )
 
     def _extract_zip(self, archive_path: Path, destination: Path) -> None:
         """Check every entry of a ZIP archive, then extract it."""

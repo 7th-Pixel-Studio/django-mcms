@@ -43,6 +43,7 @@ Each element of a page is one HTML element:
 | `translate="no"` | When the element's `no_translate` property is ticked |
 | `class` (more) | `effect-<name>` for each of the element's effects; `mcms-motion` with an animation |
 | `data-mcms-motion` | With an animation: when it plays, `in-view`, `load` or `loop` |
+| `data-mcms-plugin`, `data-mcms-plugin-options` | The element's `plugin` and `plugin_options` fields, when set: the hooks plugin scripts look for (see [Plugin hooks](#plugin-hooks)) |
 | `data-mcms-access`, `data-mcms-access-groups` | **Editor canvas only**: the element's access rule, for **Preview as**. Visitors' pages never carry them, and never contain elements a visitor may not see |
 | `style` | Only when the element has its own style in the editor with properties only (compiled from the theme's tokens) |
 | others | The component's attribute fields (`href`, `src`, `alt`…), HTML-escaped |
@@ -124,8 +125,31 @@ Content-Security-Policy must therefore allow inline styles
 
 Public scripts are loaded with `defer` at the end of `<body>`, in
 dependency order, on every page while the plugin is on. They see only the
-page's HTML: use classes and `data-` attributes of the elements your
-templates create.
+page's HTML: find the elements your templates create by their plugin hook.
+
+### Plugin hooks
+
+Every element has two optional fields for plugins: `plugin`, rendered as
+`data-mcms-plugin`, and `plugin_options`, rendered as
+`data-mcms-plugin-options`. A plugin's template sets `plugin` to the
+plugin's identifier (or `<plugin>:<part>` for parts of a larger whole), and
+its script finds those elements:
+
+```js
+document.querySelectorAll('[data-mcms-plugin="countdown"]').forEach((element) => {
+  const options = element.dataset.mcmsPluginOptions || "";
+  // ...
+});
+```
+
+Both values are text, at most 100 and 1000 characters, escaped like every
+attribute. Editors can change them in the element's properties, so a
+script must accept any value: read only what it understands and ignore the
+rest. Style plugin elements through the same attribute
+(`[data-mcms-plugin="countdown"]`) or the component's class.
+
+Elements without a value get no attribute. The hooks need MCMS 0.3.0 or
+later.
 
 When plugins have settings, the page also has their values for its site,
 before the plugins' scripts:

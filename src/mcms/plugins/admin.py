@@ -28,6 +28,7 @@ from mcms.plugins.exceptions import PluginError, PluginStoreError
 from mcms.plugins.forms import FileUploadForm
 from mcms.plugins.manager import PluginManager
 from mcms.plugins.models.plugin import PluginModel
+from mcms.plugins.requirements import normalise, running_version
 
 if TYPE_CHECKING:
     _ModelAdmin = admin.ModelAdmin[PluginModel]
@@ -361,6 +362,7 @@ class PluginAdmin(_ModelAdmin):
                 {
                     "plugin": plugin,
                     "latest": plugin.latest,
+                    "requires": normalise(plugin.latest.requires_mcms),
                     "installed": installed.get(plugin.identifier),
                     "update": updates.get(plugin.identifier, ""),
                     "bundled": plugin.identifier in bundled,
@@ -373,6 +375,7 @@ class PluginAdmin(_ModelAdmin):
             "rows": rows,
             "error": problem,
             "configured": manager.configured,
+            "mcms_version": running_version(),
         }
         return TemplateResponse(
             request, "admin/mcms_plugins/pluginmodel/store.html", context

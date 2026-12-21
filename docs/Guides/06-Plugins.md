@@ -103,9 +103,14 @@ price_cards/
   "js": ["price_cards.js"],
   "editor_js": [],
   "editor_css": [],
-  "dependencies": []
+  "dependencies": [],
+  "requires_mcms": ">=0.3.0"
 }
 ```
+
+`requires_mcms` says which MCMS versions the plugin works with; sites
+running another version refuse it with a message saying so. Set it to the
+version that added the newest feature you use.
 
 Templates are MCMS template JSON (the format is in
 [mcms.templates](../Packages/templates.md#json)). The easiest way to make
@@ -119,6 +124,11 @@ Check a package before you share it; this prints its checksum:
 python manage.py mcms_plugins check price_cards/
 ```
 
+You can check the plugin's git clone directly: its `.git` folder is left
+out. Other repository files, such as `.gitignore` or `.github/`, are not
+allowed beside `plugin.json`; if you need them, put the plugin in a
+`plugin/` folder of the repository and check it with `--path plugin`.
+
 The checks refuse, among other things, files that are not declared (so no
 Python or HTML), paths and links that lead outside the folder, and
 oversized packages.
@@ -127,16 +137,26 @@ The full list is in [mcms.plugins](../Packages/plugins.md#checks-when-installing
 ### Scripts
 
 Public scripts run on every page of every site while the plugin is on.
-Write them to do nothing on pages that do not use them, for example by
-looking for their elements first:
+Write them to do nothing on pages that do not use them, by looking for
+their elements first. Your templates mark those elements with the
+**Plugin** field (every element has it; it renders `data-mcms-plugin`), and
+can pass text to the script in **Plugin options**
+(`data-mcms-plugin-options`):
 
 ```js
-document.querySelectorAll(".price-cards").forEach((element) => {
+document.querySelectorAll('[data-mcms-plugin="price_cards"]').forEach((element) => {
+  const options = element.dataset.mcmsPluginOptions || "";
   // ...
 });
 ```
 
-Keep styles to your own class names and use the theme's custom properties
+Editors can change both fields, so read only the options you understand
+and ignore the rest. The hooks need MCMS 0.3.0 or later; details are in
+[Plugin hooks](../API/frontend.md#plugin-hooks).
+
+Style your elements through the same attribute
+(`[data-mcms-plugin="price_cards"]`), the component classes, or classes of
+elements your script creates, and use the theme's custom properties
 (`var(--color-accent)`), so the plugin fits every theme.
 
 ### Settings

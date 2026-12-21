@@ -15,6 +15,8 @@ their identifier (`.button`).
 | `motion` | One of the theme's animations, or empty for none |
 | `motion_trigger` | When it plays: `in-view` (default), `load` or `loop` |
 | `motion_duration`, `motion_delay` | Optional, `600ms` or `0.6s` (empty: the theme's duration, no delay) |
+| `plugin` | Optional: renders `data-mcms-plugin`, the hook a plugin's script looks for (`countdown`); plugin templates set it |
+| `plugin_options` | Optional: renders `data-mcms-plugin-options`, text the plugin's script reads (`end=2027-01-01T00:00`); each plugin's README says what it accepts |
 
 The editor shows the `motion` fields in their own **Animation** section; see
 [mcms.design](design.md) and the [Themes guide](../Guides/03-Themes.md#animations).

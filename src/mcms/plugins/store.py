@@ -10,7 +10,9 @@ organisation member approves it. Each release pins:
 * ``path``: the plugin's folder in that repository (``""`` for the top);
 * ``sha256``: the digest of the plugin's files (see
   :func:`mcms.plugins.package.check_package`), so what is installed is exactly
-  what was reviewed.
+  what was reviewed;
+* ``requires_mcms`` (optional, 0.3.0): the MCMS versions the release works
+  with. The latest release is the newest one the running MCMS meets.
 
 MCMS reads the index over HTTPS (``MCMS_PLUGIN_STORE_URL``), downloads the
 pinned commit from ``codeload.github.com``, and installs the plugin only if
@@ -32,6 +34,7 @@ from urllib.parse import urlsplit
 
 from mcms.plugins.exceptions import PluginStoreError
 from mcms.plugins.manifest import is_valid_identifier, is_valid_version
+from mcms.plugins.requirements import is_valid_requirement, satisfies
 
 #: Format version of ``index.json`` this MCMS reads.
 INDEX_FORMAT: Final[int] = 1
@@ -64,6 +67,13 @@ class StoreRelease:
     commit: str
     sha256: str
     path: str = ""
+    #: The MCMS versions it works with (``">=0.3.0"``; empty: any).
+    requires_mcms: str = ""
+
+    @property
+    def compatible(self) -> bool:
+        """Whether the running MCMS meets the release's ``requires_mcms``."""
+        return satisfies(self.requires_mcms)
 
     @property
     def archive_url(self) -> str:
@@ -92,8 +102,15 @@ class StorePlugin:
 
     @property
     def latest(self) -> StoreRelease:
-        """The highest version."""
-        return max(self.releases, key=lambda release: version_key(release.version))
+        """
+        The highest version that works with the running MCMS, or the highest
+        version when none does (installing it is then refused, saying why).
+        """
+        compatible = [release for release in self.releases if release.compatible]
+        return max(
+            compatible or self.releases,
+            key=lambda release: version_key(release.version),
+        )
 
     def release(self, version: str) -> StoreRelease | None:
         """Return the release of ``version``, if listed."""
@@ -223,8 +240,18 @@ def _parse_release(entry: Any, where: str) -> StoreRelease:
         or any(part in ("", ".", "..") for part in path.split("/"))
     ):
         raise PluginStoreError(f"{where}.path must be a folder inside the repository.")
+    requires_mcms = _text(entry, "requires_mcms", where, required=False).strip()
+    if not is_valid_requirement(requires_mcms):
+        raise PluginStoreError(
+            f"{where}.requires_mcms must be comparisons such as '>=0.3.0'."
+        )
     return StoreRelease(
-        version=version, repository=repository, commit=commit, sha256=digest, path=path
+        version=version,
+        repository=repository,
+        commit=commit,
+        sha256=digest,
+        path=path,
+        requires_mcms=requires_mcms,
     )
 
 
