@@ -770,6 +770,8 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | O4 | Fixed: sorting imports in M0 reordered `__init__.py` files and caused circular imports in `mcms.design` and `mcms.data` | M0 |
 | O5 | `mcms.content.adapters.django` (builders from MCMS fields to Django model fields) was used by nothing and went against ADR-005 | Removed M7b-fix1 |
 | O6 | The **MCMS Plugins › Plugins** list shows only installed plugins (database records), not the bundled `mcms_form`, `mcms_navigation` and `mcms_popup`, which are always on; `TESTS.md` 11.1 expects them listed | Fixed M7b-fix17: a read-only "Bundled plugins" table above the installed plugins |
+| O7 | On Postgres, JSON fields are stored as `jsonb`, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite | Test fixed M11-fix1; keeping the order (for example a stored order list, or sorting before compiling) planned for M12 |
+| O8 | Django 2028 will need `settings.MAILERS` to send e-mail (`RemovedInDjango2028Warning` from form e-mails in the tests) | Before 1.0.0 (M16 at the latest) |
 
 ---
 

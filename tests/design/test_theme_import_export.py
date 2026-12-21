@@ -273,7 +273,13 @@ def test_the_command_exports_to_the_terminal() -> None:
 
     call_command("mcms_theme", "export", "studio", stdout=out)
 
-    assert out.getvalue() == theme_file_text(theme, _repository())
+    # The same file as the theme that was imported. Compared as data: Postgres
+    # stores JSON fields as jsonb, which does not keep the order of keys, so the
+    # stored theme's text may list them in another order.
+    text = out.getvalue()
+    assert json.loads(text) == json.loads(theme_file_text(theme, _repository()))
+    assert text.startswith('{\n  "mcms_theme_format": 1,')
+    assert text.endswith("}\n")
 
 
 @pytest.mark.django_db
