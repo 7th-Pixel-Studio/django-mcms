@@ -39,6 +39,7 @@ RANKS: dict[str, int] = {
     "pages": 4,
     "plugins": 5,
     "sections": 5,  # places sections in pages and layouts (it reads both)
+    "menus": 5,  # links to pages (it reads them)
     # Runtime
     RUNTIME: 6,
     # Tools

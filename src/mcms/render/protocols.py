@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from mcms.components.component import Component
     from mcms.files.images import ImageDetails
+    from mcms.render.menus import MenuLink
     from mcms.render.tree import RenderTree
 
 
@@ -31,4 +33,12 @@ class SectionLookup(Protocol):
 
     def section_tree(self, identifier: str, /) -> RenderTree | None:
         """Return the tree of the section ``identifier``; ``None`` if there is none."""
+        ...
+
+
+class MenuLookup(Protocol):
+    """What rendering needs to show menus: a menu's links by identifier."""
+
+    def menu(self, identifier: str, /) -> Sequence[MenuLink] | None:
+        """Return the links of the menu ``identifier``; ``None`` if there is none."""
         ...

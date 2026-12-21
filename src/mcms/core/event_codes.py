@@ -36,6 +36,9 @@ class EventCode(StrEnum):
     RENDER_SECTION_MISSING = "render.section_missing"
     #: A shared section holds another shared section element; it was left out.
     RENDER_SECTION_NESTED = "render.section_nested"
+    #: A menu element names no menu, or one the site does not have; nothing
+    #: was shown in its place.
+    RENDER_MENU_MISSING = "render.menu_missing"
     #: A data expression in an attribute could not be resolved.
     RENDER_ATTRIBUTE_UNRESOLVED = "render.attribute_unresolved"
     #: A URL attribute would run code (``javascript:`` and the like); it was

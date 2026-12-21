@@ -1,0 +1,56 @@
+/* The admin's editor of a menu's links (mcms_menus/menu_editor.js). */
+.mcms-menu-editor__list {
+  margin: 0;
+  padding: 0 0 0 0;
+  list-style: none;
+}
+
+.mcms-menu-editor__list .mcms-menu-editor__list {
+  margin-left: 28px;
+  padding-left: 12px;
+  border-left: 2px solid var(--hairline-color);
+}
+
+.mcms-menu-editor__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline-color);
+}
+
+.mcms-menu-editor__fields,
+.mcms-menu-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.mcms-menu-editor__fields input[type="text"] {
+  width: 16em;
+}
+
+.mcms-menu-editor__fields select {
+  max-width: 22em;
+}
+
+.mcms-menu-editor__action {
+  min-width: 2.2em;
+}
+
+.mcms-menu-editor__add {
+  padding: 8px 0;
+}
+
+.mcms-menu-editor__json {
+  margin-top: 8px;
+}
+
+.mcms-menu-editor textarea.mcms-menu-json {
+  width: 100%;
+  margin-top: 8px;
+  font-family: var(--font-family-monospace, monospace);
+}

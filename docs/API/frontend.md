@@ -81,9 +81,37 @@ The base CSS sets `object-position: var(--mcms-focal, 50% 50%)` on images,
 so an image cropped with `object-fit: cover` keeps its focal point in view.
 A theme or element style that sets `object-position` itself wins.
 
+### Menus
+
+A `menu` element is written as a `nav` with the menu's links as nested
+lists (see [mcms.menus](../Packages/menus.md)):
+
+```html
+<nav id="…" class="menu" aria-label="Main menu">
+  <button type="button" class="menu__toggle" aria-expanded="false" aria-controls="…-list">Menu</button>
+  <ul class="menu__list" id="…-list">
+    <li class="menu__item menu__item--has-children menu__item--current-parent">
+      <a class="menu__link" href="/services/">Services</a>
+      <button type="button" class="menu__expand" aria-expanded="false" aria-controls="…-1" aria-label="Services: more links"></button>
+      <ul class="menu__submenu" id="…-1">
+        <li class="menu__item"><a class="menu__link" href="/services/web/" aria-current="page">Web</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+```
+
+The bundled `mcms_menu` plugin adds `mcms-menu-ready` to `<html>` and opens
+and closes lists with their buttons (adding `is-open` and setting
+`aria-expanded`); choosing a link closes the menu. On narrow screens the
+open list is a fixed panel whose top is the button's bottom, set by the
+plugin as `--mcms-menu-top` on the list. Scripts that change a menu can do
+the same.
+
 Every theme's CSS starts with a small document base (`box-sizing`, no body
 margin, heading sizes from the `font.size-*` tokens, pictures that fit, the
-images' focal point) and
+images' focal point), then the menu rules (a column on narrow screens, a row
+with drop-downs from the theme's `md` breakpoint), and
 ends with the motion rules, including `prefers-reduced-motion`. The theme's
 `body` style also applies to `<body>`.
 

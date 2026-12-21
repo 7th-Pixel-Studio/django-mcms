@@ -34,6 +34,11 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 
 from mcms.components.component import Component
+from mcms.components.components.navigation.menu import (
+    MENU_COMPONENT,
+    MENU_FIELD,
+    MENU_TOGGLE_FIELD,
+)
 from mcms.components.components.structure.shared_section import (
     SECTION_FIELD,
     SHARED_SECTION_COMPONENT,
@@ -92,8 +97,14 @@ from mcms.render.exceptions import (
     InvalidComponentReferenceError,
     RenderNodeValidationError,
 )
+from mcms.render.menus import menu_html, visible_links
 from mcms.render.node import RenderNode
-from mcms.render.protocols import ComponentLookup, ImageLookup, SectionLookup
+from mcms.render.protocols import (
+    ComponentLookup,
+    ImageLookup,
+    MenuLookup,
+    SectionLookup,
+)
 from mcms.render.safety import is_unsafe_url
 from mcms.render.tree import RenderTree
 
@@ -150,6 +161,12 @@ _viewer: ContextVar[Viewer] = ContextVar("mcms_render_viewer", default=GUEST)
 _sections: ContextVar[SectionLookup | None] = ContextVar(
     "mcms_render_sections", default=None
 )
+
+#: Where the render in progress finds menus (none: they show nothing).
+_menus: ContextVar[MenuLookup | None] = ContextVar("mcms_render_menus", default=None)
+
+#: The path of the page being rendered, for the menus' current page.
+_current_path: ContextVar[str] = ContextVar("mcms_render_current_path", default="")
 
 #: Whether a shared section is being rendered (a section cannot hold another).
 _in_section: ContextVar[bool] = ContextVar("mcms_render_in_section", default=False)
@@ -308,6 +325,7 @@ class Renderer:
         viewer: Viewer | None = None,
         report: RenderReport | None = None,
         sections: SectionLookup | None = None,
+        menus: MenuLookup | None = None,
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -340,6 +358,9 @@ class Renderer:
         sections:
             Where shared section elements find their section (the site's
             published sections). Without it they show nothing.
+        menus:
+            Where menu elements find their menu (the site's menus). Without
+            it they show nothing. The request's path marks the current page.
 
         Raises
         ------
@@ -358,6 +379,8 @@ class Renderer:
         viewer_token = _viewer.set(who)
         images_token = _images.set({})
         sections_token = _sections.set(sections)
+        menus_token = _menus.set(menus)
+        path_token = _current_path.set(request.path if request is not None else "")
         in_section_token = _in_section.set(False)
         root_data_token = _root_data.set(None)
         try:
@@ -395,6 +418,8 @@ class Renderer:
         finally:
             _root_data.reset(root_data_token)
             _in_section.reset(in_section_token)
+            _current_path.reset(path_token)
+            _menus.reset(menus_token)
             _sections.reset(sections_token)
             _images.reset(images_token)
             _viewer.reset(viewer_token)
@@ -580,6 +605,10 @@ class Renderer:
 
         if tag.lower() in self.VOID_ELEMENTS:
             return f"<{tag}{attributes}>"
+
+        if node.component_id == MENU_COMPONENT:
+            menu = self._render_menu(node, event_collector)
+            return f"<{tag}{attributes}>{menu}</{tag}>"
 
         if node.component_id == SHARED_SECTION_COMPONENT:
             # The section's own content, never the node's children.
@@ -855,6 +884,55 @@ class Renderer:
                     f'alt="{escape(details.alt_text, quote=True)}"'
                 )
         return details.focal_point
+
+    def _render_menu(
+        self, node: RenderNode, event_collector: MCMSEventCollector | None
+    ) -> str:
+        """
+        Return the inside of a menu element: its button and links.
+
+        Links to pages the viewer may not see are left out. A menu that does
+        not exist shows nothing (the editor sees a note) and is reported.
+        """
+        identifier = str(node.values.get(MENU_FIELD) or "").strip()
+        lookup = _menus.get()
+        links = lookup.menu(identifier) if lookup is not None and identifier else None
+        if links is None:
+            message = (
+                f"The menu {identifier!r} does not exist on this site."
+                if identifier
+                else "Choose the menu to show (its identifier)."
+            )
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_MENU_MISSING,
+                message=message,
+                node=node,
+                field=MENU_FIELD,
+            )
+            if _render_mode.get() is RenderMode.EDITOR:
+                return str(
+                    format_html(
+                        '<p class="{}" style="{}">{}</p>',
+                        SECTION_NOTE_CLASS,
+                        _PLACEHOLDER_STYLE,
+                        message,
+                    )
+                )
+            return ""
+        viewer = _viewer.get()
+
+        def allows(rule: AccessRule) -> bool:
+            note_viewer_used()
+            return rule.allows(viewer)
+
+        return menu_html(
+            visible_links(links, allows),
+            menu_id=str(node.id),
+            toggle_label=str(node.values.get(MENU_TOGGLE_FIELD) or "Menu"),
+            current_path=_current_path.get(),
+        )
 
     def _render_shared_section(
         self,

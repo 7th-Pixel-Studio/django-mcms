@@ -30,7 +30,7 @@ packages in **lower** layers, and inside a layer only in the order shown
 | 1. Foundation | `core` | Exceptions, registries, events, settings, permissions, base models |
 | 2. Building blocks | `content`, `data`, `design`, `sites`, `files` | Independent services: field types, data sources and expressions, themes, sites and editors, the file library |
 | 3. Presentation | `components` → `render` | What elements exist, and turning a tree of them into HTML |
-| 4. Features | `templates`, `layouts`, `pages` → `plugins`, `sections` | What a website is made of: reusable trees, frames, pages; plugins add templates; shared sections are placed in pages and layouts |
+| 4. Features | `templates`, `layouts`, `pages` → `plugins`, `sections`, `menus` | What a website is made of: reusable trees, frames, pages; plugins add templates; shared sections are placed in pages and layouts; menus link to pages |
 | 5. Runtime | `mcms` (top-level modules) | Wires everything together and serves the public site |
 | 6. Tools | `editor`, `seeds` → `management` | The visual editors, starter content, `manage.py` commands |
 
@@ -39,7 +39,7 @@ packages in **lower** layers, and inside a layer only in the order shown
                    │       │
  Runtime        mcms.runtime, views, urls
                    │
- Features       templates  layouts  pages → plugins  sections
+ Features       templates  layouts  pages → plugins  sections  menus
                    │
  Presentation   components → render
                    │
@@ -65,8 +65,9 @@ Each package's actual dependencies:
 | `pages` | `core`, `content`, `data`, `components`, `render`, `sites` |
 | `plugins` | `core`, `templates` |
 | `sections` | `core`, `components`, `render`, `sites`, `layouts`, `pages` |
-| runtime | `core`, `data`, `design`, `sites`, `files`, `components`, `render`, `layouts`, `pages`, `plugins`, `sections` |
-| `editor` | runtime, `core`, `data`, `design`, `sites`, `components`, `render`, `layouts`, `pages`, `sections` |
+| `menus` | `core`, `render`, `sites`, `pages` |
+| runtime | `core`, `data`, `design`, `sites`, `files`, `components`, `render`, `layouts`, `pages`, `plugins`, `sections`, `menus` |
+| `editor` | runtime, `core`, `data`, `design`, `sites`, `components`, `render`, `layouts`, `pages`, `sections`, `menus` |
 | `seeds` | runtime, `core`, `design`, `render`, `sites`, `pages` |
 | `management` | runtime, `design`, `files`, `pages`, `plugins`, `sections`, `sites`, `seeds` |
 

@@ -30,6 +30,8 @@ publish.
 - A **shared section** is a part of a page you edit once and place on many
   pages: a newsletter sign-up, a call to action. Change it and every page
   showing it changes. See [Shared sections](#shared-sections).
+- A **menu** is a list of links to pages and addresses, shown by a Menu
+  element. See [Menus](#menus).
 
 ## The editor
 
@@ -131,6 +133,35 @@ the pages that place it.
 A section that is placed somewhere cannot be deleted: the delete page lists
 the pages and layouts using it. Remove it from those first (or make it part
 of each page).
+
+## Menus
+
+Menus are lists of links, edited in **MCMS Menus › Menus**. **Add** one with
+its site, a name and an identifier such as `main` or `footer-links`
+(lowercase words joined by dashes; it cannot be changed later), save, and
+the menu's page shows its links:
+
+- **+ Add link**, then give it a **Label** and choose **Page** (a page of
+  the site; leave the label empty to use the page's title) or **Address**
+  (`/shop/`, `#contact`, `https://…`, `mailto:…`, `tel:…`). **New tab**
+  opens it in a new tab.
+- **+ Link inside** adds a link under it, which shows as a drop-down on wide
+  screens. Menus have three levels at most.
+- The arrows move a link up or down, out one level, or into the link above;
+  **✕** removes it with the links inside it.
+
+Save: every page showing the menu changes at once. Links to a page follow
+it when it moves or is renamed; links to pages that are not published, or
+that the visitor may not see, are not shown.
+
+To show a menu, add a **Menu** element (under *Navigation*), usually in a
+layout's header, and choose the menu in its `menu` field (**Edit menu**
+opens it in the admin). `label` names it for screen readers ("Main menu",
+"Footer"); `toggle_label` is the button phones show. The current page is
+marked. On phones the links wait behind that button and open as a panel
+over the page, without moving the header; choosing a link closes it. On
+wide screens they form a row whose links open drop-downs. Where it switches, and its colours
+and spacing, come from the theme (its `md` breakpoint and its tokens).
 
 ## Files
 

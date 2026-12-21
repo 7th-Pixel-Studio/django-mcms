@@ -60,7 +60,7 @@ example/
 ```
 
 - `identifier`: lower case letters, digits and `_`, starting with a letter.
-  The bundled identifiers (`mcms_form`, `mcms_motion`, `mcms_navigation`, `mcms_popup`) are
+  The bundled identifiers (`mcms_form`, `mcms_menu`, `mcms_motion`, `mcms_navigation`, `mcms_popup`) are
   reserved.
 - `version`: `MAJOR.MINOR.PATCH`.
 - Resource lists name files inside their folder; sub-folders are allowed

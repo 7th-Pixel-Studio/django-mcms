@@ -109,13 +109,14 @@ from lower layers; `tests/test_layers.py` enforces it.
 | `mcms.design` | Building blocks | Themes, design tokens, styles, CSS compiler | [design](docs/Packages/design.md) |
 | `mcms.sites` | Building blocks | Sites, per-site theme and editors | [sites](docs/Packages/sites.md) |
 | `mcms.files` | Building blocks | Media files and storage | [files](docs/Packages/files.md) |
-| `mcms.components` | Presentation | The component library (73 components) | [components](docs/Packages/components.md) |
+| `mcms.components` | Presentation | The component library (74 components) | [components](docs/Packages/components.md) |
 | `mcms.render` | Presentation | The render tree and HTML renderer | [render](docs/Packages/render.md) |
 | `mcms.templates` | Features | Reusable section templates | [templates](docs/Packages/templates.md) |
 | `mcms.layouts` | Features | Shared page layouts | [layouts](docs/Packages/layouts.md) |
 | `mcms.pages` | Features | Pages, versions, publishing, redirects, search, forms | [pages](docs/Packages/pages.md) |
 | `mcms.plugins` | Features | Declarative plugins and the bundled plugins | [plugins](docs/Packages/plugins.md) |
 | `mcms.sections` | Features | Shared sections: parts of a page edited once, placed on many | [sections](docs/Packages/sections.md) |
+| `mcms.menus` | Features | Menus: links to pages and addresses, per site | [menus](docs/Packages/menus.md) |
 | `mcms` (runtime) | Runtime | `get_runtime()`, public views and URLs, `MCMS_APPS` | [runtime](docs/Packages/runtime.md) |
 | `mcms.editor` | Tools | The visual page, layout and theme editors | [editor](docs/Packages/editor.md) |
 | `mcms.seeds` | Tools | Seed bundles and the `mcms_seed` loader | [seeds](docs/Packages/seeds.md) |
@@ -175,8 +176,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Done (21 Dec 2026) |
 | M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Done (21 Dec 2026): **django-mcms 0.2.0 released** |
 | M12a | Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and `srcset` (Pillow optional): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
-| M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Delivered (awaiting checks) |
-| M12c | Menus, responsive: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
+| M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
+| M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Delivered (awaiting checks) |
 | M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
@@ -555,21 +556,35 @@ layouts; a section sees only the visitor's and the address's data)
   the pages placing it; `mcms_reindex` includes sections
 - [x] Package page, ADR, API reference (URLs, Python, codes), guide
   (*Editing pages*), glossary, CHANGELOG, `TESTS.md` section 16
-- [ ] Checks pass on your machine (migration `mcms_sections.0001`)
-- [ ] `TESTS.md` section 16 passed by hand
+- [x] Checks pass on your machine (migration `mcms_sections.0001`), after
+  M12b-fix1 (tests and a type annotation)
+- [x] `TESTS.md` section 16 passed by hand (21 Dec 2026)
 
 **M12c: menus**
 
-- [ ] A menu editor per site in the admin; items are a page of the site or
-  a custom link, nested up to three levels
-- [ ] A component that renders a menu, with the current page marked
-- [ ] Responsive, following the theme's breakpoints: a row with sub-menus
-  opening on hover or keyboard focus on wide screens; a menu button
-  opening a list with sub-menus that expand on narrow screens. Usable
-  with a keyboard and a screen reader; colours, spacing and the
-  breakpoint from the theme. Checked in a browser at desktop and phone
-  widths
-- [ ] Guides, API reference and `TESTS.md`; checks pass on your machine
+- [x] New Features package `mcms.menus` (ADR-020); menus per site, saved
+  live; links to a page (by id: path and title follow the page) or an
+  address (checked: no script), three levels, at most 200 links
+- [x] Admin links editor (`mcms_menus/menu_editor.js`: add, nest, move,
+  remove; JSON when JavaScript is off); links checked on save against the
+  site's pages; the "MCMS Editors" group gets the permissions
+- [x] The `menu` component; the renderer writes nested lists with the
+  current page marked and leaves out links the viewer may not see
+  (`Renderer.render(menus=…)`, `SiteMenus`); missing menus reported
+- [x] Responsive CSS in every theme (`mcms.design.menu`): a column on
+  narrow screens (opened: a panel over the page below the button, at the
+  owner's request), a row with drop-downs from the theme's `md`
+  breakpoint, from the theme's tokens; bundled plugin `mcms_menu` (menu
+  button, sub-menu buttons, a chosen link closes the menu, Escape, click
+  outside); without JavaScript every link reachable. Checked in headless Chrome at 1280 and 390 pixels, with and
+  without the script
+- [x] Page and layout editors: the `menu` field offers the site's menus and
+  **Edit menu**; checked in headless Chrome
+- [x] Package page, ADR, API reference (frontend, Python, codes), guides
+  (*Editing pages*, *Themes*, *Plugins*), glossary, CHANGELOG, `TESTS.md`
+  section 17
+- [ ] Checks pass on your machine (migration `mcms_menus.0001`)
+- [ ] `TESTS.md` section 17 passed by hand
 
 ### M13: Plugin settings and common plugins
 
@@ -708,6 +723,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the `gh-pages` branch, one folder per version | M11 |
 | 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
 | 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
+| 2026-12-21 | Menus are a package of their own (`mcms.menus`, Features), saved live; links to pages (following them) or checked addresses, three levels; responsive from the theme's `md` breakpoint and tokens; bundled `mcms_menu` plugin, every link reachable without it | ADR-020 |
 | 2026-12-21 | Shared sections are a package of their own (`mcms.sections`, Features, after `pages` and `layouts`), with drafts; in use means not deletable; no nesting; pages and layouts may place them; a section sees only the visitor's and the address's data | ADR-019 |
 | 2026-12-21 | M12 is split into M12a (media and O7), M12b (shared sections, linked, with "make it part of this page") and M12c (menus: pages or links, three levels, one editor per site, responsive) | M12 |
 

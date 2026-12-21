@@ -9,7 +9,7 @@ import { choiceValue, numberFieldValue } from "../core/values.js";
 import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
 import { StyleEditor } from "../widgets/style_editor.js";
 import { updateCanvasNode } from "./canvas.js";
-import { breakpoints, sections, styleStates } from "./context.js";
+import { breakpoints, menus, sections, styleStates } from "./context.js";
 import { detachSection } from "./operations.js";
 import { ACCESS_FIELDS, renderAccessEditor } from "./access.js";
 import { renderDataContextEditor } from "./data_context.js";
@@ -126,6 +126,59 @@ function attachSectionChoices(field, node, input) {
   field.appendChild(actions);
 }
 
+/**
+ * The Menu element's field: the site's menus to choose from, and a button
+ * that opens the chosen menu in the admin.
+ *
+ * @param {HTMLElement} field
+ * @param {any} node
+ * @param {HTMLElement} input
+ */
+function attachMenuChoices(field, node, input) {
+  const list = document.createElement("datalist");
+  list.id = "mcms-menu-choices";
+  menus.forEach((menu) => {
+    const option = document.createElement("option");
+    option.value = menu.identifier;
+    option.label = menu.name;
+    list.appendChild(option);
+  });
+  input.setAttribute("list", list.id);
+  field.appendChild(list);
+
+  const help = document.createElement("p");
+  help.className = "property-help";
+  help.textContent = menus.length
+    ? "The menu's identifier. Its links are edited in MCMS Menus."
+    : "This site has no menus yet: add one in MCMS Menus.";
+  field.appendChild(help);
+
+  const chosen = () =>
+    menus.find(
+      (menu) => menu.identifier === String(node.values.menu ?? "").trim(),
+    );
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.textContent = "Edit menu";
+  edit.title = "Opens the menu's links in the admin, in a new tab";
+  edit.addEventListener("click", () => {
+    const menu = chosen();
+    if (menu) {
+      window.open(menu.edit_url, "_blank", "noopener");
+    }
+  });
+  const update = () => {
+    edit.disabled = !chosen();
+  };
+  input.addEventListener("input", update);
+  update();
+
+  const actions = document.createElement("div");
+  actions.className = "property-actions";
+  actions.append(edit);
+  field.appendChild(actions);
+}
+
 export function displayNodeProperties(node) {
   const panel = /** @type {HTMLElement | null} */ (
     document.querySelector(".properties-panel")
@@ -231,6 +284,9 @@ export function displayNodeProperties(node) {
 
     if (node.component_id === "shared_section" && name === "section") {
       attachSectionChoices(field, node, input);
+    }
+    if (node.component_id === "menu" && name === "menu") {
+      attachMenuChoices(field, node, input);
     }
 
     attachFieldPicker(field, node, name, type, input);

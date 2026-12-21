@@ -120,6 +120,7 @@ EDITOR_APP_LABELS: frozenset[str] = frozenset(
         "mcms_pages",
         "mcms_layouts",
         "mcms_sections",
+        "mcms_menus",
         "mcms_design",
         "mcms_files",
         "mcms_templates",

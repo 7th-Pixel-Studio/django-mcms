@@ -35,6 +35,7 @@ The purpose of maintaining ADRs is to:
 | [ADR-017](ADR-017-Sites-and-Editor-Permissions.md) | Sites and Editor Permissions | Accepted (16 December 2026) |
 | [ADR-018](ADR-018-Viewer-Context-and-Access-Rules.md) | Viewer Context and Access Rules | Accepted (21 December 2026) |
 | [ADR-019](ADR-019-Shared-Sections.md) | Shared Sections | Accepted (21 December 2026) |
+| [ADR-020](ADR-020-Menus.md) | Menus | Accepted (21 December 2026) |
 
 ## ADR Status
 

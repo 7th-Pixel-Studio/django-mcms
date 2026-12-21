@@ -20,6 +20,9 @@ Turns a render tree (a page's or layout's components) into HTML.
   `shared_section` element shows the section's tree inside it, rendered with
   the data every element starts with (URL, query, viewer), not the page's;
   a section inside a section is left out ([ADR-019](../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.md)).
+  With `menus` (a `MenuLookup`), a `menu` element shows the menu's links
+  (`mcms.render.menus`), the request's path marked as the current page and
+  links the viewer may not see left out ([ADR-020](../Architecture/Architecture-Decision-Records/ADR-020-Menus.md)).
 
 ## Safety
 

@@ -1,6 +1,6 @@
 # Adding components
 
-MCMS ships 73 components: text, media, layout, navigation and form
+MCMS ships 74 components: text, media, layout, navigation and form
 elements. When a site needs an element they do not cover, add a component
 of your own in Python. It then appears in the editor, is checked like the
 built-in ones, and is styled by themes.

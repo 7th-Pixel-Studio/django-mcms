@@ -49,6 +49,7 @@ from mcms.components.components.media.audio import AUDIO
 from mcms.components.components.media.image import IMAGE
 from mcms.components.components.media.video import VIDEO
 from mcms.components.components.navigation.current_page import CURRENT_PAGE
+from mcms.components.components.navigation.menu import MENU
 from mcms.components.components.navigation.navigation_button import NAVIGATION_BUTTON
 from mcms.components.components.popup.alert import ALERT
 from mcms.components.components.popup.dialog import DIALOG
@@ -115,6 +116,7 @@ def register_builtin_components(registry: ComponentRegistry) -> None:
     # Navigation components
     registry.register_component(NAVIGATION_BUTTON)
     registry.register_component(CURRENT_PAGE)
+    registry.register_component(MENU)
 
     # Form components
     registry.register_component(BUTTON)

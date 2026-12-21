@@ -15,6 +15,7 @@ logs and alerts can match on them.
 | `render.style_failed` | warning | An element's style could not be compiled; it is rendered without it |
 | `render.section_missing` | warning | A shared section element names no section, or one the site does not have or has not published; nothing is shown (the editor shows a note) |
 | `render.section_nested` | warning | A shared section holds another shared section element; it is left out |
+| `render.menu_missing` | warning | A menu element names no menu, or one the site does not have; nothing is shown (the editor shows a note) |
 | `render.access_invalid` | warning | An element's access rule is not valid (no group named, no viewer field, "at least" without a number); the element is hidden |
 | `render.motion_ignored` | warning | An element names an animation or effect the theme does not have, or a duration or delay that is not one (`600ms`, `0.6s`); that part is left out |
 | `render.attribute_unresolved` | warning | An attribute's data could not be resolved; the attribute is left out |

@@ -39,15 +39,33 @@ All notable changes to django-mcms are recorded here. The format follows
   Pages' search text includes their sections' text. New app
   `mcms.sections.apps.MCMSSectionsConfig` in `MCMS_APPS` (migration
   `mcms_sections.0001`).
+- Menus (`mcms.menus`, ADR-020): each site's lists of links to its pages or
+  to addresses, three levels deep, edited in **MCMS Menus** with a links
+  editor (move, nest, remove; addresses checked). Page links follow their
+  page's path and title; links to pages that are not published, or that the
+  visitor may not see, are left out. The new component `menu` shows one,
+  with the current page marked (`aria-current="page"`); its field offers
+  the site's menus and **Edit menu**. Every theme's CSS lays menus out as a
+  column on narrow screens and a row with drop-downs from its `md`
+  breakpoint, from the theme's tokens; on narrow screens the open menu is
+  a panel over the page, below its button, so the header does not move.
+  The new bundled plugin `mcms_menu` adds the menu button and sub-menu
+  buttons and closes the menu when a link is chosen (keyboard and
+  screen-reader friendly; without JavaScript every link stays
+  reachable). Event code
+  `render.menu_missing`. New app `mcms.menus.apps.MCMSMenusConfig` in
+  `MCMS_APPS` (migration `mcms_menus.0001`).
 - CI runs the tests once without the optional extras.
 
 ### Changed
 
+- `Renderer.render()` takes `menus` (a `MenuLookup`), and
+  `MCMSRuntime.menus_for(site_id)`. Every theme's CSS has the menu rules.
 - `Renderer.render()` takes `sections` (a `SectionLookup`);
   `PageRepository.publish()` and `mcms.pages.search.extract_text()` take
   `sections` too, to include their text. `MCMSRuntime.sections_for(site_id)`.
-- The "MCMS Editors" group also gets the shared sections' permissions (on
-  the next `migrate`).
+- The "MCMS Editors" group also gets the shared sections' and menus'
+  permissions (on the next `migrate`).
 
 ### Fixed
 

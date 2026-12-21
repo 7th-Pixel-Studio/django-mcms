@@ -31,6 +31,7 @@ def test_every_component_is_on_the_sample_page() -> None:
     assert {identifier for identifier, _ in registry.items()} - shown == {
         "empty",
         "shared_section",
+        "menu",
     }
 
 

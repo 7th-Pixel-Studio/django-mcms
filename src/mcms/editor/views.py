@@ -271,6 +271,7 @@ def render_canvas(
         viewer=EVERYTHING,
         # Shared sections as visitors see them: their published version.
         sections=runtime.sections_for(site_id),
+        menus=runtime.menus_for(site_id),
     )
 
 
@@ -759,6 +760,22 @@ def site_sections(site_id: int | None) -> list[dict[str, Any]]:
     ]
 
 
+def site_menus(site_id: int | None) -> list[dict[str, Any]]:
+    """Return the site's menus for the editor: identifier, name, admin URL."""
+    if site_id is None:
+        return []
+    from mcms.menus.models.menu import MenuModel
+
+    return [
+        {
+            "identifier": menu.identifier,
+            "name": menu.name,
+            "edit_url": reverse("admin:mcms_menus_menumodel_change", args=[menu.pk]),
+        }
+        for menu in MenuModel.objects.filter(site_id=site_id)
+    ]
+
+
 def editor_page_context(
     runtime: MCMSRuntime,
     render_tree: RenderTree,
@@ -824,6 +841,8 @@ def editor_page_context(
         "templates": templates.choices(),
         # The site's shared sections, for the Shared section element.
         "sections": [] if for_section else site_sections(site_id),
+        # The site's menus, for the Menu element.
+        "menus": site_menus(site_id),
         "editor_plugins": get_editor_plugins(),
         "editor_plugin_styles": get_editor_plugin_styles(),
         "data_context_types": [

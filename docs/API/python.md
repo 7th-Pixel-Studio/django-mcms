@@ -129,6 +129,7 @@ from the apps' registries. Its public methods:
 | `locked_response(request, page, viewer)` | What a visitor the page's rule refuses gets: sign in, another page, 404, or 403 "No access" (private) |
 | `not_found_response(request, event_collector=None)` | `HttpResponseNotFound` with the site's 404 page (Site settings), or the default "Page not found" page |
 | `active_theme(site_id=None)` | The site's `Theme` |
+| `menus_for(site_id=None)` | The site's menus (`SiteMenus`), as the renderer uses them; `None` without a site |
 | `sections_for(site_id=None)` | The site's published shared sections (`SiteSections`), as the renderer and search use them; `None` without a site |
 
 `RenderMode` is in `mcms.render.renderer`; `PageMatch` and `RedirectMatch`
@@ -168,6 +169,10 @@ guest when omitted) and fills `report.viewer_dependent`.
 `Renderer.render(…, sections=None)` shows `shared_section` elements from
 `sections`, anything with `section_tree(identifier) -> RenderTree | None`
 (`mcms.render.protocols.SectionLookup`); without it they show nothing.
+`Renderer.render(…, menus=None)` shows `menu` elements from `menus`,
+anything with `menu(identifier) -> Sequence[MenuLink] | None`
+(`mcms.render.protocols.MenuLookup`, `mcms.render.menus.MenuLink`); the
+request's path marks the current page.
 
 `Renderer(component_registry, data_context_executor, image_lookup=None)`:
 `image_lookup` is anything with `image_for_url(url) -> ImageDetails | None`
@@ -207,6 +212,7 @@ Every MCMS exception derives from `mcms.core.exceptions.MCMSError`, so
 | `FileError` | `mcms.files.exceptions` | Files; `InvalidFileError` for a refused upload |
 | `PluginError` | `mcms.plugins.exceptions` | Plugins: package, manifest, dependency and store problems |
 | `SectionError` | `mcms.sections.exceptions` | Shared sections; `SectionNotFoundError` when one does not exist |
+| `MenuError` | `mcms.menus.exceptions` | A menu's links are not valid |
 | `SeedError` | `mcms.seeds.bundle` | Seed bundles |
 
 The messages are written to be shown to the person who caused them.
@@ -218,5 +224,6 @@ The messages are written to be shown to the person who caused them.
 | `MCMS_APPS` | `mcms.installed_apps` | The MCMS apps, in order, for `INSTALLED_APPS` |
 | `FilePickerWidget(category=None)` | `mcms.files.widgets.picker` | A text input with the file picker, for your own admin forms (include `mcms_files/picker.html` in the form's template) |
 | `check_theme(data)` | `mcms.design.checker` | The problems (`level`, `path`, `message`) of a theme's JSON data |
+| `SiteMenus`, `clean_items` | `mcms.menus.lookup`, `mcms.menus.items` | Menus from code: the links a site's menu shows; checking links before storing them (see [mcms.menus](../Packages/menus.md)) |
 | `SectionRepository`, `SiteSections`, `section_usages` | `mcms.sections.repository`, `mcms.sections.lookup`, `mcms.sections.usages` | Shared sections from code: create, publish, find where one is used (see [mcms.sections](../Packages/sections.md)) |
 | `__version__` | `mcms` | The installed version |

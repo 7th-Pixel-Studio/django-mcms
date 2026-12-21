@@ -83,6 +83,13 @@ function readOptional(id, fallback) {
 export const sections = readOptional("mcms-editor-sections", []);
 
 /**
+ * The site's menus, for the Menu element.
+ *
+ * @type {{identifier: string, name: string, edit_url: string}[]}
+ */
+export const menus = readOptional("mcms-editor-menus", []);
+
+/**
  * The theme's breakpoints, smallest first, for responsive styles.
  *
  * @type {{identifier: string, query: string}[]}

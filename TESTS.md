@@ -10,7 +10,7 @@ Run them:
 - **before every release** (all sections);
 - after a change to the editor, the admin or the public pages (the
   sections it touches, plus [Smoke](#0-smoke-test));
-- in each supported browser for sections 3 to 6, 13 and 15: current **Chrome**,
+- in each supported browser for sections 3 to 6, 13, 15 and 17: current **Chrome**,
   **Firefox**, **Safari** and **Edge**.
 
 Each test has steps and the expected result. Tick it when the result is
@@ -867,6 +867,54 @@ site and is optional.
 - [ ] **16.10 In a layout.** Add a Shared section `newsletter` to a layout
   above its footer: every page with that layout shows it.
 
+## 17. Menus
+
+Use the demo site and its pages; check 17.5 to 17.7 at a wide window and
+with DevTools' device mode at 390 pixels wide.
+
+- [ ] **17.1 Create.** **MCMS Menus › Menus › Add**: the site, name *Main*,
+  identifier `main`, save and continue: the page shows **+ Add link** and
+  **Show JSON**.
+- [ ] **17.2 Links.** Add a link, **Page**, the home page, empty label (the
+  placeholder shows the page's title). Add a second, **Page**, another
+  page; on it **+ Link inside** twice (an address `/x/` with label *X*, and
+  a page). On the first inner link, **+ Link inside** once more: a third
+  level. The third level has no **+ Link inside**. Add a last top link,
+  **Address**, `https://example.com/`, label *Example*, **New tab**. Save:
+  saved.
+- [ ] **17.3 Checks.** Change *Example*'s address to `javascript:alert(1)`
+  and save: refused, naming the link; nothing changed. Move a link with
+  links inside it **→** into the link above when that would make a fourth
+  level: the button is disabled.
+- [ ] **17.4 Place it.** In the layout editor, add a **Menu** element
+  (Navigation) to the header, type `m` in `menu`: `main` is offered; choose
+  it. The canvas shows the links; **Edit menu** opens the menu in the
+  admin in a new tab. Save the layout.
+- [ ] **17.5 Wide window.** Open a page with that layout: the links form a
+  row; the current page is highlighted (DevTools: `aria-current="page"`).
+  Hover the second link: its links drop down, the third level indented.
+  Press Tab to its arrow button: the drop-down opens on focus too; Escape
+  closes it.
+- [ ] **17.6 Phone.** At 390 pixels wide (reload): only **Menu** shows.
+  Press it: the links open as a panel over the page, just below the
+  button; the header and the content behind it do not move. The arrow next
+  to the second link opens its links; the next arrow the third level.
+  Escape closes them; a tap outside the panel closes the menu. Scroll a
+  little with the menu open: the panel stays below the button.
+- [ ] **17.6b Choosing a link.** Open the menu and choose a link: the page
+  opens and the menu is closed. Press Back: the menu is closed there too.
+- [ ] **17.7 Without JavaScript (optional).** DevTools › Settings › Disable
+  JavaScript, reload at 390 pixels: every link shows, without buttons; at a
+  wide window, hovering still opens the drop-downs.
+- [ ] **17.8 Pages change, menus follow.** In **MCMS Pages › Pages**, change
+  the second page's title and path and save: the menu shows the new title
+  and link without editing the menu. Delete that page: its link and the
+  links inside it disappear.
+- [ ] **17.9 Access.** Give a page in the menu the rule *Signed-in
+  visitors*: guests do not see its link; signed in, it shows.
+- [ ] **17.10 Theme.** Switch the site's theme to another baseline theme:
+  the menu takes its colours and spacing.
+
 ---
 
 ## Recording a run
@@ -880,7 +928,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17
 Failed tests (id, browser, what happened, error id):
 
 Notes:

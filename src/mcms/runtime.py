@@ -55,6 +55,7 @@ from mcms.design.theme import Theme
 from mcms.files.images import ImageDetails
 from mcms.layouts.layout import MCMSLayout
 from mcms.layouts.manager import LayoutManager
+from mcms.menus.lookup import SiteMenus
 from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
 from mcms.pages.routing import PageMatch, RedirectMatch, find_page, is_pattern
@@ -234,6 +235,18 @@ class MCMSRuntime:
         except MCMSError:
             return None
 
+    def menus_for(self, site_id: int | None = None) -> SiteMenus | None:
+        """
+        The menus of a site (the default site for ``None``).
+
+        ``None`` when no site is given and ``SITE_ID`` is not set: menus then
+        show nothing.
+        """
+        try:
+            return SiteMenus(resolve_site_id(site_id))
+        except MCMSError:
+            return None
+
     def page_tree(
         self, page: Page, event_collector: MCMSEventCollector | None = None
     ) -> RenderTree:
@@ -370,6 +383,7 @@ class MCMSRuntime:
                 viewer=who,
                 report=report,
                 sections=self.sections_for(page.site_id),
+                menus=self.menus_for(page.site_id),
             )
 
         try:
