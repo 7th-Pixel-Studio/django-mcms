@@ -42,6 +42,7 @@ from mcms.core.access import LockedAction, Viewer, viewer_for
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import Severity, format_exception_traceback
+from mcms.core.exceptions import MCMSError
 from mcms.core.settings import mcms_settings
 from mcms.data.contexts.executor import DataContextExecutor
 from mcms.data.exceptions import DataNotFoundError
@@ -63,9 +64,11 @@ from mcms.render.node import RenderNode
 from mcms.render.renderer import Renderer, RenderMode, RenderReport
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.render.tree import RenderTree
+from mcms.sections.lookup import SiteSections
 from mcms.sites.services import (
     current_site,
     not_found_path_for_site,
+    resolve_site_id,
     theme_identifier_for_site,
 )
 
@@ -219,6 +222,18 @@ class MCMSRuntime:
             for layout in self.layout_manager.layout_repository.get_all(site_id)
         ]
 
+    def sections_for(self, site_id: int | None = None) -> SiteSections | None:
+        """
+        The published shared sections of a site (the default site for ``None``).
+
+        ``None`` when no site is given and ``SITE_ID`` is not set: shared
+        sections then show nothing.
+        """
+        try:
+            return SiteSections(resolve_site_id(site_id))
+        except MCMSError:
+            return None
+
     def page_tree(
         self, page: Page, event_collector: MCMSEventCollector | None = None
     ) -> RenderTree:
@@ -354,6 +369,7 @@ class MCMSRuntime:
                 url_parameters=url_parameters,
                 viewer=who,
                 report=report,
+                sections=self.sections_for(page.site_id),
             )
 
         try:

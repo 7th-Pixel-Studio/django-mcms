@@ -109,12 +109,13 @@ from lower layers; `tests/test_layers.py` enforces it.
 | `mcms.design` | Building blocks | Themes, design tokens, styles, CSS compiler | [design](docs/Packages/design.md) |
 | `mcms.sites` | Building blocks | Sites, per-site theme and editors | [sites](docs/Packages/sites.md) |
 | `mcms.files` | Building blocks | Media files and storage | [files](docs/Packages/files.md) |
-| `mcms.components` | Presentation | The component library (72 components) | [components](docs/Packages/components.md) |
+| `mcms.components` | Presentation | The component library (73 components) | [components](docs/Packages/components.md) |
 | `mcms.render` | Presentation | The render tree and HTML renderer | [render](docs/Packages/render.md) |
 | `mcms.templates` | Features | Reusable section templates | [templates](docs/Packages/templates.md) |
 | `mcms.layouts` | Features | Shared page layouts | [layouts](docs/Packages/layouts.md) |
 | `mcms.pages` | Features | Pages, versions, publishing, redirects, search, forms | [pages](docs/Packages/pages.md) |
 | `mcms.plugins` | Features | Declarative plugins and the bundled plugins | [plugins](docs/Packages/plugins.md) |
+| `mcms.sections` | Features | Shared sections: parts of a page edited once, placed on many | [sections](docs/Packages/sections.md) |
 | `mcms` (runtime) | Runtime | `get_runtime()`, public views and URLs, `MCMS_APPS` | [runtime](docs/Packages/runtime.md) |
 | `mcms.editor` | Tools | The visual page, layout and theme editors | [editor](docs/Packages/editor.md) |
 | `mcms.seeds` | Tools | Seed bundles and the `mcms_seed` loader | [seeds](docs/Packages/seeds.md) |
@@ -173,8 +174,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Done (21 Dec 2026) |
 | M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Done (21 Dec 2026) |
 | M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Done (21 Dec 2026): **django-mcms 0.2.0 released** |
-| M12a | Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and `srcset` (Pillow optional): see [M12](#m12-content-essentials) | Delivered (awaiting checks) |
-| M12b | Shared sections: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
+| M12a | Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and `srcset` (Pillow optional): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
+| M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Delivered (awaiting checks) |
 | M12c | Menus, responsive: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
 | M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
@@ -529,17 +530,33 @@ decided when it is done.
 - [x] Package pages, API reference (settings, commands, codes, frontend,
   extras), guides (*Getting started*, *Editing pages*, *Deploying*),
   CHANGELOG, `TESTS.md` section 15
-- [ ] Checks pass on your machine (with migrations `mcms_files.0002`,
-  `mcms_design.0002`, `mcms_layouts.0002`, `mcms_pages.0005`)
-- [ ] `TESTS.md` section 15 passed by hand
+- [x] Checks pass on your machine (with migrations `mcms_files.0002`,
+  `mcms_design.0002`, `mcms_layouts.0002`, `mcms_pages.0005`), after
+  M12a-fix1 (a test helper) and M12a-fix2 (empty copy folders removed)
+- [x] `TESTS.md` section 15 passed by hand (21 Dec 2026)
 
-**M12b: shared sections**
+**M12b: shared sections** (decisions: drafts and publishing; a section in
+use cannot be deleted; no sections inside sections; allowed in pages and
+layouts; a section sees only the visitor's and the address's data)
 
-- [ ] A part of a page edited once and placed on many pages of a site,
-  linked: changing it changes every page using it
-- [ ] A page can turn its use of a shared section into an ordinary part of
-  the page (a copy it then changes on its own)
-- [ ] Guides, API reference and `TESTS.md`; checks pass on your machine
+- [x] New Features package `mcms.sections` (ADR-019): sections per site,
+  with a draft and a published version, identifiers fixed once created
+- [x] The `shared_section` component; the renderer shows the published
+  section (`Renderer.render(sections=…)`, `SiteSections`), with the root
+  data only; nested and missing sections show nothing (a note in the
+  editor) and are reported
+- [x] Admin list (state, where used), delete refused while used; the "MCMS
+  Editors" group gets the permissions
+- [x] Section editor (page editor with Publish, without the Shared section
+  element; nesting refused); in page and layout editors the `section` field
+  offers the site's sections, **Edit shared section**, **Make it part of
+  this page** (`detach_section`); checked in headless Chrome
+- [x] Search text includes sections; publishing a section rebuilds it for
+  the pages placing it; `mcms_reindex` includes sections
+- [x] Package page, ADR, API reference (URLs, Python, codes), guide
+  (*Editing pages*), glossary, CHANGELOG, `TESTS.md` section 16
+- [ ] Checks pass on your machine (migration `mcms_sections.0001`)
+- [ ] `TESTS.md` section 16 passed by hand
 
 **M12c: menus**
 
@@ -691,6 +708,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the `gh-pages` branch, one folder per version | M11 |
 | 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
 | 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
+| 2026-12-21 | Shared sections are a package of their own (`mcms.sections`, Features, after `pages` and `layouts`), with drafts; in use means not deletable; no nesting; pages and layouts may place them; a section sees only the visitor's and the address's data | ADR-019 |
 | 2026-12-21 | M12 is split into M12a (media and O7), M12b (shared sections, linked, with "make it part of this page") and M12c (menus: pages or links, three levels, one editor per site, responsive) | M12 |
 
 ---

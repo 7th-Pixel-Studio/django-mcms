@@ -27,6 +27,9 @@ publish.
 - A **template** is a ready-made group of components (a hero, a pricing
   table) you add to a page and then edit. Adding one copies it; later
   changes to the template do not touch your page.
+- A **shared section** is a part of a page you edit once and place on many
+  pages: a newsletter sign-up, a call to action. Change it and every page
+  showing it changes. See [Shared sections](#shared-sections).
 
 ## The editor
 
@@ -98,6 +101,36 @@ property.
 
 Redirects of your own (for example from an old site's addresses) are under
 **MCMS Pages › Redirects**.
+
+## Shared sections
+
+Create one in **MCMS Shared sections › Shared sections › Add**: choose the
+site, a name and an identifier such as `newsletter-signup` (lowercase words
+joined by dashes; it cannot be changed later). Then **Edit with MCMS** opens
+it in the editor, which works as for a page. Nothing shows on pages until
+you **Publish** the section; after that, editing it changes its draft, and
+pages change only when you publish again, all at once.
+
+To place it, add a **Shared section** element (under *Structure*) to a page
+or a layout and choose the section in its `section` field. On the canvas
+the section shows with a dashed outline; its content cannot be changed
+there. The element's buttons:
+
+- **Edit shared section** opens the section's editor in a new tab. Publish
+  it there, then reload the page editor to see the change.
+- **Make it part of this page** replaces the element with a copy of the
+  section, which you can then change on this page only. It no longer
+  follows changes to the shared section.
+
+A shared section shows the same everywhere: it cannot use the data of the
+page it is placed on (a blog post's title, say), only the visitor's
+(`--viewer.name--`) and the address's (`--url.…--`, `--query.…--`). It
+cannot hold another shared section. Its text is found by site search on
+the pages that place it.
+
+A section that is placed somewhere cannot be deleted: the delete page lists
+the pages and layouts using it. Remove it from those first (or make it part
+of each page).
 
 ## Files
 

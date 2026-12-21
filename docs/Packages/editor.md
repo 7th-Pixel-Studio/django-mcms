@@ -8,6 +8,7 @@ The page, layout and theme editors, and the endpoints their JavaScript calls.
 | --- | --- | --- |
 | `pages/<id>/edit/` | `PageEditorView` | Editors of the page's site |
 | `layouts/<id>/edit/` | `LayoutEditorView` | Editors of the layout's site |
+| `sections/<id>/edit/` | `SectionEditorView` | Editors of the section's site |
 | `themes/<id>/edit/` | `ThemeEditorView` | Editors |
 
 The canvas is rendered in `RenderMode.EDITOR`: a component that fails shows a
@@ -19,16 +20,19 @@ placeholder that can be selected and fixed or removed. Unknown ids are 404.
 | --- | --- | --- |
 | `tree/<page id>/` | `perform_tree_operation` | `{"operation": …, "layout"?: …, …}` |
 | `layout/<layout id>/` | `perform_layout_operation` | `{"operation": …, …}` |
+| `section/<section id>/` | `perform_section_operation` | `{"operation": …, …}`: the section's draft; `publish` publishes it; refused if the result holds a shared section |
 | `theme/<theme id>/` | `perform_theme_operation` | `{"section": …, "theme": {…}, …}` |
 
 Tree operations: `add_child`, `add_template`, `update_node`, `remove`, `move`,
-`reorder`, `duplicate`, `paste`, `restore`, `save`, `publish`. Theme sections:
+`reorder`, `duplicate`, `paste`, `restore`, `save`, `publish`,
+`detach_section`. Theme sections:
 `token`, `token_add`, `breakpoint`, `style`, `style_add`, `preview` (these only
 change the editor's working copy) and `save`.
 
 | Operation | Body | Does |
 | --- | --- | --- |
 | `duplicate` | `nodeId` | Copies the node and its children (new ids) right after it |
+| `detach_section` (pages, layouts) | `nodeId` | Replaces a `shared_section` element with a copy (new ids) of the section's published tree; 422 if the section is not published |
 | `paste` | `parentId`, `tree`, `index`? | Inserts a copied branch (new ids) under `parentId`, at `index` or at the end |
 | `restore` | `tree` | Replaces the whole tree (undo and redo); the root must stay the same |
 | `preview` (theme) | `page`? | Changes nothing; returns the working copy's CSS, and with `page` (a page id, or `"sample"`) also the `html` of that preview page |
@@ -46,7 +50,8 @@ Every tree answer carries the editor state: `nodes`, `children_mapping`,
 `parent_mapping`, `html`, `root_node`, `published`, `selected_layout`, plus
 `tree` (the whole tree in its stored form, `{"version": 1, "tree": {…}}`, which
 the editor keeps for undo and copy) and `created_node` (the root of what
-`add_child`, `add_template`, `duplicate` or `paste` added, else `null`).
+`add_child`, `add_template`, `duplicate`, `paste` or `detach_section` added,
+else `null`).
 
 `paste` and `restore` validate like the other operations: pasted nodes, and
 restored nodes that differ from the current tree, must be valid for their

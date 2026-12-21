@@ -819,6 +819,54 @@ as one from a phone.
   `uv run python manage.py mcms_images rebuild --missing`: it reports the
   images read, and they now have sizes and copies.
 
+## 16. Shared sections
+
+Use the demo site's home page and a second page (add `/contact/` if the
+site has none). Sign in as the superuser; 16.9 needs an editor of another
+site and is optional.
+
+- [ ] **16.1 Create.** **MCMS Shared sections › Shared sections › Add**: the
+  site, name *Newsletter*, identifier `Newsletter Box`: refused (lowercase
+  words with dashes). Use `newsletter`: saved; the list says *Not
+  published: pages show nothing yet* and *Nowhere*.
+- [ ] **16.2 Edit and publish.** **Edit with MCMS**: the editor has
+  **Publish** but no **Select Layout**, and the Components list has no
+  **Shared section**. Add a heading "Join our newsletter" and a paragraph,
+  **Publish**: the button hides; the list says *Published*.
+- [ ] **16.3 Place it.** Open the home page in the editor, add a **Shared
+  section** (Structure) at the end, type `n` in its `section` field: the
+  list offers `newsletter`. Choose it: the canvas shows the section with a
+  dashed outline. Clicking its heading selects the Shared section element
+  (its text cannot be edited there). Publish the page. Do the same on the
+  second page.
+- [ ] **16.4 Visitors.** Open both pages in a private window: both show
+  "Join our newsletter".
+- [ ] **16.5 Change once.** In the section's editor (**Edit shared
+  section** opens it in a new tab), change the heading to "Get our
+  newsletter" and save without publishing: the public pages still show
+  "Join…", and the list says *Published, with unpublished changes*.
+  **Publish**: both public pages now show "Get our newsletter". Site
+  search for "newsletter" finds both pages.
+- [ ] **16.6 Its own data.** In the section, add a paragraph "Hello
+  --viewer.name--" and publish: signed in, the pages show your user name;
+  as a guest, "Hello" alone.
+- [ ] **16.7 Not deletable while used.** Delete the section from the list
+  (or select it and use the delete action): the page says it cannot be
+  deleted and lists *Page "…"* for both pages; nothing is deleted.
+- [ ] **16.8 Make it part of this page.** On the second page, select the
+  Shared section, **Make it part of this page**, confirm: the element is
+  replaced by the section's content, now selectable and editable. Change a
+  word, publish: the first page is unchanged. The section's **Used on**
+  now lists only the home page.
+- [ ] **16.9 Nesting and other sites.** On the home page, select the Shared
+  section element and copy it (Ctrl+C); in the section's editor, paste it
+  (Ctrl+V): refused ("cannot hold another shared section"), nothing
+  changes.
+  (Optional) An editor of another site does not see the section in the
+  list, and opening its editor URL is refused.
+- [ ] **16.10 In a layout.** Add a Shared section `newsletter` to a layout
+  above its footer: every page with that layout shows it.
+
 ---
 
 ## Recording a run
@@ -832,7 +880,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
 Failed tests (id, browser, what happened, error id):
 
 Notes:

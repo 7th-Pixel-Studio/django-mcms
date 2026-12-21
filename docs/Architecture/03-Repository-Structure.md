@@ -40,6 +40,7 @@ django-mcms/
 │   ├── templates/            4. Features
 │   ├── layouts/
 │   ├── pages/
+│   ├── sections/             shared sections (placed in pages and layouts)
 │   ├── plugins/
 │   │   └── bundled/          plugins that ship with MCMS
 │   ├── apps.py, runtime.py,  5. Runtime: get_runtime(), public views and URLs

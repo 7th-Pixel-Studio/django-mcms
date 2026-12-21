@@ -63,6 +63,7 @@ from mcms.components.components.structure.header import HEADER
 from mcms.components.components.structure.main import MAIN
 from mcms.components.components.structure.navigation import NAVIGATION
 from mcms.components.components.structure.section import SECTION
+from mcms.components.components.structure.shared_section import SHARED_SECTION
 from mcms.components.components.structure.sidebar import SIDEBAR
 from mcms.components.components.structure.table import TABLE
 from mcms.components.components.structure.table_body import TABLE_BODY
@@ -142,6 +143,7 @@ def register_builtin_components(registry: ComponentRegistry) -> None:
 
     # Structure components
     registry.register_component(SECTION)
+    registry.register_component(SHARED_SECTION)
     registry.register_component(ARTICLE)
     registry.register_component(SIDEBAR)
     registry.register_component(HEADER)

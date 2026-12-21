@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from mcms.components.component import Component
     from mcms.files.images import ImageDetails
+    from mcms.render.tree import RenderTree
 
 
 class ComponentLookup(Protocol):
@@ -22,4 +23,12 @@ class ImageLookup(Protocol):
 
     def image_for_url(self, url: str, /) -> ImageDetails | None:
         """Return how to show the library image at ``url``; ``None`` if it is not one."""
+        ...
+
+
+class SectionLookup(Protocol):
+    """What rendering needs to show shared sections: a section's tree by identifier."""
+
+    def section_tree(self, identifier: str, /) -> RenderTree | None:
+        """Return the tree of the section ``identifier``; ``None`` if there is none."""
         ...

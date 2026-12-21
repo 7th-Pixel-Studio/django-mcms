@@ -264,6 +264,12 @@ Animation definitions are keyframes in the theme, compiled to `@keyframes`. Elem
 
 ---
 
+## Shared section
+
+A part of a page edited once and placed on many pages and layouts of a site, by its identifier. It has a draft and a published version; pages show the published one, so publishing it changes every page at once. Unlike a template, it is not copied into the page (added after 0.2.0).
+
+---
+
 ## Rendition
 
 A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image's renditions in `srcset` and the browser downloads the smallest one that is sharp on its screen. The original is never changed.

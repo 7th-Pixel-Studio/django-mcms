@@ -27,7 +27,27 @@ All notable changes to django-mcms are recorded here. The format follows
   by folder, move a selection to another folder. Migration
   `mcms_files.0002`.
 - `mcms.core.models.OrderedJSONField`.
+- Shared sections (`mcms.sections`, ADR-019): parts of a page edited once and
+  placed on many pages and layouts of a site, with a draft and a published
+  version. **MCMS Shared sections** in the admin (state, where each is used;
+  a section in use cannot be deleted) and a section editor with
+  **Publish**. The new component `shared_section` places one; its field
+  offers the site's sections, with **Edit shared section** and **Make it
+  part of this page** (editor operation `detach_section`). A section shows
+  the visitor's and the address's data, not the page's, and cannot hold
+  another (event codes `render.section_missing`, `render.section_nested`).
+  Pages' search text includes their sections' text. New app
+  `mcms.sections.apps.MCMSSectionsConfig` in `MCMS_APPS` (migration
+  `mcms_sections.0001`).
 - CI runs the tests once without the optional extras.
+
+### Changed
+
+- `Renderer.render()` takes `sections` (a `SectionLookup`);
+  `PageRepository.publish()` and `mcms.pages.search.extract_text()` take
+  `sections` too, to include their text. `MCMSRuntime.sections_for(site_id)`.
+- The "MCMS Editors" group also gets the shared sections' permissions (on
+  the next `migrate`).
 
 ### Fixed
 

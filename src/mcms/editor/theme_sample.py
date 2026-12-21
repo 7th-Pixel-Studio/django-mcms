@@ -39,10 +39,12 @@ VARIANT_FIELDS = frozenset(
 )
 
 #: Components never shown on their own: shown inside their parent instead,
-#: or with no look of their own (``empty``).
+#: or with no look of their own (``empty``, and ``shared_section``, which
+#: shows a site's section).
 PARTS = frozenset(
     {
         "empty",
+        "shared_section",
         "list_item",
         "option",
         "legend",

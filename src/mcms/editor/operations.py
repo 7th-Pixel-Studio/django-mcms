@@ -19,13 +19,17 @@ from collections.abc import Callable, Mapping
 from typing import Any, Protocol
 from uuid import UUID
 
+from mcms.components.components.structure.shared_section import (
+    SECTION_FIELD,
+    SHARED_SECTION_COMPONENT,
+)
 from mcms.core.event_codes import EventCode
 from mcms.core.exceptions import MCMSError
 from mcms.design.checker import IDENTIFIER, check_element_style, check_value
 from mcms.design.theme import Theme
 from mcms.editor.endpoints import EndpointError
 from mcms.render.node import RenderNode
-from mcms.render.protocols import ComponentLookup
+from mcms.render.protocols import ComponentLookup, SectionLookup
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.render.tree import RenderTree
 
@@ -43,11 +47,14 @@ TREE_OPERATIONS = frozenset(
         "restore",
         "save",
         "publish",
+        "detach_section",
     }
 )
 
 #: Tree operations that create a new subtree; the endpoint reports its root.
-CREATING_OPERATIONS = frozenset({"add_child", "add_template", "duplicate", "paste"})
+CREATING_OPERATIONS = frozenset(
+    {"add_child", "add_template", "duplicate", "paste", "detach_section"}
+)
 
 #: Theme operations ("sections") the editor may send.
 THEME_SECTIONS = frozenset(
@@ -231,9 +238,14 @@ def apply_tree_operation(
     *,
     component_registry: ComponentLookup,
     template_registry: TemplateLookup,
+    sections: SectionLookup | None = None,
 ) -> list[UUID]:
     """
     Apply ``operation`` to ``tree`` in place.
+
+    ``sections`` (the site's published shared sections) is needed by
+    ``detach_section``, which replaces a shared section element with a copy
+    of the section's content.
 
     Returns
     -------
@@ -341,6 +353,29 @@ def apply_tree_operation(
         )
         return tree.subtree_ids(root.id)
 
+    if operation == "detach_section":
+        node_id = require_uuid(data, "nodeId")
+        node = tree.get_node(node_id)
+        if node.component_id != SHARED_SECTION_COMPONENT:
+            raise invalid(
+                "Only a shared section can be made part of the page.", node_id=node_id
+            )
+        parent = tree.get_parent(node_id)
+        if parent is None:
+            raise invalid("The root node cannot be replaced.", node_id=node_id)
+        identifier = str(node.values.get(SECTION_FIELD) or "").strip()
+        section = sections.section_tree(identifier) if sections and identifier else None
+        if section is None:
+            raise invalid(
+                f"The shared section {identifier!r} is not published on this "
+                "site, so there is nothing to copy.",
+                node_id=node_id,
+            )
+        position = tree.children_mapping[parent.id].index(node_id)
+        root = tree.insert_tree(parent.id, section, index=position)
+        tree.remove(node_id=node_id)
+        return tree.subtree_ids(root.id)
+
     if operation == "restore":
         raise invalid("'restore' replaces the whole tree; use the endpoint.")
 
@@ -357,6 +392,7 @@ def apply_validated_tree_operation(
     *,
     component_registry: ComponentLookup,
     template_registry: TemplateLookup,
+    sections: SectionLookup | None = None,
 ) -> RenderTree:
     """
     Apply ``operation`` to a copy of ``tree`` and return the validated copy.
@@ -384,6 +420,7 @@ def apply_validated_tree_operation(
             data,
             component_registry=component_registry,
             template_registry=template_registry,
+            sections=sections,
         )
         working.validate()
     except EndpointError:

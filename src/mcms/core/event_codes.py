@@ -31,6 +31,11 @@ class EventCode(StrEnum):
     RENDER_MOTION_IGNORED = "render.motion_ignored"
     #: An element's access rule is not valid; the element was hidden.
     RENDER_ACCESS_INVALID = "render.access_invalid"
+    #: A shared section element names no section, or one the site has not
+    #: published; nothing was shown in its place.
+    RENDER_SECTION_MISSING = "render.section_missing"
+    #: A shared section holds another shared section element; it was left out.
+    RENDER_SECTION_NESTED = "render.section_nested"
     #: A data expression in an attribute could not be resolved.
     RENDER_ATTRIBUTE_UNRESOLVED = "render.attribute_unresolved"
     #: A URL attribute would run code (``javascript:`` and the like); it was

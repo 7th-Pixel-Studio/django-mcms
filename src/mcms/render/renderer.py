@@ -34,6 +34,10 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 
 from mcms.components.component import Component
+from mcms.components.components.structure.shared_section import (
+    SECTION_FIELD,
+    SHARED_SECTION_COMPONENT,
+)
 from mcms.components.global_fields import (
     ACCESS_FIELD,
     MOTION_DELAY_FIELD,
@@ -89,7 +93,7 @@ from mcms.render.exceptions import (
     RenderNodeValidationError,
 )
 from mcms.render.node import RenderNode
-from mcms.render.protocols import ComponentLookup, ImageLookup
+from mcms.render.protocols import ComponentLookup, ImageLookup, SectionLookup
 from mcms.render.safety import is_unsafe_url
 from mcms.render.tree import RenderTree
 
@@ -115,6 +119,9 @@ class RenderMode(StrEnum):
 #: CSS class of the placeholder shown in the editor for a failed node.
 ERROR_PLACEHOLDER_CLASS = "mcms-render-error"
 
+#: CSS class of the note the editor shows for a shared section it cannot show.
+SECTION_NOTE_CLASS = "mcms-section-note"
+
 _PLACEHOLDER_STYLE = (
     "border:2px dashed #b91c1c;background:#fef2f2;color:#7f1d1d;"
     "padding:8px 12px;font:14px/1.4 system-ui,sans-serif;"
@@ -138,6 +145,20 @@ _render_debug: ContextVar[bool] = ContextVar("mcms_render_debug", default=False)
 
 #: The viewer of the render in progress (who sees which elements).
 _viewer: ContextVar[Viewer] = ContextVar("mcms_render_viewer", default=GUEST)
+
+#: Where the render in progress finds shared sections (none: they show nothing).
+_sections: ContextVar[SectionLookup | None] = ContextVar(
+    "mcms_render_sections", default=None
+)
+
+#: Whether a shared section is being rendered (a section cannot hold another).
+_in_section: ContextVar[bool] = ContextVar("mcms_render_in_section", default=False)
+
+#: The data every element starts with (URL, query, viewer): a shared section
+#: is rendered with it, never with the data of the page around it.
+_root_data: ContextVar[RuntimeDataContext | None] = ContextVar(
+    "mcms_render_root_data", default=None
+)
 
 #: Library images already looked up in the render in progress, by URL.
 _images: ContextVar[dict[str, ImageDetails | None] | None] = ContextVar(
@@ -286,6 +307,7 @@ class Renderer:
         url_parameters: Mapping[str, str] | None = None,
         viewer: Viewer | None = None,
         report: RenderReport | None = None,
+        sections: SectionLookup | None = None,
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -315,6 +337,9 @@ class Renderer:
         report:
             Filled in with what the render found out (whether it depends on
             the viewer).
+        sections:
+            Where shared section elements find their section (the site's
+            published sections). Without it they show nothing.
 
         Raises
         ------
@@ -332,6 +357,9 @@ class Renderer:
         who = viewer if viewer is not None else GUEST
         viewer_token = _viewer.set(who)
         images_token = _images.set({})
+        sections_token = _sections.set(sections)
+        in_section_token = _in_section.set(False)
+        root_data_token = _root_data.set(None)
         try:
             # Structure only: node values are checked per node, inside each
             # node's error boundary, so one bad node cannot stop the page.
@@ -349,6 +377,7 @@ class Renderer:
                 request=request,
                 viewer=who,
             )
+            _root_data.set(data_context)
 
             with tracking_viewer_use() as used:
                 html = self.render_node(
@@ -364,6 +393,9 @@ class Renderer:
             # mcms.render.element_styles), after the elements they style.
             return html + style_element(element_rules.get() or {})
         finally:
+            _root_data.reset(root_data_token)
+            _in_section.reset(in_section_token)
+            _sections.reset(sections_token)
             _images.reset(images_token)
             _viewer.reset(viewer_token)
             element_rules.reset(rules_token)
@@ -548,6 +580,11 @@ class Renderer:
 
         if tag.lower() in self.VOID_ELEMENTS:
             return f"<{tag}{attributes}>"
+
+        if node.component_id == SHARED_SECTION_COMPONENT:
+            # The section's own content, never the node's children.
+            section = self._render_shared_section(node, design_context, event_collector)
+            return f"<{tag}{attributes}>{section}</{tag}>"
 
         content += self._render_content(
             component,
@@ -818,6 +855,74 @@ class Renderer:
                     f'alt="{escape(details.alt_text, quote=True)}"'
                 )
         return details.focal_point
+
+    def _render_shared_section(
+        self,
+        node: RenderNode,
+        design_context: DesignContext | None,
+        event_collector: MCMSEventCollector | None,
+    ) -> str:
+        """
+        Return the HTML of the shared section a node places.
+
+        The section is rendered with the data every element starts with (URL,
+        query, viewer), not the data of the page around it, so it looks the
+        same wherever it is placed. A section inside a section, or one that
+        does not exist, shows nothing (the editor sees a note) and is
+        reported.
+        """
+        identifier = str(node.values.get(SECTION_FIELD) or "").strip()
+        editor = _render_mode.get() is RenderMode.EDITOR
+
+        def missing(message: str, code: EventCode) -> str:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=code,
+                message=message,
+                node=node,
+                field=SECTION_FIELD,
+            )
+            if editor:
+                return str(
+                    format_html(
+                        '<p class="{}" style="{}">{}</p>',
+                        SECTION_NOTE_CLASS,
+                        _PLACEHOLDER_STYLE,
+                        message,
+                    )
+                )
+            return ""
+
+        if _in_section.get():
+            return missing(
+                "A shared section cannot hold another shared section; it was left out.",
+                EventCode.RENDER_SECTION_NESTED,
+            )
+        if not identifier:
+            return missing(
+                "Choose the shared section to show (its identifier).",
+                EventCode.RENDER_SECTION_MISSING,
+            )
+        lookup = _sections.get()
+        tree = lookup.section_tree(identifier) if lookup is not None else None
+        if tree is None:
+            return missing(
+                f"The shared section {identifier!r} does not exist on this site "
+                "or is not published yet.",
+                EventCode.RENDER_SECTION_MISSING,
+            )
+        token = _in_section.set(True)
+        try:
+            return self.render_node(
+                tree.root,
+                tree,
+                design_context,
+                _root_data.get(),
+                event_collector=event_collector,
+            )
+        finally:
+            _in_section.reset(token)
 
     def _image_details(self, url: str) -> ImageDetails | None:
         """Return the library's details of the image at ``url`` (once per render)."""

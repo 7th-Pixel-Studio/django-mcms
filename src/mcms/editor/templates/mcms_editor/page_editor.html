@@ -25,6 +25,8 @@
       <div class="editor-brand">
         {% if return_page == "Pages" %}
           <a href="{% url 'admin:mcms_pages_pagemodel_changelist' %}" class="mcms-editor-back">← {{ return_page }}</a>
+        {% elif is_section_editor %}
+          <a href="{% url 'admin:mcms_sections_sharedsectionmodel_changelist' %}" class="mcms-editor-back">← {{ return_page }}</a>
         {% else %}
           <a href="{% url 'admin:mcms_layouts_layoutmodel_changelist' %}" class="mcms-editor-back">← {{ return_page }}</a>
         {% endif %}
@@ -36,12 +38,15 @@
         <button type="button" id="action-undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button type="button" id="action-redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
         <button type="button" id="action-shortcuts" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
-        {% if not is_layout_editor %}
+        {% if not is_layout_editor and not is_section_editor %}
         <label for="layout-selector">Select Layout:</label>
         <select id="layout-selector">
           <option value="">None</option>
         </select>
-        <button type="button" id="action-publish"{% if published %} hidden{% endif %}>Publish</button>
+        {% endif %}
+        {% if not is_layout_editor %}
+        <button type="button" id="action-publish"{% if published %} hidden{% endif %}
+          {% if is_section_editor %}title="Pages show the section as published"{% endif %}>Publish</button>
         {% endif %}
         <button type="button" id="action-save">Save</button>
       </div>
@@ -143,6 +148,7 @@
     {{ published|json_script:'mcms-editor-published' }}
     {{ data_mapping|json_script:'mcms-editor-data-mapping' }}
     {{ templates|json_script:'mcms-editor-templates' }}
+    {{ sections|json_script:'mcms-editor-sections' }}
     {{ data_context_types|json_script:'mcms-data-context-types' }}
     {{ layout_options|json_script:'mcms-layout-options' }}
     {{ selected_layout|json_script:'mcms-selected-layout' }}

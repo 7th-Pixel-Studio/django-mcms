@@ -27,6 +27,9 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views import View
 
+from mcms.components.components.structure.shared_section import (
+    SHARED_SECTION_COMPONENT,
+)
 from mcms.components.global_fields import MOTION_TRIGGER_LABELS
 from mcms.core.access import AUDIENCE_LABELS, EVERYTHING, OPERATOR_LABELS
 from mcms.core.event_codes import EventCode
@@ -63,6 +66,8 @@ from mcms.pages.page import Page
 from mcms.render.renderer import RenderMode
 from mcms.render.tree import RenderTree
 from mcms.runtime import MCMSRuntime, get_runtime
+from mcms.sections.repository import SectionRepository
+from mcms.sections.section import SharedSection
 from mcms.sites.services import can_edit_site, editable_site_ids
 from mcms.templates.enums import TemplateKind
 
@@ -186,6 +191,14 @@ def _load_layout(runtime: MCMSRuntime, layout_id: str) -> MCMSLayout:
         raise _not_found("This layout") from error
 
 
+def _load_section(repository: SectionRepository, section_id: str) -> SharedSection:
+    """Return the shared section; raise 404 if there is none."""
+    try:
+        return repository.get_by_id(UUID(section_id))
+    except (MCMSError, ValueError) as error:
+        raise _not_found("This shared section") from error
+
+
 def _load_theme(runtime: MCMSRuntime, theme_id: str) -> UUID:
     """Return the theme's id after checking it exists; raise 404 otherwise."""
     try:
@@ -256,6 +269,8 @@ def render_canvas(
         # Every element, whatever its access rule: the editor marks them, and
         # "Preview as" hides them in the browser.
         viewer=EVERYTHING,
+        # Shared sections as visitors see them: their published version.
+        sections=runtime.sections_for(site_id),
     )
 
 
@@ -351,12 +366,14 @@ def perform_tree_operation(
             raise invalid(f"Layout {layout!r} does not exist on this site.")
 
     old_tree = page.render_tree
+    sections = runtime.sections_for(page.site_id)
     new_tree = apply_validated_tree_operation(
         old_tree,
         operation,
         call.data,
         component_registry=runtime.component_registry,
         template_registry=_template_registry(),
+        sections=sections,
     )
 
     # Only a valid result reaches this point: save it.
@@ -364,7 +381,7 @@ def perform_tree_operation(
     page.layout = layout
     runtime.page_repository.update_version(page)
     if operation == "publish":
-        page = runtime.page_repository.publish(page.id)
+        page = runtime.page_repository.publish(page.id, sections=sections)
     # The Publish button shows only when there is something to publish.
     published = not runtime.page_repository.has_unpublished_changes(page.id)
 
@@ -397,6 +414,7 @@ def perform_layout_operation(
         call.data,
         component_registry=runtime.component_registry,
         template_registry=_template_registry(for_layout=True),
+        sections=runtime.sections_for(layout.site_id),
     )
     if MCMSLayout.get_content_node(new_tree) is None:
         # Pages could not be shown inside it: refused, nothing is saved.
@@ -413,6 +431,56 @@ def perform_layout_operation(
         published=True,
         site_id=layout.site_id,
         created_node=_created(operation, old_tree, layout.render_tree),
+    )
+
+
+@editor_endpoint("section.tree")
+def perform_section_operation(
+    request: HttpRequest, call: EditorRequest, section_id: str
+) -> Mapping[str, Any]:
+    """
+    Apply a tree operation to a shared section's draft, save it, and return
+    the new state. ``publish`` also makes the draft what pages show.
+
+    A section cannot hold another shared section: such a change is refused.
+    """
+    runtime = get_runtime()
+    repository = SectionRepository()
+    section = _load_section(repository, section_id)
+    _check_site(request.user, section.site_id)
+
+    operation = tree_operation_name(call.data)
+    if operation == "detach_section":
+        raise invalid("A shared section holds no shared sections to copy.")
+    old_tree = section.draft_tree
+    new_tree = apply_validated_tree_operation(
+        old_tree,
+        operation,
+        call.data,
+        component_registry=runtime.component_registry,
+        template_registry=_template_registry(),
+    )
+    if any(
+        new_tree.get_node(node_id).component_id == SHARED_SECTION_COMPONENT
+        for node_id in new_tree.subtree_ids(new_tree.root_id)
+    ):
+        raise invalid("A shared section cannot hold another shared section.")
+
+    section.draft_tree = new_tree
+    repository.save_draft(section)
+    if operation == "publish":
+        section = repository.publish(section.id)
+    published = not repository.has_unpublished_changes(repository.get_by_id(section.id))
+
+    _succeeded(call.events, f"section.tree.{operation}", f"{operation} succeeded.")
+    return serialize_editor_state(
+        runtime,
+        new_tree,
+        call.events,
+        layout=None,
+        published=published,
+        site_id=section.site_id,
+        created_node=_created(operation, old_tree, new_tree),
     )
 
 
@@ -627,6 +695,70 @@ class LayoutEditorView(EditorRequiredMixin, View):
         )
 
 
+class SectionEditorView(EditorRequiredMixin, View):
+    """The shared section editor (the page editor, pointed at a section)."""
+
+    template_name = "mcms_editor/page_editor.html"
+
+    def get(self, request: HttpRequest, section_id: str) -> HttpResponse:
+        """Show the section editor, on the section's draft."""
+        runtime = get_runtime()
+        repository = SectionRepository()
+        try:
+            section = repository.get_by_id(UUID(section_id))
+        except (MCMSError, ValueError) as error:
+            raise Http404("This shared section does not exist.") from error
+        if not can_edit_site(request.user, section.site_id):
+            raise PermissionDenied("You may not edit this site's shared sections.")
+
+        events = MCMSEventCollector()
+        context = editor_page_context(
+            runtime, section.draft_tree, events, section.site_id, for_section=True
+        )
+        return render(
+            request,
+            self.template_name,
+            {
+                **context,
+                "page": section,
+                "page_id": str(section.id),
+                "return_page": "Shared sections",
+                "title": section.name,
+                "tree_operation_url": operation_url_prefix(
+                    "section-operation", "section_id", section.id
+                ),
+                "published": not repository.has_unpublished_changes(section),
+                "events": events.serialize(
+                    include_traceback=may_see_tracebacks(request)
+                ),
+                "layout_options": [],
+                "selected_layout": None,
+                # Drafts and Publish, like a page; no layout.
+                "is_section_editor": True,
+            },
+        )
+
+
+def site_sections(site_id: int | None) -> list[dict[str, Any]]:
+    """
+    Return the site's shared sections for the editor: identifier, name,
+    whether pages show it yet, and the URL of its editor.
+    """
+    if site_id is None:
+        return []
+    return [
+        {
+            "identifier": section.identifier,
+            "name": section.name,
+            "published": section.published_tree is not None,
+            "edit_url": reverse(
+                "mcms_editor:section_edit", kwargs={"section_id": str(section.id)}
+            ),
+        }
+        for section in SectionRepository().all(site_id)
+    ]
+
+
 def editor_page_context(
     runtime: MCMSRuntime,
     render_tree: RenderTree,
@@ -635,11 +767,14 @@ def editor_page_context(
     *,
     layout: str | None = None,
     for_layout: bool = False,
+    for_section: bool = False,
 ) -> dict[str, Any]:
     """
-    Return the template context shared by the page and layout editors.
+    Return the template context shared by the page, layout and section editors.
 
     ``for_layout``: the layout editor (it also offers layout templates).
+    ``for_section``: the section editor (it offers no shared sections: a
+    section cannot hold another).
     """
     children_mapping, parent_mapping = tree_mappings(render_tree)
     templates = _template_registry(for_layout=for_layout)
@@ -650,7 +785,12 @@ def editor_page_context(
         ),
         "nodes": render_tree.nodes.serialize(),
         "tree": tree_state(render_tree),
-        "components": runtime.component_registry.serialize(),
+        # The section editor does not offer the Shared section element.
+        "components": {
+            identifier: component
+            for identifier, component in runtime.component_registry.serialize().items()
+            if not (for_section and identifier == SHARED_SECTION_COMPONENT)
+        },
         "theme_css": design_context.compile(),
         # The theme's breakpoints, smallest first, for an element's
         # responsive styles in the style editor.
@@ -682,6 +822,8 @@ def editor_page_context(
         # page could not read.
         "data_mapping": runtime.data_registry.describe(),
         "templates": templates.choices(),
+        # The site's shared sections, for the Shared section element.
+        "sections": [] if for_section else site_sections(site_id),
         "editor_plugins": get_editor_plugins(),
         "editor_plugin_styles": get_editor_plugin_styles(),
         "data_context_types": [

@@ -16,6 +16,10 @@ Turns a render tree (a page's or layout's components) into HTML.
   `height`, the file's alt text when its own is empty, and its focal point
   (`--mcms-focal`); each URL is looked up once per render, and a failed
   lookup leaves the image as it is.
+  With `sections` (a `SectionLookup`, passed to `render()`), a
+  `shared_section` element shows the section's tree inside it, rendered with
+  the data every element starts with (URL, query, viewer), not the page's;
+  a section inside a section is left out ([ADR-019](../Architecture/Architecture-Decision-Records/ADR-019-Shared-Sections.md)).
 
 ## Safety
 

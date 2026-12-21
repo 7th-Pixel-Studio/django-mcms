@@ -28,7 +28,10 @@ def test_every_component_is_on_the_sample_page() -> None:
     tree = theme_sample_tree(registry.items())
 
     shown = {node.component_id for node in tree.nodes.values()}
-    assert {identifier for identifier, _ in registry.items()} - shown == {"empty"}
+    assert {identifier for identifier, _ in registry.items()} - shown == {
+        "empty",
+        "shared_section",
+    }
 
 
 def test_every_variant_is_shown() -> None:
