@@ -71,6 +71,31 @@ column; ticking **Active** on one theme unticks the others).
 Themes are shared by every site in the installation. To change one site's
 look only, clone the theme and choose the copy for that site.
 
+## Export and import
+
+A theme can be moved between installations as one JSON file.
+
+- **Export**: in **MCMS Design › Themes**, the **Export** button on a
+  theme's row downloads `<identifier>.json`. In the theme editor,
+  **Export** downloads the theme as it is on screen, unsaved changes
+  included.
+- **Import**: **Import theme** (above the list) takes a `.json` file. The
+  theme is checked first; a theme with errors is not imported and each
+  error is listed with its place in the file. If a theme with the same
+  identifier exists, you choose: **replace it** (it keeps its sites and
+  whether it is active) or **import a copy** under another identifier.
+
+Both need permission to add and change themes (superusers and the "MCMS
+Editors" group have it). From
+the command line:
+
+```bash
+python manage.py mcms_theme export studio-light --output studio-light.json
+python manage.py mcms_theme import studio-light.json --as-copy studio-light-2
+```
+
+A seed bundle's `theme.json` imports the same way.
+
 ## Keep a theme in your repository
 
 A theme can live as a JSON file in a seed bundle of your own, loaded with

@@ -1,0 +1,73 @@
+{% extends 'admin/base_site.html' %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_design_thememodel_changelist' %}">Themes</a>
+    &rsaquo; Import a theme
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main" class="mcms-theme-import">
+    <p>
+      Import a theme exported from MCMS (the <strong>Export</strong> button in the themes list or the theme
+      editor), or a seed bundle's <code>theme.json</code>. The theme is checked first; a theme with errors is not
+      imported, and each error is listed with its place in the file.
+    </p>
+
+    {% if error %}
+      <p class="errornote">{{ error }}</p>
+    {% endif %}
+    {% if problems %}
+      <ul class="errorlist mcms-theme-problems">
+        {% for problem in problems %}
+          <li><code>{{ problem.path }}</code>: {{ problem.message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <p class="errornote">{{ form.non_field_errors|join:" " }}</p>
+      {% endif %}
+      {{ form.data }}
+
+      {% if conflict %}
+        <fieldset class="module aligned">
+          <h2>A theme with the identifier <code>{{ conflict }}</code> exists</h2>
+          <div class="form-row">
+            {{ form.on_conflict }}
+          </div>
+          <div class="form-row">
+            <label for="{{ form.copy_identifier.id_for_label }}">{{ form.copy_identifier.label }}:</label>
+            {{ form.copy_identifier }}
+            <div class="help">Lowercase letters, digits and '-'. Used only for a copy.</div>
+          </div>
+          <div class="form-row">
+            <label for="{{ form.copy_name.id_for_label }}">{{ form.copy_name.label }}:</label>
+            {{ form.copy_name }}
+            <div class="help">Empty: the theme's name followed by "(copy)".</div>
+          </div>
+        </fieldset>
+        <div class="submit-row">
+          <input type="submit" value="Import" class="default">
+          <a href="{% url 'admin:mcms_design_thememodel_import' %}" class="button">Choose another file</a>
+        </div>
+      {% else %}
+        <fieldset class="module aligned">
+          <div class="form-row">
+            <label for="{{ form.upload.id_for_label }}">{{ form.upload.label }}:</label>
+            {{ form.upload }}
+            <div class="help">{{ form.upload.help_text }}</div>
+          </div>
+        </fieldset>
+        <div class="submit-row">
+          <input type="submit" value="Import" class="default">
+          <a href="{% url 'admin:mcms_design_thememodel_changelist' %}" class="button">Back to themes</a>
+        </div>
+      {% endif %}
+    </form>
+  </div>
+{% endblock %}

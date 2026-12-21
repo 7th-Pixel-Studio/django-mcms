@@ -19,8 +19,12 @@ Loading is all or nothing: if any part fails, nothing is saved.
 | Usage | Does |
 | --- | --- |
 | `mcms_theme check [THEME …] [--errors-only]` | Checks themes: files (`path/to/theme.json`) or stored identifiers; none means every stored theme |
+| `mcms_theme export THEME [--output FILE]` | Writes a stored theme's file (to the terminal without `--output`) |
+| `mcms_theme import FILE [--replace \| --as-copy IDENTIFIER [--name NAME]]` | Imports a theme file. If its identifier is taken: `--replace` gives that theme the file's design (it keeps its sites and active flag), `--as-copy` imports it under another identifier (name: `--name`, or the file's followed by "(copy)"); without either, nothing is saved |
 
-Exits with an error status when a theme has errors.
+Exits with an error status when a theme has errors (`check`), or when an
+import is refused; the checker's errors are listed, each with its place in
+the file.
 
 ## mcms_reindex
 

@@ -22,6 +22,7 @@ import {
   theme,
   themeId,
 } from "./context.js";
+import { themeFile } from "../core/theme_file.js";
 import { bindShortcutHelp, showShortcutHelp } from "../shared/help.js";
 import { bindShortcuts } from "../shared/shortcuts.js";
 import { redoButton, refreshThemeSaving, undoButton } from "./dirty.js";
@@ -82,6 +83,20 @@ if (previewSelect) {
     }
   });
 }
+
+/* Export: the working copy, unsaved changes included, as a file. */
+document.getElementById("action-export")?.addEventListener("click", () => {
+  const file = themeFile(window.MCMS_THEME_EDITOR.theme);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([file.text], { type: "application/json" }),
+  );
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
 
 if (saveButton) {
   // saveButton.disabled = true;

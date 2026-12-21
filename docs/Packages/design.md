@@ -82,6 +82,17 @@ A bundle adds a theme, a layout `main` and a home page at `/`; on a site that
 already has those, they are skipped. To start your own theme, copy a
 bundle's `theme.json`, change its identifier and name, and adjust the tokens.
 
+## Theme files
+
+`mcms.design.transfer` exports and imports themes as files: the theme's
+JSON with `"mcms_theme_format": 1` (optional on import, so seed bundles'
+`theme.json` files import too). `import_theme(data, repository,
+on_conflict=OnConflict.REPLACE | COPY | REFUSE)` checks the theme first and
+raises `ThemeImportError` (with `problems`) or, for a taken identifier
+without a choice, `ThemeExistsError`. Files over 2 MB, files that are not
+UTF-8 JSON objects, and newer formats are refused. The admin (**Export**,
+**Import theme**) and `mcms_theme export` / `import` use it.
+
 ## Checking themes
 
 ```bash

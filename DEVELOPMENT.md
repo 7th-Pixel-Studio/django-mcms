@@ -168,8 +168,8 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M7a | Typing, docstrings and tests of `mcms.content`, `mcms.templates`, `mcms.files`, `mcms.layouts`; ratchets emptied | Done (17 Dec 2026) |
 | M7b | Guides, API reference, architecture docs and ADRs current, README | Done (19 Dec 2026): all manual tests (`TESTS.md`) passed after fixes M7b-fix1 to fix17 (fix5 withdrawn); all checks green |
 | M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | Done (19 Dec 2026): **django-mcms 0.1.0 released on PyPI** |
-| M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Delivered (awaiting checks) |
-| M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Not started (0.2.0) |
+| M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Done (21 Dec 2026) |
+| M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Delivered (awaiting checks) |
 | M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Not started (0.2.0) |
 | M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Not started (0.2.0) |
 | M12 | Content essentials: media, shared sections, menus: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
@@ -383,30 +383,35 @@ Amendment 2 and `mcms.design.motion`.
   `scripts/build_baseline_bundles.py` with a new layout and home page using
   animations and effects (checked in headless Chrome, desktop and mobile);
   guides, API reference, ADR, glossary, CHANGELOG and `TESTS.md` section 13
-- [ ] Checks pass on your machine
-- [ ] `TESTS.md` section 13 (and 6) passed by hand
+- [x] Checks pass on your machine (21 Dec 2026)
+- [x] `TESTS.md` section 13 (and 6) passed by hand (21 Dec 2026)
 
 ### M9: Theme export and import
 
 Part of 0.2.0. The JSON format exists already (`theme.json` in seed bundles,
 checked by `mcms_theme check`); M9 adds the parts people use.
 
-- [ ] **Export** button on the theme admin (and in the theme editor):
-  downloads the theme as `<identifier>.json`, including M8's animations
-  and effects
-- [ ] **Import** on the theme admin: upload a `.json` file; the theme
-  checker runs first and a theme with errors is refused, with each error
-  and its place in the file
-- [ ] An existing identifier asks for a choice: replace the theme (it keeps
-  its sites) or import it as a copy under a new identifier
-- [ ] Import and export limited to users allowed to add and change themes
+- [x] **Export** button on the theme admin (and in the theme editor, where
+  it exports the working copy): downloads the theme as
+  `<identifier>.json` (with `"mcms_theme_format": 1`), including M8's
+  animations and effects
+- [x] **Import theme** on the theme admin: upload a `.json` file (at most
+  2 MB, UTF-8 JSON); the theme checker runs first and a theme with errors
+  is refused, with each error and its place in the file
+- [x] An existing identifier asks for a choice: replace the theme (it keeps
+  its id, sites and active flag) or import it as a copy under a new
+  identifier and name
+- [x] Import and export limited to users allowed to add and change themes
   (superusers by default)
-- [ ] `mcms_theme export THEME [--output FILE]` and
-  `mcms_theme import FILE [--replace | --as-copy IDENTIFIER]`
-- [ ] Exporting then importing gives back the same theme (tested for the
-  default and the six baseline themes)
-- [ ] Guide (*Themes*), API reference (commands) and `TESTS.md`
+- [x] `mcms_theme export THEME [--output FILE]` and
+  `mcms_theme import FILE [--replace | --as-copy IDENTIFIER [--name NAME]]`;
+  `mcms_theme check` on a stored theme now includes its effects
+- [x] Exporting then importing gives back the same theme (tested for the
+  default and the six baseline themes); service in `mcms.design.transfer`
+- [x] Guide (*Themes*), API reference (commands), `mcms.design` docs,
+  CHANGELOG and `TESTS.md` section 6
 - [ ] Checks pass on your machine
+- [ ] `TESTS.md` 6.10 to 6.14 passed by hand
 
 ### M10: Viewer context and access rules
 

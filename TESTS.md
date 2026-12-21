@@ -421,6 +421,32 @@ Uses the demo's **destinations** source.
   empty new style too), can be edited, and is still there after **Save** and
   a reload.
 - [ ] **6.9** Choose the original theme for the site again.
+- [ ] **6.10 Export.** In the themes list, **Export** on the copy downloads
+  `<identifier>.json`. Open it: it starts with `"mcms_theme_format": 1` and
+  has `metadata`, `tokens`, `styles`, `animations` and `effects`. In the
+  theme editor of the copy, change `color.accent` (do not save) and click
+  **Export**: the downloaded file has the new colour.
+- [ ] **6.11 Import a new theme.** In the file from 6.10, change
+  `metadata.identifier` to `imported-theme` and `metadata.name` to
+  `Imported`. **Import theme**, choose the file, **Import**: "The theme
+  Imported (imported-theme) is imported." It is in the list (not active)
+  and opens in the editor.
+- [ ] **6.12 Replace.** Import the same file again: the page says a theme
+  with the identifier `imported-theme` exists and offers **Replace it** or
+  **Import a copy**. Choose **Replace it**: it is replaced, and the list
+  still has one *imported-theme*. Choose it for *example.com* in Site
+  settings first, then replace again: the site still uses it.
+- [ ] **6.13 Copy.** Import the file once more, choose **Import a copy**,
+  type `Copy 1` as the identifier: refused (lowercase letters, digits and
+  `-`), the choice is still shown. Type `imported-copy`: imported as
+  *Imported (copy)*.
+- [ ] **6.14 Refused files.** Import a text file renamed to `.json`: "The
+  file is not JSON". In a theme file, delete the `accent` token and
+  import: nothing is imported, and the errors are listed with their place
+  (`tokens.color.accent`…). As **editor** (the MCMS Editors group may add
+  and change themes), **Import theme** and **Export** work; as **staff**
+  (no theme permissions), <http://localhost:8000/admin/mcms_design/thememodel/import/>
+  answers 403. Afterwards, choose the original theme for the site again.
 
 ---
 

@@ -31,9 +31,16 @@ All notable changes to django-mcms are recorded here. The format follows
   and `muted`.
 - Event code `render.motion_ignored`.
 - `scripts/build_baseline_bundles.py` generates the baseline bundles.
+- Theme export and import: **Export** on each theme in the admin and in the
+  theme editor (the working copy, unsaved changes included), **Import
+  theme** in the admin (checked first; a taken identifier asks to replace
+  the theme or import a copy), `mcms_theme export` and `mcms_theme import`
+  (`--replace`, `--as-copy`), and `mcms.design.transfer`. Needs the add and
+  change permissions on themes.
 
 ### Changed
 
+- `mcms_theme check` on a stored theme now checks its effects too.
 - Reduced motion: every theme's CSS makes animations and transitions finish
   at once for visitors who ask for reduced motion.
 - Every theme's CSS starts with a document base (`box-sizing`, no body
