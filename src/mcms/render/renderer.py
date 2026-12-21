@@ -28,12 +28,21 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from html import escape
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.http import HttpRequest
 from django.utils.html import format_html
 
 from mcms.components.component import Component
+from mcms.components.components.navigation.menu import (
+    MENU_COMPONENT,
+    MENU_FIELD,
+    MENU_TOGGLE_FIELD,
+)
+from mcms.components.components.structure.shared_section import (
+    SECTION_FIELD,
+    SHARED_SECTION_COMPONENT,
+)
 from mcms.components.global_fields import (
     ACCESS_FIELD,
     MOTION_DELAY_FIELD,
@@ -88,10 +97,19 @@ from mcms.render.exceptions import (
     InvalidComponentReferenceError,
     RenderNodeValidationError,
 )
+from mcms.render.menus import menu_html, visible_links
 from mcms.render.node import RenderNode
-from mcms.render.protocols import ComponentLookup
+from mcms.render.protocols import (
+    ComponentLookup,
+    ImageLookup,
+    MenuLookup,
+    SectionLookup,
+)
 from mcms.render.safety import is_unsafe_url
 from mcms.render.tree import RenderTree
+
+if TYPE_CHECKING:
+    from mcms.files.images import ImageDetails
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +129,9 @@ class RenderMode(StrEnum):
 
 #: CSS class of the placeholder shown in the editor for a failed node.
 ERROR_PLACEHOLDER_CLASS = "mcms-render-error"
+
+#: CSS class of the note the editor shows for a shared section it cannot show.
+SECTION_NOTE_CLASS = "mcms-section-note"
 
 _PLACEHOLDER_STYLE = (
     "border:2px dashed #b91c1c;background:#fef2f2;color:#7f1d1d;"
@@ -135,6 +156,31 @@ _render_debug: ContextVar[bool] = ContextVar("mcms_render_debug", default=False)
 
 #: The viewer of the render in progress (who sees which elements).
 _viewer: ContextVar[Viewer] = ContextVar("mcms_render_viewer", default=GUEST)
+
+#: Where the render in progress finds shared sections (none: they show nothing).
+_sections: ContextVar[SectionLookup | None] = ContextVar(
+    "mcms_render_sections", default=None
+)
+
+#: Where the render in progress finds menus (none: they show nothing).
+_menus: ContextVar[MenuLookup | None] = ContextVar("mcms_render_menus", default=None)
+
+#: The path of the page being rendered, for the menus' current page.
+_current_path: ContextVar[str] = ContextVar("mcms_render_current_path", default="")
+
+#: Whether a shared section is being rendered (a section cannot hold another).
+_in_section: ContextVar[bool] = ContextVar("mcms_render_in_section", default=False)
+
+#: The data every element starts with (URL, query, viewer): a shared section
+#: is rendered with it, never with the data of the page around it.
+_root_data: ContextVar[RuntimeDataContext | None] = ContextVar(
+    "mcms_render_root_data", default=None
+)
+
+#: Library images already looked up in the render in progress, by URL.
+_images: ContextVar[dict[str, ImageDetails | None] | None] = ContextVar(
+    "mcms_render_images", default=None
+)
 
 
 @dataclass
@@ -253,9 +299,13 @@ class Renderer:
         component_registry: ComponentLookup,
         data_context_executor: DataContextExecutor,
         csrf_context: Mapping[str, object] | None = None,
+        image_lookup: ImageLookup | None = None,
     ) -> None:
         self.component_registry = component_registry
         self.data_context_executor = data_context_executor
+        # Finds library images behind <img src>, for srcset, size, alt text
+        # and focal point. Without it, images are written as they are.
+        self.image_lookup = image_lookup
         # Default used only when render() is called without a csrf_context.
         self.csrf_context = csrf_context
 
@@ -274,6 +324,9 @@ class Renderer:
         url_parameters: Mapping[str, str] | None = None,
         viewer: Viewer | None = None,
         report: RenderReport | None = None,
+        sections: SectionLookup | None = None,
+        menus: MenuLookup | None = None,
+        plugin_settings: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -303,6 +356,16 @@ class Renderer:
         report:
             Filled in with what the render found out (whether it depends on
             the viewer).
+        sections:
+            Where shared section elements find their section (the site's
+            published sections). Without it they show nothing.
+        menus:
+            Where menu elements find their menu (the site's menus). Without
+            it they show nothing. The request's path marks the current page.
+        plugin_settings:
+            The setting values of the plugins that are on
+            (``{plugin: {setting: value}}``), readable as
+            ``--plugin.<plugin>.<setting>--``.
 
         Raises
         ------
@@ -319,6 +382,12 @@ class Renderer:
         rules_token = element_rules.set({})
         who = viewer if viewer is not None else GUEST
         viewer_token = _viewer.set(who)
+        images_token = _images.set({})
+        sections_token = _sections.set(sections)
+        menus_token = _menus.set(menus)
+        path_token = _current_path.set(request.path if request is not None else "")
+        in_section_token = _in_section.set(False)
+        root_data_token = _root_data.set(None)
         try:
             # Structure only: node values are checked per node, inside each
             # node's error boundary, so one bad node cannot stop the page.
@@ -332,10 +401,15 @@ class Renderer:
                     "url": dict(url_parameters or {}),
                     "query": query,
                     "viewer": ViewerData(who.as_data()),
+                    "plugin": {
+                        identifier: dict(values)
+                        for identifier, values in (plugin_settings or {}).items()
+                    },
                 },
                 request=request,
                 viewer=who,
             )
+            _root_data.set(data_context)
 
             with tracking_viewer_use() as used:
                 html = self.render_node(
@@ -351,6 +425,12 @@ class Renderer:
             # mcms.render.element_styles), after the elements they style.
             return html + style_element(element_rules.get() or {})
         finally:
+            _root_data.reset(root_data_token)
+            _in_section.reset(in_section_token)
+            _current_path.reset(path_token)
+            _menus.reset(menus_token)
+            _sections.reset(sections_token)
+            _images.reset(images_token)
             _viewer.reset(viewer_token)
             element_rules.reset(rules_token)
             _render_debug.reset(debug_token)
@@ -535,6 +615,15 @@ class Renderer:
         if tag.lower() in self.VOID_ELEMENTS:
             return f"<{tag}{attributes}>"
 
+        if node.component_id == MENU_COMPONENT:
+            menu = self._render_menu(node, event_collector)
+            return f"<{tag}{attributes}>{menu}</{tag}>"
+
+        if node.component_id == SHARED_SECTION_COMPONENT:
+            # The section's own content, never the node's children.
+            section = self._render_shared_section(node, design_context, event_collector)
+            return f"<{tag}{attributes}>{section}</{tag}>"
+
         content += self._render_content(
             component,
             node,
@@ -677,6 +766,8 @@ class Renderer:
     ) -> str:
         """Render the attributes of a node's opening tag, with a leading space."""
         rendered_attributes: list[str] = []
+        # Where each attribute is in rendered_attributes, by name.
+        positions: dict[str, int] = {}
 
         for attribute_name, field_name in component.attribute_fields.items():
             if field_name not in values:
@@ -692,7 +783,14 @@ class Renderer:
             )
 
             if rendered:
+                positions[attribute_name] = len(rendered_attributes)
                 rendered_attributes.append(rendered)
+
+        focal_point = ""
+        if component.html_tag == "img" and "src" in positions:
+            focal_point = self._add_image_details(
+                component, values, data_context, rendered_attributes, positions
+            )
 
         classes = component.metadata.identifier
         variant = values.get(VARIANT_FIELD)
@@ -729,10 +827,200 @@ class Renderer:
         inline = inline.strip()
         if motion is not None:
             inline = f"{inline} {motion[1]}".strip() if inline else motion[1]
+        if focal_point:
+            inline = f"{inline} --mcms-focal: {focal_point};".strip()
         if inline:
             rendered_attributes.append(f'style="{escape(inline, quote=True)}"')
 
         return " " + " ".join(rendered_attributes)
+
+    def _add_image_details(
+        self,
+        component: Component,
+        values: Mapping[str, Any],
+        data_context: RuntimeDataContext | None,
+        rendered_attributes: list[str],
+        positions: dict[str, int],
+    ) -> str:
+        """
+        Add what the library knows of an ``<img>``'s file; return its focal point.
+
+        ``srcset`` and ``sizes`` (the smaller copies), ``width`` and ``height``
+        (so the page does not jump while it loads) and the file's alt text
+        when the element has none. Attributes the element sets itself are
+        kept. A failed lookup only leaves the image as it is.
+        """
+        if self.image_lookup is None:
+            return ""
+        field_name = next(
+            (
+                field
+                for attribute, field in component.attribute_fields.items()
+                if attribute == "src"
+            ),
+            None,
+        )
+        if field_name is None:
+            return ""
+        try:
+            url = self.data_value_resolver.resolve(
+                str(values[field_name]), data_context
+            )
+            details = self._image_details(str(url))
+        except Exception:
+            logger.warning("Looking up an image failed.", exc_info=True)
+            return ""
+        if details is None:
+            return ""
+
+        def add(name: str, value: str) -> None:
+            if name not in positions:
+                positions[name] = len(rendered_attributes)
+                rendered_attributes.append(f'{name}="{escape(value, quote=True)}"')
+
+        if details.srcset:
+            add("srcset", details.srcset)
+            add("sizes", details.sizes)
+        if details.width and details.height:
+            add("width", str(details.width))
+            add("height", str(details.height))
+        if details.alt_text:
+            position = positions.get("alt")
+            if position is None:
+                add("alt", details.alt_text)
+            elif rendered_attributes[position] in ('alt=""', "alt"):
+                rendered_attributes[position] = (
+                    f'alt="{escape(details.alt_text, quote=True)}"'
+                )
+        return details.focal_point
+
+    def _render_menu(
+        self, node: RenderNode, event_collector: MCMSEventCollector | None
+    ) -> str:
+        """
+        Return the inside of a menu element: its button and links.
+
+        Links to pages the viewer may not see are left out. A menu that does
+        not exist shows nothing (the editor sees a note) and is reported.
+        """
+        identifier = str(node.values.get(MENU_FIELD) or "").strip()
+        lookup = _menus.get()
+        links = lookup.menu(identifier) if lookup is not None and identifier else None
+        if links is None:
+            message = (
+                f"The menu {identifier!r} does not exist on this site."
+                if identifier
+                else "Choose the menu to show (its identifier)."
+            )
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_MENU_MISSING,
+                message=message,
+                node=node,
+                field=MENU_FIELD,
+            )
+            if _render_mode.get() is RenderMode.EDITOR:
+                return str(
+                    format_html(
+                        '<p class="{}" style="{}">{}</p>',
+                        SECTION_NOTE_CLASS,
+                        _PLACEHOLDER_STYLE,
+                        message,
+                    )
+                )
+            return ""
+        viewer = _viewer.get()
+
+        def allows(rule: AccessRule) -> bool:
+            note_viewer_used()
+            return rule.allows(viewer)
+
+        return menu_html(
+            visible_links(links, allows),
+            menu_id=str(node.id),
+            toggle_label=str(node.values.get(MENU_TOGGLE_FIELD) or "Menu"),
+            current_path=_current_path.get(),
+        )
+
+    def _render_shared_section(
+        self,
+        node: RenderNode,
+        design_context: DesignContext | None,
+        event_collector: MCMSEventCollector | None,
+    ) -> str:
+        """
+        Return the HTML of the shared section a node places.
+
+        The section is rendered with the data every element starts with (URL,
+        query, viewer), not the data of the page around it, so it looks the
+        same wherever it is placed. A section inside a section, or one that
+        does not exist, shows nothing (the editor sees a note) and is
+        reported.
+        """
+        identifier = str(node.values.get(SECTION_FIELD) or "").strip()
+        editor = _render_mode.get() is RenderMode.EDITOR
+
+        def missing(message: str, code: EventCode) -> str:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=code,
+                message=message,
+                node=node,
+                field=SECTION_FIELD,
+            )
+            if editor:
+                return str(
+                    format_html(
+                        '<p class="{}" style="{}">{}</p>',
+                        SECTION_NOTE_CLASS,
+                        _PLACEHOLDER_STYLE,
+                        message,
+                    )
+                )
+            return ""
+
+        if _in_section.get():
+            return missing(
+                "A shared section cannot hold another shared section; it was left out.",
+                EventCode.RENDER_SECTION_NESTED,
+            )
+        if not identifier:
+            return missing(
+                "Choose the shared section to show (its identifier).",
+                EventCode.RENDER_SECTION_MISSING,
+            )
+        lookup = _sections.get()
+        tree = lookup.section_tree(identifier) if lookup is not None else None
+        if tree is None:
+            return missing(
+                f"The shared section {identifier!r} does not exist on this site "
+                "or is not published yet.",
+                EventCode.RENDER_SECTION_MISSING,
+            )
+        token = _in_section.set(True)
+        try:
+            return self.render_node(
+                tree.root,
+                tree,
+                design_context,
+                _root_data.get(),
+                event_collector=event_collector,
+            )
+        finally:
+            _in_section.reset(token)
+
+    def _image_details(self, url: str) -> ImageDetails | None:
+        """Return the library's details of the image at ``url`` (once per render)."""
+        assert self.image_lookup is not None
+        cache = _images.get()
+        if cache is not None and url in cache:
+            return cache[url]
+        details = self.image_lookup.image_for_url(url)
+        if cache is not None:
+            cache[url] = details
+        return details
 
     def _effect_classes(
         self,

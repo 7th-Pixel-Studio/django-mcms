@@ -18,6 +18,11 @@ Fields every component has, whatever its type.
   guests, signed-in visitors, staff, members of groups (names separated by
   commas), or visitors whose viewer field matches a condition. See
   :mod:`mcms.core.access`. The editor shows them in an **Access** section.
+* ``plugin``, ``plugin_options`` (M13b): a plugin's hook on the element,
+  written as ``data-mcms-plugin`` and ``data-mcms-plugin-options``. Plugin
+  templates set them (``countdown``, ``end=2027-01-01T09:00``) so the
+  plugin's script finds its elements; plugins cannot add classes or
+  components of their own.
 """
 
 from __future__ import annotations
@@ -54,6 +59,11 @@ ACCESS_FIELDS = (
     "access_operator",
     "access_value",
 )
+#: Names of the plugin hook fields, and their attributes.
+PLUGIN_FIELD = "plugin"
+PLUGIN_OPTIONS_FIELD = "plugin_options"
+PLUGIN_ATTRIBUTE = "data-mcms-plugin"
+PLUGIN_OPTIONS_ATTRIBUTE = "data-mcms-plugin-options"
 #: Labels of the triggers (mcms.design.motion.MOTION_TRIGGERS).
 MOTION_TRIGGER_LABELS = {
     "in-view": "When scrolled into view",
@@ -142,6 +152,25 @@ def get_global_fields(variants: tuple[str, ...] = ()) -> dict[str, Field]:
             default="",
             help_text="gold; gold, platinum for 'is one of'; a number for 'at least'.",
         ),
+        PLUGIN_FIELD: TextField(
+            name=PLUGIN_FIELD,
+            label="Plugin",
+            required=False,
+            # None: new elements get no empty data-mcms-plugin attribute.
+            default=None,
+            max_length=100,
+            help_text="The plugin that works with this element, e.g. countdown "
+            "(set by plugin templates).",
+        ),
+        PLUGIN_OPTIONS_FIELD: TextField(
+            name=PLUGIN_OPTIONS_FIELD,
+            label="Plugin options",
+            required=False,
+            default=None,
+            max_length=1000,
+            help_text="Options for that plugin, as its documentation says, "
+            "e.g. end=2027-01-01T09:00.",
+        ),
     }
     if variants:
         fields[VARIANT_FIELD] = ChoiceField(
@@ -159,4 +188,8 @@ def get_global_fields(variants: tuple[str, ...] = ()) -> dict[str, Field]:
 
 def get_global_attribute_fields() -> dict[str, str]:
     """Return the HTML attributes every component renders from its fields."""
-    return {"id": "id"}
+    return {
+        "id": "id",
+        PLUGIN_ATTRIBUTE: PLUGIN_FIELD,
+        PLUGIN_OPTIONS_ATTRIBUTE: PLUGIN_OPTIONS_FIELD,
+    }

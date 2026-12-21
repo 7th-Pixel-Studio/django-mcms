@@ -42,5 +42,7 @@ MCMS_APPS: Final[tuple[str, ...]] = (
     "mcms.editor.apps.MCMSEditorConfig",
     "mcms.plugins.apps.MCMSPluginsConfig",
     "mcms.layouts.apps.MCMSLayoutsConfig",
+    "mcms.sections.apps.MCMSSectionsConfig",
+    "mcms.menus.apps.MCMSMenusConfig",
     "mcms.apps.MCMSConfig",
 )

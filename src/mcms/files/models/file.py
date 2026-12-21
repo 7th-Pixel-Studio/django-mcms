@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.core.validators import MaxValueValidator
 from django.db import models
 
 from mcms.files.enums import FileCategory
@@ -52,6 +53,47 @@ class FileModel(models.Model):
 
     metadata = models.JSONField(
         default=dict,
+    )
+
+    alt_text = models.TextField(
+        blank=True,
+        default="",
+        help_text=(
+            "Describes an image for people who cannot see it. Used where the "
+            "image is placed without alternative text of its own."
+        ),
+    )
+
+    folder = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        db_index=True,
+        help_text="Folder in the file library, e.g. blog/2026; empty for the top level.",
+    )
+
+    focal_x = models.PositiveSmallIntegerField(
+        default=50,
+        validators=[MaxValueValidator(100)],
+        help_text="Focal point, from the left edge (0 to 100 %).",
+    )
+
+    focal_y = models.PositiveSmallIntegerField(
+        default=50,
+        validators=[MaxValueValidator(100)],
+        help_text="Focal point, from the top edge (0 to 100 %).",
+    )
+
+    width = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        help_text="Width of an image in pixels (known when Pillow is installed).",
+    )
+
+    height = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        help_text="Height of an image in pixels (known when Pillow is installed).",
     )
 
     created_at = models.DateTimeField(

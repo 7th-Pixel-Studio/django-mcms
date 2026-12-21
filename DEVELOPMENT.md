@@ -109,12 +109,14 @@ from lower layers; `tests/test_layers.py` enforces it.
 | `mcms.design` | Building blocks | Themes, design tokens, styles, CSS compiler | [design](docs/Packages/design.md) |
 | `mcms.sites` | Building blocks | Sites, per-site theme and editors | [sites](docs/Packages/sites.md) |
 | `mcms.files` | Building blocks | Media files and storage | [files](docs/Packages/files.md) |
-| `mcms.components` | Presentation | The component library (72 components) | [components](docs/Packages/components.md) |
+| `mcms.components` | Presentation | The component library (74 components) | [components](docs/Packages/components.md) |
 | `mcms.render` | Presentation | The render tree and HTML renderer | [render](docs/Packages/render.md) |
 | `mcms.templates` | Features | Reusable section templates | [templates](docs/Packages/templates.md) |
 | `mcms.layouts` | Features | Shared page layouts | [layouts](docs/Packages/layouts.md) |
 | `mcms.pages` | Features | Pages, versions, publishing, redirects, search, forms | [pages](docs/Packages/pages.md) |
 | `mcms.plugins` | Features | Declarative plugins and the bundled plugins | [plugins](docs/Packages/plugins.md) |
+| `mcms.sections` | Features | Shared sections: parts of a page edited once, placed on many | [sections](docs/Packages/sections.md) |
+| `mcms.menus` | Features | Menus: links to pages and addresses, per site | [menus](docs/Packages/menus.md) |
 | `mcms` (runtime) | Runtime | `get_runtime()`, public views and URLs, `MCMS_APPS` | [runtime](docs/Packages/runtime.md) |
 | `mcms.editor` | Tools | The visual page, layout and theme editors | [editor](docs/Packages/editor.md) |
 | `mcms.seeds` | Tools | Seed bundles and the `mcms_seed` loader | [seeds](docs/Packages/seeds.md) |
@@ -172,16 +174,20 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Done (21 Dec 2026) |
 | M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Done (21 Dec 2026) |
 | M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Done (21 Dec 2026) |
-| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Delivered (awaiting checks); then release 0.2.0 |
-| M12 | Content essentials: media, shared sections, menus: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
-| M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
+| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Done (21 Dec 2026): **django-mcms 0.2.0 released** |
+| M12a | Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and `srcset` (Pillow optional): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
+| M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
+| M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
+| M13a | Plugin settings (content fields, per site, superusers; public): see [M13](#m13-plugin-settings-and-common-plugins) | Done (21 Dec 2026) |
+| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | In progress (batch 1, charts and back-to-top 1.2.0 done; **django-mcms 0.3.0 released** 22 Dec 2026; batches 2 and 3 next) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
 | M16 | API freeze and release 1.0.0: see [M16](#m16-release-100) | Not started (1.0.0) |
 
 **Releases.** 0.2.0 is released at the end of M11 and holds M8 to M11.
-1.0.0 is released at the end of M16. Releases in between (for example 0.3.0
-after M13) are optional and decided at the time. Work that is not planned is
+0.3.0 holds M12, M13a and the MCMS part of M13b (plugin hooks,
+`requires_mcms`); the M13b plugins need it. 1.0.0 is released at the end
+of M16. Other releases in between are optional and decided at the time. Work that is not planned is
 listed under [Possible future projects](#possible-future-projects).
 
 ### M0: Restructure and tooling
@@ -495,39 +501,157 @@ having no documentation site.
   the warning-free build; they stay readable on GitHub at the `v0.1.0` tag
 - [x] DEVELOPMENT.md and the docs agree: the site includes this file and
   `CHANGELOG.md` instead of copying them
-- [ ] Checks pass on your machine (with the `docs` group); the site checked
-  in a browser (`docs/_build/html/index.html`)
-- [ ] GitHub Pages turned on (see [Releasing](#releasing), one-time setup)
-- [ ] **Release 0.2.0** (with M8 to M11), following [Releasing](#releasing)
+- [x] Checks pass on your machine (with the `docs` group), after M11-fix1
+  (a test compared theme exports as text, which Postgres reorders: O7); the
+  site checked in a browser
+- [x] GitHub Pages turned on; `main` changes through pull requests only
+- [x] **Release 0.2.0** (with M8 to M11), 21 Dec 2026
 
 ### M12: Content essentials
 
-Toward 1.0.0.
+Toward 1.0.0, in three deliveries. Released in 0.3.0.
 
-- [ ] Media: alt text stored with each file and offered in the editor;
-  automatic image sizes with `srcset`; folders in the file picker
-- [ ] Shared sections: a part of a page edited once and placed on many
-  pages, per site
-- [ ] Menus: a menu editor per site, and a component that renders a menu
-  (current page marked)
-- [ ] Guides, API reference and `TESTS.md`
-- [ ] Checks pass on your machine
+**M12a: media (and O7)**
+
+- [x] O7: `mcms.core.models.OrderedJSONField` keeps the order of JSON keys
+  on every database; used for themes, page and layout trees and form
+  submissions (migrations without table changes); tested against a
+  simulation of Postgres's ordering and, in CI, on Postgres
+- [x] Optional extras: `images` (Pillow) and `all`; documented in the API
+  reference; CI runs the tests once without extras
+- [x] Image sizes and smaller WebP copies on upload (`MCMS_IMAGE_WIDTHS`,
+  `_QUALITY`, `_MAX_PIXELS`), deleted with their file; `srcset`, `sizes`,
+  `width`, `height` for library images (`Renderer(image_lookup=…)`);
+  `mcms_images rebuild|status`; system check `mcms_files.I001`
+- [x] Alt text per file: used for images placed with empty alt text, and
+  filled in when an image is chosen in the editor
+- [x] Focal point per image, chosen by clicking it on the file's page;
+  `--mcms-focal` and `object-position` in the base CSS
+- [x] Folders (paths on files): upload into a folder, folder filter in the
+  library, folder menu in the picker, move a selection
+- [x] Package pages, API reference (settings, commands, codes, frontend,
+  extras), guides (*Getting started*, *Editing pages*, *Deploying*),
+  CHANGELOG, `TESTS.md` section 15
+- [x] Checks pass on your machine (with migrations `mcms_files.0002`,
+  `mcms_design.0002`, `mcms_layouts.0002`, `mcms_pages.0005`), after
+  M12a-fix1 (a test helper) and M12a-fix2 (empty copy folders removed)
+- [x] `TESTS.md` section 15 passed by hand (21 Dec 2026)
+
+**M12b: shared sections** (decisions: drafts and publishing; a section in
+use cannot be deleted; no sections inside sections; allowed in pages and
+layouts; a section sees only the visitor's and the address's data)
+
+- [x] New Features package `mcms.sections` (ADR-019): sections per site,
+  with a draft and a published version, identifiers fixed once created
+- [x] The `shared_section` component; the renderer shows the published
+  section (`Renderer.render(sections=…)`, `SiteSections`), with the root
+  data only; nested and missing sections show nothing (a note in the
+  editor) and are reported
+- [x] Admin list (state, where used), delete refused while used; the "MCMS
+  Editors" group gets the permissions
+- [x] Section editor (page editor with Publish, without the Shared section
+  element; nesting refused); in page and layout editors the `section` field
+  offers the site's sections, **Edit shared section**, **Make it part of
+  this page** (`detach_section`); checked in headless Chrome
+- [x] Search text includes sections; publishing a section rebuilds it for
+  the pages placing it; `mcms_reindex` includes sections
+- [x] Package page, ADR, API reference (URLs, Python, codes), guide
+  (*Editing pages*), glossary, CHANGELOG, `TESTS.md` section 16
+- [x] Checks pass on your machine (migration `mcms_sections.0001`), after
+  M12b-fix1 (tests and a type annotation)
+- [x] `TESTS.md` section 16 passed by hand (21 Dec 2026)
+
+**M12c: menus**
+
+- [x] New Features package `mcms.menus` (ADR-020); menus per site, saved
+  live; links to a page (by id: path and title follow the page) or an
+  address (checked: no script), three levels, at most 200 links
+- [x] Admin links editor (`mcms_menus/menu_editor.js`: add, nest, move,
+  remove; JSON when JavaScript is off); links checked on save against the
+  site's pages; the "MCMS Editors" group gets the permissions
+- [x] The `menu` component; the renderer writes nested lists with the
+  current page marked and leaves out links the viewer may not see
+  (`Renderer.render(menus=…)`, `SiteMenus`); missing menus reported
+- [x] Responsive CSS in every theme (`mcms.design.menu`): a column on
+  narrow screens (opened: a panel over the page below the button, at the
+  owner's request), a row with drop-downs from the theme's `md`
+  breakpoint, from the theme's tokens; bundled plugin `mcms_menu` (menu
+  button, sub-menu buttons, a chosen link closes the menu, Escape, click
+  outside); without JavaScript every link reachable. Checked in headless Chrome at 1280 and 390 pixels, with and
+  without the script
+- [x] Page and layout editors: the `menu` field offers the site's menus and
+  **Edit menu**; checked in headless Chrome
+- [x] Package page, ADR, API reference (frontend, Python, codes), guides
+  (*Editing pages*, *Themes*, *Plugins*), glossary, CHANGELOG, `TESTS.md`
+  section 17
+- [x] Checks pass on your machine (migration `mcms_menus.0001`), after
+  M12c-fix1 (phone panel over the page, a chosen link closes the menu, at
+  the owner's request) and M12c-fix2 (a test)
+- [x] `TESTS.md` section 17 passed by hand (21 Dec 2026)
 
 ### M13: Plugin settings and common plugins
 
-Toward 1.0.0. Plugins still never run Python.
+Toward 1.0.0. Plugins still never run Python. In two parts (decisions:
+settings per site, superusers only, public with secret-looking names
+refused, values reach templates, scripts and CSS; setting types are the
+existing content fields).
 
-- [ ] Plugins declare settings in their manifest (text, number, yes/no,
-  choice, colour, URL), checked like other manifest values
-- [ ] A settings form per active plugin in the admin; values available to
-  the plugin's templates and scripts
-- [ ] Common plugins published in `mcms-plugin-store` (each in its own
-  repository, reviewed): cookie consent, gallery with lightbox, slider,
-  tabs and accordion, pricing table, testimonials, map embed, social
-  sharing, analytics snippet, countdown. They can be added at any time
-  after this milestone, separately from releases
-- [ ] Guide (*Plugins*), plugin format reference and `TESTS.md`
-- [ ] Checks pass on your machine
+**M13a: plugin settings**
+
+- [x] `"settings"` in `plugin.json`: each an MCMS content field (`text`,
+  `long_text`, `integer`, `float`, `boolean`, `choice`, `color`, `url`,
+  `email`, `date`, `time`, `datetime`) with label, help text, default,
+  required and per-type limits, checked with the manifest
+  (`mcms.plugins.setting_fields`); `ColorField` added to `mcms.content`
+- [x] Values per site (`PluginSettingsModel`, migration
+  `mcms_plugins.0004`); empty or no longer valid values use the default
+- [x] **MCMS Plugins › Plugin settings** for superusers: a form built from
+  the plugin's settings
+- [x] On pages: `--plugin.<plugin>.<setting>--`; JSON and
+  `window.MCMS.pluginSettings()` (`static/mcms/plugin_settings.js`) before
+  the plugins' scripts; colour and number settings as CSS custom properties
+- [x] Plugin format reference, guide (*Plugins*), API reference
+  (frontend), content fields, glossary, CHANGELOG, `TESTS.md` section 18
+- [x] Checks pass on your machine (migration `mcms_plugins.0004`)
+- [x] `TESTS.md` section 18 passed by hand
+
+**M13b: common plugins** (each in its own repository,
+`7th-Pixel-Studio/mcms-plugin-<name>`, listed in `mcms-plugin-store` after
+review). Plugins that use settings or the hooks need an MCMS released after
+0.2.0, which refuses them; **release 0.3.0 before listing them in the
+store**.
+
+- [x] Plugin hooks: global fields `plugin` and `plugin_options`
+  (`data-mcms-plugin`, `data-mcms-plugin-options`); API reference
+  (frontend), guide, components, glossary, CHANGELOG, `TESTS.md` section 19
+- [x] Batch 1: cookie consent (`cookie_consent`: Accept/Reject banner, a
+  *Cookie settings* link, `window.MCMS.consent`), analytics (`analytics`:
+  Plausible, Fathom, Matomo or GA4; GA4 and Matomo wait for consent),
+  countdown (`countdown`)
+- [ ] Batch 2: tabs and accordion, slider, gallery with lightbox
+- [ ] Batch 3: pricing table, testimonials, social sharing, map embed
+  (OpenStreetMap by default, loaded on click; Google as a choice)
+- [x] `requires_mcms` in `plugin.json` and store releases
+  (`mcms.plugins.requirements`): plugins for another MCMS version are
+  refused with a clear message; the store offers the newest release a site
+  can use
+- [x] Charts (`charts`): bar, horizontal bar, line, pie and donut charts,
+  drawn as SVG with no outside library, from elements in the page (one
+  per value, `charts:point`), which can repeat over a data context; values
+  on hover, focus and tap; a click filters elements of a group
+  (`charts:filter`) or opens an address; series toggles; **Show data**
+- [x] Back to Top 1.2.0 (`pixel_back_to_top`): settings (label, side,
+  distance, colours), above the cookie banner, `requires_mcms`
+- [x] Each plugin checked with `mcms_plugins check` and in a browser with
+  two baseline themes, desktop and phone
+- [x] Checks pass on your machine; `TESTS.md` sections 19 and 20 passed by
+  hand
+- [x] **Release 0.3.0** (M12, M13a, the MCMS part of M13b), 22 Dec 2026
+- [ ] The plugins' repositories created and listed in the store, each
+  release with `"requires_mcms": ">=0.3.0"`
+- [ ] Later for charts: stacked bars and area charts, charts from tables
+  (once MCMS has Table components), filters kept in the address
+  (`?posts=Guides`), value labels on bars
 
 ### M14: Theme store
 
@@ -648,6 +772,15 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | Baseline bundles are generated by `scripts/build_baseline_bundles.py`; a test keeps the files and the script in step | M8 |
 | 2026-12-21 | No separate milestone for developer data sources: the Internal data context (M3a, M3b) already covers them | this file |
 | 2026-12-21 | The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the `gh-pages` branch, one folder per version | M11 |
+| 2026-12-21 | Plugin hooks are global fields (`plugin`, `plugin_options`); common plugins live in their own repositories (`mcms-plugin-<name>`) | M13b |
+| 2026-12-21 | Charts take their data from elements in the page (one per value, optionally repeated over a data context), not from options or tables; a click can filter the page or open an address | M13b |
+| 2026-12-21 | Plugins declare the MCMS versions they work with (`requires_mcms`); 0.3.0 is released for the M13b plugins | M13b |
+| 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
+| 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
+| 2026-12-21 | Plugin settings: declared as MCMS content fields, set per site by superusers, public (secret-looking names refused); reach templates (`--plugin.…--`), scripts (`window.MCMS.pluginSettings`) and CSS (custom properties) | M13a |
+| 2026-12-21 | Menus are a package of their own (`mcms.menus`, Features), saved live; links to pages (following them) or checked addresses, three levels; responsive from the theme's `md` breakpoint and tokens; bundled `mcms_menu` plugin, every link reachable without it | ADR-020 |
+| 2026-12-21 | Shared sections are a package of their own (`mcms.sections`, Features, after `pages` and `layouts`), with drafts; in use means not deletable; no nesting; pages and layouts may place them; a section sees only the visitor's and the address's data | ADR-019 |
+| 2026-12-21 | M12 is split into M12a (media and O7), M12b (shared sections, linked, with "make it part of this page") and M12c (menus: pages or links, three levels, one editor per site, responsive) | M12 |
 
 ---
 
@@ -770,7 +903,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | O4 | Fixed: sorting imports in M0 reordered `__init__.py` files and caused circular imports in `mcms.design` and `mcms.data` | M0 |
 | O5 | `mcms.content.adapters.django` (builders from MCMS fields to Django model fields) was used by nothing and went against ADR-005 | Removed M7b-fix1 |
 | O6 | The **MCMS Plugins › Plugins** list shows only installed plugins (database records), not the bundled `mcms_form`, `mcms_navigation` and `mcms_popup`, which are always on; `TESTS.md` 11.1 expects them listed | Fixed M7b-fix17: a read-only "Bundled plugins" table above the installed plugins |
-| O7 | On Postgres, JSON fields are stored as `jsonb`, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite | Test fixed M11-fix1; keeping the order (for example a stored order list, or sorting before compiling) planned for M12 |
+| O7 | On Postgres, JSON fields are stored as `jsonb`, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite | Test fixed M11-fix1; fixed M12a (`OrderedJSONField`); themes stored on Postgres before are put back in order by importing them again from their file |
 | O8 | Django 2028 will need `settings.MAILERS` to send e-mail (`RemovedInDjango2028Warning` from form e-mails in the tests) | Before 1.0.0 (M16 at the latest) |
 
 ---

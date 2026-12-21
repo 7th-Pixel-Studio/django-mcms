@@ -229,3 +229,57 @@
     flex-direction: column;
   }
 }
+
+/* Focal point (M12a): click the preview to choose it. */
+.mcms-focal {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+
+.mcms-focal[data-editable] .mcms-file-detail__image {
+  cursor: crosshair;
+}
+
+.mcms-focal__marker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgb(0 0 0 / 0.6),
+    inset 0 0 0 2px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.mcms-file-detail__hint {
+  margin: 0 0 12px;
+  color: var(--body-quiet-color);
+}
+
+.mcms-file-detail__details {
+  margin-top: 24px;
+  background: var(--body-bg);
+  border: 1px solid var(--hairline-color);
+  border-radius: 8px;
+}
+
+.mcms-file-detail__form {
+  padding: 16px 20px;
+}
+
+.mcms-file-detail__form .form-row {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+}
+
+.mcms-file-detail__form textarea,
+.mcms-file-detail__form input[type="text"] {
+  width: 100%;
+  max-width: 640px;
+  box-sizing: border-box;
+}

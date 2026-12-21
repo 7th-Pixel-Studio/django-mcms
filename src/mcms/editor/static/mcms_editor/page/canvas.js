@@ -164,6 +164,12 @@ function writeCanvasDocument(html) {
           outline: none;
         }
 
+        /* A shared section: its content is edited in its own editor. */
+        .canvas-iframe .shared_section {
+          outline: 1px dashed #0d9488;
+          outline-offset: 2px;
+        }
+
         /* Elements with an access rule; hidden by "Preview as". */
         .canvas-iframe [data-mcms-access] {
           outline: 1px dashed #7c3aed;

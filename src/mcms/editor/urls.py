@@ -5,8 +5,10 @@ from django.urls import path
 from mcms.editor.views import (
     LayoutEditorView,
     PageEditorView,
+    SectionEditorView,
     ThemeEditorView,
     perform_layout_operation,
+    perform_section_operation,
     perform_theme_operation,
     perform_tree_operation,
 )
@@ -29,6 +31,16 @@ urlpatterns = [
         "layouts/<str:layout_id>/edit/",
         LayoutEditorView.as_view(),
         name="layout_edit",
+    ),
+    path(
+        "sections/<str:section_id>/edit/",
+        SectionEditorView.as_view(),
+        name="section_edit",
+    ),
+    path(
+        "section/<str:section_id>/",
+        perform_section_operation,
+        name="section-operation",
     ),
     path(
         "tree/<str:page_id>/",

@@ -11,6 +11,7 @@ from mcms.components.components.structure.header import HEADER
 from mcms.components.components.structure.main import MAIN
 from mcms.components.components.structure.navigation import NAVIGATION
 from mcms.components.components.structure.section import SECTION
+from mcms.components.components.structure.shared_section import SHARED_SECTION
 from mcms.components.components.structure.sidebar import SIDEBAR
 from mcms.components.components.structure.table import TABLE
 from mcms.components.components.structure.table_body import TABLE_BODY
@@ -27,6 +28,7 @@ __all__ = [
     "MAIN",
     "NAVIGATION",
     "SECTION",
+    "SHARED_SECTION",
     "SIDEBAR",
     "TABLE",
     "TABLE_HEAD",

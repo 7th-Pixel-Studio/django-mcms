@@ -1,6 +1,7 @@
 """Tests for MCMS plugin installation."""
 
 import json
+import shutil
 import stat
 import zipfile
 from pathlib import Path
@@ -303,6 +304,59 @@ def test_macos_clutter_is_left_out(tmp_path):
 
     assert not (installed.path / "__MACOSX").exists()
     assert not (installed.path / ".DS_Store").exists()
+
+
+def test_a_clone_can_be_checked_and_installed(tmp_path):
+    """A plugin's git clone: its .git folder is left out, and the checksum
+    is the one of the same files without it (as in GitHub's archives)."""
+    source = write_plugin(tmp_path / "clone")
+    (source / ".git" / "objects").mkdir(parents=True)
+    (source / ".git" / "config").write_text("[core]")
+    (source / ".git" / "objects" / "ab").write_bytes(b"\x00object")
+    (source / "js" / ".git").write_text("gitdir: ../.git/modules/js")
+
+    installed = PluginInstaller(tmp_path / "root").install(source)
+
+    assert not (installed.path / ".git").exists()
+    assert not (installed.path / "js" / ".git").exists()
+    shutil.rmtree(source / ".git")
+    (source / "js" / ".git").unlink()
+    without = PluginInstaller(tmp_path / "root2").install(source)
+    assert installed.summary.digest == without.summary.digest
+
+
+def test_version_control_data_in_a_zip_is_left_out(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    archive = zip_directory(source, tmp_path / "clone.zip")
+    with zipfile.ZipFile(archive, "a") as zipped:
+        zipped.writestr(".git/config", "[core]")
+        zipped.writestr(".git/hooks/pre-commit", "#!/bin/sh")
+
+    installed = PluginInstaller(tmp_path / "root").install(archive)
+
+    assert not (installed.path / ".git").exists()
+
+
+def test_a_plugin_in_a_folder_of_its_repository_is_pointed_out(tmp_path):
+    repository = tmp_path / "repository"
+    write_plugin(repository / "plugin")
+    (repository / "README.md").write_text("The repository")
+
+    with pytest.raises(PluginInstallationError, match="--path plugin"):
+        PluginInstaller(tmp_path / "root").install(repository)
+
+    installed = PluginInstaller(tmp_path / "root").install(
+        repository, subdirectory="plugin"
+    )
+    assert installed.plugin.identifier == "example"
+
+
+def test_other_repository_files_are_still_refused(tmp_path):
+    source = write_plugin(tmp_path / "src")
+    (source / ".gitignore").write_text("*.pyc")
+
+    with pytest.raises(PluginInstallationError, match="not declared"):
+        PluginInstaller(tmp_path / "root").install(source)
 
 
 def test_undeclared_files_are_refused(tmp_path):

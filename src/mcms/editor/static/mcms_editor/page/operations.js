@@ -35,6 +35,7 @@ export const RECORDED_OPERATIONS = new Set([
   "reorder",
   "duplicate",
   "paste",
+  "detach_section",
 ]);
 
 /** How long field edits wait before they are sent (ms). */
@@ -363,6 +364,20 @@ export function duplicateNode(nodeId) {
   }
   queue.flushScheduled();
   return performTreeOperation({ operation: "duplicate", nodeId });
+}
+
+/**
+ * Replace a shared section element with a copy of the section's content,
+ * which then belongs to this page and changes on its own.
+ *
+ * @param {string} nodeId
+ */
+export function detachSection(nodeId) {
+  if (!nodeId) {
+    return;
+  }
+  queue.flushScheduled();
+  return performTreeOperation({ operation: "detach_section", nodeId });
 }
 
 /**

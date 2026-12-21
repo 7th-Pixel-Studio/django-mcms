@@ -15,6 +15,7 @@ RenderTree belonging to that snapshot.
 from django.contrib.sites.models import Site
 from django.db import models
 
+from mcms.core.models.fields import OrderedJSONField
 from mcms.pages.enums import PageStatus
 
 
@@ -195,7 +196,7 @@ class PageVersionModel(models.Model):
         help_text="Arbitrary metadata associated with this version.",
     )
 
-    render_tree = models.JSONField(
+    render_tree = OrderedJSONField(
         help_text="Serialized RenderTree representing this version.",
     )
 

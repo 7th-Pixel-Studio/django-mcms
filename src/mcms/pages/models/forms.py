@@ -5,6 +5,8 @@ from __future__ import annotations
 from django.contrib.sites.models import Site
 from django.db import models
 
+from mcms.core.models.fields import OrderedJSONField
+
 
 class FormSubmissionModel(models.Model):
     """One submission of a form on a page."""
@@ -21,7 +23,8 @@ class FormSubmissionModel(models.Model):
     page_path = models.CharField(
         max_length=512, blank=True, default="", help_text="Page the form was on."
     )
-    data = models.JSONField(default=dict, help_text="The submitted fields.")
+    # Ordered on every database: the fields in the order they were sent.
+    data = OrderedJSONField(default=dict, help_text="The submitted fields.")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

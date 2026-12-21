@@ -175,6 +175,16 @@ The same effect name can look different in each theme: in
 **Effects** lists them, **Add Effect** starts a new one, and **Delete
 effect** removes one (refused while a theme style still uses it).
 
+## Menus
+
+Menus follow the theme: links use `color.text`, the current page and its
+parents `color.accent`, hovered links `color.surface-alt`, drop-downs
+`color.surface`, `color.border`, `radius.md` and `shadow.md` (or
+`shadow.lg`), and spacing the `space.*` tokens. Menus are a row from the
+theme's `md` breakpoint (or its first breakpoint), and a column behind a
+menu button below it. A theme style `menu` styles the `<nav>` itself, for
+example its background or alignment.
+
 ## Component looks (variants)
 
 Components with variants (button, link, section, card, alert, badge…) offer

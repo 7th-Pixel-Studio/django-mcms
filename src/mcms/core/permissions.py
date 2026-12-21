@@ -116,7 +116,15 @@ class EditorRequiredMixin(UserPassesTestMixin):
 #: Apps whose models editors may view, add, change and delete in the admin.
 #: Plugins are left out on purpose: installing plugins is for superusers only.
 EDITOR_APP_LABELS: frozenset[str] = frozenset(
-    {"mcms_pages", "mcms_layouts", "mcms_design", "mcms_files", "mcms_templates"}
+    {
+        "mcms_pages",
+        "mcms_layouts",
+        "mcms_sections",
+        "mcms_menus",
+        "mcms_design",
+        "mcms_files",
+        "mcms_templates",
+    }
 )
 
 

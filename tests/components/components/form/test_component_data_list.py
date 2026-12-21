@@ -49,6 +49,8 @@ def test_datalist_defines_expected_fields() -> None:
         "access_field",
         "access_operator",
         "access_value",
+        "plugin",
+        "plugin_options",
     }
 
     assert set(DATA_LIST.fields) == expected_fields
@@ -60,6 +62,8 @@ def test_datalist_maps_expected_attributes() -> None:
     """
     expected_attributes = {
         "id": "id",
+        "data-mcms-plugin": "plugin",
+        "data-mcms-plugin-options": "plugin_options",
     }
 
     assert DATA_LIST.attribute_fields == expected_attributes

@@ -41,3 +41,12 @@ class FileStorage(ABC):
     def url(self, storage_key: str) -> str:
         """Return the public URL of the bytes under ``storage_key``."""
         raise NotImplementedError
+
+    def key_for_url(self, url: str) -> str | None:
+        """
+        Return the storage key whose URL is ``url``, or ``None`` if it is not one.
+
+        Used to find the file behind an image placed on a page. Storages that
+        cannot tell return ``None`` (the default).
+        """
+        return None

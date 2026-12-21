@@ -24,6 +24,10 @@ from typing import Any
 from django.db import connection
 from django.db.models import Q, QuerySet
 
+from mcms.components.components.structure.shared_section import (
+    SECTION_FIELD,
+    SHARED_SECTION_COMPONENT,
+)
 from mcms.content.fields.string.base import BaseStringField
 from mcms.data.contexts.base import DataContext
 from mcms.data.contexts.runtime import RuntimeDataContext
@@ -32,7 +36,7 @@ from mcms.data.expressions.resolver import DataValueResolver
 from mcms.data.query import Query
 from mcms.data.resolvers.base import DataSourceResolver
 from mcms.pages.enums import PageStatus
-from mcms.render.protocols import ComponentLookup
+from mcms.render.protocols import ComponentLookup, SectionLookup
 from mcms.render.tree import RenderTree
 
 #: Longest search text accepted; longer input is cut.
@@ -43,13 +47,20 @@ MAX_RESULTS = 100
 EXCERPT_LENGTH = 160
 
 
-def extract_text(tree: RenderTree, components: ComponentLookup) -> str:
+def extract_text(
+    tree: RenderTree,
+    components: ComponentLookup,
+    sections: SectionLookup | None = None,
+    *,
+    _in_section: bool = False,
+) -> str:
     """
     Return the searchable text of a tree: its components' text values.
 
     Values that are data expressions, nodes whose component is not
     installed, and elements not everyone may see (with what they hold) are
-    skipped.
+    skipped. With ``sections``, the text of the shared sections the tree
+    places is included (a section inside a section is not, as on the page).
     """
     hidden: set[Any] = set()
     for node_id in tree.subtree_ids(tree.root_id):
@@ -61,6 +72,18 @@ def extract_text(tree: RenderTree, components: ComponentLookup) -> str:
         if node_id in hidden:
             continue
         node = tree.get_node(node_id)
+        if node.component_id == SHARED_SECTION_COMPONENT:
+            identifier = str(node.values.get(SECTION_FIELD) or "").strip()
+            section = (
+                sections.section_tree(identifier)
+                if sections is not None and identifier and not _in_section
+                else None
+            )
+            if section is not None:
+                text = extract_text(section, components, sections, _in_section=True)
+                if text:
+                    parts.append(text)
+            continue
         try:
             component = components.get(node.component_id)
         except Exception:

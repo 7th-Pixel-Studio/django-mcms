@@ -28,6 +28,7 @@
           <p>Nothing was uploaded:</p>
           {{ form.non_field_errors }}
           {{ form.upload.errors }}
+          {{ form.folder.errors }}
         </div>
       {% endif %}
 
@@ -49,6 +50,15 @@
         <strong>Selected files</strong>
 
         <ul id="mcms-file-upload-file-list"></ul>
+      </div>
+
+      <div class="mcms-file-upload__folder form-row{% if form.folder.errors %} errors{% endif %}">
+        {{ form.folder.label_tag }}
+        {{ form.folder }}
+        <div class="help">{{ form.folder.help_text }}</div>
+        <datalist id="mcms-file-folders">
+          {% for folder in folders %}<option value="{{ folder }}"></option>{% endfor %}
+        </datalist>
       </div>
 
       <div class="submit-row">

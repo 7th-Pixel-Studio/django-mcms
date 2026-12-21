@@ -14,6 +14,11 @@
     <div class="mcms-file-picker__toolbar">
       <input type="search" class="mcms-file-picker__search" placeholder="Search files..." autocomplete="off" />
 
+      <select class="mcms-file-picker__folder" aria-label="Folder" title="Folder: uploads go here too">
+        <option value="">All folders</option>
+        <option value="/">Top level</option>
+      </select>
+
       <button type="button" class="button" data-file-picker-upload>Upload File</button>
 
       <input type="file" data-file-picker-upload-input hidden />

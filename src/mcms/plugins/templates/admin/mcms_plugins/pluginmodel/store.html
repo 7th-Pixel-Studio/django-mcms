@@ -53,11 +53,16 @@
                 <div class="help">{{ row.plugin.description }}</div>
               </td>
               <td>{{ row.plugin.author }}</td>
-              <td>{{ row.latest.version }}</td>
+              <td>
+                {{ row.latest.version }}
+                {% if row.latest.requires_mcms %}<div class="help">MCMS {{ row.requires }}</div>{% endif %}
+              </td>
               <td><a href="{{ row.latest.source_url }}" rel="noopener noreferrer" target="_blank">{{ row.latest.repository }}@{{ row.latest.commit|slice:":7" }}</a></td>
               <td>
                 {% if row.bundled %}
                   Ships with MCMS
+                {% elif not row.latest.compatible %}
+                  Needs MCMS {{ row.requires }} (this site runs {{ mcms_version }})
                 {% elif row.installed and row.update %}
                   <form method="post">
                     {% csrf_token %}

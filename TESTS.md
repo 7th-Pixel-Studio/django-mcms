@@ -10,7 +10,7 @@ Run them:
 - **before every release** (all sections);
 - after a change to the editor, the admin or the public pages (the
   sections it touches, plus [Smoke](#0-smoke-test));
-- in each supported browser for sections 3 to 6 and 13: current **Chrome**,
+- in each supported browser for sections 3 to 6, 13, 15 and 17: current **Chrome**,
   **Firefox**, **Safari** and **Edge**.
 
 Each test has steps and the expected result. Tick it when the result is
@@ -762,6 +762,330 @@ demo's sign-in page is <http://localhost:8000/accounts/login/>.
 Afterwards, set the home page's elements back to *Everyone* (or reload the
 database).
 
+## 15. Images, alt text and folders
+
+Pillow must be installed for 15.2 and 15.5 (`uv sync --all-packages
+--all-extras` installs it). Have a photo wider than 1600 pixels ready, such
+as one from a phone.
+
+- [ ] **15.1 Upload into a folder.** **MCMS Files › Files › Upload files**:
+  choose the photo, type the folder ` Test / photos `, upload. The card
+  shows the folder `Test/photos`. The **folder** filter lists *Top level
+  only*, *Test* and, indented, *photos*; choosing *Test* shows the photo.
+  **Upload files** from there suggests the folder `Test`.
+- [ ] **15.2 Size and copies.** Open the photo: **Dimensions** shows its
+  size in pixels (a photo taken upright is taller than wide), **Smaller
+  copies** a number from 1 to 5. On disk,
+  `mcms-demo/static/media/mcms/renditions/<id>/` holds files such as
+  `480w.webp`.
+- [ ] **15.3 Alt text and focal point.** On the photo's page, type alt text
+  "A test photo", click its most important part (the round marker moves
+  there), **Save details**: "Details saved", and the values are kept after
+  a reload.
+- [ ] **15.4 In the editor.** Open the home page in the editor, add an
+  **Image**, leave its alt empty, **Select image**: the picker has a folder
+  menu; choose *photos*, select the photo. The element's **alt** becomes "A
+  test photo". Publish.
+- [ ] **15.5 On the public page.** Open the home page; in DevTools,
+  inspect the image: it has `srcset` with several widths (`… 480w, …`),
+  `sizes="auto, 100vw"`, `width` and `height`, and `alt="A test photo"`.
+  Then open the page in a **new tab**, turn on DevTools' device mode at
+  390 pixels wide with **DPR 1**, tick **Network › Disable cache** and
+  reload: the **Network** tab loads `480w.webp`, not the original.
+  (Browsers multiply the width by the screen's density and never switch
+  to a smaller copy once a larger one is loaded, so a higher DPR or the
+  same tab can rightly load a larger copy or the original.)
+- [ ] **15.6 Cropped images.** Give the image its own style `width: 300px`,
+  `height: 300px`, `object-fit: cover`: the square shows the part you
+  clicked in 15.3. Move the focal point to another corner in the library,
+  save, reload the page: the square shows that corner.
+- [ ] **15.7 Move files.** In the library, select two files, type
+  `archive` in **Move to folder**, **Move selected**: "2 file(s) moved to
+  the folder archive", and the filter *archive* shows them. A moved image
+  still shows on the pages using it.
+- [ ] **15.8 Names that are not allowed.** Move a file to `..`: an error
+  says it cannot be a folder name, and nothing moved.
+- [ ] **15.9 Upload in the picker.** In the editor's picker, choose the
+  folder *archive* and upload an image: it is listed in *archive* (also in
+  the library).
+- [ ] **15.10 Delete.** Delete the photo in the library: its folder under
+  `mcms-demo/static/media/mcms/renditions/` is gone too. (Pages that used
+  the photo now show a missing image: remove the element.)
+- [ ] **15.11 Without Pillow (developers, optional).** `uv pip uninstall
+  pillow`, restart: `uv run python manage.py check` shows
+  `mcms_files.I001`. Upload an image: it works, its page says the
+  dimensions are not known, and the public page has no `srcset`. Run
+  `uv sync --all-packages --all-extras`, then
+  `uv run python manage.py mcms_images rebuild --missing`: it reports the
+  images read, and they now have sizes and copies.
+
+## 16. Shared sections
+
+Use the demo site's home page and a second page (add `/contact/` if the
+site has none). Sign in as the superuser; 16.9 needs an editor of another
+site and is optional.
+
+- [ ] **16.1 Create.** **MCMS Shared sections › Shared sections › Add**: the
+  site, name *Newsletter*, identifier `Newsletter Box`: refused (lowercase
+  words with dashes). Use `newsletter`: saved; the list says *Not
+  published: pages show nothing yet* and *Nowhere*.
+- [ ] **16.2 Edit and publish.** **Edit with MCMS**: the editor has
+  **Publish** but no **Select Layout**, and the Components list has no
+  **Shared section**. Add a heading "Join our newsletter" and a paragraph,
+  **Publish**: the button hides; the list says *Published*.
+- [ ] **16.3 Place it.** Open the home page in the editor, add a **Shared
+  section** (Structure) at the end, type `n` in its `section` field: the
+  list offers `newsletter`. Choose it: the canvas shows the section with a
+  dashed outline. Clicking its heading selects the Shared section element
+  (its text cannot be edited there). Publish the page. Do the same on the
+  second page.
+- [ ] **16.4 Visitors.** Open both pages in a private window: both show
+  "Join our newsletter".
+- [ ] **16.5 Change once.** In the section's editor (**Edit shared
+  section** opens it in a new tab), change the heading to "Get our
+  newsletter" and save without publishing: the public pages still show
+  "Join…", and the list says *Published, with unpublished changes*.
+  **Publish**: both public pages now show "Get our newsletter". Site
+  search for "newsletter" finds both pages.
+- [ ] **16.6 Its own data.** In the section, add a paragraph "Hello
+  --viewer.name--" and publish: signed in, the pages show your user name;
+  as a guest, "Hello" alone.
+- [ ] **16.7 Not deletable while used.** Delete the section from the list
+  (or select it and use the delete action): the page says it cannot be
+  deleted and lists *Page "…"* for both pages; nothing is deleted.
+- [ ] **16.8 Make it part of this page.** On the second page, select the
+  Shared section, **Make it part of this page**, confirm: the element is
+  replaced by the section's content, now selectable and editable. Change a
+  word, publish: the first page is unchanged. The section's **Used on**
+  now lists only the home page.
+- [ ] **16.9 Nesting and other sites.** On the home page, select the Shared
+  section element and copy it (Ctrl+C); in the section's editor, paste it
+  (Ctrl+V): refused ("cannot hold another shared section"), nothing
+  changes.
+  (Optional) An editor of another site does not see the section in the
+  list, and opening its editor URL is refused.
+- [ ] **16.10 In a layout.** Add a Shared section `newsletter` to a layout
+  above its footer: every page with that layout shows it.
+
+## 17. Menus
+
+Use the demo site and its pages; check 17.5 to 17.7 at a wide window and
+with DevTools' device mode at 390 pixels wide.
+
+- [ ] **17.1 Create.** **MCMS Menus › Menus › Add**: the site, name *Main*,
+  identifier `main`, save and continue: the page shows **+ Add link** and
+  **Show JSON**.
+- [ ] **17.2 Links.** Add a link, **Page**, the home page, empty label (the
+  placeholder shows the page's title). Add a second, **Page**, another
+  page; on it **+ Link inside** twice (an address `/x/` with label *X*, and
+  a page). On the first inner link, **+ Link inside** once more: a third
+  level. The third level has no **+ Link inside**. Add a last top link,
+  **Address**, `https://example.com/`, label *Example*, **New tab**. Save:
+  saved.
+- [ ] **17.3 Checks.** Change *Example*'s address to `javascript:alert(1)`
+  and save: refused, naming the link; nothing changed. Move a link with
+  links inside it **→** into the link above when that would make a fourth
+  level: the button is disabled.
+- [ ] **17.4 Place it.** In the layout editor, add a **Menu** element
+  (Navigation) to the header, type `m` in `menu`: `main` is offered; choose
+  it. The canvas shows the links; **Edit menu** opens the menu in the
+  admin in a new tab. Save the layout.
+- [ ] **17.5 Wide window.** Open a page with that layout: the links form a
+  row; the current page is highlighted (DevTools: `aria-current="page"`).
+  Hover the second link: its links drop down, the third level indented.
+  Press Tab to its arrow button: the drop-down opens on focus too; Escape
+  closes it.
+- [ ] **17.6 Phone.** At 390 pixels wide (reload): only **Menu** shows.
+  Press it: the links open as a panel over the page, just below the
+  button; the header and the content behind it do not move. The arrow next
+  to the second link opens its links; the next arrow the third level.
+  Escape closes them; a tap outside the panel closes the menu. Scroll a
+  little with the menu open: the panel stays below the button.
+- [ ] **17.6b Choosing a link.** Open the menu and choose a link: the page
+  opens and the menu is closed. Press Back: the menu is closed there too.
+- [ ] **17.7 Without JavaScript (optional).** DevTools › Settings › Disable
+  JavaScript, reload at 390 pixels: every link shows, without buttons; at a
+  wide window, hovering still opens the drop-downs.
+- [ ] **17.8 Pages change, menus follow.** In **MCMS Pages › Pages**, change
+  the second page's title and path and save: the menu shows the new title
+  and link without editing the menu. Delete that page: its link and the
+  links inside it disappear.
+- [ ] **17.9 Access.** Give a page in the menu the rule *Signed-in
+  visitors*: guests do not see its link; signed in, it shows.
+- [ ] **17.10 Theme.** Switch the site's theme to another baseline theme:
+  the menu takes its colours and spacing.
+
+## 18. Plugin settings (superuser)
+
+A plugin with settings is needed. Make a folder `notice_bar` outside the
+repository with `js/notice_bar.js` holding
+`console.log(window.MCMS.pluginSettings("notice_bar"));` and this
+`plugin.json`:
+
+```json
+{
+  "identifier": "notice_bar",
+  "name": "Notice bar",
+  "version": "1.0.0",
+  "author": "Tester",
+  "description": "A test plugin with settings.",
+  "js": ["notice_bar.js"],
+  "settings": {
+    "message": {"type": "long_text", "default": "Free delivery this week."},
+    "background": {"type": "color", "default": "#111827"},
+    "days": {"type": "integer", "default": 7, "minimum": 1, "maximum": 30},
+    "position": {"type": "choice", "default": "top",
+                 "choices": [{"value": "top", "label": "Top"}, {"value": "bottom", "label": "Bottom"}]}
+  }
+}
+```
+
+Install it: `uv run python manage.py mcms_plugins install ../notice_bar
+--activate` (with `MCMS_PLUGINS_ROOT` set).
+
+- [ ] **18.1 Checked.** Change one setting's name to `api_key` and run
+  `uv run python manage.py mcms_plugins check ../notice_bar`: refused ("looks like
+  a secret"). Give a colour setting the default `red`: refused. Put them
+  back.
+- [ ] **18.2 Set values.** **MCMS Plugins › Plugin settings › Add**: the
+  site and the plugin, **Save**: the plugin's settings show, each with the
+  default (empty text fields show it as a hint). A colour setting has a
+  colour picker.
+- [ ] **18.3 Refused values.** Type a number above the setting's maximum,
+  save: refused, naming the limit; nothing saved.
+- [ ] **18.4 On the page.** Set a message and a colour, save. On a page,
+  add a paragraph `--plugin.notice_bar.message--` and publish: the page
+  shows the message. In DevTools, the page has `<script
+  type="application/json" id="mcms-plugin-settings">` with the values, and
+  `:root { --plugin-notice-bar-background: … }` in its style; the Console
+  shows the values (logged by the plugin's script), and
+  `window.MCMS.pluginSettings("notice_bar")` returns them.
+- [ ] **18.5 Defaults.** Empty the message and save: the page shows the
+  plugin's default message again.
+- [ ] **18.6 Per site (optional, several sites).** Another site shows its
+  own values, or the defaults.
+- [ ] **18.7 Superusers only.** Signed in as an editor (not a superuser),
+  **MCMS Plugins** is not in the admin and the settings URL is refused.
+
+---
+
+## 19. Plugin hooks and the first common plugins
+
+Unzip the plugins delivery next to the repository, so the folders are
+`../mcms-plugins/mcms-plugin-cookie-consent`, `…-analytics` and
+`…-countdown`. Install and turn on all three (with `MCMS_PLUGINS_ROOT` set):
+
+```bash
+uv run python manage.py mcms_plugins check ../mcms-plugins/mcms-plugin-cookie-consent
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-cookie-consent --activate
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-analytics --activate
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-countdown --activate
+```
+
+Use a private window for each visitor test, or clear the site's local
+storage (DevTools › Application › Local storage) between tests.
+
+- [ ] **19.1 Hooks.** In the page editor, select any element: its
+  properties have **Plugin** and **Plugin options**. Set **Plugin** to
+  `test` on a paragraph and publish: the public page's paragraph has
+  `data-mcms-plugin="test"`; other elements have no such attribute. Clear
+  it again.
+- [ ] **19.2 Checked.** Each `mcms_plugins check` above prints the
+  plugin's identifier, version and checksum, with no error.
+- [ ] **19.3 Banner.** Open a public page: the cookie banner shows at the
+  bottom with **Reject** and **Accept** looking the same. At 390 px wide
+  (DevTools) it spans the screen's width and the buttons share the row.
+- [ ] **19.4 Settings.** **MCMS Plugins › Plugin settings › Add**, the
+  site and `cookie_consent`: set the message, a privacy policy address
+  (`/privacy/`), position **Top** and a background colour. Save; reload
+  the page in a new private window: the banner is at the top, with the new
+  message, the link and the colour.
+- [ ] **19.5 Remembered.** Click **Reject**: the banner closes. Reload:
+  it stays closed. In the Console, `MCMS.consent.status()` is
+  `"rejected"`.
+- [ ] **19.6 Cookie settings link.** In the editor, insert the **Cookie settings link**
+  template (from Cookie consent) into the footer and publish.
+  Click it on the public page: the banner opens with focus on **Reject**;
+  **Escape** closes it and focus returns to the link.
+- [ ] **19.7 Analytics waits.** Plugin settings for `analytics`: **Google
+  Analytics 4** and the ID `G-TEST12345`. In a new private window, open a
+  page with DevTools › Network filtered by `googletagmanager`: nothing
+  loads while the banner is open. Click **Accept**: `gtag/js?id=G-TEST12345`
+  loads. Reload: it loads at once and the banner stays closed.
+- [ ] **19.8 Plausible at once.** Set the service to **Plausible** and the
+  ID to your domain: in a new private window `plausible.io/js/script.js`
+  loads before any choice, with `data-domain`. (Clear the setting, or turn
+  the plugin off, after the test.)
+- [ ] **19.9 Bad ID.** Set the service to **Google Analytics 4** and the
+  ID to `hello`: nothing loads and the Console says the ID is not a ga4
+  site ID.
+- [ ] **19.10 Countdown.** Insert the **Countdown** template,
+  set the Time element's **Datetime** to a time a few minutes ahead (for
+  example `2026-12-31T18:05:00+03:00`) and publish: the page shows days,
+  hours, minutes and seconds, counting down each second; at 390 px the
+  four boxes share one row.
+- [ ] **19.11 Countdown ends.** Set the **Datetime** to a time in the past
+  and publish: the page shows "The offer has ended." (from **Plugin
+  options**). Clear the options: it shows the plugin's **Text when it
+  ends**.
+- [ ] **19.12 Without JavaScript.** With JavaScript off (DevTools ›
+  Command menu › Disable JavaScript), the countdown shows its text
+  (`1 January 2027`) and no banner appears.
+
+---
+
+## 20. Charts, Back to Top 1.2.0 and plugin requirements
+
+Unzip the plugins delivery as for section 19; it also holds
+`mcms-plugin-charts` and `mcms-plugin-back-to-top` (whose plugin is in its
+`plugin` folder). Install and turn on both:
+
+```bash
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-charts --activate
+uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-back-to-top/plugin --activate
+```
+
+- [ ] **20.1 Requirement.** Copy `mcms-plugin-charts` to `charts-test`, set
+  its `"requires_mcms"` to `">=9.0.0"` and run `uv run python manage.py
+  mcms_plugins check ../mcms-plugins/charts-test`: refused, saying it needs
+  MCMS >=9.0.0 and this site runs 0.3.0. Set it to `"9"`: refused, naming
+  `requires_mcms`. Delete the copy.
+- [ ] **20.2 Bar chart.** Insert the **Bar chart** template and publish:
+  the public page shows four bars and a **Show data** button; the list
+  itself is hidden. Hover a bar: a tooltip shows `Guides: 8 posts`.
+- [ ] **20.3 Keyboard.** Tab to the chart (one stop), then the arrow keys
+  move between bars with the tooltip following; **Tab** leaves the chart.
+- [ ] **20.4 Show data.** **Show data** shows the list under the chart
+  (the button becomes **Hide data**); click again to hide it.
+- [ ] **20.5 Phone.** At 390 px wide, the bars of a chart with long labels
+  (change one label to `Events and meetups in East Africa`) are drawn
+  horizontally and nothing scrolls sideways.
+- [ ] **20.6 Filter.** Insert **Chart that filters** and publish. Click
+  **Guides**: only the two Guides articles stay, the other bars fade, and
+  "Showing 2 of 5: Guides" appears with **Show all**. Click **Guides**
+  again (or **Show all**): all five articles come back.
+- [ ] **20.7 Link.** On the bar chart's List, add `; link=/blog/?category={label}`
+  to **Plugin options** and publish: clicking **News** opens
+  `/blog/?category=News`.
+- [ ] **20.8 Line and donut.** Insert **Line chart** and **Donut chart**.
+  The line chart's legend shows 2025 (solid) and 2026 (dotted); clicking
+  2025 hides that line, and clicking again shows it. The donut shows
+  `100%` in its centre and a legend with each share.
+- [ ] **20.9 Your data (optional).** Repeat the bar chart's List item over
+  a data source of the demo (data context **Internal**), with **Plugin
+  options** `label=--row.<field>--; value=--row.<number field>--`: one bar
+  per record.
+- [ ] **20.10 Back to Top settings.** Plugin settings for
+  `pixel_back_to_top`: label `Nach oben`, side **Left**, appears after
+  `0.5`. On a long page the button appears on the left after half a
+  screen, and its tooltip says "Nach oben".
+- [ ] **20.11 Above the banner.** With cookie_consent on, in a new private
+  window at 390 px, scroll down: the button sits above the cookie banner.
+  Click **Reject**: the button moves down to the corner.
+- [ ] **20.12 Store requirement (optional, needs a store index you
+  control).** A release with `"requires_mcms": ">=9.0.0"` shows **Needs
+  MCMS >=9.0.0** in **Plugin store** and has no **Install** button.
+
 ---
 
 ## Recording a run
@@ -775,7 +1099,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
 Failed tests (id, browser, what happened, error id):
 
 Notes:

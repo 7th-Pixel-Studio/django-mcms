@@ -55,22 +55,93 @@ example/
   "css": ["example.css"],
   "editor_js": ["example_editor.js"],
   "editor_css": [],
-  "dependencies": []
+  "dependencies": [],
+  "settings": {},
+  "requires_mcms": ">=0.3.0"
 }
 ```
 
 - `identifier`: lower case letters, digits and `_`, starting with a letter.
-  The bundled identifiers (`mcms_form`, `mcms_motion`, `mcms_navigation`, `mcms_popup`) are
+  The bundled identifiers (`mcms_form`, `mcms_menu`, `mcms_motion`, `mcms_navigation`, `mcms_popup`) are
   reserved.
 - `version`: `MAJOR.MINOR.PATCH`.
 - Resource lists name files inside their folder; sub-folders are allowed
   (`"js": ["parts/menu.js"]`).
 - `dependencies`: identifiers of plugins that must be on first.
+- `settings`: what a superuser can set per site (see [Plugin settings](#plugin-settings)).
+- `requires_mcms` (optional, since 0.3.0): the MCMS versions the plugin works
+  with, as comparisons separated by commas: `">=0.3.0"`,
+  `">=0.3.0, <2.0.0"` (operators `>=`, `>`, `<=`, `<`, `==`). A plugin
+  whose requirement the running MCMS does not meet is refused when checked
+  or installed, saying which version it needs; one that is already on is
+  left out of pages and logged (for example after going back to an older
+  MCMS). Declare it whenever the plugin uses something added after 0.2.0
+  (settings, plugin hooks).
+
+MCMS 0.2.0 refuses keys it does not know, including `requires_mcms`, so a
+plugin that declares it cannot be installed there; that refusal is safe,
+only less clear.
 
 A ZIP may have `plugin.json` at its top level or inside a single folder (as
 GitHub and most ZIP tools make them); store releases may name a deeper folder
 (`path`). `__MACOSX` folders and `.DS_Store` files
-are ignored.
+are ignored, and so is version-control data (`.git`, `.hg`, `.svn`), so a
+plugin can be checked or installed straight from its clone; the checksum
+is then the same as for GitHub's archive of that commit. Other repository
+files (`.gitignore`, `.github/`) are refused like any undeclared file:
+keep them out of a plugin at the top of its repository, or put the plugin
+in a folder of the repository and name it with `path` (`--path` on the
+command line).
+
+## Plugin settings
+
+A plugin declares settings under `"settings"`, by name. Each is an MCMS
+content field ([mcms.content](content.md)), checked when the plugin is
+checked or installed:
+
+```json
+"settings": {
+  "message": {"type": "long_text", "label": "Message", "default": "We use cookies.", "max_length": 500},
+  "position": {"type": "choice", "default": "bottom",
+               "choices": [{"value": "bottom", "label": "Bottom"}, {"value": "top", "label": "Top"}]},
+  "background": {"type": "color", "default": "#111827"},
+  "days": {"type": "integer", "default": 180, "minimum": 1, "maximum": 3650},
+  "ends": {"type": "datetime", "help_text": "When the offer ends."}
+}
+```
+
+| Key | Types | Meaning |
+| --- | --- | --- |
+| `type` | all | `text`, `long_text`, `integer`, `float`, `boolean`, `choice`, `color`, `url`, `email`, `date`, `time`, `datetime` |
+| `label`, `help_text` | all | Shown in the admin (at most 100 and 500 characters); the label defaults to the name |
+| `default` | all | The value until a site sets one; checked like any value |
+| `required` | all | The value cannot be emptied; needs a `default` |
+| `max_length` | `text`, `long_text`, `url`, `email` | Longest value (at most 5000, the default) |
+| `minimum`, `maximum` | `integer`, `float` | Bounds |
+| `choices` | `choice` | `[{"value": …, "label": …}]`, values text or whole numbers |
+
+Names are lowercase letters, digits and `_` (at most 40 characters, at most
+40 settings). Settings are **public**: every value is sent to visitors'
+browsers, so names that look like a secret (`password`, `secret`, `token`,
+`api_key`, `private`, `credential`) are refused, and a plugin must never ask
+for one. A `url` accepts full addresses and site paths (`/privacy/`, `#top`,
+`mailto:`), never `javascript:`.
+
+Values are set per site, by superusers, in **MCMS Plugins › Plugin
+settings** (`PluginSettingsModel`, one row per site and plugin). Empty
+values, values the plugin no longer accepts, and settings a site has not set
+use the default; values of settings the plugin no longer declares are
+ignored. `PluginManager.settings_for(site_id)` returns
+`{plugin: {setting: value}}` for the plugins that are on (dates and times as
+ISO text).
+
+On every page of the site, the values reach the plugin three ways:
+
+| Where | How |
+| --- | --- |
+| Page text and templates | `--plugin.<plugin>.<setting>--`, like any data (escaped) |
+| Scripts | `window.MCMS.pluginSettings("<plugin>")`, from a JSON element written before the plugins' scripts |
+| Styles | Colour and number settings as custom properties on `:root`: `var(--plugin-<plugin>-<setting>)`, `_` written as `-` |
 
 ## Checks when installing
 
@@ -106,6 +177,7 @@ organisation member has reviewed the plugin's files. Each release pins:
 | `commit` | The reviewed commit: a full 40-character SHA (never a branch or tag) |
 | `path` | The plugin's folder in the repository (`""` for the top) |
 | `sha256` | The digest of the plugin's files (below) |
+| `requires_mcms` | Optional: the release's `requires_mcms`, so sites can tell before downloading |
 
 Installing from the store (admin: **Plugins › Plugin store › Install**, or
 `manage.py mcms_plugins install-store <identifier>`):
@@ -122,7 +194,10 @@ Installing from the store (admin: **Plugins › Plugin store › Install**, or
 5. It is recorded as a reviewed store plugin, turned off.
 
 The latest version is installed (or `--version`); if the plugin is installed,
-this updates it (below).
+this updates it (below). The latest version is the newest release whose
+`requires_mcms` the running MCMS meets: a site never gets an update it cannot
+use. A release it does not meet is shown with **Needs MCMS …** and refused
+before anything is downloaded.
 
 **The digest** is SHA-256 over the package's files sorted by path, each fed
 as its UTF-8 path, a zero byte, and the SHA-256 of its bytes (`.DS_Store` and
@@ -175,6 +250,11 @@ The MCMS templates of plugins that are on are offered in the editor's
 **Templates** list, next to the built-in ones, with the plugin's name. Their
 keys are `<plugin>/<template identifier>` (e.g. `example/example_card`), so
 they never clash. A template that cannot be read is left out and logged.
+
+Templates mark the elements their scripts need with the global `plugin`
+field (`data-mcms-plugin`) and pass settings for one element in
+`plugin_options` (`data-mcms-plugin-options`); see
+[Plugin hooks](../API/frontend.md#plugin-hooks).
 
 ## Turning on and off
 

@@ -1,0 +1,6 @@
+<div class="mcms-menu-editor" data-max-depth="3">
+  {{ widget.pages|json_script:"mcms-menu-pages" }}
+  <div class="mcms-menu-editor__tree" aria-live="polite"></div>
+  <textarea name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>{{ widget.value }}</textarea>
+  <p class="help mcms-menu-editor__nojs">The links as JSON (see the mcms.menus documentation). With JavaScript on, an editor shows here instead.</p>
+</div>

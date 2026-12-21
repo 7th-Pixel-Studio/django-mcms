@@ -13,6 +13,7 @@ are prepared the first time they are needed.
 from __future__ import annotations
 
 import functools
+import json
 import threading
 from collections.abc import Mapping
 from html import escape
@@ -22,6 +23,7 @@ from typing import Any
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import ImproperlyConfigured
 from django.http import (
     Http404,
     HttpRequest,
@@ -32,6 +34,7 @@ from django.http import (
 )
 from django.middleware.csrf import get_token
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.utils.cache import patch_cache_control, patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
@@ -41,6 +44,7 @@ from mcms.core.access import LockedAction, Viewer, viewer_for
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import Severity, format_exception_traceback
+from mcms.core.exceptions import MCMSError
 from mcms.core.settings import mcms_settings
 from mcms.data.contexts.executor import DataContextExecutor
 from mcms.data.exceptions import DataNotFoundError
@@ -50,20 +54,25 @@ from mcms.design.exceptions import ThemeRepositoryError
 from mcms.design.manager import DesignManager
 from mcms.design.repository import ThemeRepository
 from mcms.design.theme import Theme
+from mcms.files.images import ImageDetails
 from mcms.layouts.layout import MCMSLayout
 from mcms.layouts.manager import LayoutManager
+from mcms.menus.lookup import SiteMenus
 from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
 from mcms.pages.routing import PageMatch, RedirectMatch, find_page, is_pattern
 from mcms.plugins.manager import PluginManager
+from mcms.plugins.setting_fields import css_name
 from mcms.render.exceptions import RenderTreeValidationError
 from mcms.render.node import RenderNode
 from mcms.render.renderer import Renderer, RenderMode, RenderReport
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.render.tree import RenderTree
+from mcms.sections.lookup import SiteSections
 from mcms.sites.services import (
     current_site,
     not_found_path_for_site,
+    resolve_site_id,
     theme_identifier_for_site,
 )
 
@@ -84,6 +93,26 @@ def permanent_redirect(location: str) -> HttpResponsePermanentRedirect:
     response = HttpResponsePermanentRedirect(location)
     response["Cache-Control"] = f"max-age={REDIRECT_MAX_AGE}"
     return response
+
+
+class LibraryImages:
+    """
+    The file library, as the renderer's image lookup.
+
+    The file manager is looked up when an image is shown (its storage comes
+    from the settings); without ``MCMS_FILES_*`` settings, images are written
+    as they are.
+    """
+
+    def image_for_url(self, url: str, /) -> ImageDetails | None:
+        """Return how to show the library image at ``url``; ``None`` if it is not one."""
+        try:
+            config: Any = apps.get_app_config("mcms_files")
+            manager = config.file_manager
+        except (LookupError, ImproperlyConfigured):
+            return None
+        details: ImageDetails | None = manager.image_for_url(url)
+        return details
 
 
 class MCMSRuntime:
@@ -127,7 +156,9 @@ class MCMSRuntime:
         self.plugin_manager = plugin_manager
         self.layout_manager = layout_manager
 
-        self.renderer = Renderer(component_registry, data_context_executor)
+        self.renderer = Renderer(
+            component_registry, data_context_executor, image_lookup=LibraryImages()
+        )
         self.serializer = RenderTreeSerializer()
         self.theme_repository = ThemeRepository(
             design_manager.importer, design_manager.exporter
@@ -195,6 +226,30 @@ class MCMSRuntime:
             for layout in self.layout_manager.layout_repository.get_all(site_id)
         ]
 
+    def sections_for(self, site_id: int | None = None) -> SiteSections | None:
+        """
+        The published shared sections of a site (the default site for ``None``).
+
+        ``None`` when no site is given and ``SITE_ID`` is not set: shared
+        sections then show nothing.
+        """
+        try:
+            return SiteSections(resolve_site_id(site_id))
+        except MCMSError:
+            return None
+
+    def menus_for(self, site_id: int | None = None) -> SiteMenus | None:
+        """
+        The menus of a site (the default site for ``None``).
+
+        ``None`` when no site is given and ``SITE_ID`` is not set: menus then
+        show nothing.
+        """
+        try:
+            return SiteMenus(resolve_site_id(site_id))
+        except MCMSError:
+            return None
+
     def page_tree(
         self, page: Page, event_collector: MCMSEventCollector | None = None
     ) -> RenderTree:
@@ -238,8 +293,23 @@ class MCMSRuntime:
 
     # --- Pages ------------------------------------------------------------
 
+    def plugin_settings_for(self, site_id: int | None) -> dict[str, dict[str, Any]]:
+        """
+        The setting values of the plugins that are on, for a site
+        (``{plugin: {setting: value}}``); none without a site.
+        """
+        try:
+            return self.plugin_manager.settings_for(resolve_site_id(site_id))
+        except MCMSError:
+            return {}
+
     def page_document(
-        self, request: HttpRequest, page: Page, body: str, css: str
+        self,
+        request: HttpRequest,
+        page: Page,
+        body: str,
+        css: str,
+        plugin_settings: Mapping[str, Mapping[str, Any]] | None = None,
     ) -> str:
         """
         Return the complete HTML document for a rendered page.
@@ -255,6 +325,11 @@ class MCMSRuntime:
             if site.name
             else page.title
         )
+        if plugin_settings is None:
+            plugin_settings = self.plugin_settings_for(page.site_id)
+        css += settings_css(
+            plugin_settings, self.plugin_manager.plugins_with_settings()
+        )
         context = {
             "language": page.language or settings.LANGUAGE_CODE,
             "title": title,
@@ -264,7 +339,9 @@ class MCMSRuntime:
             # Theme CSS comes from the admin; "</" could end the <style> element.
             "css": mark_safe(css.replace("</", "<\\/")),
             "body": mark_safe(body),  # escaped by the renderer
-            "scripts": mark_safe(self.plugin_script_tags()),
+            "scripts": mark_safe(
+                settings_script_tags(plugin_settings) + self.plugin_script_tags()
+            ),
             "styles": mark_safe(self.plugin_style_tags()),
             "page": page,
             "site": site,
@@ -318,6 +395,7 @@ class MCMSRuntime:
         )
         tree = self.page_tree(page, events)
         who = viewer if viewer is not None else viewer_for(request)
+        plugin_settings = self.plugin_settings_for(page.site_id)
 
         def render(tree: RenderTree) -> str:
             return self.renderer.render(
@@ -330,6 +408,9 @@ class MCMSRuntime:
                 url_parameters=url_parameters,
                 viewer=who,
                 report=report,
+                sections=self.sections_for(page.site_id),
+                menus=self.menus_for(page.site_id),
+                plugin_settings=plugin_settings,
             )
 
         try:
@@ -352,7 +433,9 @@ class MCMSRuntime:
                 traceback=format_exception_traceback(error),
             )
             body = render(page.render_tree)
-        return self.page_document(request, page, body, design_context.compile())
+        return self.page_document(
+            request, page, body, design_context.compile(), plugin_settings
+        )
 
     def not_found_response(
         self,
@@ -570,6 +653,44 @@ class MCMSRuntime:
                 body = NO_ACCESS_FALLBACK
             response = HttpResponse(body, status=403)
         return private(response)
+
+
+def settings_script_tags(plugin_settings: Mapping[str, Mapping[str, Any]]) -> str:
+    """
+    The plugins' settings as JSON, and the script that offers them to plugin
+    scripts (``window.MCMS.pluginSettings``); nothing when there are none.
+    """
+    if not plugin_settings:
+        return ""
+    data = json.dumps(plugin_settings, ensure_ascii=False, separators=(",", ":"))
+    # As Django's json_script: nothing in the values can end the element.
+    data = data.replace("<", "\\u003C").replace(">", "\\u003E").replace("&", "\\u0026")
+    return (
+        f'<script type="application/json" id="mcms-plugin-settings">{data}</script>\n'
+        f'<script src="{escape(static("mcms/plugin_settings.js"))}" defer></script>\n'
+    )
+
+
+def settings_css(
+    plugin_settings: Mapping[str, Mapping[str, Any]], plugins: list[Any]
+) -> str:
+    """
+    The colour and number settings as CSS custom properties on ``:root``
+    (``--plugin-cookie-consent-background: #111827;``).
+    """
+    lines: list[str] = []
+    for plugin in plugins:
+        values = plugin_settings.get(plugin.identifier, {})
+        for setting in plugin.settings:
+            value = values.get(setting.name)
+            if setting.css and value is not None and not isinstance(value, bool):
+                # Colours are checked (#RGB…) and numbers are numbers: safe in CSS.
+                lines.append(
+                    f"    {css_name(plugin.identifier, setting.name)}: {value};"
+                )
+    if not lines:
+        return ""
+    return "\n/* Plugin settings */\n:root {\n" + "\n".join(lines) + "\n}\n"
 
 
 def private(response: HttpResponse) -> HttpResponse:

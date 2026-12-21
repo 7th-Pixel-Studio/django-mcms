@@ -1,0 +1,13 @@
+{
+  "identifier": "mcms_menu",
+  "name": "MCMS Menu",
+  "version": "1.0.0",
+  "author": "7th Pixel Studio",
+  "description": "Opens and closes menus: the menu button on narrow screens and the sub-menu buttons",
+  "templates": [],
+  "js": ["mcms_menu_runtime.js"],
+  "css": [],
+  "editor_js": [],
+  "editor_css": [],
+  "dependencies": []
+}

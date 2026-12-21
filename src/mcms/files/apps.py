@@ -30,6 +30,10 @@ class MCMSFilesConfig(AppConfig):
     _file_manager: FileManager | None = None
     _file_repository: FileRepository | None = None
 
+    def ready(self) -> None:
+        """Register the system checks."""
+        from mcms.files import checks  # noqa: F401  (registers the system checks)
+
     @property
     def file_manager(self) -> FileManager:
         """The file manager (created on first use, from the settings)."""

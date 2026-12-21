@@ -75,6 +75,21 @@ function readOptional(id, fallback) {
 }
 
 /**
+ * The site's shared sections, for the Shared section element (none in the
+ * section editor: a section cannot hold another).
+ *
+ * @type {{identifier: string, name: string, published: boolean, edit_url: string}[]}
+ */
+export const sections = readOptional("mcms-editor-sections", []);
+
+/**
+ * The site's menus, for the Menu element.
+ *
+ * @type {{identifier: string, name: string, edit_url: string}[]}
+ */
+export const menus = readOptional("mcms-editor-menus", []);
+
+/**
  * The theme's breakpoints, smallest first, for responsive styles.
  *
  * @type {{identifier: string, query: string}[]}

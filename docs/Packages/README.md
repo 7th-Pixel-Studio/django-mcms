@@ -9,5 +9,5 @@ the layers above it in this table
 | Foundation | [core](core.md) |
 | Building blocks | [content](content.md), [data](data.md), [design](design.md), [sites](sites.md), [files](files.md) |
 | Presentation | [components](components.md), [render](render.md) |
-| Features | [templates](templates.md), [layouts](layouts.md), [pages](pages.md), [plugins](plugins.md) |
+| Features | [templates](templates.md), [layouts](layouts.md), [pages](pages.md), [plugins](plugins.md), [sections](sections.md), [menus](menus.md) |
 | Runtime and tools | [runtime](runtime.md), [editor](editor.md), [seeds](seeds.md) |

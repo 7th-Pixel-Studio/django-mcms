@@ -53,6 +53,8 @@ def test_button_defines_expected_fields() -> None:
         "access_field",
         "access_operator",
         "access_value",
+        "plugin",
+        "plugin_options",
         "variant",
         "content",
         "type",
@@ -77,6 +79,8 @@ def test_button_maps_expected_attributes() -> None:
     """
     expected_attributes = {
         "id": "id",
+        "data-mcms-plugin": "plugin",
+        "data-mcms-plugin-options": "plugin_options",
         "type": "type",
         "disabled": "disabled",
         "data-mcms-popup-key": "data-mcms-popup-key",

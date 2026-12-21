@@ -24,6 +24,7 @@ from mcms.pages.mapping import page_model_to_domain
 from mcms.pages.models.pages import PageModel, PageVersionModel
 from mcms.pages.page import Page
 from mcms.pages.validation import validate_page
+from mcms.render.protocols import SectionLookup
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.sites.services import resolve_site_id
 
@@ -33,8 +34,13 @@ def _normalise_path(path: str) -> str:
     return path if path.endswith("/") else path + "/"
 
 
-def _search_text(render_tree_json: Any) -> str:
-    """Return the searchable text of a stored tree (see :mod:`mcms.pages.search`)."""
+def _search_text(render_tree_json: Any, sections: SectionLookup | None = None) -> str:
+    """
+    Return the searchable text of a stored tree (see :mod:`mcms.pages.search`).
+
+    With ``sections`` (the site's published shared sections), the text of the
+    sections the page places is included.
+    """
     from django.apps import apps
 
     from mcms.pages.search import extract_text
@@ -42,7 +48,7 @@ def _search_text(render_tree_json: Any) -> str:
     # Typed as Any: Django's AppConfig does not declare attributes set in ready().
     components_app: Any = apps.get_app_config("mcms_components")
     tree = PageRepository.render_tree_serializer.from_json(str(render_tree_json))
-    return extract_text(tree, components_app.component_registry)
+    return extract_text(tree, components_app.component_registry, sections)
 
 
 class PageRepository:
@@ -275,9 +281,14 @@ class PageRepository:
         return page
 
     @transaction.atomic
-    def publish(self, page_id: UUID | str) -> Page:
+    def publish(
+        self, page_id: UUID | str, sections: SectionLookup | None = None
+    ) -> Page:
         """
         Publish the page's newest draft.
+
+        ``sections`` (the site's published shared sections) puts their text in
+        the page's search text.
 
         The previously published version is archived, and a new draft copy of
         the published content is created for further editing.
@@ -312,7 +323,7 @@ class PageRepository:
 
         draft.published_at = timezone.now()
         draft.status = PageStatus.PUBLISHED.value
-        draft.search_text = _search_text(draft.render_tree)
+        draft.search_text = _search_text(draft.render_tree, sections)
         draft.save(update_fields=["status", "published_at", "search_text"])
 
         page = self._to_domain(page_model, PageStatus.PUBLISHED, f"page {page_id}")

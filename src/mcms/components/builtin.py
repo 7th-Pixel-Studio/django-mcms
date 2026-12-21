@@ -49,6 +49,7 @@ from mcms.components.components.media.audio import AUDIO
 from mcms.components.components.media.image import IMAGE
 from mcms.components.components.media.video import VIDEO
 from mcms.components.components.navigation.current_page import CURRENT_PAGE
+from mcms.components.components.navigation.menu import MENU
 from mcms.components.components.navigation.navigation_button import NAVIGATION_BUTTON
 from mcms.components.components.popup.alert import ALERT
 from mcms.components.components.popup.dialog import DIALOG
@@ -63,6 +64,7 @@ from mcms.components.components.structure.header import HEADER
 from mcms.components.components.structure.main import MAIN
 from mcms.components.components.structure.navigation import NAVIGATION
 from mcms.components.components.structure.section import SECTION
+from mcms.components.components.structure.shared_section import SHARED_SECTION
 from mcms.components.components.structure.sidebar import SIDEBAR
 from mcms.components.components.structure.table import TABLE
 from mcms.components.components.structure.table_body import TABLE_BODY
@@ -114,6 +116,7 @@ def register_builtin_components(registry: ComponentRegistry) -> None:
     # Navigation components
     registry.register_component(NAVIGATION_BUTTON)
     registry.register_component(CURRENT_PAGE)
+    registry.register_component(MENU)
 
     # Form components
     registry.register_component(BUTTON)
@@ -142,6 +145,7 @@ def register_builtin_components(registry: ComponentRegistry) -> None:
 
     # Structure components
     registry.register_component(SECTION)
+    registry.register_component(SHARED_SECTION)
     registry.register_component(ARTICLE)
     registry.register_component(SIDEBAR)
     registry.register_component(HEADER)

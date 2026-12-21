@@ -53,6 +53,8 @@ def test_legend_defines_expected_fields() -> None:
         "access_field",
         "access_operator",
         "access_value",
+        "plugin",
+        "plugin_options",
         "content",
     }
 
@@ -65,6 +67,8 @@ def test_legend_maps_expected_attributes() -> None:
     """
     expected_attributes = {
         "id": "id",
+        "data-mcms-plugin": "plugin",
+        "data-mcms-plugin-options": "plugin_options",
     }
 
     assert LEGEND.attribute_fields == expected_attributes

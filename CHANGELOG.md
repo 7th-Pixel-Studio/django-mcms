@@ -6,6 +6,114 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- Optional extras: `pip install "django-mcms[images]"` installs Pillow;
+  `django-mcms[all]` installs every extra. Without an extra its feature
+  falls back and a system check says which extra to install.
+- Images: with Pillow, each uploaded JPEG, PNG or WebP image gets smaller
+  WebP copies (`MCMS_IMAGE_WIDTHS`, `MCMS_IMAGE_QUALITY`,
+  `MCMS_IMAGE_MAX_PIXELS`), and its size is recorded. Pages write `srcset`,
+  `sizes`, `width` and `height` for library images, so phones download
+  smaller files and pages do not move while images load. `manage.py
+  mcms_images rebuild [--missing]` and `mcms_images status`. System check
+  `mcms_files.I001` when Pillow is missing.
+- Alt text stored with each file: pages use it for an image placed with
+  empty alt text, and choosing an image in the editor fills it in.
+- Focal point of an image, chosen by clicking it in the library: an image
+  cropped with `object-fit: cover` keeps that part in view (`--mcms-focal`
+  and `object-position` in the base CSS).
+- Folders in the file library and the picker: upload into a folder, filter
+  by folder, move a selection to another folder. Migration
+  `mcms_files.0002`.
+- `mcms.core.models.OrderedJSONField`.
+- Shared sections (`mcms.sections`, ADR-019): parts of a page edited once and
+  placed on many pages and layouts of a site, with a draft and a published
+  version. **MCMS Shared sections** in the admin (state, where each is used;
+  a section in use cannot be deleted) and a section editor with
+  **Publish**. The new component `shared_section` places one; its field
+  offers the site's sections, with **Edit shared section** and **Make it
+  part of this page** (editor operation `detach_section`). A section shows
+  the visitor's and the address's data, not the page's, and cannot hold
+  another (event codes `render.section_missing`, `render.section_nested`).
+  Pages' search text includes their sections' text. New app
+  `mcms.sections.apps.MCMSSectionsConfig` in `MCMS_APPS` (migration
+  `mcms_sections.0001`).
+- Menus (`mcms.menus`, ADR-020): each site's lists of links to its pages or
+  to addresses, three levels deep, edited in **MCMS Menus** with a links
+  editor (move, nest, remove; addresses checked). Page links follow their
+  page's path and title; links to pages that are not published, or that the
+  visitor may not see, are left out. The new component `menu` shows one,
+  with the current page marked (`aria-current="page"`); its field offers
+  the site's menus and **Edit menu**. Every theme's CSS lays menus out as a
+  column on narrow screens and a row with drop-downs from its `md`
+  breakpoint, from the theme's tokens; on narrow screens the open menu is
+  a panel over the page, below its button, so the header does not move.
+  The new bundled plugin `mcms_menu` adds the menu button and sub-menu
+  buttons and closes the menu when a link is chosen (keyboard and
+  screen-reader friendly; without JavaScript every link stays
+  reachable). Event code
+  `render.menu_missing`. New app `mcms.menus.apps.MCMSMenusConfig` in
+  `MCMS_APPS` (migration `mcms_menus.0001`).
+- Plugin settings (M13a): plugins declare `"settings"` in `plugin.json`,
+  each an MCMS content field (`text`, `long_text`, `integer`, `float`,
+  `boolean`, `choice`, `color`, `url`, `email`, `date`, `time`,
+  `datetime`) with a default, checked with the manifest; names that look
+  like secrets are refused (settings are public). Superusers set values per
+  site in **MCMS Plugins › Plugin settings** (migration
+  `mcms_plugins.0004`). Pages get them as `--plugin.<plugin>.<setting>--`,
+  through `window.MCMS.pluginSettings()` (`static/mcms/plugin_settings.js`)
+  and as CSS custom properties for colours and numbers.
+- `mcms.content.fields.ColorField` (`color`).
+- Plugin hooks (M13b): every element has the optional fields `plugin` and
+  `plugin_options`, rendered as `data-mcms-plugin` and
+  `data-mcms-plugin-options`, so plugin templates can mark the elements
+  their scripts look for and pass them options.
+- `"requires_mcms"` in `plugin.json` (`">=0.3.0"`, `">=0.3.0, <2.0.0"`):
+  a plugin that needs another MCMS version is refused when checked or
+  installed, with a message naming both versions, and an active one is
+  left out of pages and logged (`mcms.plugins.requirements`). Store
+  releases may list it too: the store installs and offers as an update
+  only the newest release the site's MCMS meets, and shows **Needs MCMS …**
+  for the others, refusing them before downloading.
+- CI runs the tests once without the optional extras.
+
+### Changed
+
+- `Renderer.render()` takes `menus` (a `MenuLookup`), and
+  `MCMSRuntime.menus_for(site_id)`. Every theme's CSS has the menu rules.
+- `Renderer.render()` takes `sections` (a `SectionLookup`);
+  `PageRepository.publish()` and `mcms.pages.search.extract_text()` take
+  `sections` too, to include their text. `MCMSRuntime.sections_for(site_id)`.
+- The "MCMS Editors" group also gets the shared sections' and menus'
+  permissions (on the next `migrate`).
+- `StorePlugin.latest` is the newest release the running MCMS meets (the
+  newest of all when none does). `MCMSPlugin` and `StoreRelease` have
+  `requires_mcms`.
+- Every component has the fields `plugin` and `plugin_options`, so
+  `Component.fields` and serialized component definitions list them.
+
+### Fixed
+
+- A plugin's git clone can be checked and installed as it is: version-control
+  data (`.git`, `.hg`, `.svn`) is left out of checks, checksums and
+  installs, in folders and ZIPs, instead of being refused as undeclared
+  files.
+- When a package has no `plugin.json` at its top but one of its folders
+  does (a plugin in `plugin/` of its repository), the error names that
+  folder and the `--path` to use.
+- On Postgres, themes, page and layout trees, and form submissions kept
+  their JSON in the order Postgres sorts keys, not their own; a theme's
+  styles could then compile to CSS rules in another order than on SQLite
+  (O7). They now keep their order on every database (migrations
+  `mcms_design.0002`, `mcms_layouts.0002`, `mcms_pages.0005`, no change to
+  the tables). Themes stored on Postgres before keep their old order until
+  imported again from their file (see *Deploying*, Upgrading).
+
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - Element animations: every element can play one of its theme's animations

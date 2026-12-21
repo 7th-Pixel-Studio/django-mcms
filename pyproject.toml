@@ -1,6 +1,6 @@
 [project]
 name = "django-mcms"
-version = "0.2.0"
+version = "0.3.0"
 description = "A component-based website CMS for Django, by 7th Pixel Studio."
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -26,7 +26,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+# Optional features: pip install "django-mcms[images]", or several at once
+# ("django-mcms[images,postgres]"). Every extra is also in "all". The table of
+# extras is in docs/API/README.md.
 postgres = ["psycopg[binary]>=3.3.4"]
+images = ["pillow>=11.0"]
+all = ["django-mcms[images,postgres]"]
 
 [project.urls]
 Homepage = "https://github.com/7th-Pixel-Studio/django-mcms"

@@ -430,6 +430,19 @@ body {
   color: var(--accent);
 }
 
+.property-help {
+  margin: 4px 0;
+  font-size: 12px;
+  color: var(--muted, #6b7280);
+}
+
+.property-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
 .property-field textarea {
   width: 100%;
   resize: vertical;

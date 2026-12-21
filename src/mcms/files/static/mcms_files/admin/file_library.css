@@ -241,3 +241,17 @@
 .mcms-file-library__filter--active a {
   color: var(--link-selected-fg);
 }
+
+/* Folders (M12a) */
+.mcms-file-library__move {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 16px;
+}
+
+.mcms-file-card__folder {
+  font-size: 12px;
+  color: var(--body-quiet-color);
+  overflow-wrap: anywhere;
+}

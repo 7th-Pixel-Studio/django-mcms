@@ -1,6 +1,7 @@
 """Compiler (mcms.design.css)."""
 
 from mcms.design.css.writer import CSSWriter
+from mcms.design.menu import menu_breakpoint_query, menu_css
 from mcms.design.motion import BASE_CSS, MOTION_CSS, effect_class
 from mcms.design.styles.breakpoints.registry import BreakpointRegistry
 from mcms.design.styles.resolver import StyleResolver
@@ -33,7 +34,7 @@ class CSSCompiler:
         """
         Return the CSS of ``theme``.
 
-        In order: tokens, the document base, styles (with their effects),
+        In order: tokens, the document base, menus, styles (with their effects),
         effect classes, keyframe animations, and the motion rules (element
         animations and reduced motion).
         """
@@ -50,6 +51,10 @@ class CSSCompiler:
         writer.blank_line()
         writer.comment("Document")
         writer.raw(BASE_CSS)
+        writer.blank_line()
+        # Before the theme's styles, which may restyle the menu.
+        writer.comment("Menus")
+        writer.raw(menu_css(menu_breakpoint_query(theme)))
         writer.blank_line()
 
         self._compile_styles(

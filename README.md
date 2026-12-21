@@ -16,7 +16,7 @@ design, theming and data binding.
 - **Visual editor** for pages, layouts and themes: in-place text editing,
   drag and drop, undo and redo, copy and paste between pages, keyboard
   shortcuts. Changes are saved as drafts and go live on **Publish**.
-- **72 components** (text, media, layout, navigation, forms) and 14
+- **74 components** (text, media, layout, navigation, forms) and 14
   ready-made templates (heroes, pricing, testimonials, contact forms…).
 - **Themes** of role tokens and component styles, compiled to CSS, with six
   accessible baseline themes and a theme checker.
@@ -41,8 +41,11 @@ design, theming and data binding.
 ## Quick start
 
 ```bash
-pip install django-mcms            # or: pip install "django-mcms[postgres]"
+pip install "django-mcms[images]"   # or django-mcms, or django-mcms[all]
 ```
+
+`[images]` adds Pillow, for smaller copies of images on phones; `[all]`
+adds every optional extra, Postgres's driver included.
 
 In `settings.py`:
 

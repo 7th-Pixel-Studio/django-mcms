@@ -27,6 +27,16 @@ class File:
     id: UUID = field(default_factory=uuid4)
     status: FileStatus = FileStatus.ACTIVE
     metadata: dict[str, object] = field(default_factory=dict)
+    #: Describes an image for people who cannot see it.
+    alt_text: str = ""
+    #: Folder in the library (``blog/2026``); ``""`` for the top level.
+    folder: str = ""
+    #: Focal point of an image, in percent from the left and the top.
+    focal_x: int = 50
+    focal_y: int = 50
+    #: Size of an image in pixels, when known.
+    width: int | None = None
+    height: int | None = None
 
     created_at: datetime | None = None
     updated_at: datetime | None = None
@@ -44,6 +54,9 @@ class File:
 
         if self.size < 0:
             raise InvalidFileInfoError("File size cannot be negative.")
+
+        if not (0 <= self.focal_x <= 100 and 0 <= self.focal_y <= 100):
+            raise InvalidFileInfoError("The focal point must be between 0 and 100 %.")
 
     @property
     def extension(self) -> str:

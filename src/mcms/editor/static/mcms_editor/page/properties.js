@@ -9,7 +9,8 @@ import { choiceValue, numberFieldValue } from "../core/values.js";
 import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
 import { StyleEditor } from "../widgets/style_editor.js";
 import { updateCanvasNode } from "./canvas.js";
-import { breakpoints, styleStates } from "./context.js";
+import { breakpoints, menus, sections, styleStates } from "./context.js";
+import { detachSection } from "./operations.js";
 import { ACCESS_FIELDS, renderAccessEditor } from "./access.js";
 import { renderDataContextEditor } from "./data_context.js";
 import {
@@ -28,8 +29,17 @@ export const filePicker = new FilePicker({
   category: "image",
 
   onSelect(file) {
-    state.selectedNode.values["src"] = file.url;
-    updateCanvasNode(state.selectedNode, "src");
+    const node = state.selectedNode;
+    node.values["src"] = file.url;
+    // An image without alt text of its own takes the file's (the page also
+    // falls back to it when rendering; here the editor can see and change it).
+    const altEmpty = !String(node.values["alt"] ?? "").trim();
+    if (node.component_id === "image" && altEmpty && file.alt_text) {
+      node.values["alt"] = file.alt_text;
+      updateCanvasNode(node, "alt");
+      displayNodeProperties(node);
+    }
+    updateCanvasNode(node, "src");
   },
 });
 
@@ -38,6 +48,136 @@ export const filePicker = new FilePicker({
  * selected (the panel is drawn again after some changes).
  */
 const search = { nodeId: "", text: "" };
+
+/**
+ * The Shared section element's field: the site's sections to choose from,
+ * and buttons to edit the section or make it part of this page.
+ *
+ * @param {HTMLElement} field
+ * @param {any} node
+ * @param {HTMLElement} input
+ */
+function attachSectionChoices(field, node, input) {
+  const list = document.createElement("datalist");
+  list.id = "mcms-section-choices";
+  sections.forEach((section) => {
+    const option = document.createElement("option");
+    option.value = section.identifier;
+    option.label = section.published
+      ? section.name
+      : `${section.name} (not published yet)`;
+    list.appendChild(option);
+  });
+  input.setAttribute("list", list.id);
+  field.appendChild(list);
+
+  const help = document.createElement("p");
+  help.className = "property-help";
+  help.textContent = sections.length
+    ? "The section's identifier. Its content is edited once, in its own editor, and shows on every page that places it."
+    : "This site has no shared sections yet: add one in MCMS Shared sections.";
+  field.appendChild(help);
+
+  const chosen = () =>
+    sections.find(
+      (section) =>
+        section.identifier === String(node.values.section ?? "").trim(),
+    );
+
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.textContent = "Edit shared section";
+  edit.title = "Opens the section's editor in a new tab";
+  edit.addEventListener("click", () => {
+    const section = chosen();
+    if (section) {
+      window.open(section.edit_url, "_blank", "noopener");
+    }
+  });
+
+  const detach = document.createElement("button");
+  detach.type = "button";
+  detach.textContent = "Make it part of this page";
+  detach.title =
+    "Replaces the shared section with a copy of its content, which then changes only on this page";
+  detach.addEventListener("click", () => {
+    const section = chosen();
+    if (
+      section &&
+      window.confirm(
+        `Copy "${section.name}" into this page? The copy stops following changes to the shared section.`,
+      )
+    ) {
+      void detachSection(node.id);
+    }
+  });
+
+  const update = () => {
+    const section = chosen();
+    edit.disabled = !section;
+    detach.disabled = !section || !section.published;
+  };
+  input.addEventListener("input", update);
+  update();
+
+  const actions = document.createElement("div");
+  actions.className = "property-actions";
+  actions.append(edit, detach);
+  field.appendChild(actions);
+}
+
+/**
+ * The Menu element's field: the site's menus to choose from, and a button
+ * that opens the chosen menu in the admin.
+ *
+ * @param {HTMLElement} field
+ * @param {any} node
+ * @param {HTMLElement} input
+ */
+function attachMenuChoices(field, node, input) {
+  const list = document.createElement("datalist");
+  list.id = "mcms-menu-choices";
+  menus.forEach((menu) => {
+    const option = document.createElement("option");
+    option.value = menu.identifier;
+    option.label = menu.name;
+    list.appendChild(option);
+  });
+  input.setAttribute("list", list.id);
+  field.appendChild(list);
+
+  const help = document.createElement("p");
+  help.className = "property-help";
+  help.textContent = menus.length
+    ? "The menu's identifier. Its links are edited in MCMS Menus."
+    : "This site has no menus yet: add one in MCMS Menus.";
+  field.appendChild(help);
+
+  const chosen = () =>
+    menus.find(
+      (menu) => menu.identifier === String(node.values.menu ?? "").trim(),
+    );
+  const edit = document.createElement("button");
+  edit.type = "button";
+  edit.textContent = "Edit menu";
+  edit.title = "Opens the menu's links in the admin, in a new tab";
+  edit.addEventListener("click", () => {
+    const menu = chosen();
+    if (menu) {
+      window.open(menu.edit_url, "_blank", "noopener");
+    }
+  });
+  const update = () => {
+    edit.disabled = !chosen();
+  };
+  input.addEventListener("input", update);
+  update();
+
+  const actions = document.createElement("div");
+  actions.className = "property-actions";
+  actions.append(edit);
+  field.appendChild(actions);
+}
 
 export function displayNodeProperties(node) {
   const panel = /** @type {HTMLElement | null} */ (
@@ -141,6 +281,13 @@ export function displayNodeProperties(node) {
     }
 
     field.appendChild(input);
+
+    if (node.component_id === "shared_section" && name === "section") {
+      attachSectionChoices(field, node, input);
+    }
+    if (node.component_id === "menu" && name === "menu") {
+      attachMenuChoices(field, node, input);
+    }
 
     attachFieldPicker(field, node, name, type, input);
     // The search filters by the field's name; a shown field keeps its value
