@@ -1,0 +1,106 @@
+# Documentation site: builds the Markdown in docs/ with Sphinx and publishes it on
+# GitHub Pages (https://7th-pixel-studio.github.io/django-mcms/), one folder per
+# version.
+#
+# - Every pull request and push builds the site; any Sphinx warning (a broken
+#   link between pages, a code block that cannot be read, a page in no table of
+#   contents…) fails the build.
+# - A push to main publishes the build as dev/.
+# - The release workflow calls this one on a v* tag: the build is published as
+#   that version (0.2.0/) and copied to latest/.
+# - "Run workflow" on the Actions tab, on a tag, publishes that version again.
+#
+# Publishing commits to the gh-pages branch (created on first use) with
+# scripts/publish_docs.py. One-time setup: DEVELOPMENT.md, "Releasing".
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      version:
+        description: "The release, e.g. v0.2.0 or 0.2.0"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Publish as: dev, or the release of the chosen tag (e.g. 0.2.0)"
+        required: true
+        default: dev
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-dev}"
+          echo "version=${version#v}" >> "$GITHUB_OUTPUT"
+      # Only the Sphinx tools: the docs build never imports mcms.
+      - run: uv sync --only-group docs
+      - name: Build (warnings are errors)
+        env:
+          DOCS_VERSION: ${{ steps.version.outputs.version }}
+        run: uv run --no-sync python -m sphinx -W --keep-going -b html docs docs/_build/html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-html
+          path: docs/_build/html/
+          include-hidden-files: true
+
+  deploy:
+    name: Publish on GitHub Pages
+    needs: build
+    if: inputs.version != '' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # commits the site to the gh-pages branch
+    # One publish at a time; a newer one waits instead of cancelling.
+    concurrency:
+      group: docs-gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: docs-html
+          path: build/
+      - name: Check out the gh-pages branch (created on first use)
+        run: |
+          if git fetch --depth 1 origin gh-pages; then
+            git worktree add site FETCH_HEAD
+          else
+            git worktree add --orphan -b gh-pages site
+          fi
+      - name: Publish
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-dev}"
+          version="${version#v}"
+          python3 scripts/publish_docs.py --build build --site site --version "$version"
+          cd site
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "docs: publish $version"
+          git push origin HEAD:gh-pages

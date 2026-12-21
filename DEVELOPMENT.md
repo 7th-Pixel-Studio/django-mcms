@@ -84,10 +84,11 @@ To try the demo on Postgres instead, set `MCMS_DEMO_DATABASE=postgres` and the
 src/mcms/        the django-mcms distribution; one sub-package per capability
 tests/           tests, one folder per sub-package; tests/settings.py for the suite
 mcms-demo/       demo application (never published)
-docs/            guides, API reference, sub-package pages, architecture and ADRs
-scripts/         check.py (run all checks), new_subpackage.py
+docs/            guides, API reference, sub-package pages, architecture and ADRs;
+                 conf.py builds them into the documentation site (Sphinx)
+scripts/         check.py (run all checks), new_subpackage.py, publish_docs.py
 TESTS.md         manual tests in the browser, run before every release
-.github/         CI and release workflows
+.github/         CI, release and documentation workflows
 ```
 
 The full layout and its rules are in
@@ -169,9 +170,9 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M7b | Guides, API reference, architecture docs and ADRs current, README | Done (19 Dec 2026): all manual tests (`TESTS.md`) passed after fixes M7b-fix1 to fix17 (fix5 withdrawn); all checks green |
 | M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | Done (19 Dec 2026): **django-mcms 0.1.0 released on PyPI** |
 | M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Done (21 Dec 2026) |
-| M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Delivered (awaiting checks) |
-| M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Delivered (awaiting checks) |
-| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Not started (0.2.0) |
+| M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Done (21 Dec 2026) |
+| M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Done (21 Dec 2026) |
+| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Delivered (awaiting checks); then release 0.2.0 |
 | M12 | Content essentials: media, shared sections, menus: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
 | M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
@@ -410,8 +411,9 @@ checked by `mcms_theme check`); M9 adds the parts people use.
   default and the six baseline themes); service in `mcms.design.transfer`
 - [x] Guide (*Themes*), API reference (commands), `mcms.design` docs,
   CHANGELOG and `TESTS.md` section 6
-- [ ] Checks pass on your machine
-- [ ] `TESTS.md` 6.10 to 6.14 passed by hand
+- [x] Checks pass on your machine (21 Dec 2026, after M9-fix1: the import
+  form's field renamed `theme_text`)
+- [x] `TESTS.md` 6.10 to 6.14 passed by hand (21 Dec 2026)
 
 ### M10: Viewer context and access rules
 
@@ -449,8 +451,9 @@ to the possible membership package).
 - [x] ADR-018; guide *Access and members* (with connecting billing); API
   reference (settings, Python, codes, frontend); `TESTS.md` section 14;
   the demo has a sign-in page
-- [ ] Checks pass on your machine (with the migration)
-- [ ] `TESTS.md` section 14 passed by hand
+- [x] Checks pass on your machine, with the migration (21 Dec 2026, with
+  M10-fix1: field rules)
+- [x] `TESTS.md` section 14 passed by hand (21 Dec 2026)
 
 ### M11: Documentation site and release 0.2.0
 
@@ -459,34 +462,42 @@ builds it into a website on GitHub Pages, one copy per release, and adds
 diagrams of how MCMS works inside. Supersedes the 2026-12-17 decision of
 having no documentation site.
 
-- [ ] Site generator chosen and recorded at the start of M11. Candidate:
-  Sphinx with MyST Markdown (Django's own documentation uses Sphinx).
-  Material for MkDocs is not a candidate: it is in maintenance mode and
-  incompatible with MkDocs 2.0. Build tools go in a `docs` dependency
-  group, never in the package's dependencies
-- [ ] Two parts: **Using django-mcms** (getting started, guides, API
-  reference) and **Building django-mcms** (architecture, ADRs, packages,
-  contributing, conventions, checks, releasing)
-- [ ] Diagrams written as Mermaid in the Markdown, so they also show on
-  GitHub: a public page request (site → page → layout → theme → render,
-  with data contexts and access rules); an editor save (queue → operation
-  on a copy → validation → save → canvas update); data context
-  resolution; theme compiling; plugin install from the store and from a
-  ZIP; form submission (spam trap, rate limit, handler, e-mail, browser
-  events); seed bundle loading; the layer map of `mcms.*`
-- [ ] Versioned on GitHub Pages
-  (`https://7th-pixel-studio.github.io/django-mcms/`): each release in
-  its own folder (`/0.2.0/`), `/latest/` for the newest release,
-  optionally `/dev/` from `main`; a version switcher on every page
-- [ ] The release workflow builds and publishes the documentation on a
-  `v*` tag; CI builds it on every pull request and fails on warnings and
-  broken links
-- [ ] `pyproject.toml` Documentation URL points at the site; README links
+- [x] Site generator: **Sphinx** with MyST Markdown, the PyData theme and
+  `sphinxcontrib-mermaid` (`docs/conf.py`). Material for MkDocs was not a
+  candidate: it is in maintenance mode and incompatible with MkDocs 2.0.
+  The tools are in the `docs` dependency group, never in the package's
+  dependencies. The pages stay plain Markdown that reads well on GitHub;
+  links between `.md` files become links between pages
+- [x] Two parts: **Using django-mcms** (guides, API reference, changelog)
+  and **Building django-mcms** (overview, architecture, ADRs, packages,
+  glossary, and this file as *Developing django-mcms*: setting up,
+  conventions, checks, releasing), from `docs/index.md`
+- [x] Diagrams in Mermaid, which GitHub also shows:
+  [How MCMS works](docs/Architecture/05-How-MCMS-works.md) has the layer
+  map, a page request (with access rules and locked pages), rendering one
+  element, loading a data context, an editor change, theme compiling,
+  plugin installs (store and ZIP), a form submission and seed loading
+  (all nine checked in a browser)
+- [x] Versioned on GitHub Pages
+  (`https://7th-pixel-studio.github.io/django-mcms/`): each release in its
+  own folder (`/0.2.0/`), `/latest/` for the newest release, `/dev/` from
+  `main`, a version menu on every page and a banner on old versions
+  (`scripts/publish_docs.py`, tested)
+- [x] `.github/workflows/docs.yml` builds the site on every push and pull
+  request (any warning, such as a broken link between pages, fails),
+  publishes `dev/` from `main`, and publishes the release when
+  `release.yml` calls it on a `v*` tag; `scripts/check.py` has a `docs`
+  check, skipped until `uv sync --all-packages --all-extras --group docs`
+- [x] `pyproject.toml` Documentation URL points at the site; README links
   to it
-- [ ] Optional: the 0.1.0 documentation built once from the `v0.1.0` tag
-- [ ] DEVELOPMENT.md and the docs agree (no copy of the same text in two
-  places)
-- [ ] Checks pass on your machine; docs site checked in a browser
+- [ ] ~~Optional: the 0.1.0 documentation built once from the `v0.1.0`
+  tag~~ Not done: the 0.1.0 pages predate the site's index and would fail
+  the warning-free build; they stay readable on GitHub at the `v0.1.0` tag
+- [x] DEVELOPMENT.md and the docs agree: the site includes this file and
+  `CHANGELOG.md` instead of copying them
+- [ ] Checks pass on your machine (with the `docs` group); the site checked
+  in a browser (`docs/_build/html/index.html`)
+- [ ] GitHub Pages turned on (see [Releasing](#releasing), one-time setup)
 - [ ] **Release 0.2.0** (with M8 to M11), following [Releasing](#releasing)
 
 ### M12: Content essentials
@@ -636,6 +647,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | Viewer context and access rules in core (`mcms.core.access`), rules checked on the server only, failures fail closed, page access in the page's admin settings, previews made with element rules | ADR-018 |
 | 2026-12-21 | Baseline bundles are generated by `scripts/build_baseline_bundles.py`; a test keeps the files and the script in step | M8 |
 | 2026-12-21 | No separate milestone for developer data sources: the Internal data context (M3a, M3b) already covers them | this file |
+| 2026-12-21 | The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the `gh-pages` branch, one folder per version | M11 |
 
 ---
 
@@ -837,13 +849,28 @@ Use short, imperative commit messages that name the sub-package, for example
 | migrations | `django makemigrations --check --dry-run` (a model changed without a migration) |
 | tests | `pytest` (SQLite) |
 | js | `node --test tests/editor/js` (skipped until there are JavaScript tests) |
+| docs | `sphinx -W --keep-going -b html docs docs/_build/html` (skipped until the `docs` group is installed) |
 
 The automated checks do not replace using MCMS in a browser:
-[TESTS.md](TESTS.md) lists the manual tests of the admin, the editors and
+[TESTS.md](https://github.com/7th-Pixel-Studio/django-mcms/blob/main/TESTS.md) lists the manual tests of the admin, the editors and
 the public site, to run before every release and after changes to the UI.
 
 Options: `--postgres` also runs the tests on Postgres; `--only tests` runs one
 check. The full output goes to `check-report.txt`.
+
+The documentation site is built by the `docs` check once its tools are
+installed:
+
+```bash
+uv sync --all-packages --all-extras --group docs
+uv run python scripts/check.py --only docs   # or the whole run
+```
+
+Open `docs/_build/html/index.html` in a browser to read the build. Any
+Sphinx warning fails the check: a link to a page or `#anchor` that does not
+exist, a page in no table of contents, a code block whose language does not
+match its text, a heading that skips a level. Mermaid diagrams are drawn in
+the browser, so look at the pages you changed.
 
 To fix formatting and safe lint issues automatically:
 
@@ -855,7 +882,8 @@ uv run ruff check --fix src tests mcms-demo scripts
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every push to
 `main` or `overhaul` and on every pull request, with tests on Python 3.13 and 3.14,
 each on SQLite and Postgres 17. It also builds the wheel and checks it contains the
-static files and bundled plugins.
+static files and bundled plugins. `.github/workflows/docs.yml` builds the
+documentation site on every push and pull request, with warnings as errors.
 
 ---
 
@@ -882,6 +910,14 @@ API token is stored anywhere. Every build is tested as a user gets it
 (`scripts/smoke_test_wheel.py`: the wheel installed in a new environment and a
 new project made with *Getting started*) before anything is published.
 
+The documentation site (<https://7th-pixel-studio.github.io/django-mcms/>)
+is published by `.github/workflows/docs.yml` to the `gh-pages` branch:
+`dev/` on every push to `main`, and each release's own folder when the
+release workflow calls it. `scripts/publish_docs.py` keeps every version,
+copies the newest release to `latest/`, writes the version menu's list
+(`switcher.json`) and sends the site's root to `latest/` (to `dev/` until
+the first release with a site).
+
 ### One-time setup
 
 1. **PyPI.** Signed in to <https://pypi.org>, go to **Your account › Publishing**
@@ -897,11 +933,19 @@ new project made with *Getting started*) before anything is published.
    every release waits for your approval, and under **Deployment branches and
    tags** allow only tags `v*`.
 4. Check that `django-mcms` is still free on PyPI (<https://pypi.org/project/django-mcms/>
-   says "Not Found").
+   says "Not Found"). (Done for 0.1.0.)
+5. **GitHub Pages** (added in M11). After the docs workflow has run once on
+   `main` (it creates the `gh-pages` branch), in the repository's
+   **Settings › Pages** set **Source** to *Deploy from a branch*, branch
+   `gh-pages`, folder `/ (root)`, and save. The site appears at
+   <https://7th-pixel-studio.github.io/django-mcms/> a minute later. If
+   **Settings › Actions › General › Workflow permissions** is set to
+   read-only, the docs workflow still works: it asks for `contents: write`
+   itself.
 
 ### Each release
 
-1. **Tests.** The manual tests in [TESTS.md](TESTS.md) passed on the code
+1. **Tests.** The manual tests in [TESTS.md](https://github.com/7th-Pixel-Studio/django-mcms/blob/main/TESTS.md) passed on the code
    being released (all sections), and CI is green on `main`, including the
    **Package** job.
 2. **Version.** Set it in `pyproject.toml` and in `src/mcms/__init__.py`
@@ -938,10 +982,15 @@ new project made with *Getting started*) before anything is published.
 
    The workflow checks the versions, builds, tests the package in a new
    project, waits for your approval (the `pypi` environment), publishes to
-   PyPI and creates the GitHub release with the built files.
+   PyPI, creates the GitHub release with the built files and publishes the
+   documentation for that version (it becomes `latest/`).
 8. **After.** In a new folder, `pip install django-mcms` and follow
    [Getting started](docs/Guides/01-Getting-started.md) once more. Check the
-   page <https://pypi.org/project/django-mcms/>.
+   page <https://pypi.org/project/django-mcms/>, and that
+   <https://7th-pixel-studio.github.io/django-mcms/> opens the new version
+   with it in the version menu. If the docs job failed, fix it on `main`
+   and run **Actions › Docs › Run workflow** on the tag, with the version
+   (`0.2.0`): it publishes that version again.
 
 A file name can never be uploaded twice, on PyPI or TestPyPI, **not even after
 it was deleted** ("This filename was previously used by a file that has since

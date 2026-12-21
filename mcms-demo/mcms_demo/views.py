@@ -81,8 +81,3 @@ def receive_test_data(request: HttpRequest) -> HttpResponse:
         },
         status=200,
     )
-
-def viewer_fields(request):
-    return {
-        "tier": "gold" if request.user.get_username() == "member" else "free"
-    }

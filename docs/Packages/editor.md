@@ -57,7 +57,7 @@ block undo.
 
 Every endpoint is wrapped in `@editor_endpoint` and answers with a JSON object:
 
-```json
+```text
 {"ok": true, "events": [...], "nodes": {...}, "html": "...", ...}
 {"ok": false, "error": "…", "code": "editor.operation_invalid", "error_id": "…", "events": [...]}
 ```

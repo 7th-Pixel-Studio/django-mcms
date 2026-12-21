@@ -23,8 +23,6 @@ ENV_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(ENV_DIR / ".env")
 
-MCMS_VIEWER_CONTEXT = "mcms_demo.views.viewer_fields"
-
 
 # --- Security ----------------------------------------------------------------
 # The demo reads its secrets from the environment (or mcms-demo/.env).

@@ -31,7 +31,7 @@ postgres = ["psycopg[binary]>=3.3.4"]
 [project.urls]
 Homepage = "https://github.com/7th-Pixel-Studio/django-mcms"
 Repository = "https://github.com/7th-Pixel-Studio/django-mcms"
-Documentation = "https://github.com/7th-Pixel-Studio/django-mcms/blob/main/docs/README.md"
+Documentation = "https://7th-pixel-studio.github.io/django-mcms/"
 Issues = "https://github.com/7th-Pixel-Studio/django-mcms/issues"
 Changelog = "https://github.com/7th-Pixel-Studio/django-mcms/blob/main/CHANGELOG.md"
 
@@ -46,7 +46,13 @@ exclude = ["**/__pycache__", "**/*.py[cod]", "**/.ruff_cache", "**/.mypy_cache"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/mcms", "tests", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
-exclude = ["**/__pycache__", "**/*.py[cod]", "**/.ruff_cache", "**/.mypy_cache"]
+exclude = [
+    "**/__pycache__",
+    "**/*.py[cod]",
+    "**/.ruff_cache",
+    "**/.mypy_cache",
+    "docs/_build",
+]
 
 # --- Workspace -------------------------------------------------------------
 
@@ -62,6 +68,14 @@ dev = [
     "pytest>=9.1.1",
     "pytest-django>=4.12.0",
     "ruff>=0.15.20",
+]
+# The documentation site (M11): `uv sync --group docs`, then
+# `uv run python -m sphinx -W --keep-going -b html docs docs/_build/html`.
+docs = [
+    "myst-parser>=4.0",
+    "pydata-sphinx-theme>=0.16",
+    "sphinx>=8.1",
+    "sphinxcontrib-mermaid>=1.0",
 ]
 
 # --- Tests -----------------------------------------------------------------

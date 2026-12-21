@@ -22,5 +22,8 @@ htmlcov/
 *.sqlite3
 check-report.txt
 
+# The documentation site's build (python -m sphinx … docs docs/_build/html)
+docs/_build/
+
 # Files the demo writes at runtime (uploads, installed plugins)
 mcms-demo/mcms_demo/plugins/

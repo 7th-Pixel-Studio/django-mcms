@@ -63,14 +63,18 @@ django-mcms/
 │   ├── Guides/               how-to guides
 │   ├── API/                  public API reference
 │   ├── Packages/             one page per sub-package
-│   └── Glossary.md
+│   ├── Glossary.md
+│   ├── index.md              the documentation site's home and contents
+│   └── conf.py, _static/     the site's Sphinx configuration and styles
 ├── scripts/
 │   ├── check.py              runs every check and writes check-report.txt
 │   ├── new_subpackage.py     creates a new sub-package skeleton
+│   ├── publish_docs.py       adds a documentation build to the gh-pages site
 │   └── reset_migrations.py   regenerates every 0001_initial (used once, in M1b)
 ├── .github/
 │   ├── workflows/ci.yml      lint, types, tests (SQLite and Postgres), build
 │   ├── workflows/release.yml publish to PyPI on a version tag
+│   ├── workflows/docs.yml    build the documentation site; publish to GitHub Pages
 │   └── dependabot.yml
 ├── pyproject.toml            distribution metadata and tool configuration
 ├── DEVELOPMENT.md            how to work on the project; milestone tracker

@@ -7,7 +7,11 @@ Usage (from the repository root)::
     uv run python scripts/check.py              # all checks, SQLite
     uv run python scripts/check.py --postgres   # tests against Postgres too
     uv run python scripts/check.py --only tests # one check: lint, format, types,
-                                                # migrations, tests, js
+                                                # migrations, tests, js, docs
+
+The docs check builds the documentation site and fails on any Sphinx warning.
+It runs once the docs tools are installed (``uv sync --all-packages --all-extras --group docs``) and is
+skipped until then.
 
 The checks are the same ones CI runs. The full output is written to
 ``check-report.txt`` (not committed); the end of the console output is a short
@@ -17,6 +21,7 @@ summary of which checks passed.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import platform
 import shutil
@@ -38,6 +43,27 @@ PYTHON_PATHS: tuple[str, ...] = ("src", "tests", "mcms-demo", "scripts")
 
 #: Folder holding the editor's JavaScript tests (Node's built-in runner).
 JS_TEST_DIR: Path = ROOT / "tests" / "editor" / "js"
+
+#: The modules the documentation build needs (the ``docs`` dependency group).
+DOCS_MODULES: tuple[str, ...] = (
+    "sphinx",
+    "myst_parser",
+    "pydata_sphinx_theme",
+    "sphinxcontrib.mermaid",
+)
+
+
+def _missing_docs_modules() -> list[str]:
+    """The documentation modules that are not installed."""
+    missing = []
+    for name in DOCS_MODULES:
+        try:
+            found = importlib.util.find_spec(name) is not None
+        except ModuleNotFoundError:  # the parent package (sphinxcontrib) is missing
+            found = False
+        if not found:
+            missing.append(name)
+    return missing
 
 
 @dataclass(slots=True)
@@ -98,6 +124,27 @@ def build_checks(postgres: bool) -> list[Check]:
     elif not js_tests:
         js.skipped_reason = "no JavaScript tests yet"
     checks.append(js)
+
+    # The documentation site, as the docs workflow builds it: any warning fails.
+    docs = Check(
+        "docs",
+        [
+            python,
+            "-m",
+            "sphinx",
+            "-W",
+            "--keep-going",
+            "-E",
+            "-q",
+            "-b",
+            "html",
+            "docs",
+            str(Path("docs") / "_build" / "html"),
+        ],
+    )
+    if missing := _missing_docs_modules():
+        docs.skipped_reason = f"{', '.join(missing)} not installed (see DEVELOPMENT.md)"
+    checks.append(docs)
     return checks
 
 
@@ -173,7 +220,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--only",
-        choices=["lint", "format", "types", "migrations", "tests", "js"],
+        choices=["lint", "format", "types", "migrations", "tests", "js", "docs"],
         help="run a single check",
     )
     arguments = parser.parse_args()

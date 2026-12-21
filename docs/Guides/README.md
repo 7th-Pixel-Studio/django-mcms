@@ -15,5 +15,5 @@ assumes the one before it; after the first, read them in any order.
 | [Deploying](08-Deploying.md) | Developers | Production settings, files, backups, upgrading |
 | [Access and members](09-Access-and-members.md) | Developers, editors | Members-only pages and elements, the viewer, connecting your own membership data |
 
-For how MCMS is built, see [Architecture](../Architecture/); for exact
+For how MCMS is built, see [Architecture](../Architecture/README.md); for exact
 names and options, see the [API reference](../API/README.md).

@@ -49,9 +49,19 @@ All notable changes to django-mcms are recorded here. The format follows
   Event code `render.access_invalid`. Migration
   `mcms_pages.0004_pagemodel_access`.
 - The demo has a sign-in page for visitors (`/accounts/login/`).
+- Documentation site, <https://7th-pixel-studio.github.io/django-mcms/>:
+  the Markdown in `docs/` built with Sphinx and published on GitHub Pages,
+  one copy per release plus `dev/`, with a version menu and search
+  (`docs/conf.py`, `.github/workflows/docs.yml`, `scripts/publish_docs.py`;
+  build it with `uv sync --group docs`).
+- *How MCMS works*: nine diagrams of the layers, a page request, rendering,
+  data contexts, editing, themes, plugin installs, forms and seeds.
+- `scripts/check.py` has a `docs` check, skipped until the docs tools are
+  installed.
 
 ### Changed
 
+- The package's Documentation link points at the documentation site.
 - Pages that depend on the visitor are sent with `Cache-Control: private`
   and `Vary: Cookie`; pages with a rule are left out of the sitemap and
   search, and members-only text is not stored for search.

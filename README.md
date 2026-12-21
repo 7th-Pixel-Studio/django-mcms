@@ -99,8 +99,12 @@ development, is [Getting started](https://github.com/7th-Pixel-Studio/django-mcm
 
 ## Documentation
 
+The documentation site, <https://7th-pixel-studio.github.io/django-mcms/>,
+has every page below with diagrams, search and a version menu (one copy per
+release). The same pages are Markdown in `docs/`:
+
 - [Guides](https://github.com/7th-Pixel-Studio/django-mcms/blob/main/docs/Guides/README.md): getting started, editing, themes, your
-  data, components, plugins, several sites, deploying.
+  data, components, plugins, several sites, deploying, access and members.
 - [API reference](https://github.com/7th-Pixel-Studio/django-mcms/blob/main/docs/API/README.md): settings, URLs, extension points,
   commands.
 - [Architecture](https://github.com/7th-Pixel-Studio/django-mcms/blob/main/docs/README.md): how MCMS is built and why (ADRs).

@@ -1,7 +1,8 @@
 # Release: builds django-mcms, tests the built package in a new project, then
 # publishes it.
 #
-# - Pushing a tag such as `v0.1.0` publishes to PyPI and creates a GitHub release.
+# - Pushing a tag such as `v0.1.0` publishes to PyPI, creates a GitHub release
+#   and publishes that version's documentation (docs.yml).
 # - Running the workflow by hand ("Run workflow" on the Actions tab) publishes the
 #   current commit to TestPyPI as a dry run before tagging, under the pre-release
 #   version you give (0.1.0rc1, 0.1.0rc2…): PyPI and TestPyPI never accept a
@@ -127,3 +128,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" dist/* --generate-notes --verify-tag
+
+  docs:
+    name: Publish the documentation
+    if: github.event_name == 'push'
+    needs: publish
+    permissions:
+      contents: write  # docs.yml commits the site to the gh-pages branch
+    uses: ./.github/workflows/docs.yml
+    with:
+      version: ${{ github.ref_name }}

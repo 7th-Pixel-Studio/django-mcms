@@ -2,7 +2,7 @@
 
 What a project built on django-mcms may rely on: the names, options and
 formats on these pages. The [Guides](../Guides/README.md) show how to use
-them; the [package pages](../Packages/) explain how each part works.
+them; the [package pages](../Packages/README.md) explain how each part works.
 
 | Page | Covers |
 | --- | --- |
