@@ -2626,6 +2626,14 @@ file.</p></li>
 <td><p>The <strong>MCMS Plugins › Plugins</strong> list shows only installed plugins (database records), not the bundled <code class="docutils literal notranslate"><span class="pre">mcms_form</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms_navigation</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms_popup</span></code>, which are always on; <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> 11.1 expects them listed</p></td>
 <td><p>Fixed M7b-fix17: a read-only “Bundled plugins” table above the installed plugins</p></td>
 </tr>
+<tr class="row-even"><td><p>O7</p></td>
+<td><p>On Postgres, JSON fields are stored as <code class="docutils literal notranslate"><span class="pre">jsonb</span></code>, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite</p></td>
+<td><p>Test fixed M11-fix1; keeping the order (for example a stored order list, or sorting before compiling) planned for M12</p></td>
+</tr>
+<tr class="row-odd"><td><p>O8</p></td>
+<td><p>Django 2028 will need <code class="docutils literal notranslate"><span class="pre">settings.MAILERS</span></code> to send e-mail (<code class="docutils literal notranslate"><span class="pre">RemovedInDjango2028Warning</span></code> from form e-mails in the tests)</p></td>
+<td><p>Before 1.0.0 (M16 at the latest)</p></td>
+</tr>
 </tbody>
 </table>
 </div>
