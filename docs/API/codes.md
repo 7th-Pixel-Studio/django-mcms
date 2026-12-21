@@ -13,6 +13,7 @@ logs and alerts can match on them.
 | `render.node_invalid` | error | An element's values do not match its component; it is left out |
 | `render.node_failed` | error | An element failed to render; it is left out |
 | `render.style_failed` | warning | An element's style could not be compiled; it is rendered without it |
+| `render.access_invalid` | warning | An element's access rule is not valid (no group named, no viewer field, "at least" without a number); the element is hidden |
 | `render.motion_ignored` | warning | An element names an animation or effect the theme does not have, or a duration or delay that is not one (`600ms`, `0.6s`); that part is left out |
 | `render.attribute_unresolved` | warning | An attribute's data could not be resolved; the attribute is left out |
 | `render.attribute_unsafe` | warning | A URL attribute would run code; it is left out |

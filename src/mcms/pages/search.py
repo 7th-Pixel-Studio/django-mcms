@@ -4,8 +4,10 @@ Site search over published pages.
 When a page is published, the text of its components (headings, paragraphs,
 labels: every text field of every component, but not data-bound values) is
 stored with the published version. Searching matches the title, description
-and that text, on the request's site, leaving out pages marked "noindex" and
-pages whose path has parameters.
+and that text, on the request's site, leaving out pages marked "noindex",
+pages whose path has parameters, and pages not everyone may see. The text of
+elements not everyone may see (an Access rule) is never stored, so search
+results cannot show it.
 
 On PostgreSQL, search uses full-text search ranked by relevance. On other
 databases every word must appear (case-insensitive), ordered by title.
@@ -45,11 +47,19 @@ def extract_text(tree: RenderTree, components: ComponentLookup) -> str:
     """
     Return the searchable text of a tree: its components' text values.
 
-    Values that are data expressions, and nodes whose component is not
-    installed, are skipped.
+    Values that are data expressions, nodes whose component is not
+    installed, and elements not everyone may see (with what they hold) are
+    skipped.
     """
+    hidden: set[Any] = set()
+    for node_id in tree.subtree_ids(tree.root_id):
+        audience = tree.get_node(node_id).values.get("access")
+        if audience and audience != "everyone" and node_id not in hidden:
+            hidden.update(tree.subtree_ids(node_id))
     parts: list[str] = []
     for node_id in tree.subtree_ids(tree.root_id):
+        if node_id in hidden:
+            continue
         node = tree.get_node(node_id)
         try:
             component = components.get(node.component_id)
@@ -78,6 +88,8 @@ def _published(site_id: int) -> QuerySet[Any]:
             status=PageStatus.PUBLISHED.value,
             page__site_id=site_id,
             page__noindex=False,
+            # Only pages everyone may see (an empty access rule).
+            page__access={},
         )
         .exclude(page__path__contains="<")
         .select_related("page")

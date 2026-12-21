@@ -7,6 +7,7 @@ operations and this module holds the one place where rows become Pages.
 
 from __future__ import annotations
 
+from mcms.core.access import PageAccess
 from mcms.pages.enums import PageStatus
 from mcms.pages.models.pages import PageModel
 from mcms.pages.page import Page
@@ -62,4 +63,5 @@ def page_model_to_domain(
         description=page_model.description,
         language=page_model.language,
         noindex=page_model.noindex,
+        access=PageAccess.read(page_model.access),
     )

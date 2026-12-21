@@ -45,5 +45,14 @@ SETTING_DEFINITIONS = MappingProxyType(
                 "site name (only the page title is used when the site has no name)."
             ),
         ),
+        "VIEWER_CONTEXT": SettingDefinition(
+            default="",
+            validator=validate_str,
+            since="0.2.0",
+            description=(
+                "Dotted path of a function f(request) -> dict that adds fields to "
+                "the viewer (a membership tier, say); empty for none."
+            ),
+        ),
     }
 )

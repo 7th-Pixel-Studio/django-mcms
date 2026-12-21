@@ -13,11 +13,12 @@ See :mod:`mcms.data.sources` for the options.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from django.db import models
 
+from mcms.core.access import OPEN, AccessRule, Viewer
 from mcms.core.registry import Registry
 from mcms.data.exceptions import UnsupportedDataModelError
 from mcms.data.sources import DEFAULT_MAX_LIMIT, DataSource
@@ -37,6 +38,10 @@ class DataRegistry(Registry[DataSource]):
         ordering: Sequence[str] = ("-pk",),
         max_limit: int = DEFAULT_MAX_LIMIT,
         label: str = "",
+        access: AccessRule = OPEN,
+        for_viewer: Callable[[models.QuerySet[Any], Viewer], models.QuerySet[Any]]
+        | None = None,
+        field_access: Mapping[str, AccessRule] | None = None,
     ) -> None:
         """
         Register a data source under ``name``.
@@ -68,6 +73,9 @@ class DataRegistry(Registry[DataSource]):
                 ordering=ordering,
                 max_limit=max_limit,
                 label=label,
+                access=access,
+                for_viewer=for_viewer,
+                field_access=field_access,
             )
         super().register(name, source)
 

@@ -61,8 +61,8 @@ def sitemap(request: HttpRequest) -> HttpResponse:
     """
     Return ``sitemap.xml`` for the request's site.
 
-    Lists published pages, except pages marked "noindex" and pages whose path
-    has parameters (their URLs depend on data).
+    Lists published pages, except pages marked "noindex", pages whose path
+    has parameters (their URLs depend on data) and pages not everyone may see.
     """
     from mcms.pages.models.pages import PageModel
 
@@ -71,6 +71,7 @@ def sitemap(request: HttpRequest) -> HttpResponse:
         PageModel.objects.filter(
             site_id=site.id,
             noindex=False,
+            access={},
             versions__status=PageStatus.PUBLISHED.value,
         )
         .distinct()

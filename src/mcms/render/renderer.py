@@ -25,7 +25,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from contextvars import ContextVar
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from html import escape
 from typing import Any
@@ -35,6 +35,7 @@ from django.utils.html import format_html
 
 from mcms.components.component import Component
 from mcms.components.global_fields import (
+    ACCESS_FIELD,
     MOTION_DELAY_FIELD,
     MOTION_DURATION_FIELD,
     MOTION_FIELD,
@@ -44,6 +45,16 @@ from mcms.components.global_fields import (
 )
 from mcms.content.fields.base import Field
 from mcms.content.fields.string.base import BaseStringField
+from mcms.core.access import (
+    GUEST,
+    OPEN,
+    AccessRule,
+    AccessRuleError,
+    Viewer,
+    ViewerData,
+    note_viewer_used,
+    tracking_viewer_use,
+)
 from mcms.core.constants import FORM_HONEYPOT_FIELD
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
@@ -122,6 +133,19 @@ _render_mode: ContextVar[RenderMode] = ContextVar(
 #: Whether the render in progress may write debugging hints into public HTML.
 _render_debug: ContextVar[bool] = ContextVar("mcms_render_debug", default=False)
 
+#: The viewer of the render in progress (who sees which elements).
+_viewer: ContextVar[Viewer] = ContextVar("mcms_render_viewer", default=GUEST)
+
+
+@dataclass
+class RenderReport:
+    """What a render found out, for the response (filled in by ``render``)."""
+
+    #: The HTML depends on who is looking (an access rule, the viewer's
+    #: fields, a data source that depends on the viewer): it must not be
+    #: cached for everyone.
+    viewer_dependent: bool = False
+
 
 def _debug_enabled() -> bool:
     """Return Django's ``DEBUG`` setting, or ``False`` if settings are absent."""
@@ -143,6 +167,23 @@ def _looks_up_request_data(context: DataContext) -> bool:
 def _is_lookup(context: DataContext) -> bool:
     """Whether ``context`` fetches one record by a lookup."""
     return context.type == "Internal" and bool((context.query or {}).get("lookup"))
+
+
+def _access_attributes(values: Mapping[str, Any]) -> list[str]:
+    """
+    In the editor, mark an element that has an access rule, so the canvas can
+    outline it and hide it in **Preview as** (``data-mcms-access``…).
+    """
+    audience = values.get(ACCESS_FIELD)
+    if not audience or audience == str(OPEN.audience):
+        return []
+    attributes = [f'data-mcms-access="{escape(str(audience), quote=True)}"']
+    groups = values.get("access_groups")
+    if audience == "groups" and groups:
+        attributes.append(
+            f'data-mcms-access-groups="{escape(str(groups), quote=True)}"'
+        )
+    return attributes
 
 
 def _emit(
@@ -231,6 +272,8 @@ class Renderer:
         csrf_context: Mapping[str, object] | None = None,
         mode: RenderMode = RenderMode.PUBLIC,
         url_parameters: Mapping[str, str] | None = None,
+        viewer: Viewer | None = None,
+        report: RenderReport | None = None,
     ) -> str:
         """
         Render an entire RenderTree into HTML.
@@ -252,6 +295,14 @@ class Renderer:
         url_parameters:
             Values of the page path's parameters, readable as ``--url.<name>--``.
             URL query parameters are readable as ``--query.<name>--``.
+        viewer:
+            Who the page is for (:func:`mcms.core.access.viewer_for`): decides
+            which elements with an access rule are shown, and is readable as
+            ``--viewer.<field>--``. Without one, a guest. The editor passes
+            :data:`~mcms.core.access.EVERYTHING` to show every element.
+        report:
+            Filled in with what the render found out (whether it depends on
+            the viewer).
 
         Raises
         ------
@@ -266,6 +317,8 @@ class Renderer:
         mode_token = _render_mode.set(mode)
         debug_token = _render_debug.set(mode is RenderMode.PUBLIC and _debug_enabled())
         rules_token = element_rules.set({})
+        who = viewer if viewer is not None else GUEST
+        viewer_token = _viewer.set(who)
         try:
             # Structure only: node values are checked per node, inside each
             # node's error boundary, so one bad node cannot stop the page.
@@ -275,20 +328,30 @@ class Renderer:
             if request is not None:
                 query = {key: request.GET.get(key, "") for key in request.GET}
             data_context = RuntimeDataContext(
-                {"url": dict(url_parameters or {}), "query": query}, request=request
+                {
+                    "url": dict(url_parameters or {}),
+                    "query": query,
+                    "viewer": ViewerData(who.as_data()),
+                },
+                request=request,
+                viewer=who,
             )
 
-            html = self.render_node(
-                tree.root,
-                tree,
-                design_context,
-                data_context,
-                event_collector=event_collector,
-            )
+            with tracking_viewer_use() as used:
+                html = self.render_node(
+                    tree.root,
+                    tree,
+                    design_context,
+                    data_context,
+                    event_collector=event_collector,
+                )
+            if report is not None:
+                report.viewer_dependent = bool(used)
             # Element styles with states or responsive rules (see
             # mcms.render.element_styles), after the elements they style.
             return html + style_element(element_rules.get() or {})
         finally:
+            _viewer.reset(viewer_token)
             element_rules.reset(rules_token)
             _render_debug.reset(debug_token)
             _render_mode.reset(mode_token)
@@ -310,6 +373,8 @@ class Renderer:
         its place (in ``STRICT`` mode the exception is re-raised).
         """
         mode = _render_mode.get()
+        if not self._may_see(node, event_collector):
+            return ""
         try:
             contexts = self._resolve_data_context(
                 node, data_context, event_collector=event_collector
@@ -335,6 +400,34 @@ class Renderer:
                 error=error,
             )
             return self.render_failed_node(node, event, mode)
+
+    def _may_see(
+        self, node: RenderNode, event_collector: MCMSEventCollector | None
+    ) -> bool:
+        """
+        Whether the viewer may see ``node`` (its ``access`` values).
+
+        A rule that is not valid hides the node (and is reported): a mistake
+        never shows content to more people than intended.
+        """
+        if not node.values.get(ACCESS_FIELD) or node.values.get(ACCESS_FIELD) == str(
+            OPEN.audience
+        ):
+            return True
+        note_viewer_used()
+        try:
+            rule = AccessRule.from_values(node.values)
+        except AccessRuleError as error:
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_ACCESS_INVALID,
+                message=f"The element's access rule is not valid, so it is hidden: {error}",
+                node=node,
+                field=ACCESS_FIELD,
+            )
+            return _viewer.get().sees_everything
+        return rule.allows(_viewer.get())
 
     def render_failed_node(
         self, node: RenderNode, event: MCMSEvent, mode: RenderMode
@@ -618,6 +711,8 @@ class Renderer:
             rendered_attributes.append('translate="no"')
         if motion is not None:
             rendered_attributes.append(f'{MOTION_ATTRIBUTE}="{motion[0]}"')
+        if _render_mode.get() is RenderMode.EDITOR:
+            rendered_attributes.extend(_access_attributes(values))
 
         inline = ""
         if design_context is not None and style is not None and needs_rules(style):

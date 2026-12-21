@@ -13,6 +13,7 @@ assumes the one before it; after the first, read them in any order.
 | [Plugins](06-Plugins.md) | Superusers, plugin authors | Installing, updating and writing plugins |
 | [Several sites](07-Several-sites.md) | Developers, superusers | Serving several websites from one installation |
 | [Deploying](08-Deploying.md) | Developers | Production settings, files, backups, upgrading |
+| [Access and members](09-Access-and-members.md) | Developers, editors | Members-only pages and elements, the viewer, connecting your own membership data |
 
 For how MCMS is built, see [Architecture](../Architecture/); for exact
 names and options, see the [API reference](../API/README.md).

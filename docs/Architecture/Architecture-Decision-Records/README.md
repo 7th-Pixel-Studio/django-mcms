@@ -33,6 +33,7 @@ The purpose of maintaining ADRs is to:
 | [ADR-015](ADR-015-Plugins-Architecture.md) | MCMS Plugin System | Accepted, amended (17 December 2026) |
 | [ADR-016](ADR-016-Single-Distribution.md) | Single Distribution with Sub-packages | Accepted (16 December 2026) |
 | [ADR-017](ADR-017-Sites-and-Editor-Permissions.md) | Sites and Editor Permissions | Accepted (16 December 2026) |
+| [ADR-018](ADR-018-Viewer-Context-and-Access-Rules.md) | Viewer Context and Access Rules | Accepted (21 December 2026) |
 
 ## ADR Status
 

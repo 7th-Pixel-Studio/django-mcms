@@ -87,6 +87,14 @@ class PageModel(models.Model):
         help_text="Ask search engines not to index this page, and leave it out of the sitemap.",
     )
 
+    access = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=(
+            "Who may see the page (mcms.core.access.PageAccess); empty for everyone."
+        ),
+    )
+
     # NULL means "no layout"; an empty string would be a layout identifier.
     layout = models.TextField(  # noqa: DJ001
         max_length=256, null=True, default=None, help_text="Layout identifier."

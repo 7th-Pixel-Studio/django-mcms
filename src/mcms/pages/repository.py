@@ -185,6 +185,7 @@ class PageRepository:
             description=page.description,
             language=page.language,
             noindex=page.noindex,
+            access=page.access.to_dict(),
         )
 
         PageVersionModel.objects.create(

@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import Any
 from uuid import UUID
 
+from mcms.core.access import PageAccess
 from mcms.pages.enums import PageStatus
 from mcms.pages.exceptions import PageSerializationError
 from mcms.pages.page import Page
@@ -69,6 +70,7 @@ class PageSerializer:
             "description": page.description,
             "language": page.language,
             "noindex": page.noindex,
+            "access": page.access.to_dict(),
         }
 
     def from_json(self, data: dict[str, Any]) -> Page:
@@ -129,6 +131,7 @@ class PageSerializer:
                 description=str(data.get("description", "")),
                 language=str(data.get("language", "")),
                 noindex=bool(data.get("noindex", False)),
+                access=PageAccess.read(data.get("access") or {}),
             )
 
         except PageSerializationError:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django.apps import AppConfig, apps
+from mcms.core.access import AccessRule, Audience
 
 
 class MCMSDemoConfig(AppConfig):
@@ -26,4 +27,5 @@ class MCMSDemoConfig(AppConfig):
             lookup_fields=["title"],
             ordering=["title"],
             label="Destinations",
+            field_access={"summary": AccessRule(Audience.SIGNED_IN)}
         )

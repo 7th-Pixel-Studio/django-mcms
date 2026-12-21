@@ -28,6 +28,7 @@ from django.urls import reverse
 from django.views import View
 
 from mcms.components.global_fields import MOTION_TRIGGER_LABELS
+from mcms.core.access import AUDIENCE_LABELS, EVERYTHING, OPERATOR_LABELS
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import Severity
@@ -252,6 +253,9 @@ def render_canvas(
         runtime.design_context(theme, site_id=site_id),
         event_collector=events,
         mode=RenderMode.EDITOR,
+        # Every element, whatever its access rule: the editor marks them, and
+        # "Preview as" hides them in the browser.
+        viewer=EVERYTHING,
     )
 
 
@@ -668,6 +672,12 @@ def editor_page_context(
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
         "root_node": str(render_tree.root_id),
+        # An element's Access section, and "Preview as": who may see what.
+        "access": {
+            "audiences": [[str(key), label] for key, label in AUDIENCE_LABELS.items()],
+            "operators": [[str(key), label] for key, label in OPERATOR_LABELS.items()],
+            "groups": _group_names(),
+        },
         # Only the fields each source allows: the editor offers nothing a
         # page could not read.
         "data_mapping": runtime.data_registry.describe(),
@@ -679,6 +689,13 @@ def editor_page_context(
             *[[context, context] for context in DataContextType],
         ],
     }
+
+
+def _group_names() -> list[str]:
+    """The names of the Django groups (offered in Access and Preview as)."""
+    from django.contrib.auth.models import Group
+
+    return list(Group.objects.order_by("name").values_list("name", flat=True))
 
 
 #: The value of ``?page=`` (and of the preview list) for the sample page.

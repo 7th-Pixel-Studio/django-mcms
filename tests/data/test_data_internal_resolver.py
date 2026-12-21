@@ -214,3 +214,124 @@ def test_custom_querysets_limit_what_pages_see(sites: None) -> None:
     registry = _registry(queryset=lambda: Site.objects.exclude(name="Alpha"))
 
     assert _names(_resolve(registry=registry)) == ["Bravo", "Charlie"]
+
+
+# --- Who may read (M10) ----------------------------------------------------------
+
+
+@pytest.mark.django_db
+def test_a_source_with_an_access_rule_is_empty_for_others(sites: None) -> None:
+    from mcms.core.access import AccessRule, Audience, Viewer
+
+    registry = _registry(access=AccessRule(Audience.SIGNED_IN))
+    member = RuntimeDataContext(viewer=Viewer(signed_in=True))
+
+    assert _names(_resolve(registry=registry)) == []
+    assert (
+        _resolve(
+            {"lookup": {"field": "domain", "value": "alpha.example.com"}},
+            registry=registry,
+        )
+        is None
+    )
+    assert _names(_resolve(registry=registry, context=member)) == [
+        "Alpha",
+        "Bravo",
+        "Charlie",
+    ]
+
+
+@pytest.mark.django_db
+def test_a_source_narrows_records_per_viewer(sites: None) -> None:
+    from mcms.core.access import Viewer
+
+    registry = _registry(
+        for_viewer=lambda records, viewer: records.filter(
+            name__in=viewer.groups or {"Alpha"}
+        )
+    )
+    member = RuntimeDataContext(
+        viewer=Viewer(signed_in=True, groups=frozenset({"Bravo"}))
+    )
+
+    assert _names(_resolve(registry=registry)) == ["Alpha"]
+    assert _names(_resolve(registry=registry, context=member)) == ["Bravo"]
+
+
+# --- Field rules (M10) ------------------------------------------------------------
+
+
+def _members_name(**options: Any) -> DataRegistry:
+    from mcms.core.access import AccessRule, Audience
+
+    return _registry(
+        ordering=["domain"],
+        field_access={"name": AccessRule(Audience.SIGNED_IN)},
+        **options,
+    )
+
+
+def test_field_rules_must_name_allowed_fields_not_lookups_or_ordering() -> None:
+    from mcms.core.access import AccessRule, Audience
+
+    rule = AccessRule(Audience.SIGNED_IN)
+    with pytest.raises(UnsupportedDataModelError, match="not in fields"):
+        _registry(ordering=["domain"], field_access={"secret": rule})
+    with pytest.raises(UnsupportedDataModelError, match="lookup"):
+        _registry(ordering=["name"], field_access={"domain": rule})
+    with pytest.raises(UnsupportedDataModelError, match="ordering"):
+        _registry(lookup_fields=[], field_access={"name": rule})
+
+
+def test_restricted_fields_are_marked_for_the_editor() -> None:
+    described = _members_name().describe()
+
+    assert described["sites"]["name"]["restricted"] is True
+    assert "restricted" not in described["sites"]["domain"]
+
+
+def test_a_hidden_field_reads_as_empty() -> None:
+    from types import SimpleNamespace
+
+    record = Record(
+        SimpleNamespace(name="Alpha", domain="a.example"), {"name", "domain"}, {"name"}
+    )
+
+    assert record["name"] is None
+    assert record["domain"] == "a.example"
+    assert list(record) == ["domain", "name"]
+
+
+@pytest.mark.django_db
+def test_field_rules_per_viewer(sites: None) -> None:
+    from mcms.core.access import Viewer
+
+    registry = _members_name()
+    member = RuntimeDataContext(viewer=Viewer(signed_in=True))
+
+    guest_records = _resolve(registry=registry)
+    member_records = _resolve(registry=registry, context=member)
+
+    assert [record["name"] for record in guest_records] == [None, None, None]
+    assert [record["domain"] for record in guest_records][0] == "alpha.example.com"
+    assert sorted(record["name"] for record in member_records) == [
+        "Alpha",
+        "Bravo",
+        "Charlie",
+    ]
+
+
+@pytest.mark.django_db
+def test_a_hidden_field_cannot_be_filtered_or_ordered_by(sites: None) -> None:
+    from mcms.core.access import Viewer
+
+    registry = _members_name()
+    member = RuntimeDataContext(viewer=Viewer(signed_in=True))
+
+    with pytest.raises(DataQueryError, match="may not read"):
+        _resolve({"filter": {"name": "Bravo"}}, registry=registry)
+    with pytest.raises(DataQueryError, match="may not read"):
+        _resolve({"order": ["name"]}, registry=registry)
+    assert _names(
+        _resolve({"filter": {"name": "Bravo"}}, registry=registry, context=member)
+    ) == ["Bravo"]

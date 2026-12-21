@@ -43,6 +43,7 @@ Each element of a page is one HTML element:
 | `translate="no"` | When the element's `no_translate` property is ticked |
 | `class` (more) | `effect-<name>` for each of the element's effects; `mcms-motion` with an animation |
 | `data-mcms-motion` | With an animation: when it plays, `in-view`, `load` or `loop` |
+| `data-mcms-access`, `data-mcms-access-groups` | **Editor canvas only**: the element's access rule, for **Preview as**. Visitors' pages never carry them, and never contain elements a visitor may not see |
 | `style` | Only when the element has its own style in the editor with properties only (compiled from the theme's tokens) |
 | others | The component's attribute fields (`href`, `src`, `alt`…), HTML-escaped |
 

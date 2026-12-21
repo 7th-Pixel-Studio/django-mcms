@@ -12,6 +12,7 @@ import {
   restoreCanvasSelection,
   setViewport,
 } from "./canvas.js";
+import { setupPreviewAs } from "./access.js";
 import { renderComponentPanel } from "./components.js";
 import {
   childrenMapping,
@@ -183,6 +184,8 @@ renderComponentPanel();
 renderTree();
 
 renderCanvas(html);
+// Registers its own listener for the canvas loading.
+setupPreviewAs();
 
 iframe.addEventListener("load", () => {
   initializeCanvas();

@@ -23,6 +23,8 @@ ENV_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(ENV_DIR / ".env")
 
+MCMS_VIEWER_CONTEXT = "mcms_demo.views.viewer_fields"
+
 
 # --- Security ----------------------------------------------------------------
 # The demo reads its secrets from the environment (or mcms-demo/.env).
@@ -52,6 +54,11 @@ ALLOWED_HOSTS = [
 # One site. For several sites from this installation, remove SITE_ID and
 # create a Site per domain in the admin.
 SITE_ID = 1
+
+# Visitors sign in at Django's login view (mcms_demo/urls.py); after signing
+# in without a page to return to, they go to the home page.
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "/"
 
 
 # --- Applications ------------------------------------------------------------

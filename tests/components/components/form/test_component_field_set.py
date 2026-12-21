@@ -47,6 +47,11 @@ def test_fieldset_defines_expected_fields() -> None:
         "motion_trigger",
         "motion_duration",
         "motion_delay",
+        "access",
+        "access_groups",
+        "access_field",
+        "access_operator",
+        "access_value",
         "form",
         "disabled",
     }

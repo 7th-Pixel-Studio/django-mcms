@@ -246,7 +246,12 @@ class Query:
         DataQueryError
             If a field is not allowed or a value does not suit its field.
         """
-        records = source.records()
+        if source.depends_on_viewer:
+            from mcms.core.access import note_viewer_used
+
+            note_viewer_used()
+        viewer = context.viewer
+        records = source.records(viewer)
         try:
             for condition in self.filters:
                 records = self._filter_queryset(source, records, condition, context)
@@ -257,18 +262,24 @@ class Query:
                     )
                 wanted = _resolve(self.lookup.value, context)
                 found = records.filter(
-                    **{source.orm_name(self.lookup.field): wanted}
+                    **{source.orm_name(self.lookup.field, viewer): wanted}
                 ).first()
-                return source.wrap(found) if found is not None else None
+                return source.wrap(found, viewer) if found is not None else None
             ordering = self.order or source.ordering
-            records = records.order_by(*(source.orm_name(name) for name in ordering))
+            records = records.order_by(
+                *(source.orm_name(name, viewer) for name in ordering)
+            )
             if self.pagination is not None:
                 per_page = min(self.pagination.per_page, source.max_limit)
                 return _paginate(
-                    records, per_page, self.pagination.key, context, wrap=source.wrap
+                    records,
+                    per_page,
+                    self.pagination.key,
+                    context,
+                    wrap=lambda item: source.wrap(item, viewer),
                 )
             limit = min(self.limit or source.max_limit, source.max_limit)
-            return [source.wrap(item) for item in records[:limit]]
+            return [source.wrap(item, viewer) for item in records[:limit]]
         except DataQueryError:
             raise
         except Exception as error:  # e.g. a ValidationError for a bad value
@@ -281,7 +292,10 @@ class Query:
         condition: Condition,
         context: RuntimeDataContext,
     ) -> models.QuerySet[Any]:
-        name = f"{source.orm_name(condition.field)}__{OPERATORS[condition.op]}"
+        name = (
+            f"{source.orm_name(condition.field, context.viewer)}"
+            f"__{OPERATORS[condition.op]}"
+        )
         wanted = _resolve(condition.value, context)
         if condition.op == "in" and not isinstance(wanted, (list, tuple)):
             raise DataQueryError("The 'in' operator needs a list of values.")

@@ -28,6 +28,7 @@ from typing import Any
 
 from django.db import models
 
+from mcms.core.access import OPEN, AccessRule, Viewer
 from mcms.data.exceptions import DataExpressionError, UnsupportedDataModelError
 
 #: Most records one query may return when it sets no limit or a larger one.
@@ -71,6 +72,20 @@ class DataSource:
         Most records one query may return.
     label:
         Name shown in the editor.
+    access:
+        Who may read the source (:class:`~mcms.core.access.AccessRule`). A
+        viewer it refuses sees no records: lists are empty, and a required
+        lookup is a 404.
+    for_viewer:
+        Narrows the records to what one viewer may see:
+        ``f(queryset, viewer) -> queryset`` (a member's own orders, posts of
+        their tier and below).
+    field_access:
+        Rules for single fields: ``{"body": AccessRule(Audience.SIGNED_IN)}``.
+        A viewer a field's rule refuses reads it as empty (``None``), and may
+        not filter or order by it. A rule on ``author`` also covers
+        ``author.name``. Such fields cannot be lookup or default ordering
+        fields.
     """
 
     model: type[models.Model]
@@ -80,6 +95,11 @@ class DataSource:
     ordering: tuple[str, ...] = ("-pk",)
     max_limit: int = DEFAULT_MAX_LIMIT
     label: str = ""
+    access: AccessRule = OPEN
+    for_viewer: (
+        Callable[[models.QuerySet[Any], Viewer], models.QuerySet[Any]] | None
+    ) = None
+    field_access: Mapping[str, AccessRule] = field(default_factory=dict)
     readable: frozenset[str] = field(init=False)
 
     def __post_init__(self) -> None:
@@ -101,6 +121,25 @@ class DataSource:
                 )
         if self.max_limit < 1:
             raise UnsupportedDataModelError("max_limit must be at least 1.")
+        rules = {str(name): rule for name, rule in dict(self.field_access).items()}
+        for name in rules:
+            if name == "pk" or not any(
+                readable == name or readable.startswith(f"{name}.")
+                for readable in self.fields
+            ):
+                raise UnsupportedDataModelError(
+                    f"field_access names {name!r}, which is not in fields."
+                )
+        object.__setattr__(self, "field_access", rules)
+        for name in (
+            *self.lookup_fields,
+            *(item.lstrip("-") for item in self.ordering),
+        ):
+            if self._rule_of(name) is not None:
+                raise UnsupportedDataModelError(
+                    f"{name!r} has a field rule, so it cannot be a lookup or "
+                    "default ordering field."
+                )
 
     @classmethod
     def create(
@@ -113,6 +152,10 @@ class DataSource:
         ordering: Sequence[str] = ("-pk",),
         max_limit: int = DEFAULT_MAX_LIMIT,
         label: str = "",
+        access: AccessRule = OPEN,
+        for_viewer: Callable[[models.QuerySet[Any], Viewer], models.QuerySet[Any]]
+        | None = None,
+        field_access: Mapping[str, AccessRule] | None = None,
     ) -> DataSource:
         """Build a source from plain iterables (what ``register`` accepts)."""
         return cls(
@@ -123,23 +166,88 @@ class DataSource:
             ordering=tuple(ordering),
             max_limit=max_limit,
             label=label or str(model._meta.verbose_name_plural),
+            access=access,
+            for_viewer=for_viewer,
+            field_access=dict(field_access or {}),
         )
 
-    def records(self) -> models.QuerySet[Any]:
-        """Return the records pages may see (unordered, unfiltered)."""
-        if self.queryset is not None:
-            return self.queryset()
-        return self.model._default_manager.all()
+    @property
+    def depends_on_viewer(self) -> bool:
+        """Whether what it returns depends on who is looking."""
+        return (
+            not self.access.is_open
+            or self.for_viewer is not None
+            or any(not rule.is_open for rule in self.field_access.values())
+        )
 
-    def orm_name(self, name: str) -> str:
-        """Return the ORM lookup for an allowed field (``author.name`` → ``author__name``)."""
-        if name.lstrip("-") not in self.readable:
+    def _rule_of(self, name: str) -> AccessRule | None:
+        """The rule of field ``name`` (or of a field it is part of), if any."""
+        parts = name.split(".")
+        for end in range(len(parts), 0, -1):
+            rule = self.field_access.get(".".join(parts[:end]))
+            if rule is not None and not rule.is_open:
+                return rule
+        return None
+
+    def hidden_for(self, viewer: Viewer | None) -> frozenset[str]:
+        """The readable fields ``viewer`` may not read (a guest without one)."""
+        if not self.field_access:
+            return frozenset()
+        from mcms.core.access import GUEST
+
+        who = viewer if viewer is not None else GUEST
+        hidden: set[str] = set()
+        for name in self.readable:
+            rule = self._rule_of(name)
+            if rule is not None and not rule.allows(who):
+                hidden.add(name)
+        return frozenset(hidden)
+
+    def records(self, viewer: Viewer | None = None) -> models.QuerySet[Any]:
+        """
+        Return the records ``viewer`` may see (unordered, unfiltered).
+
+        Without a viewer, the records everyone may see: none if the source
+        has an access rule, and ``for_viewer`` is applied for a guest.
+        """
+        if self.queryset is not None:
+            records = self.queryset()
+        else:
+            records = self.model._default_manager.all()
+        if not self.depends_on_viewer:
+            return records
+        from mcms.core.access import GUEST
+
+        who = viewer if viewer is not None else GUEST
+        if not self.access.allows(who):
+            return records.none()
+        if self.for_viewer is not None and not who.sees_everything:
+            records = self.for_viewer(records, who)
+        return records
+
+    def orm_name(self, name: str, viewer: Viewer | None = None) -> str:
+        """
+        Return the ORM lookup for an allowed field (``author.name`` → ``author__name``).
+
+        With ``viewer``, a field its rule refuses to that viewer is refused
+        too: a page cannot filter or order by what the viewer may not read.
+        """
+        bare = name.lstrip("-")
+        if bare not in self.readable:
             raise DataExpressionError(f"Field {name!r} is not readable on this source.")
+        if viewer is not None and bare in self.hidden_for(viewer):
+            raise DataExpressionError(
+                f"Field {bare!r} cannot be used here: this visitor may not read it."
+            )
         return name.replace(".", "__")
 
-    def wrap(self, instance: object) -> Record:
-        """Return ``instance`` as a :class:`Record` showing the allowed fields."""
-        return Record(instance, self.readable)
+    def wrap(self, instance: object, viewer: Viewer | None = None) -> Record:
+        """
+        Return ``instance`` as a :class:`Record` showing the allowed fields.
+
+        Fields whose rule refuses ``viewer`` read as empty.
+        """
+        return Record(instance, self.readable, self.hidden_for(viewer))
 
     def describe(self) -> dict[str, dict[str, Any]]:
         """
@@ -154,6 +262,9 @@ class DataSource:
                 "type": self._field_type(name),
                 "lookup": name in self.lookup_fields,
             }
+            if self._rule_of(name) is not None:
+                # Shown in the editor: not every visitor reads this field.
+                described[name]["restricted"] = True
         return described
 
     def _field_type(self, name: str) -> str:
@@ -184,11 +295,18 @@ class Record(Mapping[str, Any]):
     other name raises :class:`~mcms.data.exceptions.DataExpressionError`.
     """
 
-    __slots__ = ("_allowed", "_instance")
+    __slots__ = ("_allowed", "_hidden", "_instance")
 
-    def __init__(self, instance: object, allowed: Iterable[str]) -> None:
+    def __init__(
+        self,
+        instance: object,
+        allowed: Iterable[str],
+        hidden: Iterable[str] = (),
+    ) -> None:
         self._instance = instance
         self._allowed = frozenset(allowed)
+        #: Allowed fields this viewer may not read: they read as ``None``.
+        self._hidden = frozenset(hidden)
 
     def _direct(self) -> set[str]:
         return {name.split(".", 1)[0] for name in self._allowed}
@@ -196,18 +314,33 @@ class Record(Mapping[str, Any]):
     def __getitem__(self, name: str) -> Any:
         if name not in self._direct():
             raise DataExpressionError(f"'{name}' is not a readable field.")
-        value = getattr(self._instance, name, None)
+        if name in self._hidden:
+            return None
         nested = {
             rest
             for allowed in self._allowed
             for head, _, rest in [allowed.partition(".")]
             if head == name and rest
         }
+        hidden_inside = {
+            rest
+            for hidden in self._hidden
+            for head, _, rest in [hidden.partition(".")]
+            if head == name and rest
+        }
+        if nested and nested <= hidden_inside:
+            # Every field of the related object is hidden: so is the object.
+            return None
+        value = getattr(self._instance, name, None)
         if isinstance(value, models.Manager):
             # A to-many relation: only its allowed fields, item by item.
-            return [Record(item, nested) for item in value.all()] if nested else []
+            return (
+                [Record(item, nested, hidden_inside) for item in value.all()]
+                if nested
+                else []
+            )
         if nested and value is not None:
-            return Record(value, nested)
+            return Record(value, nested, hidden_inside)
         return value
 
     def __iter__(self) -> Any:
@@ -224,8 +357,12 @@ class Record(Mapping[str, Any]):
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, Record):
-            return self._instance == other._instance and self._allowed == other._allowed
+            return (
+                self._instance == other._instance
+                and self._allowed == other._allowed
+                and self._hidden == other._hidden
+            )
         return NotImplemented
 
     def __hash__(self) -> int:
-        return hash((id(self._instance), self._allowed))
+        return hash((id(self._instance), self._allowed, self._hidden))

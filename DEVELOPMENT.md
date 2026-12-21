@@ -170,7 +170,7 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | Done (19 Dec 2026): **django-mcms 0.1.0 released on PyPI** |
 | M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Done (21 Dec 2026) |
 | M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Delivered (awaiting checks) |
-| M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Not started (0.2.0) |
+| M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Delivered (awaiting checks) |
 | M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Not started (0.2.0) |
 | M12 | Content essentials: media, shared sections, menus: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
 | M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
@@ -420,30 +420,37 @@ has to: with no access rules, every page renders for everyone, as before.
 It knows nothing about payments or sign-up; those belong to the project (or
 to the possible membership package).
 
-- [ ] **Viewer context**: who is looking, built once per request. By
-  default from Django: signed in or not, staff or not, Django groups.
-  An optional setting names a developer's function that adds more (a
-  tier, for example) without replacing the defaults
-- [ ] The viewer in expressions, read-only (`--viewer.signed_in--`,
-  `--viewer.tier--`), limited to the fields the viewer context declares
-- [ ] **Access rules** on pages, elements and data sources: everyone,
-  guests only, signed-in only, staff only, members of given groups, or a
-  condition on the viewer context
-- [ ] Checked on the server only: content a viewer may not see is never
-  rendered or sent to the browser
-- [ ] Locked pages: a sign-in prompt (redirect to `LOGIN_URL` with `next`)
-  or a page of the site's choice, or a 404; an optional short preview
-  for visitors and search engines
-- [ ] Locked content kept out of the sitemap and of search results; pages
-  with rules sent with `Cache-Control: private`
-- [ ] Editor: an **Access** section on pages and elements; the canvas can
-  preview the page as a guest, as a signed-in user or as a group
-- [ ] `mcms.render` stays user-agnostic: it receives the viewer context
-  from the page view instead of reading the request
-- [ ] ADR for viewer context and access rules; guide *Access and members*
-  (including how a project connects its own billing); API reference;
-  `TESTS.md`
-- [ ] Checks pass on your machine
+- [x] **Viewer context** (`mcms.core.access`): built once per request
+  (`viewer_for`) from Django (signed in, staff, groups, name);
+  `MCMS_VIEWER_CONTEXT` names a project function that adds fields (never
+  replacing the built-in ones; a failure adds nothing)
+- [x] The viewer in expressions, read-only (`--viewer.signed_in--`,
+  `--viewer.tier--`)
+- [x] **Access rules** (`AccessRule`) on pages (`PageModel.access`,
+  migration `mcms_pages.0004`), elements (global `access*` fields) and data
+  sources (`access`, `for_viewer`, and `field_access` for single fields,
+  added at the owner's request: refused viewers read them as empty and may
+  not filter or order by them): everyone, guests, signed-in, staff,
+  groups, or a condition (`is`, `is not`, `is one of`, `is at least`, `is
+  at most`)
+- [x] Checked on the server only; a rule that cannot be read hides the
+  element (`render.access_invalid`) or lets only staff see the page
+- [x] Locked pages: sign in (guests to `LOGIN_URL` with `next`; others a
+  403 "No access" page), another page (with `?next=`), or a 404. The
+  preview is done with element rules on an open page (documented)
+- [x] Locked pages kept out of the sitemap and search; members-only text
+  not stored for search; viewer-dependent responses `Cache-Control:
+  private` and `Vary: Cookie`
+- [x] Editor: an **Access** section on elements and **Preview as** on the
+  canvas; a page's access is in its admin settings (**Who can see this
+  page**), with the other page settings
+- [x] `mcms.render` stays user-agnostic: `Renderer.render(viewer=…)`; a
+  guest when omitted; the editor passes `EVERYTHING`
+- [x] ADR-018; guide *Access and members* (with connecting billing); API
+  reference (settings, Python, codes, frontend); `TESTS.md` section 14;
+  the demo has a sign-in page
+- [ ] Checks pass on your machine (with the migration)
+- [ ] `TESTS.md` section 14 passed by hand
 
 ### M11: Documentation site and release 0.2.0
 
@@ -626,6 +633,7 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | Theme store like the plugin store; previews built by the store on its GitHub Pages; sample and starter pages use only bundled plugins; Unsplash images linked with credits; optional starter bundles | M14 |
 | 2026-12-21 | Membership and billing, the site-to-theme tool, page export and import, and a WordPress importer are possible future projects, not planned | [Possible future projects](#possible-future-projects) |
 | 2026-12-21 | Element motion lives in global component fields (`motion*`); effects are theme styles compiled to `.effect-<name>`; in-view animations need the bundled `mcms_motion` plugin but never hide content without it | ADR-008 Amendment 2 |
+| 2026-12-21 | Viewer context and access rules in core (`mcms.core.access`), rules checked on the server only, failures fail closed, page access in the page's admin settings, previews made with element rules | ADR-018 |
 | 2026-12-21 | Baseline bundles are generated by `scripts/build_baseline_bundles.py`; a test keeps the files and the script in step | M8 |
 | 2026-12-21 | No separate milestone for developer data sources: the Internal data context (M3a, M3b) already covers them | this file |
 

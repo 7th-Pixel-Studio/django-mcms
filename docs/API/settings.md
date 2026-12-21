@@ -21,6 +21,15 @@ All are optional unless marked.
 | --- | --- | --- |
 | `MCMS_PAGE_TITLE` | `"{title} | {site}"` | The `<title>` of pages: `{title}` is the page title, `{site}` the site name. Without a site name, only the page title is used. Must be a string (`mcms.E001`). |
 
+### Access
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MCMS_VIEWER_CONTEXT` | `""` | Dotted path of a function `f(request) -> dict` that adds fields to the viewer (`{"tier": "gold"}`), for access conditions and `--viewer.<field>--`. Keys: lowercase letters, digits, `_`; values: text, numbers, yes/no, lists of text. See [Access and members](../Guides/09-Access-and-members.md) |
+
+Django's `LOGIN_URL` is where guests are sent when a page asks them to sign
+in.
+
 ### Files
 
 | Setting | Default | Meaning |

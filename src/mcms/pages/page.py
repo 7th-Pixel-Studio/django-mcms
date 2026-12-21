@@ -14,6 +14,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from uuid import UUID, uuid4
 
+from mcms.core.access import OPEN_PAGE, PageAccess
 from mcms.pages.enums import PageStatus
 from mcms.pages.exceptions import InvalidPageStateTransition
 from mcms.render.tree import RenderTree
@@ -74,6 +75,10 @@ class Page:
 
         noindex:
             Ask search engines not to index the page; leave it out of the sitemap.
+
+        access:
+            Who may see the page, and what the others get
+            (:class:`~mcms.core.access.PageAccess`); everyone by default.
     """
 
     identifier: str
@@ -90,6 +95,7 @@ class Page:
     description: str = ""
     language: str = ""
     noindex: bool = False
+    access: PageAccess = OPEN_PAGE
 
     def clone(self) -> Page:
         """
@@ -128,6 +134,7 @@ class Page:
             description=self.description,
             language=self.language,
             noindex=self.noindex,
+            access=self.access,
         )
 
     def publish(self) -> None:

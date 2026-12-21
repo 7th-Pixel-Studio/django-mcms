@@ -21,6 +21,7 @@ from typing import Any
 
 from django.apps import apps
 from django.conf import settings
+from django.contrib.auth.views import redirect_to_login
 from django.http import (
     Http404,
     HttpRequest,
@@ -31,9 +32,12 @@ from django.http import (
 )
 from django.middleware.csrf import get_token
 from django.template.loader import render_to_string
+from django.utils.cache import patch_cache_control, patch_vary_headers
+from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
 
 from mcms.components.registry import ComponentRegistry
+from mcms.core.access import LockedAction, Viewer, viewer_for
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import Severity, format_exception_traceback
@@ -54,7 +58,7 @@ from mcms.pages.routing import PageMatch, RedirectMatch, find_page, is_pattern
 from mcms.plugins.manager import PluginManager
 from mcms.render.exceptions import RenderTreeValidationError
 from mcms.render.node import RenderNode
-from mcms.render.renderer import Renderer, RenderMode
+from mcms.render.renderer import Renderer, RenderMode, RenderReport
 from mcms.render.serialization import RenderTreeSerializer
 from mcms.render.tree import RenderTree
 from mcms.sites.services import (
@@ -274,6 +278,8 @@ class MCMSRuntime:
         event_collector: MCMSEventCollector | None = None,
         mode: RenderMode = RenderMode.PUBLIC,
         url_parameters: Mapping[str, str] | None = None,
+        viewer: Viewer | None = None,
+        report: RenderReport | None = None,
     ) -> str:
         """
         Render ``page`` for ``request`` as a complete HTML document.
@@ -291,6 +297,13 @@ class MCMSRuntime:
             What to show in place of a component that fails to render.
         url_parameters:
             Values of the page path's parameters (``--url.<name>--``).
+        viewer:
+            Who it is for; by default the request's viewer
+            (:func:`mcms.core.access.viewer_for`). The page's own access rule
+            is not checked here (:meth:`page_response` does); its elements'
+            rules are.
+        report:
+            Filled in with whether the HTML depends on the viewer.
 
         Raises
         ------
@@ -304,6 +317,7 @@ class MCMSRuntime:
             event_collector if event_collector is not None else MCMSEventCollector()
         )
         tree = self.page_tree(page, events)
+        who = viewer if viewer is not None else viewer_for(request)
 
         def render(tree: RenderTree) -> str:
             return self.renderer.render(
@@ -314,6 +328,8 @@ class MCMSRuntime:
                 csrf_context={"csrf_token": get_token(request)},
                 mode=mode,
                 url_parameters=url_parameters,
+                viewer=who,
+                report=report,
             )
 
         try:
@@ -422,6 +438,8 @@ class MCMSRuntime:
         found = self.find(request)
         if not isinstance(found, PageMatch):
             raise Http404(f"{request.path} is a redirect")
+        if not found.page.access.rule.allows(viewer_for(request)):
+            raise Http404(f"{request.path} is not shown to this visitor")
         try:
             return self.render_page(
                 request, found.page, url_parameters=found.parameters
@@ -466,15 +484,25 @@ class MCMSRuntime:
             if found.permanent:
                 return permanent_redirect(found.location)
             return HttpResponseRedirect(found.location)
+        viewer = viewer_for(request)
+        access = found.page.access
+        if not access.rule.allows(viewer):
+            return self.locked_response(request, found.page, viewer, events)
+        report = RenderReport()
         try:
-            return HttpResponse(
+            response = HttpResponse(
                 self.render_page(
                     request,
                     found.page,
                     event_collector=events,
                     url_parameters=found.parameters,
+                    viewer=viewer,
+                    report=report,
                 )
             )
+            if not access.is_open or report.viewer_dependent:
+                private(response)
+            return response
         except DataNotFoundError as error:
             raise Http404(str(error)) from error
         except Exception as error:
@@ -495,6 +523,101 @@ class MCMSRuntime:
             return HttpResponse(
                 SERVER_ERROR_PAGE.format(error_id=escape(event.id)), status=500
             )
+
+    def locked_response(
+        self,
+        request: HttpRequest,
+        page: Page,
+        viewer: Viewer,
+        event_collector: MCMSEventCollector | None = None,
+    ) -> HttpResponse:
+        """
+        Return what a visitor who may not see ``page`` gets (its ``locked``).
+
+        * sign in: guests are redirected to ``LOGIN_URL`` (and back after);
+          signed-in visitors get a "no access" page (403) in the site's theme;
+        * another page: a redirect there, with ``?next=`` the requested path;
+        * not found: the "Page not found" response.
+
+        Every answer is private: it depends on who asked.
+        """
+        access = page.access
+        if access.locked is LockedAction.NOT_FOUND:
+            raise Http404(f"{request.path} is not shown to this visitor")
+        if access.locked is LockedAction.PAGE:
+            query = urlencode({"next": request.get_full_path()})
+            response: HttpResponse = HttpResponseRedirect(
+                f"{access.locked_page}?{query}"
+            )
+        elif not viewer.signed_in:
+            response = redirect_to_login(request.get_full_path())
+        else:
+            no_access = Page(
+                identifier="mcms-no-access",
+                title="No access",
+                slug="no-access",
+                path=request.path,
+                render_tree=default_no_access_tree(),
+                site_id=page.site_id,
+                noindex=True,
+                layout=page.layout,
+            )
+            try:
+                body = self.render_page(
+                    request, no_access, event_collector=event_collector, viewer=viewer
+                )
+            except Exception:
+                body = NO_ACCESS_FALLBACK
+            response = HttpResponse(body, status=403)
+        return private(response)
+
+
+def private(response: HttpResponse) -> HttpResponse:
+    """
+    Mark ``response`` as depending on the visitor: no shared cache may keep
+    it (``Cache-Control: private``), and it varies with the session cookie.
+    """
+    patch_cache_control(response, private=True)
+    patch_vary_headers(response, ("Cookie",))
+    return response
+
+
+def default_no_access_tree() -> RenderTree:
+    """
+    Return the tree of MCMS's "No access" page, for signed-in visitors who
+    may not see a page. Made of ordinary components, so the theme styles it.
+    """
+    tree = RenderTree(root=RenderNode("container"))
+    section = RenderNode("section")
+    tree.add_child(tree.root_id, section)
+    tree.add_child(
+        section.id, RenderNode("heading", {"level": 1, "content": "No access"})
+    )
+    tree.add_child(
+        section.id,
+        RenderNode(
+            "paragraph",
+            {
+                "content": (
+                    "Your account does not give you access to this page. If you "
+                    "think it should, contact the site's owner."
+                )
+            },
+        ),
+    )
+    tree.add_child(
+        section.id, RenderNode("link", {"href": "/", "content": "Go to the home page"})
+    )
+    return tree
+
+
+#: Shown when the "No access" page cannot be rendered.
+NO_ACCESS_FALLBACK = (
+    "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+    "<title>No access</title></head><body>"
+    "<h1>No access</h1><p>Your account does not give you access to this page.</p>"
+    "<p><a href='/'>Go to the home page</a></p></body></html>"
+)
 
 
 #: Shown when even the default "Page not found" page cannot be rendered (an

@@ -48,8 +48,17 @@ register(
     ordering: Sequence[str] = ("-pk",),
     max_limit: int = 100,
     label: str = "",
+    access: AccessRule = OPEN,          # who may read it (mcms.core.access)
+    for_viewer: Callable[[QuerySet, Viewer], QuerySet] | None = None,
+    field_access: Mapping[str, AccessRule] | None = None,  # rules per field
 ) -> None
 ```
+
+A viewer the `access` rule refuses sees no records (a required lookup is a
+404); `for_viewer` narrows the records per viewer (a member's own orders);
+`field_access` restricts single fields: a refused viewer reads them as empty
+and cannot filter or order by them (they cannot be lookup or default
+ordering fields). `describe()` marks them `"restricted": true`.
 
 Raises `UnsupportedDataModelError` (from `mcms.data.exceptions`) for a field
 that does not exist or cannot be read. Guide:
@@ -116,7 +125,8 @@ from the apps' registries. Its public methods:
 | --- | --- |
 | `page_response(request)` | What `mcms.urls` answers for `request.path`: an `HttpResponse` (page, redirect or 404) |
 | `find(request)` | `PageMatch(page, parameters)` or `RedirectMatch(location, permanent)` for `request.path` on the request's site; raises `Http404` when nothing matches |
-| `render_page(request, page, event_collector=None, mode=RenderMode.PUBLIC, url_parameters=None)` | The page as a complete HTML document (`str`) |
+| `render_page(request, page, event_collector=None, mode=RenderMode.PUBLIC, url_parameters=None, viewer=None, report=None)` | The page as a complete HTML document (`str`), for `viewer` (default: the request's). The page's own access rule is not checked here; its elements' rules are. `report` (`RenderReport`) is filled in with `viewer_dependent` |
+| `locked_response(request, page, viewer)` | What a visitor the page's rule refuses gets: sign in, another page, 404, or 403 "No access" (private) |
 | `not_found_response(request, event_collector=None)` | `HttpResponseNotFound` with the site's 404 page (Site settings), or the default "Page not found" page |
 | `active_theme(site_id=None)` | The site's `Theme` |
 
@@ -134,6 +144,25 @@ are in `mcms.pages.routing`.
 | `current_site(request)` | `mcms.sites.services` | The request's `Site` (`SITE_ID`, or by domain; 404 for an unknown domain) |
 | `can_edit_site(user, site_id)` | `mcms.sites.services` | Whether the user may edit that site's pages and layouts |
 | `editable_site_ids(user)` | `mcms.sites.services` | The ids the user may edit; `None` means all (superusers) |
+
+## Access
+
+From `mcms.core.access` ([ADR-018](../Architecture/Architecture-Decision-Records/ADR-018-Viewer-Context-and-Access-Rules.md)):
+
+| Name | Use |
+| --- | --- |
+| `Viewer(signed_in, staff, groups, name, extra)` | Who a page is for; `value(field)`, `as_data()` |
+| `viewer_for(request)` | The request's viewer (built once, with `MCMS_VIEWER_CONTEXT`) |
+| `GUEST`, `EVERYTHING` | A visitor who is not signed in; the editor's viewer, which every rule allows |
+| `AccessRule(audience, groups=(), field="", operator=Operator.EQUALS, value=None)` | Who may see something; `allows(viewer)`, `to_dict()`, `from_dict(data)`, `from_values(values)` |
+| `Audience` | `EVERYONE`, `GUESTS`, `SIGNED_IN`, `STAFF`, `GROUPS`, `CONDITION` |
+| `Operator` | `EQUALS`, `NOT_EQUALS`, `IN`, `AT_LEAST`, `AT_MOST` |
+| `OPEN` | The rule of everything without one |
+| `PageAccess(rule, locked=LockedAction.SIGN_IN, locked_page="")` | A page's rule and what others get (`LockedAction.SIGN_IN`, `PAGE`, `NOT_FOUND`) |
+| `AccessRuleError` | A rule's data is not valid |
+
+`Renderer.render(…, viewer=None, report=None)` renders for `viewer` (a
+guest when omitted) and fills `report.viewer_dependent`.
 
 ## Events
 

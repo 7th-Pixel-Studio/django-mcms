@@ -66,6 +66,13 @@
           <button type="button" data-viewport="tablet" class="toolbar-btn">Tablet</button>
 
           <button type="button" data-viewport="mobile" class="toolbar-btn">Mobile</button>
+
+          <label class="canvas-preview-as">
+            Preview as
+            <select id="mcms-preview-as" aria-label="Show the page as this visitor sees it">
+              <option value="">Everyone (editing)</option>
+            </select>
+          </label>
         </div>
         <nav id="mcms-breadcrumbs" class="canvas-breadcrumbs" aria-label="Selected element"></nav>
         <div class="canvas-viewport">
@@ -142,6 +149,7 @@
     {{ breakpoints|json_script:'mcms-editor-breakpoints' }}
     {{ style_states|json_script:'mcms-editor-style-states' }}
     {{ motion|json_script:'mcms-editor-motion' }}
+    {{ access|json_script:'mcms-editor-access' }}
     {{ page.path|default:''|json_script:'mcms-editor-page-path' }}
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'

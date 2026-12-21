@@ -75,7 +75,7 @@ class ThemeForm(_ThemeFormBase):
 class ThemeImportForm(forms.Form):
     """
     Import a theme file. The first post sends the file; when its identifier
-    is taken, the form comes back with the file's text (``data``) and asks
+    is taken, the form comes back with the file's text (``theme_text``) and asks
     whether to replace the theme or import a copy.
     """
 
@@ -85,7 +85,8 @@ class ThemeImportForm(forms.Form):
         help_text="A theme's .json file, as exported by MCMS.",
         widget=forms.ClearableFileInput(attrs={"accept": ".json,application/json"}),
     )
-    data = forms.CharField(required=False, widget=forms.HiddenInput())
+    # Not "data": that is the form's own attribute (the posted values).
+    theme_text = forms.CharField(required=False, widget=forms.HiddenInput())
     on_conflict = forms.ChoiceField(
         label="A theme with this identifier exists",
         required=False,
@@ -109,7 +110,7 @@ class ThemeImportForm(forms.Form):
         """Require a file the first time (or its text afterwards)."""
         cleaned: dict[str, Any] = super().clean() or {}
         upload = cleaned.get("upload")
-        if upload is None and not cleaned.get("data"):
+        if upload is None and not cleaned.get("theme_text"):
             raise forms.ValidationError("Choose a theme file (.json).")
         if upload is not None and upload.size > MAX_THEME_FILE_BYTES:
             raise forms.ValidationError("The file is too large for a theme file.")
@@ -121,7 +122,7 @@ class ThemeImportForm(forms.Form):
         if upload is not None:
             raw: bytes = upload.read(MAX_THEME_FILE_BYTES + 1)
             return raw
-        return str(self.cleaned_data.get("data") or "")
+        return str(self.cleaned_data.get("theme_text") or "")
 
 
 @admin.register(ThemeModel)
@@ -293,7 +294,7 @@ class ThemeAdmin(_ModelAdmin):
         previous = previous or {}
         return ThemeImportForm(
             initial={
-                "data": content,
+                "theme_text": content,
                 "on_conflict": previous.get("on_conflict") or OnConflict.REPLACE.value,
                 "copy_identifier": previous.get("copy_identifier")
                 or f"{identifier}-copy",

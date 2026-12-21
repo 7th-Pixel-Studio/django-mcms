@@ -13,6 +13,11 @@ Fields every component has, whatever its type.
   (scrolled into view, on load, or in a loop), and optionally its duration
   and delay (``600ms``, ``0.2s``). See :mod:`mcms.design.motion`. The editor
   shows them in their own **Animation** section.
+* ``access``, ``access_groups``, ``access_field``, ``access_operator``,
+  ``access_value``: who sees the element (M10): everyone (the default),
+  guests, signed-in visitors, staff, members of groups (names separated by
+  commas), or visitors whose viewer field matches a condition. See
+  :mod:`mcms.core.access`. The editor shows them in an **Access** section.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from mcms.content.fields.boolean import BooleanField
 from mcms.content.fields.selection.base import Choice
 from mcms.content.fields.selection.choice import ChoiceField
 from mcms.content.fields.string.text import TextField
+from mcms.core.access import AUDIENCE_LABELS, OPERATOR_LABELS
 
 #: Name of the variant field.
 VARIANT_FIELD = "variant"
@@ -38,6 +44,15 @@ MOTION_FIELDS = (
     MOTION_TRIGGER_FIELD,
     MOTION_DURATION_FIELD,
     MOTION_DELAY_FIELD,
+)
+#: Names of the access fields.
+ACCESS_FIELD = "access"
+ACCESS_FIELDS = (
+    ACCESS_FIELD,
+    "access_groups",
+    "access_field",
+    "access_operator",
+    "access_value",
 )
 #: Labels of the triggers (mcms.design.motion.MOTION_TRIGGERS).
 MOTION_TRIGGER_LABELS = {
@@ -87,6 +102,45 @@ def get_global_fields(variants: tuple[str, ...] = ()) -> dict[str, Field]:
             required=False,
             default="",
             help_text="150ms or 0.15s; empty for none.",
+        ),
+        ACCESS_FIELD: ChoiceField(
+            name=ACCESS_FIELD,
+            label="Who sees it",
+            choices=[
+                Choice(str(value), label) for value, label in AUDIENCE_LABELS.items()
+            ],
+            required=False,
+            default="everyone",
+        ),
+        "access_groups": TextField(
+            name="access_groups",
+            label="Groups",
+            required=False,
+            default="",
+            help_text="Group names, separated by commas (any one is enough).",
+        ),
+        "access_field": TextField(
+            name="access_field",
+            label="Viewer field",
+            required=False,
+            default="",
+            help_text="A field of the viewer, e.g. tier.",
+        ),
+        "access_operator": ChoiceField(
+            name="access_operator",
+            label="Comparison",
+            choices=[
+                Choice(str(value), label) for value, label in OPERATOR_LABELS.items()
+            ],
+            required=False,
+            default="equals",
+        ),
+        "access_value": TextField(
+            name="access_value",
+            label="Value",
+            required=False,
+            default="",
+            help_text="gold; gold, platinum for 'is one of'; a number for 'at least'.",
         ),
     }
     if variants:

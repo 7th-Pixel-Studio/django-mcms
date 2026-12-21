@@ -177,11 +177,11 @@ def test_import_then_replace_in_the_admin(admin_client: Client) -> None:
     asked = _upload(admin_client, _file(name="Studio 2"))
     assert asked.status_code == 200
     assert "A theme with the identifier" in asked.content.decode()
-    text = asked.context["form"].initial["data"]
+    text = asked.context["form"].initial["theme_text"]
 
     done = admin_client.post(
         reverse("admin:mcms_design_thememodel_import"),
-        {"data": text, "on_conflict": "replace"},
+        {"theme_text": text, "on_conflict": "replace"},
     )
 
     assert done.status_code == 302
@@ -195,14 +195,14 @@ def test_import_as_a_copy_in_the_admin(admin_client: Client) -> None:
 
     bad = admin_client.post(
         reverse("admin:mcms_design_thememodel_import"),
-        {"data": text, "on_conflict": "copy", "copy_identifier": "Bad Id"},
+        {"theme_text": text, "on_conflict": "copy", "copy_identifier": "Bad Id"},
     )
     assert bad.status_code == 200
     assert "lowercase letters" in bad.content.decode()
 
     done = admin_client.post(
         reverse("admin:mcms_design_thememodel_import"),
-        {"data": text, "on_conflict": "copy", "copy_identifier": "studio-copy"},
+        {"theme_text": text, "on_conflict": "copy", "copy_identifier": "studio-copy"},
     )
     assert done.status_code == 302
     assert ThemeModel.objects.filter(identifier="studio-copy").exists()

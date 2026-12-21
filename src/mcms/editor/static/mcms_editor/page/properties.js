@@ -10,6 +10,7 @@ import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
 import { StyleEditor } from "../widgets/style_editor.js";
 import { updateCanvasNode } from "./canvas.js";
 import { breakpoints, styleStates } from "./context.js";
+import { ACCESS_FIELDS, renderAccessEditor } from "./access.js";
 import { renderDataContextEditor } from "./data_context.js";
 import {
   MOTION_FIELDS,
@@ -73,7 +74,7 @@ export function displayNodeProperties(node) {
 
   Object.entries(component.fields).forEach(([name, params]) => {
     // The animation fields have their own section, below the style.
-    if (MOTION_FIELDS.includes(name)) {
+    if (MOTION_FIELDS.includes(name) || ACCESS_FIELDS.includes(name)) {
       return;
     }
     const type = params.type;
@@ -172,6 +173,7 @@ export function displayNodeProperties(node) {
   // fields. Neither is filtered by the search.
   renderEffectsEditor(panel, node, styleEditor);
   renderMotionEditor(panel, node);
+  renderAccessEditor(panel, node);
 
   // Filters the component's fields by name. The Data Context box always
   // stays, and nothing inside it or the Style box is filtered.

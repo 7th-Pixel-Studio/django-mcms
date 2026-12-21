@@ -58,6 +58,14 @@ when it plays (scrolled into view, on load, or repeating), and optionally its
 duration and delay. **Play** shows it again on the canvas. Both lists come
 from the site's theme ([Themes](03-Themes.md#animations)).
 
+**Access** says who sees the element and everything inside it: everyone,
+guests only, signed-in visitors, staff, members of groups, or visitors
+matching a condition. Elements with a rule are outlined on the canvas;
+**Preview as** (above the canvas) shows the page as a guest, a signed-in
+visitor, staff or a member of a group would see it. Who may see a whole
+page is set in the page's settings in the admin. See
+[Access and members](09-Access-and-members.md).
+
 Changes are saved as a **draft** as you work. Visitors see the page only
 after **Publish**; after publishing, keep editing the draft and publish
 again when it is ready.

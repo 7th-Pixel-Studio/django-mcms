@@ -436,3 +436,20 @@ def test_forms_need_the_csrf_token(site: Site) -> None:
     response = Client(enforce_csrf_checks=True).post("/forms/store/", {"a": "b"})
 
     assert response.status_code == 403
+
+
+def test_search_text_leaves_out_elements_not_everyone_sees() -> None:
+    """M10: members-only text is never stored for search."""
+    from mcms.components.builtin import register_builtin_components
+    from mcms.components.registry import ComponentRegistry
+    from mcms.pages.search import extract_text
+
+    registry = ComponentRegistry()
+    register_builtin_components(registry)
+    tree = RenderTree(root=RenderNode("container"))
+    secret = RenderNode("section", {"access": "signed_in"})
+    tree.add_child(tree.root_id, RenderNode("paragraph", {"content": "Public"}))
+    tree.add_child(tree.root_id, secret)
+    tree.add_child(secret.id, RenderNode("paragraph", {"content": "Members only"}))
+
+    assert extract_text(tree, registry) == "Public"

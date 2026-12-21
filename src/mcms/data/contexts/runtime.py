@@ -6,6 +6,7 @@ from collections.abc import Mapping
 
 from django.http import HttpRequest
 
+from mcms.core.access import GUEST, Viewer
 from mcms.data.exceptions import RuntimeContextError
 
 
@@ -15,7 +16,10 @@ class RuntimeDataContext:
 
     Each data context creates a child scope with one new name (``post``), so a
     node sees its own data and everything its ancestors loaded. The request is
-    not a name: expressions cannot read it.
+    not a name: expressions cannot read it. The viewer
+    (:class:`~mcms.core.access.Viewer`) is held the same way, for data
+    sources that depend on who is looking; expressions read its fields as
+    ``viewer``.
     """
 
     def __init__(
@@ -23,10 +27,19 @@ class RuntimeDataContext:
         values: Mapping[str, object] | None = None,
         parent: RuntimeDataContext | None = None,
         request: HttpRequest | None = None,
+        viewer: Viewer | None = None,
     ) -> None:
         self._values: dict[str, object] = dict(values or {})
         self._parent = parent
         self._request = request
+        self._viewer = viewer
+
+    @property
+    def viewer(self) -> Viewer:
+        """The viewer, from this scope or the nearest parent (a guest if none)."""
+        if self._viewer is not None:
+            return self._viewer
+        return self._parent.viewer if self._parent is not None else GUEST
 
     @property
     def request(self) -> HttpRequest | None:

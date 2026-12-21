@@ -38,8 +38,25 @@ All notable changes to django-mcms are recorded here. The format follows
   (`--replace`, `--as-copy`), and `mcms.design.transfer`. Needs the add and
   change permissions on themes.
 
+- Access rules and the viewer (ADR-018): who may see a page (admin: **Who
+  can see this page**; guests are sent to sign in, to another page, or get
+  a 404; signed-in visitors without access get a 403 "No access" page), an
+  element (**Access** in the editor, the `access*` fields), or a data source
+  (`access`, `for_viewer`, and `field_access` for single fields). Audiences: everyone, guests, signed-in
+  visitors, staff, members of groups, or a condition on a viewer field.
+  `MCMS_VIEWER_CONTEXT` adds a project's fields to the viewer;
+  `--viewer.<field>--` in expressions. **Preview as** in the page editor.
+  Event code `render.access_invalid`. Migration
+  `mcms_pages.0004_pagemodel_access`.
+- The demo has a sign-in page for visitors (`/accounts/login/`).
+
 ### Changed
 
+- Pages that depend on the visitor are sent with `Cache-Control: private`
+  and `Vary: Cookie`; pages with a rule are left out of the sitemap and
+  search, and members-only text is not stored for search.
+- `Renderer.render()` takes `viewer` (a guest when omitted) and `report`;
+  `MCMSRuntime.render_page()` takes `viewer` and `report`.
 - `mcms_theme check` on a stored theme now checks its effects too.
 - Reduced motion: every theme's CSS makes animations and transitions finish
   at once for visitors who ask for reduced motion.

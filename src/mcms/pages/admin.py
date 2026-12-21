@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from django import forms
 from django.contrib import admin
 from django.forms import ModelForm
 from django.http import HttpRequest
@@ -11,6 +12,15 @@ from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 from django.utils.safestring import SafeString
 
+from mcms.core.access import (
+    AUDIENCE_LABELS,
+    LOCKED_LABELS,
+    OPERATOR_LABELS,
+    AccessRule,
+    AccessRuleError,
+    LockedAction,
+    PageAccess,
+)
 from mcms.pages.models.forms import FormSubmissionModel
 from mcms.pages.models.pages import PageModel
 from mcms.pages.models.redirects import RedirectModel
@@ -18,6 +28,108 @@ from mcms.pages.page import Page
 from mcms.pages.repository import PageRepository
 from mcms.render.tree import RenderTree
 from mcms.sites.admin_base import SiteScopedModelAdmin
+
+if TYPE_CHECKING:
+    _PageFormBase = ModelForm[PageModel]
+else:
+    # Only subscriptable for the type checker.
+    _PageFormBase = ModelForm
+
+
+class PageAdminForm(_PageFormBase):
+    """
+    The page form, with **Who can see this page** (M10) as plain fields,
+    stored together in the page's ``access``.
+    """
+
+    access_audience = forms.ChoiceField(
+        label="Who can see this page",
+        choices=[(str(value), label) for value, label in AUDIENCE_LABELS.items()],
+        required=False,
+        initial="everyone",
+    )
+    access_groups = forms.CharField(
+        label="Groups",
+        required=False,
+        help_text="For 'Members of groups': group names, separated by commas.",
+    )
+    access_field = forms.CharField(
+        label="Viewer field",
+        required=False,
+        help_text=(
+            "For a condition: a field of the viewer, such as tier (added by your "
+            "project's MCMS_VIEWER_CONTEXT)."
+        ),
+    )
+    access_operator = forms.ChoiceField(
+        label="Comparison",
+        choices=[(str(value), label) for value, label in OPERATOR_LABELS.items()],
+        required=False,
+    )
+    access_value = forms.CharField(
+        label="Value",
+        required=False,
+        help_text="gold; gold, platinum for 'is one of'; a number for 'at least'.",
+    )
+    locked = forms.ChoiceField(
+        label="Visitors who may not see it",
+        choices=[(str(value), label) for value, label in LOCKED_LABELS.items()],
+        required=False,
+        initial="sign_in",
+    )
+    locked_page = forms.CharField(
+        label="Page to send them to",
+        required=False,
+        help_text="For 'Send them to another page': its path, such as /join/.",
+    )
+
+    class Meta:
+        """Model options."""
+
+        model = PageModel
+        exclude = ("access",)
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Fill the access fields from the page's stored access."""
+        super().__init__(*args, **kwargs)
+        stored = PageAccess.read(getattr(self.instance, "access", None) or {})
+        rule = stored.rule
+        self.initial.update(
+            access_audience=str(rule.audience),
+            access_groups=", ".join(rule.groups),
+            access_field=rule.field,
+            access_operator=str(rule.operator),
+            access_value=(
+                ", ".join(map(str, rule.value))
+                if isinstance(rule.value, (list, tuple))
+                else ("" if rule.value is None else str(rule.value))
+            ),
+            locked=str(stored.locked),
+            locked_page=stored.locked_page,
+        )
+
+    def clean(self) -> dict[str, Any]:
+        """Check the access fields and keep them as the page's ``access``."""
+        cleaned: dict[str, Any] = super().clean() or {}
+        try:
+            rule = AccessRule.from_dict(
+                {
+                    "audience": cleaned.get("access_audience") or "everyone",
+                    "groups": cleaned.get("access_groups") or "",
+                    "field": cleaned.get("access_field") or "",
+                    "operator": cleaned.get("access_operator") or "",
+                    "value": cleaned.get("access_value") or "",
+                }
+            )
+            access = PageAccess(
+                rule=rule,
+                locked=LockedAction(cleaned.get("locked") or LockedAction.SIGN_IN),
+                locked_page=str(cleaned.get("locked_page") or "").strip(),
+            )
+        except (AccessRuleError, ValueError) as error:
+            raise forms.ValidationError(f"Who can see this page: {error}") from error
+        self.instance.access = access.to_dict()
+        return cleaned
 
 
 @admin.register(PageModel)
@@ -28,13 +140,43 @@ class PageAdmin(SiteScopedModelAdmin):
     Editors only see pages of the sites they are assigned to.
     """
 
-    list_display = ("title", "site", "path", "edit_with_mcms")
+    form = PageAdminForm
+    list_display = ("title", "site", "path", "who_can_see", "edit_with_mcms")
     list_filter = ("site",)
     readonly_fields = ("layout",)
     fieldsets = (
         (None, {"fields": ("site", "title", "identifier", "slug", "path", "layout")}),
         ("Search engines", {"fields": ("description", "language", "noindex")}),
+        (
+            "Who can see this page",
+            {
+                "fields": (
+                    "access_audience",
+                    "access_groups",
+                    "access_field",
+                    "access_operator",
+                    "access_value",
+                    "locked",
+                    "locked_page",
+                ),
+                "description": (
+                    "Checked on the server for every request. To show visitors a "
+                    "preview, leave the page open and restrict the elements below "
+                    "the preview instead (their Access section in the editor)."
+                ),
+            },
+        ),
     )
+
+    @admin.display(description="Who can see it")
+    def who_can_see(self, obj: PageModel) -> str:
+        """The page's audience, in words."""
+        rule = PageAccess.read(obj.access or {}).rule
+        if rule.groups:
+            return f"{AUDIENCE_LABELS[rule.audience]}: {', '.join(rule.groups)}"
+        if not rule.is_open and rule.field:
+            return f"{rule.field} {OPERATOR_LABELS[rule.operator]} {rule.value}"
+        return AUDIENCE_LABELS[rule.audience]
 
     @admin.display(description="MCMS Editor")
     def edit_with_mcms(self, obj: PageModel) -> SafeString:
@@ -64,6 +206,7 @@ class PageAdmin(SiteScopedModelAdmin):
             description=obj.description,
             language=obj.language,
             noindex=obj.noindex,
+            access=PageAccess.read(obj.access or {}),
         )
         _page, page_model = PageRepository().create(page=page)
         # The admin keeps using ``obj`` after saving (messages, redirects).

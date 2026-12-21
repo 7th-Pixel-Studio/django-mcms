@@ -882,3 +882,26 @@ body {
   margin-top: 12px;
   color: #b91c1c;
 }
+
+/* "Preview as" in the page editor's canvas toolbar (page/access.js). */
+.canvas-toolbar .canvas-preview-as {
+  margin-inline-start: auto;
+  font-size: 0.8125rem;
+}
+
+.properties-panel .mcms-access-editor {
+  margin-top: 8px;
+  padding: 0 8px 8px;
+  border: 1px solid var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+}
+
+.properties-panel .mcms-access-editor > summary {
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.properties-panel .mcms-access-editor [hidden] {
+  display: none;
+}

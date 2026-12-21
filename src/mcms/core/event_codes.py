@@ -29,6 +29,8 @@ class EventCode(StrEnum):
     RENDER_STYLE_FAILED = "render.style_failed"
     #: An element's animation or effect is unknown or not valid; it was left out.
     RENDER_MOTION_IGNORED = "render.motion_ignored"
+    #: An element's access rule is not valid; the element was hidden.
+    RENDER_ACCESS_INVALID = "render.access_invalid"
     #: A data expression in an attribute could not be resolved.
     RENDER_ATTRIBUTE_UNRESOLVED = "render.attribute_unresolved"
     #: A URL attribute would run code (``javascript:`` and the like); it was

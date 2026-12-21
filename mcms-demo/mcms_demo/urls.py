@@ -42,6 +42,9 @@ urlpatterns = [
         receive_test_data,
         name="receive_test_data",
     ),
+    # Sign in and out for visitors (members-only pages send guests here:
+    # LOGIN_URL, Django's default /accounts/login/).
+    path("accounts/", include("django.contrib.auth.urls")),
     ## =================================
     # Last: every other path is an MCMS page (/demo/, /blog/, …), plus
     # /sitemap.xml and /robots.txt.

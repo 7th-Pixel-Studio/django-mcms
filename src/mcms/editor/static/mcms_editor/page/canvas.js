@@ -164,6 +164,16 @@ function writeCanvasDocument(html) {
           outline: none;
         }
 
+        /* Elements with an access rule; hidden by "Preview as". */
+        .canvas-iframe [data-mcms-access] {
+          outline: 1px dashed #7c3aed;
+          outline-offset: 2px;
+        }
+
+        .canvas-iframe .mcms-preview-hidden {
+          display: none !important;
+        }
+
         .canvas-iframe .mcms-editor-disabled {
           opacity: 0.6;
         }
