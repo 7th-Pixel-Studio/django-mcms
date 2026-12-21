@@ -19,11 +19,14 @@ from django.template.response import TemplateResponse
 from django.urls import reverse
 
 from mcms.files.enums import FileCategory
-from mcms.files.exceptions import FileNotFoundError
+from mcms.files.exceptions import FileNotFoundError, InvalidFileError
 from mcms.files.factory import FileFactory
-from mcms.files.forms import FileUploadForm
+from mcms.files.folders import all_folders, in_folder, normalize_folder
+from mcms.files.forms import FileDetailsForm, FileUploadForm, MoveToFolderForm
+from mcms.files.images import pillow_available, renditions_of
 from mcms.files.manager import FileManager
 from mcms.files.models.file import FileModel
+from mcms.files.repository import file_model_to_domain
 
 #: The file detail page.
 CHANGE_FORM_TEMPLATE = "admin/mcms_files/filemodel/change_form.html"
@@ -40,6 +43,46 @@ class FileDetail:
     is_image: bool
     file_type: str
     file_category: str
+    #: How many smaller copies of an image there are.
+    renditions: int = 0
+
+
+def _folders() -> list[str]:
+    """Every folder of the library, with the folders around them."""
+    used = FileModel.objects.exclude(folder="").values_list("folder", flat=True)
+    return all_folders(used.distinct())
+
+
+#: The value of the folder filter for files at the top level.
+TOP_LEVEL = "/"
+
+
+class FolderFilter(admin.SimpleListFilter):
+    """Files in a folder and the folders inside it."""
+
+    title = "folder"
+    parameter_name = "folder"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, str]]:
+        """The top level, then every folder (indented by depth)."""
+        choices = [(TOP_LEVEL, "Top level only")]
+        for folder in _folders():
+            depth = folder.count("/")
+            choices.append((folder, "\u2003" * depth + folder.rsplit("/", 1)[-1]))
+        return choices
+
+    def queryset(self, request: HttpRequest, queryset: Any) -> Any:
+        """The files of the chosen folder, including its folders."""
+        value = self.value()
+        if value is None:
+            return queryset
+        if value == TOP_LEVEL:
+            return queryset.filter(folder="")
+        try:
+            folder = normalize_folder(value)
+        except InvalidFileError:
+            return queryset.none()
+        return queryset.filter(in_folder(folder, include_subfolders=True))
 
 
 if TYPE_CHECKING:
@@ -66,13 +109,14 @@ class FileAdmin(_ModelAdmin):
 
     list_display = (
         "name",
+        "folder",
         "mime_type",
         "size",
         "status",
         "created_at",
     )
 
-    list_filter = ("status", "category")
+    list_filter = (FolderFilter, "status", "category")
 
     readonly_fields = (
         "id",
@@ -145,6 +189,7 @@ class FileAdmin(_ModelAdmin):
                     file = factory.create(
                         uploaded_file,
                     )
+                    file.folder = form.cleaned_data["folder"]
 
                     file_manager.create(file=file, content=uploaded_file)
 
@@ -159,12 +204,17 @@ class FileAdmin(_ModelAdmin):
                 )
 
         else:
-            form = FileUploadForm()
+            # Opened from a folder of the library: upload into it.
+            folder = request.GET.get("folder", "")
+            form = FileUploadForm(
+                initial={"folder": "" if folder == TOP_LEVEL else folder}
+            )
 
         context = {
             **self.admin_site.each_context(request),
             "title": "Upload files",
             "form": form,
+            "folders": _folders(),
             **(extra_context or {}),
         }
 
@@ -200,6 +250,9 @@ class FileAdmin(_ModelAdmin):
                     request,
                 )
 
+            if action == "move_to_folder":
+                return self._move_to_folder(request)
+
         response = super().changelist_view(
             request,
             extra_context=extra_context,
@@ -215,6 +268,9 @@ class FileAdmin(_ModelAdmin):
                 self._build_file_detail(file, file_manager)
                 for file in changelist.result_list
             ]
+            context_data["folders"] = _folders()
+            context_data["current_folder"] = request.GET.get("folder", "")
+            context_data["has_change_permission"] = self.has_change_permission(request)
 
         return response
 
@@ -266,6 +322,30 @@ class FileAdmin(_ModelAdmin):
             "admin/mcms_files/filemodel/delete_selected_confirmation.html",
             context,
         )
+
+    def _move_to_folder(self, request: HttpRequest) -> HttpResponse:
+        """Move the selected files into the folder typed in the toolbar."""
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+        selected_ids = request.POST.getlist("_selected_action")
+        form = MoveToFolderForm(request.POST)
+        if not selected_ids:
+            self.message_user(request, "No files were selected.", messages.WARNING)
+        elif not form.is_valid():
+            for error in form.errors.get("folder", []):
+                self.message_user(request, str(error), messages.ERROR)
+        else:
+            folder = form.cleaned_data["folder"]
+            moved = (
+                self.get_queryset(request)
+                .filter(pk__in=selected_ids)
+                .update(folder=folder)
+            )
+            where = f"the folder {folder}" if folder else "the top level"
+            self.message_user(
+                request, f"{moved} file(s) moved to {where}.", messages.SUCCESS
+            )
+        return redirect(request.get_full_path())
 
     def _delete_selected(
         self,
@@ -321,6 +401,29 @@ class FileAdmin(_ModelAdmin):
             raise PermissionDenied
 
         file_manager = self._get_file_manager()
+        can_change = self.has_change_permission(request, file)
+        initial = {
+            "alt_text": file.alt_text,
+            "folder": file.folder,
+            "focal_x": file.focal_x,
+            "focal_y": file.focal_y,
+        }
+        if request.method == "POST":
+            if not can_change:
+                raise PermissionDenied
+            form = FileDetailsForm(request.POST, initial=initial)
+            if form.is_valid():
+                details = file_model_to_domain(file)
+                details.alt_text = form.cleaned_data["alt_text"]
+                details.folder = form.cleaned_data["folder"]
+                details.focal_x = form.cleaned_data["focal_x"]
+                details.focal_y = form.cleaned_data["focal_y"]
+                file_manager.save(details)
+                self.message_user(request, "Details saved.", messages.SUCCESS)
+                return redirect(request.get_full_path())
+        else:
+            form = FileDetailsForm(initial=initial)
+
         file_detail = self._build_file_detail(file, file_manager)
 
         context = {
@@ -328,6 +431,10 @@ class FileAdmin(_ModelAdmin):
             "title": file.name,
             "subtitle": file.mime_type,
             "file_detail": file_detail,
+            "details_form": form,
+            "can_change": can_change,
+            "folders": _folders(),
+            "pillow_available": pillow_available(),
             "opts": self.model._meta,
             "original": file,
             "object_id": object_id,
@@ -363,6 +470,9 @@ class FileAdmin(_ModelAdmin):
             is_image=is_image,
             file_type=self._get_file_type(file.mime_type),
             file_category=file.category,
+            renditions=len(renditions_of(file_model_to_domain(file)))
+            if is_image
+            else 0,
         )
 
     def _get_file_type(self, mime_type: str) -> str:

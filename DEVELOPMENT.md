@@ -172,8 +172,10 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Done (21 Dec 2026) |
 | M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Done (21 Dec 2026) |
 | M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Done (21 Dec 2026) |
-| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Delivered (awaiting checks); then release 0.2.0 |
-| M12 | Content essentials: media, shared sections, menus: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
+| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Done (21 Dec 2026): **django-mcms 0.2.0 released** |
+| M12a | Theme order kept on every database (O7); media: alt text, focal point, folders, image sizes and `srcset` (Pillow optional): see [M12](#m12-content-essentials) | Delivered (awaiting checks) |
+| M12b | Shared sections: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
+| M12c | Menus, responsive: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
 | M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
@@ -495,23 +497,62 @@ having no documentation site.
   the warning-free build; they stay readable on GitHub at the `v0.1.0` tag
 - [x] DEVELOPMENT.md and the docs agree: the site includes this file and
   `CHANGELOG.md` instead of copying them
-- [ ] Checks pass on your machine (with the `docs` group); the site checked
-  in a browser (`docs/_build/html/index.html`)
-- [ ] GitHub Pages turned on (see [Releasing](#releasing), one-time setup)
-- [ ] **Release 0.2.0** (with M8 to M11), following [Releasing](#releasing)
+- [x] Checks pass on your machine (with the `docs` group), after M11-fix1
+  (a test compared theme exports as text, which Postgres reorders: O7); the
+  site checked in a browser
+- [x] GitHub Pages turned on; `main` changes through pull requests only
+- [x] **Release 0.2.0** (with M8 to M11), 21 Dec 2026
 
 ### M12: Content essentials
 
-Toward 1.0.0.
+Toward 1.0.0, in three deliveries. A 0.3.0 release after M12 is optional,
+decided when it is done.
 
-- [ ] Media: alt text stored with each file and offered in the editor;
-  automatic image sizes with `srcset`; folders in the file picker
-- [ ] Shared sections: a part of a page edited once and placed on many
-  pages, per site
-- [ ] Menus: a menu editor per site, and a component that renders a menu
-  (current page marked)
-- [ ] Guides, API reference and `TESTS.md`
-- [ ] Checks pass on your machine
+**M12a: media (and O7)**
+
+- [x] O7: `mcms.core.models.OrderedJSONField` keeps the order of JSON keys
+  on every database; used for themes, page and layout trees and form
+  submissions (migrations without table changes); tested against a
+  simulation of Postgres's ordering and, in CI, on Postgres
+- [x] Optional extras: `images` (Pillow) and `all`; documented in the API
+  reference; CI runs the tests once without extras
+- [x] Image sizes and smaller WebP copies on upload (`MCMS_IMAGE_WIDTHS`,
+  `_QUALITY`, `_MAX_PIXELS`), deleted with their file; `srcset`, `sizes`,
+  `width`, `height` for library images (`Renderer(image_lookup=…)`);
+  `mcms_images rebuild|status`; system check `mcms_files.I001`
+- [x] Alt text per file: used for images placed with empty alt text, and
+  filled in when an image is chosen in the editor
+- [x] Focal point per image, chosen by clicking it on the file's page;
+  `--mcms-focal` and `object-position` in the base CSS
+- [x] Folders (paths on files): upload into a folder, folder filter in the
+  library, folder menu in the picker, move a selection
+- [x] Package pages, API reference (settings, commands, codes, frontend,
+  extras), guides (*Getting started*, *Editing pages*, *Deploying*),
+  CHANGELOG, `TESTS.md` section 15
+- [ ] Checks pass on your machine (with migrations `mcms_files.0002`,
+  `mcms_design.0002`, `mcms_layouts.0002`, `mcms_pages.0005`)
+- [ ] `TESTS.md` section 15 passed by hand
+
+**M12b: shared sections**
+
+- [ ] A part of a page edited once and placed on many pages of a site,
+  linked: changing it changes every page using it
+- [ ] A page can turn its use of a shared section into an ordinary part of
+  the page (a copy it then changes on its own)
+- [ ] Guides, API reference and `TESTS.md`; checks pass on your machine
+
+**M12c: menus**
+
+- [ ] A menu editor per site in the admin; items are a page of the site or
+  a custom link, nested up to three levels
+- [ ] A component that renders a menu, with the current page marked
+- [ ] Responsive, following the theme's breakpoints: a row with sub-menus
+  opening on hover or keyboard focus on wide screens; a menu button
+  opening a list with sub-menus that expand on narrow screens. Usable
+  with a keyboard and a screen reader; colours, spacing and the
+  breakpoint from the theme. Checked in a browser at desktop and phone
+  widths
+- [ ] Guides, API reference and `TESTS.md`; checks pass on your machine
 
 ### M13: Plugin settings and common plugins
 
@@ -648,6 +689,9 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | Baseline bundles are generated by `scripts/build_baseline_bundles.py`; a test keeps the files and the script in step | M8 |
 | 2026-12-21 | No separate milestone for developer data sources: the Internal data context (M3a, M3b) already covers them | this file |
 | 2026-12-21 | The documentation site is built with Sphinx, MyST Markdown, the PyData theme and Mermaid, and published on GitHub Pages from the `gh-pages` branch, one folder per version | M11 |
+| 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
+| 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
+| 2026-12-21 | M12 is split into M12a (media and O7), M12b (shared sections, linked, with "make it part of this page") and M12c (menus: pages or links, three levels, one editor per site, responsive) | M12 |
 
 ---
 
@@ -770,7 +814,7 @@ Found in the review of 16 December 2026. Each is fixed in the milestone shown.
 | O4 | Fixed: sorting imports in M0 reordered `__init__.py` files and caused circular imports in `mcms.design` and `mcms.data` | M0 |
 | O5 | `mcms.content.adapters.django` (builders from MCMS fields to Django model fields) was used by nothing and went against ADR-005 | Removed M7b-fix1 |
 | O6 | The **MCMS Plugins › Plugins** list shows only installed plugins (database records), not the bundled `mcms_form`, `mcms_navigation` and `mcms_popup`, which are always on; `TESTS.md` 11.1 expects them listed | Fixed M7b-fix17: a read-only "Bundled plugins" table above the installed plugins |
-| O7 | On Postgres, JSON fields are stored as `jsonb`, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite | Test fixed M11-fix1; keeping the order (for example a stored order list, or sorting before compiling) planned for M12 |
+| O7 | On Postgres, JSON fields are stored as `jsonb`, which does not keep the order of keys: a stored theme comes back with its styles, effects, animations and style properties in another order than its file. Exports are the same data in another order (a test compared text and failed in CI). CSS rules follow that order, so two theme styles on one element that set the same property may resolve differently on Postgres than on SQLite | Test fixed M11-fix1; fixed M12a (`OrderedJSONField`); themes stored on Postgres before are put back in order by importing them again from their file |
 | O8 | Django 2028 will need `settings.MAILERS` to send e-mail (`RemovedInDjango2028Warning` from form e-mails in the tests) | Before 1.0.0 (M16 at the latest) |
 
 ---

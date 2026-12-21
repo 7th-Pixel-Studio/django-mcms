@@ -41,8 +41,11 @@ design, theming and data binding.
 ## Quick start
 
 ```bash
-pip install django-mcms            # or: pip install "django-mcms[postgres]"
+pip install "django-mcms[images]"   # or django-mcms, or django-mcms[all]
 ```
+
+`[images]` adds Pillow, for smaller copies of images on phones; `[all]`
+adds every optional extra, Postgres's driver included.
 
 In `settings.py`:
 

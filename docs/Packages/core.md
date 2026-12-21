@@ -11,7 +11,7 @@ other MCMS package.
 | Settings | `mcms.core.settings` | `mcms_settings`: typed access to `MCMS_*` settings |
 | Permissions | `mcms.core.permissions` | Who is an editor; view decorators |
 | System checks | `mcms.core.checks` | Checks of the `MCMS_*` settings |
-| Base models | `mcms.core.models` | Abstract models with UUID keys, timestamps, ordering, publishing |
+| Base models | `mcms.core.models` | Abstract models with UUID keys, timestamps, ordering, publishing; `OrderedJSONField` |
 
 ## Exceptions
 
@@ -67,6 +67,18 @@ own, such as files and plugins, read them in their own `settings` or
 Editors** group. `migrate` creates the group with the permissions editors
 need (`ensure_editors_group`). Per-site permission is in
 [mcms.sites](sites.md).
+
+## OrderedJSONField
+
+`mcms.core.models.OrderedJSONField` is a `JSONField` whose objects keep the
+order of their keys on every database. Postgres stores JSON as `jsonb`,
+which sorts the keys of each object; MCMS relies on their order in themes
+(styles become CSS rules in that order), render trees and form
+submissions. The field stores objects as lists of `[key, value]` pairs
+inside a small wrapper and reads them back as ordinary dicts. Values
+stored before (plain JSON) are read as they are and written in the new
+form when next saved. JSON lookups (`styles__header`) do not work on these
+fields; read them through the model.
 
 ## Development
 

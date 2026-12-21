@@ -102,9 +102,27 @@ Redirects of your own (for example from an old site's addresses) are under
 ## Files
 
 **MCMS Files › Files** is the library of images, documents, video and
-audio. Upload several at once with **Add**. In the editor, image, video and
+audio. Upload several at once with **Upload files**, into a folder such as
+`blog/2026`; the **folder** filter shows a folder's files, and **Move
+selected** moves files to another folder. In the editor, image, video and
 audio elements have a **Select image** (video, audio) button next to their
-source that opens the same library, where you can also upload.
+source that opens the same library, with the same folders, where you can
+also upload.
+
+Open an image in the library to give it:
+
+- **Alt text**, which describes the image for people who cannot see it.
+  Choosing the image in the editor fills it in for an image element that has
+  none (you can change it there), and a page uses it for an image placed
+  with empty alt text. Leave it empty for decorative images.
+- A **focal point**: click the most important part of the image, such as a
+  face. When a design crops the image to another shape (square cards, a
+  wide banner), that part stays in view.
+
+With Pillow installed (`django-mcms[images]`), MCMS also makes smaller
+copies of each image when it is uploaded, and pages let each browser
+download the smallest one that looks sharp on its screen. Nothing changes
+in the editor; phones simply download less.
 
 Allowed are common images, documents, video, audio and fonts, up to 20 MB
 each. HTML, scripts and SVG are refused, because a browser would run them.

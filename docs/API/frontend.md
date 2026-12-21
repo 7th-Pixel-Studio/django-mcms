@@ -64,8 +64,26 @@ plugin adds `mcms-motion-ready` to `<html>` and `mcms-in-view` to each
 `opacity: 0`. Scripts that add elements later can add `mcms-in-view`
 themselves.
 
+### Images
+
+An `<img>` whose `src` is a file of the library (its URL starts with
+`MCMS_FILES_BASE_URL`) also gets what the library knows of the file. What
+the element sets itself is kept.
+
+| Attribute | Value |
+| --- | --- |
+| `srcset`, `sizes` | With Pillow: the smaller copies and the original (`… 480w, … 800w, … 1300w`), and `sizes="auto, 100vw"`: a lazy image is sized from its layout, others from the screen's width |
+| `width`, `height` | The image's size in pixels, when known. With the base CSS (`height: auto`) they only reserve its shape while it loads |
+| `alt` | The file's alt text, when the element's own is empty |
+| `style` | `--mcms-focal: 30% 70%;` when the file's focal point is not the centre |
+
+The base CSS sets `object-position: var(--mcms-focal, 50% 50%)` on images,
+so an image cropped with `object-fit: cover` keeps its focal point in view.
+A theme or element style that sets `object-position` itself wins.
+
 Every theme's CSS starts with a small document base (`box-sizing`, no body
-margin, heading sizes from the `font.size-*` tokens, pictures that fit) and
+margin, heading sizes from the `font.size-*` tokens, pictures that fit, the
+images' focal point) and
 ends with the motion rules, including `prefers-reduced-motion`. The theme's
 `body` style also applies to `<body>`.
 

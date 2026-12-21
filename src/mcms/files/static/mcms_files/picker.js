@@ -6,6 +6,8 @@ class FilePicker {
 
     this.page = 1;
     this.search = "";
+    // "" every folder; "/" the top level; else a folder and its folders.
+    this.folder = "";
     this.selected = null;
     this.files = null;
 
@@ -32,6 +34,9 @@ class FilePicker {
 
     this.searchInput = this.root.querySelector(".mcms-file-picker__search");
 
+    // Missing from a picker.html older than this script: no folders then.
+    this.folderSelect = this.root.querySelector(".mcms-file-picker__folder");
+
     this.categories = this.root.querySelector(".mcms-file-picker__categories");
 
     this.selectButton = this.root.querySelector("[data-file-picker-select]");
@@ -56,6 +61,12 @@ class FilePicker {
 
   bindEvents() {
     this.searchInput.addEventListener("input", this.handleSearch.bind(this));
+
+    this.folderSelect?.addEventListener("change", () => {
+      this.folder = this.folderSelect.value;
+      this.page = 1;
+      this.loadFiles();
+    });
 
     this.selectButton.addEventListener(
       "click",
@@ -99,6 +110,8 @@ class FilePicker {
 
     const formData = new FormData();
     formData.append("file", file);
+    // Into the folder being looked at ("" and "/": the top level).
+    formData.append("folder", this.folder);
 
     this.setLoading(true);
 
@@ -234,6 +247,10 @@ class FilePicker {
       params.set("category", this.category);
     }
 
+    if (this.folder) {
+      params.set("folder", this.folder);
+    }
+
     params.set("page", this.page);
 
     try {
@@ -248,6 +265,7 @@ class FilePicker {
 
       this.showError(null);
       this.renderFiles(data.results);
+      this.renderFolders(data.folders ?? []);
       this.renderPagination(data.pagination);
     } catch (error) {
       console.error("MCMS File Picker could not load files:", error);
@@ -286,6 +304,27 @@ class FilePicker {
     this.errorState.hidden = !message;
   }
 
+  /** Fill the folder menu, keeping the folder chosen. */
+  renderFolders(folders) {
+    if (!this.folderSelect) {
+      return;
+    }
+    const keep = [...this.folderSelect.options].slice(0, 2);
+    const options = folders.map((folder) => {
+      const option = document.createElement("option");
+      const depth = folder.split("/").length - 1;
+      option.value = folder;
+      option.textContent = "\u2003".repeat(depth) + folder.split("/").pop();
+      return option;
+    });
+    this.folderSelect.replaceChildren(...keep, ...options);
+    if (this.folder && !folders.includes(this.folder) && this.folder !== "/") {
+      // An empty folder disappears; show every file again.
+      this.folder = "";
+    }
+    this.folderSelect.value = this.folder;
+  }
+
   renderFiles(files, preSelected = null) {
     this.files = files;
     this.grid.replaceChildren();
@@ -313,7 +352,7 @@ class FilePicker {
       const image = document.createElement("img");
 
       image.src = file.url;
-      image.alt = file.name;
+      image.alt = file.alt_text || file.name;
 
       preview.append(image);
     } else {

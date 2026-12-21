@@ -22,6 +22,7 @@ from typing import Any
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import ImproperlyConfigured
 from django.http import (
     Http404,
     HttpRequest,
@@ -50,6 +51,7 @@ from mcms.design.exceptions import ThemeRepositoryError
 from mcms.design.manager import DesignManager
 from mcms.design.repository import ThemeRepository
 from mcms.design.theme import Theme
+from mcms.files.images import ImageDetails
 from mcms.layouts.layout import MCMSLayout
 from mcms.layouts.manager import LayoutManager
 from mcms.pages.page import Page
@@ -84,6 +86,26 @@ def permanent_redirect(location: str) -> HttpResponsePermanentRedirect:
     response = HttpResponsePermanentRedirect(location)
     response["Cache-Control"] = f"max-age={REDIRECT_MAX_AGE}"
     return response
+
+
+class LibraryImages:
+    """
+    The file library, as the renderer's image lookup.
+
+    The file manager is looked up when an image is shown (its storage comes
+    from the settings); without ``MCMS_FILES_*`` settings, images are written
+    as they are.
+    """
+
+    def image_for_url(self, url: str, /) -> ImageDetails | None:
+        """Return how to show the library image at ``url``; ``None`` if it is not one."""
+        try:
+            config: Any = apps.get_app_config("mcms_files")
+            manager = config.file_manager
+        except (LookupError, ImproperlyConfigured):
+            return None
+        details: ImageDetails | None = manager.image_for_url(url)
+        return details
 
 
 class MCMSRuntime:
@@ -127,7 +149,9 @@ class MCMSRuntime:
         self.plugin_manager = plugin_manager
         self.layout_manager = layout_manager
 
-        self.renderer = Renderer(component_registry, data_context_executor)
+        self.renderer = Renderer(
+            component_registry, data_context_executor, image_lookup=LibraryImages()
+        )
         self.serializer = RenderTreeSerializer()
         self.theme_repository = ThemeRepository(
             design_manager.importer, design_manager.exporter

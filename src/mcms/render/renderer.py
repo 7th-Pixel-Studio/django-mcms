@@ -28,7 +28,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from html import escape
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.http import HttpRequest
 from django.utils.html import format_html
@@ -89,9 +89,12 @@ from mcms.render.exceptions import (
     RenderNodeValidationError,
 )
 from mcms.render.node import RenderNode
-from mcms.render.protocols import ComponentLookup
+from mcms.render.protocols import ComponentLookup, ImageLookup
 from mcms.render.safety import is_unsafe_url
 from mcms.render.tree import RenderTree
+
+if TYPE_CHECKING:
+    from mcms.files.images import ImageDetails
 
 logger = logging.getLogger(__name__)
 
@@ -135,6 +138,11 @@ _render_debug: ContextVar[bool] = ContextVar("mcms_render_debug", default=False)
 
 #: The viewer of the render in progress (who sees which elements).
 _viewer: ContextVar[Viewer] = ContextVar("mcms_render_viewer", default=GUEST)
+
+#: Library images already looked up in the render in progress, by URL.
+_images: ContextVar[dict[str, ImageDetails | None] | None] = ContextVar(
+    "mcms_render_images", default=None
+)
 
 
 @dataclass
@@ -253,9 +261,13 @@ class Renderer:
         component_registry: ComponentLookup,
         data_context_executor: DataContextExecutor,
         csrf_context: Mapping[str, object] | None = None,
+        image_lookup: ImageLookup | None = None,
     ) -> None:
         self.component_registry = component_registry
         self.data_context_executor = data_context_executor
+        # Finds library images behind <img src>, for srcset, size, alt text
+        # and focal point. Without it, images are written as they are.
+        self.image_lookup = image_lookup
         # Default used only when render() is called without a csrf_context.
         self.csrf_context = csrf_context
 
@@ -319,6 +331,7 @@ class Renderer:
         rules_token = element_rules.set({})
         who = viewer if viewer is not None else GUEST
         viewer_token = _viewer.set(who)
+        images_token = _images.set({})
         try:
             # Structure only: node values are checked per node, inside each
             # node's error boundary, so one bad node cannot stop the page.
@@ -351,6 +364,7 @@ class Renderer:
             # mcms.render.element_styles), after the elements they style.
             return html + style_element(element_rules.get() or {})
         finally:
+            _images.reset(images_token)
             _viewer.reset(viewer_token)
             element_rules.reset(rules_token)
             _render_debug.reset(debug_token)
@@ -677,6 +691,8 @@ class Renderer:
     ) -> str:
         """Render the attributes of a node's opening tag, with a leading space."""
         rendered_attributes: list[str] = []
+        # Where each attribute is in rendered_attributes, by name.
+        positions: dict[str, int] = {}
 
         for attribute_name, field_name in component.attribute_fields.items():
             if field_name not in values:
@@ -692,7 +708,14 @@ class Renderer:
             )
 
             if rendered:
+                positions[attribute_name] = len(rendered_attributes)
                 rendered_attributes.append(rendered)
+
+        focal_point = ""
+        if component.html_tag == "img" and "src" in positions:
+            focal_point = self._add_image_details(
+                component, values, data_context, rendered_attributes, positions
+            )
 
         classes = component.metadata.identifier
         variant = values.get(VARIANT_FIELD)
@@ -729,10 +752,83 @@ class Renderer:
         inline = inline.strip()
         if motion is not None:
             inline = f"{inline} {motion[1]}".strip() if inline else motion[1]
+        if focal_point:
+            inline = f"{inline} --mcms-focal: {focal_point};".strip()
         if inline:
             rendered_attributes.append(f'style="{escape(inline, quote=True)}"')
 
         return " " + " ".join(rendered_attributes)
+
+    def _add_image_details(
+        self,
+        component: Component,
+        values: Mapping[str, Any],
+        data_context: RuntimeDataContext | None,
+        rendered_attributes: list[str],
+        positions: dict[str, int],
+    ) -> str:
+        """
+        Add what the library knows of an ``<img>``'s file; return its focal point.
+
+        ``srcset`` and ``sizes`` (the smaller copies), ``width`` and ``height``
+        (so the page does not jump while it loads) and the file's alt text
+        when the element has none. Attributes the element sets itself are
+        kept. A failed lookup only leaves the image as it is.
+        """
+        if self.image_lookup is None:
+            return ""
+        field_name = next(
+            (
+                field
+                for attribute, field in component.attribute_fields.items()
+                if attribute == "src"
+            ),
+            None,
+        )
+        if field_name is None:
+            return ""
+        try:
+            url = self.data_value_resolver.resolve(
+                str(values[field_name]), data_context
+            )
+            details = self._image_details(str(url))
+        except Exception:
+            logger.warning("Looking up an image failed.", exc_info=True)
+            return ""
+        if details is None:
+            return ""
+
+        def add(name: str, value: str) -> None:
+            if name not in positions:
+                positions[name] = len(rendered_attributes)
+                rendered_attributes.append(f'{name}="{escape(value, quote=True)}"')
+
+        if details.srcset:
+            add("srcset", details.srcset)
+            add("sizes", details.sizes)
+        if details.width and details.height:
+            add("width", str(details.width))
+            add("height", str(details.height))
+        if details.alt_text:
+            position = positions.get("alt")
+            if position is None:
+                add("alt", details.alt_text)
+            elif rendered_attributes[position] in ('alt=""', "alt"):
+                rendered_attributes[position] = (
+                    f'alt="{escape(details.alt_text, quote=True)}"'
+                )
+        return details.focal_point
+
+    def _image_details(self, url: str) -> ImageDetails | None:
+        """Return the library's details of the image at ``url`` (once per render)."""
+        assert self.image_lookup is not None
+        cache = _images.get()
+        if cache is not None and url in cache:
+            return cache[url]
+        details = self.image_lookup.image_for_url(url)
+        if cache is not None:
+            cache[url] = details
+        return details
 
     def _effect_classes(
         self,

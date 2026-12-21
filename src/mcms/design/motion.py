@@ -82,6 +82,9 @@ img, video {
     max-width: 100%;
     height: auto;
 }
+img {
+    object-position: var(--mcms-focal, 50% 50%);
+}
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth;

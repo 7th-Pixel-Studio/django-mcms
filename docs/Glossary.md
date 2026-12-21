@@ -264,6 +264,30 @@ Animation definitions are keyframes in the theme, compiled to `@keyframes`. Elem
 
 ---
 
+## Rendition
+
+A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image's renditions in `srcset` and the browser downloads the smallest one that is sharp on its screen. The original is never changed.
+
+---
+
+## Focal point
+
+The most important part of an image, chosen by clicking it in the file library. When a page crops the image to another shape, the focal point stays in view.
+
+---
+
+## Folder (files)
+
+A path such as `blog/2026` that organises the file library. Stored on each file; a folder exists while a file is in it. Moving a file between folders does not change its URL.
+
+---
+
+## Extra
+
+An optional part of the `django-mcms` distribution, installed by name: `pip install "django-mcms[images]"`. Each extra adds libraries for one feature; `all` installs every extra. Without an extra, its feature falls back to simpler behaviour.
+
+---
+
 # Editor
 
 ## Editor

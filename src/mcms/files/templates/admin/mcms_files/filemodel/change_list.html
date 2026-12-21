@@ -4,7 +4,7 @@
 
 {% block object-tools-items %}
 <li>
-  <a href="{% url 'admin:mcms_files_filemodel_add' %}" class="addlink">Upload files</a>
+  <a href="{% url 'admin:mcms_files_filemodel_add' %}{% if current_folder %}?folder={{ current_folder|urlencode }}{% endif %}" class="addlink">Upload files{% if current_folder and current_folder != "/" %} to {{ current_folder }}{% endif %}</a>
 </li>
 {% endblock %}
 
@@ -14,6 +14,16 @@
       <div class="mcms-file-library-selector">
         <label><input type="checkbox" id="mcms-file-select-all" />Select all</label>
         <button type="submit" name="action" value="delete_selected" class="button" id="mcms-file-delete-selected" disabled>Delete selected</button>
+        {% if has_change_permission %}
+          <span class="mcms-file-library__move">
+            <label for="mcms-file-move-folder">Move to folder</label>
+            <input type="text" name="folder" id="mcms-file-move-folder" list="mcms-file-folders" placeholder="blog/2026 (empty: top level)" />
+            <button type="submit" name="action" value="move_to_folder" class="button" id="mcms-file-move-selected" disabled>Move selected</button>
+          </span>
+          <datalist id="mcms-file-folders">
+            {% for folder in folders %}<option value="{{ folder }}"></option>{% endfor %}
+          </datalist>
+        {% endif %}
       </div>
     </div>
     {% if file_items %}
@@ -39,6 +49,7 @@
               <div class="mcms-file-card__details">
                 <div class="mcms-file-card__name" title="{{ item.file.name }}">{{ item.file.name }}</div>
 
+                {% if item.file.folder %}<div class="mcms-file-card__folder">{{ item.file.folder }}</div>{% endif %}
                 <div class="mcms-file-card__meta">{{ item.file.mime_type }}
                   ·
                   {{ item.file.size|filesizeformat }}</div>

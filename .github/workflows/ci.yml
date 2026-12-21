@@ -76,6 +76,22 @@ jobs:
       - run: uv run coverage run -m pytest -q
       - run: uv run coverage report
 
+  # The extras (django-mcms[images]…) are optional: without them MCMS falls back
+  # to simpler behaviour (images at their original size). Tested here, once.
+  tests-no-extras:
+    name: Tests without the optional extras
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --all-packages
+      - name: Check that Pillow is not installed
+        run: uv run python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('PIL') is not None)"
+      - run: uv run pytest -q
+
   javascript:
     name: Editor JavaScript tests
     runs-on: ubuntu-latest

@@ -48,6 +48,7 @@ one with `SILENCED_SYSTEM_CHECKS` if you are sure.
 | `mcms.E101` | error | `django.contrib.sites` is not installed |
 | `mcms.W002` | warning | An `MCMS_*` setting is deprecated |
 | `mcms_plugins.I001` | info | `MCMS_PLUGINS_ROOT` is not set: only bundled plugins work |
+| `mcms_files.I001` | info | Pillow is not installed: images are shown at their original size (install `django-mcms[images]`) |
 | `mcms_plugins.E001` | error | `MCMS_PLUGINS_ROOT` is inside the MCMS code |
 | `mcms_plugins.W001` | warning | `MCMS_PLUGINS_ROOT` is not writable |
 

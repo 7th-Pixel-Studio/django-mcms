@@ -10,7 +10,7 @@ Run them:
 - **before every release** (all sections);
 - after a change to the editor, the admin or the public pages (the
   sections it touches, plus [Smoke](#0-smoke-test));
-- in each supported browser for sections 3 to 6 and 13: current **Chrome**,
+- in each supported browser for sections 3 to 6, 13 and 15: current **Chrome**,
   **Firefox**, **Safari** and **Edge**.
 
 Each test has steps and the expected result. Tick it when the result is
@@ -762,6 +762,63 @@ demo's sign-in page is <http://localhost:8000/accounts/login/>.
 Afterwards, set the home page's elements back to *Everyone* (or reload the
 database).
 
+## 15. Images, alt text and folders
+
+Pillow must be installed for 15.2 and 15.5 (`uv sync --all-packages
+--all-extras` installs it). Have a photo wider than 1600 pixels ready, such
+as one from a phone.
+
+- [ ] **15.1 Upload into a folder.** **MCMS Files › Files › Upload files**:
+  choose the photo, type the folder ` Test / photos `, upload. The card
+  shows the folder `Test/photos`. The **folder** filter lists *Top level
+  only*, *Test* and, indented, *photos*; choosing *Test* shows the photo.
+  **Upload files** from there suggests the folder `Test`.
+- [ ] **15.2 Size and copies.** Open the photo: **Dimensions** shows its
+  size in pixels (a photo taken upright is taller than wide), **Smaller
+  copies** a number from 1 to 5. On disk,
+  `mcms-demo/static/media/mcms/renditions/<id>/` holds files such as
+  `480w.webp`.
+- [ ] **15.3 Alt text and focal point.** On the photo's page, type alt text
+  "A test photo", click its most important part (the round marker moves
+  there), **Save details**: "Details saved", and the values are kept after
+  a reload.
+- [ ] **15.4 In the editor.** Open the home page in the editor, add an
+  **Image**, leave its alt empty, **Select image**: the picker has a folder
+  menu; choose *photos*, select the photo. The element's **alt** becomes "A
+  test photo". Publish.
+- [ ] **15.5 On the public page.** Open the home page; in DevTools,
+  inspect the image: it has `srcset` with several widths (`… 480w, …`),
+  `sizes="auto, 100vw"`, `width` and `height`, and `alt="A test photo"`.
+  Then open the page in a **new tab**, turn on DevTools' device mode at
+  390 pixels wide with **DPR 1**, tick **Network › Disable cache** and
+  reload: the **Network** tab loads `480w.webp`, not the original.
+  (Browsers multiply the width by the screen's density and never switch
+  to a smaller copy once a larger one is loaded, so a higher DPR or the
+  same tab can rightly load a larger copy or the original.)
+- [ ] **15.6 Cropped images.** Give the image its own style `width: 300px`,
+  `height: 300px`, `object-fit: cover`: the square shows the part you
+  clicked in 15.3. Move the focal point to another corner in the library,
+  save, reload the page: the square shows that corner.
+- [ ] **15.7 Move files.** In the library, select two files, type
+  `archive` in **Move to folder**, **Move selected**: "2 file(s) moved to
+  the folder archive", and the filter *archive* shows them. A moved image
+  still shows on the pages using it.
+- [ ] **15.8 Names that are not allowed.** Move a file to `..`: an error
+  says it cannot be a folder name, and nothing moved.
+- [ ] **15.9 Upload in the picker.** In the editor's picker, choose the
+  folder *archive* and upload an image: it is listed in *archive* (also in
+  the library).
+- [ ] **15.10 Delete.** Delete the photo in the library: its folder under
+  `mcms-demo/static/media/mcms/renditions/` is gone too. (Pages that used
+  the photo now show a missing image: remove the element.)
+- [ ] **15.11 Without Pillow (developers, optional).** `uv pip uninstall
+  pillow`, restart: `uv run python manage.py check` shows
+  `mcms_files.I001`. Upload an image: it works, its page says the
+  dimensions are not known, and the public page has no `srcset`. Run
+  `uv sync --all-packages --all-extras`, then
+  `uv run python manage.py mcms_images rebuild --missing`: it reports the
+  images read, and they now have sizes and copies.
+
 ---
 
 ## Recording a run
@@ -775,7 +832,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
 Failed tests (id, browser, what happened, error id):
 
 Notes:

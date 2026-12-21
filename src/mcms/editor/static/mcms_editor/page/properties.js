@@ -28,8 +28,17 @@ export const filePicker = new FilePicker({
   category: "image",
 
   onSelect(file) {
-    state.selectedNode.values["src"] = file.url;
-    updateCanvasNode(state.selectedNode, "src");
+    const node = state.selectedNode;
+    node.values["src"] = file.url;
+    // An image without alt text of its own takes the file's (the page also
+    // falls back to it when rendering; here the editor can see and change it).
+    const altEmpty = !String(node.values["alt"] ?? "").trim();
+    if (node.component_id === "image" && altEmpty && file.alt_text) {
+      node.values["alt"] = file.alt_text;
+      updateCanvasNode(node, "alt");
+      displayNodeProperties(node);
+    }
+    updateCanvasNode(node, "src");
   },
 });
 

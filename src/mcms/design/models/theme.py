@@ -4,6 +4,8 @@ import uuid
 
 from django.db import models
 
+from mcms.core.models.fields import OrderedJSONField
+
 
 class ThemeModel(models.Model):
     """A stored theme: metadata plus tokens, styles, breakpoints and animations as JSON."""
@@ -17,13 +19,14 @@ class ThemeModel(models.Model):
     version = models.TextField()
     author = models.TextField()
 
-    breakpoints = models.JSONField()
-    tokens = models.JSONField()
-    styles = models.JSONField()
-    metadata = models.JSONField()
+    # Ordered on every database: styles become CSS rules in this order (O7).
+    breakpoints = OrderedJSONField()
+    tokens = OrderedJSONField()
+    styles = OrderedJSONField()
+    metadata = OrderedJSONField()
 
-    effects = models.JSONField(null=True)
-    animations = models.JSONField(null=True)
+    effects = OrderedJSONField(null=True)
+    animations = OrderedJSONField(null=True)
 
     active = models.BooleanField(default=False)
 

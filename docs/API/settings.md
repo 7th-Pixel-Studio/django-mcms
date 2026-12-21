@@ -40,6 +40,17 @@ in.
 | `MCMS_FILES_ALLOWED_EXTENSIONS` | images, documents, video, audio, fonts, `.zip` | Replaces the accepted extensions, each with its dot (`{".jpg", ".pdf"}`) |
 | `MCMS_FILES_ALLOW_SVG` | `False` | Also accept `.svg`. An SVG can contain script: allow it only if every uploader is trusted |
 
+### Images
+
+Used only with Pillow installed (`pip install "django-mcms[images]"`); see
+[mcms.files](../Packages/files.md#images-sizes-and-smaller-copies).
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MCMS_IMAGE_WIDTHS` | `(480, 800, 1200, 1600, 2400)` | Widths of the smaller copies made of each image, in pixels. After a change, run `mcms_images rebuild` |
+| `MCMS_IMAGE_QUALITY` | `80` | WebP quality of the copies, 1 to 100 |
+| `MCMS_IMAGE_MAX_PIXELS` | `50_000_000` | Larger images (width × height) are stored and shown as they are, without a size or copies |
+
 The full default list is in [mcms.files](../Packages/files.md#upload-checks).
 The files app raises `ImproperlyConfigured` when a file operation needs a
 required setting that is missing.

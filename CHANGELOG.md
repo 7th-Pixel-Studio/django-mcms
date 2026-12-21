@@ -8,6 +8,41 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ### Added
 
+- Optional extras: `pip install "django-mcms[images]"` installs Pillow;
+  `django-mcms[all]` installs every extra. Without an extra its feature
+  falls back and a system check says which extra to install.
+- Images: with Pillow, each uploaded JPEG, PNG or WebP image gets smaller
+  WebP copies (`MCMS_IMAGE_WIDTHS`, `MCMS_IMAGE_QUALITY`,
+  `MCMS_IMAGE_MAX_PIXELS`), and its size is recorded. Pages write `srcset`,
+  `sizes`, `width` and `height` for library images, so phones download
+  smaller files and pages do not move while images load. `manage.py
+  mcms_images rebuild [--missing]` and `mcms_images status`. System check
+  `mcms_files.I001` when Pillow is missing.
+- Alt text stored with each file: pages use it for an image placed with
+  empty alt text, and choosing an image in the editor fills it in.
+- Focal point of an image, chosen by clicking it in the library: an image
+  cropped with `object-fit: cover` keeps that part in view (`--mcms-focal`
+  and `object-position` in the base CSS).
+- Folders in the file library and the picker: upload into a folder, filter
+  by folder, move a selection to another folder. Migration
+  `mcms_files.0002`.
+- `mcms.core.models.OrderedJSONField`.
+- CI runs the tests once without the optional extras.
+
+### Fixed
+
+- On Postgres, themes, page and layout trees, and form submissions kept
+  their JSON in the order Postgres sorts keys, not their own; a theme's
+  styles could then compile to CSS rules in another order than on SQLite
+  (O7). They now keep their order on every database (migrations
+  `mcms_design.0002`, `mcms_layouts.0002`, `mcms_pages.0005`, no change to
+  the tables). Themes stored on Postgres before keep their old order until
+  imported again from their file (see *Deploying*, Upgrading).
+
+## [0.2.0] - 2026-12-21
+
+### Added
+
 - Element animations: every element can play one of its theme's animations
   when it is scrolled into view, when the page loads, or in a loop, with its
   own duration and delay (**Animation** in the editor's properties; the

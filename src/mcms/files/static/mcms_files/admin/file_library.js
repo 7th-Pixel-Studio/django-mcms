@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const selectAll = document.getElementById("mcms-file-select-all");
   const deleteButton = document.getElementById("mcms-file-delete-selected");
+  // Only shown to users who may change files.
+  const moveButton = document.getElementById("mcms-file-move-selected");
 
   const checkboxes = Array.from(
     document.querySelectorAll(".mcms-file-card__checkbox"),
@@ -10,6 +12,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const selected = checkboxes.filter((checkbox) => checkbox.checked);
 
     deleteButton.disabled = selected.length === 0;
+    if (moveButton) {
+      moveButton.disabled = selected.length === 0;
+    }
 
     if (selected.length === 0) {
       selectAll.checked = false;

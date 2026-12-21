@@ -59,15 +59,15 @@ Each package's actual dependencies:
 | `core` | — |
 | `content`, `data`, `design`, `sites`, `files` | `core` |
 | `components` | `core`, `content`, `data` |
-| `render` | `core`, `content`, `data`, `design`, `components` |
+| `render` | `core`, `content`, `data`, `design`, `files` (a type only), `components` |
 | `templates` | `core`, `render` |
 | `layouts` | `core`, `render`, `sites` |
 | `pages` | `core`, `content`, `data`, `render`, `sites` |
 | `plugins` | `core`, `templates` |
-| runtime | `core`, `data`, `design`, `sites`, `components`, `render`, `layouts`, `pages`, `plugins` |
+| runtime | `core`, `data`, `design`, `sites`, `files`, `components`, `render`, `layouts`, `pages`, `plugins` |
 | `editor` | runtime, `core`, `data`, `design`, `sites`, `render`, `layouts`, `pages` |
 | `seeds` | runtime, `core`, `design`, `render`, `sites`, `pages` |
-| `management` | runtime, `design`, `pages`, `plugins`, `sites`, `seeds` |
+| `management` | runtime, `design`, `files`, `pages`, `plugins`, `sites`, `seeds` |
 
 ---
 

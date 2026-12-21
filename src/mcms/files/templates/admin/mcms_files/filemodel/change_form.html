@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="{% static 'mcms_files/admin/file_library.css' %}" />
 
   <link rel="stylesheet" href="{% static 'mcms_files/admin/file_detail.css' %}" />
+  <script src="{% static 'mcms_files/admin/file_detail.js' %}" defer></script>
 {% endblock %}
 
 {% block breadcrumbs %}
@@ -47,7 +48,10 @@
 
         <div class="mcms-file-detail__preview">
           {% if file_detail.is_image %}
-            <img src="{{ file_detail.url }}" alt="{{ file_detail.file.name }}" class="mcms-file-detail__image" />
+            <div class="mcms-focal" data-mcms-focal{% if can_change %} data-editable{% endif %}>
+              <img src="{{ file_detail.url }}" alt="{{ file_detail.file.alt_text|default:file_detail.file.name }}" class="mcms-file-detail__image" />
+              <span class="mcms-focal__marker" style="left: {{ file_detail.file.focal_x }}%; top: {{ file_detail.file.focal_y }}%;" aria-hidden="true"></span>
+            </div>
           {% else %}
             <div class="mcms-file-detail__file-preview" data-file-category="{{ file_detail.file_category }}">
               <div class="mcms-file-detail__file-icon" aria-hidden="true">
@@ -62,6 +66,9 @@
         </div>
 
         <div class="mcms-file-detail__preview-actions">
+          {% if file_detail.is_image and can_change %}
+            <p class="mcms-file-detail__hint">Click the most important part of the image to set its focal point: when a page shows the image cropped to another shape, that part stays in view.</p>
+          {% endif %}
           <a href="{{ file_detail.url }}" target="_blank" rel="noopener noreferrer" class="button">Open file</a>
         </div>
       </section>
@@ -93,6 +100,37 @@
           </div>
 
           <div class="mcms-file-detail__property">
+            <dt>Folder</dt>
+            <dd>{{ file_detail.file.folder|default:"Top level" }}</dd>
+          </div>
+
+          {% if file_detail.is_image %}
+            <div class="mcms-file-detail__property">
+              <dt>Dimensions</dt>
+              <dd>
+                {% if file_detail.file.width %}
+                  {{ file_detail.file.width }} × {{ file_detail.file.height }} pixels
+                {% elif pillow_available %}
+                  Not known (run <code>manage.py mcms_images rebuild</code>)
+                {% else %}
+                  Not known (Pillow is not installed)
+                {% endif %}
+              </dd>
+            </div>
+
+            <div class="mcms-file-detail__property">
+              <dt>Smaller copies</dt>
+              <dd>
+                {% if file_detail.renditions %}
+                  {{ file_detail.renditions }} (pages list them in srcset)
+                {% else %}
+                  None: shown at its original size
+                {% endif %}
+              </dd>
+            </div>
+          {% endif %}
+
+          <div class="mcms-file-detail__property">
             <dt>Status</dt>
             <dd><span class="mcms-file-detail__status">{{ file_detail.file.status }}</span></dd>
           </div>
@@ -114,6 +152,41 @@
         </dl>
       </section>
     </div>
+
+    {% if can_change %}
+      <section class="mcms-file-detail__details">
+        <div class="mcms-file-detail__section-header">
+          <h2>Details</h2>
+        </div>
+
+        <form method="post" class="mcms-file-detail__form" novalidate>
+          {% csrf_token %}
+          {% if details_form.errors %}
+            <p class="errornote">Please correct the errors below.</p>
+          {% endif %}
+          {% for field in details_form %}
+            {% if file_detail.is_image or field.name == "folder" %}
+              <div class="form-row{% if field.errors %} errors{% endif %}">
+                {{ field.errors }}
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.help_text %}
+                  <div class="help">{{ field.help_text }}</div>
+                {% endif %}
+              </div>
+            {% else %}
+              {{ field.as_hidden }}
+            {% endif %}
+          {% endfor %}
+          <datalist id="mcms-file-folders">
+            {% for folder in folders %}<option value="{{ folder }}"></option>{% endfor %}
+          </datalist>
+          <div class="submit-row">
+            <input type="submit" value="Save details" class="default" />
+          </div>
+        </form>
+      </section>
+    {% endif %}
 
     <section class="mcms-file-detail__metadata">
       <div class="mcms-file-detail__section-header">

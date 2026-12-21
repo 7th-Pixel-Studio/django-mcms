@@ -164,6 +164,12 @@ From `mcms.core.access` ([ADR-018](../Architecture/Architecture-Decision-Records
 `Renderer.render(…, viewer=None, report=None)` renders for `viewer` (a
 guest when omitted) and fills `report.viewer_dependent`.
 
+`Renderer(component_registry, data_context_executor, image_lookup=None)`:
+`image_lookup` is anything with `image_for_url(url) -> ImageDetails | None`
+(`mcms.files.images.ImageDetails`); the runtime's renderer uses the file
+library, so `<img>` elements showing library files get `srcset`, sizes,
+alt text and focal point (see [Pages and scripts](frontend.md#images)).
+
 ## Events
 
 | Name | Module | Use |

@@ -7,6 +7,8 @@ import uuid
 from django.contrib.sites.models import Site
 from django.db import models
 
+from mcms.core.models.fields import OrderedJSONField
+
 
 class LayoutModel(models.Model):
     """A layout of a site: its name, identifier and serialized tree."""
@@ -28,7 +30,7 @@ class LayoutModel(models.Model):
         help_text="Identifier for this layout, unique within its site.",
     )
     name = models.CharField(max_length=255, help_text="Display name for this layout.")
-    render_tree = models.JSONField(
+    render_tree = OrderedJSONField(
         help_text="Serialized RenderTree representing this layout."
     )
 

@@ -60,13 +60,30 @@ class LocalFileStorage(FileStorage):
         self,
         storage_key: str,
     ) -> None:
-        """Delete the key's file, if any."""
+        """Delete the key's file, if any, and the folders it leaves empty."""
         path = self._resolve(storage_key)
 
         try:
             path.unlink(missing_ok=True)
         except OSError as exc:
             raise FileStorageError(f"Unable to delete file '{storage_key}'.") from exc
+
+        self._remove_empty_folders(path.parent)
+
+    def _remove_empty_folders(self, folder: Path) -> None:
+        """
+        Remove ``folder`` and the folders above it while they are empty.
+
+        Stops at the first folder that is not empty (or cannot be removed),
+        and never removes the storage root.
+        """
+        root = self.root.resolve()
+        while folder != root and folder.is_relative_to(root):
+            try:
+                folder.rmdir()  # only succeeds on an empty folder
+            except OSError:
+                return
+            folder = folder.parent
 
     def exists(
         self,
@@ -93,3 +110,12 @@ class LocalFileStorage(FileStorage):
     ) -> str:
         """Return ``base_url`` followed by the key."""
         return f"{self.base_url}/{storage_key.lstrip('/')}"
+
+    def key_for_url(self, url: str) -> str | None:
+        """Return the key after ``base_url``; ``None`` for other URLs."""
+        path = url.split("#", 1)[0].split("?", 1)[0]
+        prefix = f"{self.base_url}/"
+        if not path.startswith(prefix):
+            return None
+        key = path[len(prefix) :]
+        return key or None
