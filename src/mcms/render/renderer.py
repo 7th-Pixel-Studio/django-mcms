@@ -34,7 +34,14 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 
 from mcms.components.component import Component
-from mcms.components.global_fields import NO_TRANSLATE_FIELD, VARIANT_FIELD
+from mcms.components.global_fields import (
+    MOTION_DELAY_FIELD,
+    MOTION_DURATION_FIELD,
+    MOTION_FIELD,
+    MOTION_TRIGGER_FIELD,
+    NO_TRANSLATE_FIELD,
+    VARIANT_FIELD,
+)
 from mcms.content.fields.base import Field
 from mcms.content.fields.string.base import BaseStringField
 from mcms.core.constants import FORM_HONEYPOT_FIELD
@@ -50,6 +57,15 @@ from mcms.data.expressions.resolver import DataValueResolver
 from mcms.data.query import unknown_query_keys
 from mcms.design.checker import check_element_style
 from mcms.design.context import DesignContext
+from mcms.design.motion import (
+    DEFAULT_TRIGGER,
+    MOTION_ATTRIBUTE,
+    MOTION_CLASS,
+    MOTION_DURATION,
+    MOTION_NAME,
+    MOTION_TRIGGERS,
+    effect_class,
+)
 from mcms.design.styles.style import Style
 from mcms.render.element_styles import (
     css_identifier,
@@ -589,27 +605,121 @@ class Renderer:
         variant = values.get(VARIANT_FIELD)
         if variant and variant in component.metadata.variants:
             classes += f" {component.metadata.identifier}--{variant}"
+        motion: tuple[str, str] | None = None
+        if design_context is not None:
+            classes += self._effect_classes(
+                design_context, style, event_collector, node
+            )
+            motion = self._motion(design_context, values, event_collector, node)
+            if motion is not None:
+                classes += f" {MOTION_CLASS}"
         rendered_attributes.append(f'class="{escape(classes, quote=True)}"')
         if values.get(NO_TRANSLATE_FIELD) is True:
             rendered_attributes.append('translate="no"')
+        if motion is not None:
+            rendered_attributes.append(f'{MOTION_ATTRIBUTE}="{motion[0]}"')
 
+        inline = ""
         if design_context is not None and style is not None and needs_rules(style):
-            if self._collect_rules(
+            if not self._collect_rules(
                 design_context, style, values, event_collector, node
             ):
-                return " " + " ".join(rendered_attributes)
-            # Without rules (no id, or not allowed): the properties stay inline.
-
-        if design_context is not None and style:
-            compiled_style = self._compile_style(
-                design_context, style, event_collector, node
-            )
-            if compiled_style.strip():
-                rendered_attributes.append(
-                    f'style="{escape(compiled_style, quote=True)}"'
+                # Without rules (no id, or not allowed): the properties stay inline.
+                inline = self._compile_style(
+                    design_context, style, event_collector, node
                 )
+        elif design_context is not None and style:
+            inline = self._compile_style(design_context, style, event_collector, node)
+
+        inline = inline.strip()
+        if motion is not None:
+            inline = f"{inline} {motion[1]}".strip() if inline else motion[1]
+        if inline:
+            rendered_attributes.append(f'style="{escape(inline, quote=True)}"')
 
         return " " + " ".join(rendered_attributes)
+
+    def _effect_classes(
+        self,
+        design_context: DesignContext,
+        style: Style | None,
+        event_collector: MCMSEventCollector | None,
+        node: RenderNode | None,
+    ) -> str:
+        """Return `` effect-<name>`` for each of the style's effects the theme has."""
+        if style is None or not style.effects:
+            return ""
+        classes = ""
+        for name in style.effects:
+            if MOTION_NAME.fullmatch(name) and name in design_context.effects:
+                classes += f" {effect_class(name)}"
+            else:
+                _emit(
+                    event_collector,
+                    severity=Severity.WARNING,
+                    code=EventCode.RENDER_MOTION_IGNORED,
+                    message=f"The theme has no effect {name!r}; it was left out.",
+                    node=node,
+                )
+        return classes
+
+    def _motion(
+        self,
+        design_context: DesignContext,
+        values: Mapping[str, Any],
+        event_collector: MCMSEventCollector | None,
+        node: RenderNode | None,
+    ) -> tuple[str, str] | None:
+        """
+        Return the element's animation as (trigger, CSS custom properties).
+
+        ``None`` without an animation, or when the theme does not have it.
+        A duration or delay that is not one is left out (with a warning); the
+        animation still plays. Every value written is checked first, so it
+        cannot leave the ``style`` attribute.
+        """
+        name = values.get(MOTION_FIELD)
+        if not name:
+            return None
+        if (
+            not isinstance(name, str)
+            or not MOTION_NAME.fullmatch(name)
+            or name not in design_context.animations
+        ):
+            _emit(
+                event_collector,
+                severity=Severity.WARNING,
+                code=EventCode.RENDER_MOTION_IGNORED,
+                message=f"The theme has no animation {name!r}; it was left out.",
+                node=node,
+                field=MOTION_FIELD,
+            )
+            return None
+        trigger = values.get(MOTION_TRIGGER_FIELD) or DEFAULT_TRIGGER
+        if trigger not in MOTION_TRIGGERS:
+            trigger = DEFAULT_TRIGGER
+        properties = [f"--mcms-motion-name: {name};"]
+        for field_name, variable in (
+            (MOTION_DURATION_FIELD, "--mcms-motion-duration"),
+            (MOTION_DELAY_FIELD, "--mcms-motion-delay"),
+        ):
+            value = str(values.get(field_name) or "").strip()
+            if not value:
+                continue
+            if MOTION_DURATION.fullmatch(value):
+                properties.append(f"{variable}: {value};")
+            else:
+                _emit(
+                    event_collector,
+                    severity=Severity.WARNING,
+                    code=EventCode.RENDER_MOTION_IGNORED,
+                    message=(
+                        f"{value!r} is not a duration (600ms or 0.6s); it was left out."
+                    ),
+                    node=node,
+                    field=field_name,
+                )
+        return str(trigger), " ".join(properties)
 
     def _collect_rules(
         self,

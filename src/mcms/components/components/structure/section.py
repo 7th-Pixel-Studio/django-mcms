@@ -16,7 +16,7 @@ SECTION = Component(
         label="Section",
         description="A thematic section of a document.",
         category="structure",
-        variants=("alt", "inverse"),
+        variants=("alt", "inverse", "hero"),
     ),
     html_tag="section",
 )

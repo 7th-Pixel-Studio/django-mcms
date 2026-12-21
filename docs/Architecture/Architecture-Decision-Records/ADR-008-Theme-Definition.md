@@ -36,7 +36,7 @@ Where this amendment and the original text disagree, the amendment applies.
    The standard set is sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem; a
    theme may declare its own, which are compiled in the order declared.
 6. **Animations** are keyframes in the theme (`"animations"`), compiled to
-   `@keyframes`.
+   `@keyframes`. Elements choose one (Amendment 2).
 7. **Enforcement.** The theme checker (`mcms.design.checker`,
    `manage.py mcms_theme check`) verifies the role tokens, the value language,
    that every `var()` names a token, that `extends` and breakpoints exist,
@@ -44,6 +44,29 @@ Where this amendment and the original text disagree, the amendment applies.
    `expression()`. Importing a theme with errors is refused.
 
 ---
+
+## Amendment 2 (M8, 0.2.0): effects and element motion
+
+1. **Effects** are named styles in the theme (`"effects": {"lift": {...}}`):
+   properties, states and responsive rules, without `extends` or effects of
+   their own. Each compiles to `.effect-<name>`. A style lists effects
+   (`"effects": ["glass"]`); they are merged under its own properties. An
+   element's style lists them too, and the element gets the classes.
+2. **Element motion**: every component has the fields `motion` (an
+   animation name), `motion_trigger` (`in-view`, `load`, `loop`),
+   `motion_duration` and `motion_delay`. The renderer writes them as the
+   class `mcms-motion`, `data-mcms-motion` and CSS custom properties; the
+   theme's CSS plays the animation and the bundled `mcms_motion` plugin
+   starts `in-view` ones. Without JavaScript the animation plays on load.
+3. **Reduced motion** is part of every theme's CSS: with
+   `prefers-reduced-motion: reduce`, animations and transitions finish at
+   once.
+4. **Optional tokens** (`mcms.design.roles.OPTIONAL_TOKENS`): known, typed,
+   not required: `motion.duration-entrance`, `motion.easing-entrance`,
+   `motion.distance`, `shadow.md`.
+5. **Document base**: every theme's CSS starts with `box-sizing`, no body
+   margin, heading sizes by level from `font.size-*`, and fitting pictures;
+   the `body` style also applies to `<body>`.
 
 ## 1. Context
 

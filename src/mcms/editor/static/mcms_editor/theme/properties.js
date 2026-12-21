@@ -11,6 +11,11 @@ import { addPanelSearch, markSearchable } from "../shared/panel_search.js";
 import { currentTheme } from "./context.js";
 import { openAddStylePropertyModal } from "./create.js";
 import { markThemeDirty } from "./dirty.js";
+import {
+  renderAnimationProperties,
+  renderEffectProperties,
+  renderStyleEffects,
+} from "./motion.js";
 import { schedulePreviewCompilation } from "./preview.js";
 
 /* --------------------------------------------------------------------------
@@ -28,6 +33,8 @@ const SEARCH_PLACEHOLDERS = {
   tokens: "Search tokens…",
   styles: "Search style properties…",
   breakpoints: "Search breakpoints…",
+  animations: "Search keyframes…",
+  effects: "Search effect properties…",
   general: "Search fields…",
 };
 
@@ -62,6 +69,12 @@ export function displayThemeItemProperties(type, identifier) {
     renderTokenProperties(section, identifier);
   } else if (type === "styles") {
     renderStyleProperties(section, identifier);
+  } else if (type === "animations") {
+    renderAnimationProperties(section, identifier, () =>
+      displayThemeItemProperties(type, identifier),
+    );
+  } else if (type === "effects") {
+    renderEffectProperties(section, identifier);
   }
 
   panel.appendChild(section);
@@ -381,14 +394,17 @@ export function renderStyleProperties(panel, identifier) {
     return;
   }
 
-  renderObjectProperties(panel, style, (updated) => {
+  const sendStyle = (updated) => {
     markThemeDirty();
     schedulePreviewCompilation(`style-${identifier}`, {
       section: "style",
       identifier: identifier,
       style: updated,
     });
-  });
+  };
+  // The style's effects are check boxes, not a list to type.
+  renderStyleEffects(panel, style, sendStyle);
+  renderObjectProperties(panel, style, sendStyle, ["effects"]);
 
   const addButton = document.createElement("button");
   addButton.type = "button";
@@ -400,12 +416,14 @@ export function renderStyleProperties(panel, identifier) {
   panel.appendChild(addButton);
 }
 
-export function renderObjectProperties(panel, object, onChange) {
+export function renderObjectProperties(panel, object, onChange, skip = []) {
   // The identifier first, then alphabetical (only the order shown: the
-  // stored order is kept).
-  const entries = Object.entries(object).sort(([a], [b]) =>
-    a === "identifier" ? -1 : b === "identifier" ? 1 : byName(a, b),
-  );
+  // stored order is kept). ``skip``: keys drawn elsewhere (kept as they are).
+  const entries = Object.entries(object)
+    .filter(([name]) => !skip.includes(name))
+    .sort(([a], [b]) =>
+      a === "identifier" ? -1 : b === "identifier" ? 1 : byName(a, b),
+    );
   entries.forEach(([name, value]) => {
     if (name === "identifier") {
       renderTextProperty(

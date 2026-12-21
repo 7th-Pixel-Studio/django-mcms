@@ -40,6 +40,10 @@ def test_datalist_defines_expected_fields() -> None:
     expected_fields = {
         "id",
         "no_translate",
+        "motion",
+        "motion_trigger",
+        "motion_duration",
+        "motion_delay",
     }
 
     assert set(DATA_LIST.fields) == expected_fields

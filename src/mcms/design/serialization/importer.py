@@ -108,6 +108,7 @@ class JSONImporter:
             ),
             breakpoints=self._import_breakpoints(metadata.get("breakpoints", {})),
             animations=self.import_animations(data.get("animations") or {}),
+            effects=self.import_effects(data.get("effects") or {}),
         )
 
     def import_breakpoints(self, data: dict[str, Any]) -> BreakpointRegistry:
@@ -266,6 +267,27 @@ class JSONImporter:
     def import_style(self, data: dict[str, Any]) -> Style:
         """Import style from theme JSON data."""
         return self._create_style(data)
+
+    def import_effects(self, data: Any) -> dict[str, Style]:
+        """Import effects (name → style without ``extends`` or effects)."""
+        if not isinstance(data, dict):
+            return {}
+        return {
+            str(name): self.import_effect(style)
+            for name, style in data.items()
+            if isinstance(style, dict)
+        }
+
+    def import_effect(self, data: Any) -> Style:
+        """Import one effect: a style's properties, states and responsive rules."""
+        if not isinstance(data, dict):
+            raise TypeError("An effect must be an object.")
+        style = self._create_style(data)
+        return Style(
+            properties=style.properties,
+            states=style.states,
+            responsive=style.responsive,
+        )
 
     def _create_style(
         self,

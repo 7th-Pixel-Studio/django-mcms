@@ -8,6 +8,11 @@ Fields every component has, whatever its type.
   (:attr:`ComponentMetadata.variants`); a choice of those variants. The
   element gets the class ``<component>--<variant>``, which themes style
   (``"button--secondary": {...}``).
+* ``motion``, ``motion_trigger``, ``motion_duration``, ``motion_delay``: the
+  element's animation (M8): one of the theme's animations, when it plays
+  (scrolled into view, on load, or in a loop), and optionally its duration
+  and delay (``600ms``, ``0.2s``). See :mod:`mcms.design.motion`. The editor
+  shows them in their own **Animation** section.
 """
 
 from __future__ import annotations
@@ -22,6 +27,24 @@ from mcms.content.fields.string.text import TextField
 VARIANT_FIELD = "variant"
 #: Name of the "do not translate" field.
 NO_TRANSLATE_FIELD = "no_translate"
+#: Names of the animation fields.
+MOTION_FIELD = "motion"
+MOTION_TRIGGER_FIELD = "motion_trigger"
+MOTION_DURATION_FIELD = "motion_duration"
+MOTION_DELAY_FIELD = "motion_delay"
+#: Every animation field (the editor shows them apart from the others).
+MOTION_FIELDS = (
+    MOTION_FIELD,
+    MOTION_TRIGGER_FIELD,
+    MOTION_DURATION_FIELD,
+    MOTION_DELAY_FIELD,
+)
+#: Labels of the triggers (mcms.design.motion.MOTION_TRIGGERS).
+MOTION_TRIGGER_LABELS = {
+    "in-view": "When scrolled into view",
+    "load": "When the page loads",
+    "loop": "Repeat continuously",
+}
 
 
 def get_global_fields(variants: tuple[str, ...] = ()) -> dict[str, Field]:
@@ -34,6 +57,36 @@ def get_global_fields(variants: tuple[str, ...] = ()) -> dict[str, Field]:
             required=False,
             default=False,
             help_text="Ask translation tools to leave this text as it is.",
+        ),
+        MOTION_FIELD: TextField(
+            name=MOTION_FIELD,
+            label="Animation",
+            required=False,
+            default="",
+            help_text="One of the theme's animations; empty for none.",
+        ),
+        MOTION_TRIGGER_FIELD: ChoiceField(
+            name=MOTION_TRIGGER_FIELD,
+            label="Plays",
+            choices=[
+                Choice(value, label) for value, label in MOTION_TRIGGER_LABELS.items()
+            ],
+            required=False,
+            default="in-view",
+        ),
+        MOTION_DURATION_FIELD: TextField(
+            name=MOTION_DURATION_FIELD,
+            label="Duration",
+            required=False,
+            default="",
+            help_text="600ms or 0.6s; empty for the theme's.",
+        ),
+        MOTION_DELAY_FIELD: TextField(
+            name=MOTION_DELAY_FIELD,
+            label="Delay",
+            required=False,
+            default="",
+            help_text="150ms or 0.15s; empty for none.",
         ),
     }
     if variants:

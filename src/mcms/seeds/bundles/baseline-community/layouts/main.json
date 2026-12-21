@@ -1,10 +1,10 @@
 {
   "version": 1,
   "tree": {
-    "id": "7d8e872f-c3a5-556a-a556-bb09293e1bdd",
+    "id": "4468864f-5e21-5e7a-a950-92925fca5d33",
     "component_id": "empty",
     "values": {
-      "id": "7d8e872f-c3a5-556a-a556-bb09293e1bdd"
+      "id": "4468864f-5e21-5e7a-a950-92925fca5d33"
     },
     "style": {},
     "children": [
@@ -28,6 +28,7 @@
                 "id": "8b51a597-2aab-5915-9fa0-493693f5abdc",
                 "component_id": "cluster",
                 "values": {
+                  "variant": "spread",
                   "id": "8b51a597-2aab-5915-9fa0-493693f5abdc"
                 },
                 "style": {},
@@ -55,8 +56,8 @@
                         "id": "501c1209-fbef-51d0-9153-de7fac7c43e5",
                         "component_id": "link",
                         "values": {
-                          "href": "/",
-                          "content": "Home",
+                          "href": "#c965659b-0f6d-5f03-ab53-18281baa17fc",
+                          "content": "Services",
                           "id": "501c1209-fbef-51d0-9153-de7fac7c43e5"
                         },
                         "style": {},
@@ -66,7 +67,7 @@
                         "id": "2fa8f392-7a02-5260-a8de-24b5ae98e95f",
                         "component_id": "link",
                         "values": {
-                          "href": "/about/",
+                          "href": "#fb26679d-1dc8-5316-89d6-4e128663ab7b",
                           "content": "About",
                           "id": "2fa8f392-7a02-5260-a8de-24b5ae98e95f"
                         },
@@ -77,12 +78,16 @@
                         "id": "7658063f-5acf-5dc6-9d15-908934b3e541",
                         "component_id": "link",
                         "values": {
-                          "href": "/contact/",
+                          "href": "#b39a1127-ada4-5fa2-8a03-54c291dc313c",
                           "content": "Contact",
                           "variant": "button",
                           "id": "7658063f-5acf-5dc6-9d15-908934b3e541"
                         },
-                        "style": {},
+                        "style": {
+                          "effects": [
+                            "glow"
+                          ]
+                        },
                         "children": []
                       }
                     ]
@@ -114,42 +119,75 @@
         ]
       },
       {
-        "id": "706c14ec-201d-5160-bba0-3cf9f032c9ec",
+        "id": "f60c4168-a507-5e65-84de-9d2d8a400bbd",
         "component_id": "footer",
         "values": {
-          "id": "706c14ec-201d-5160-bba0-3cf9f032c9ec"
+          "id": "f60c4168-a507-5e65-84de-9d2d8a400bbd"
         },
         "style": {},
         "children": [
           {
-            "id": "858331f2-c94c-5fb4-8f89-48d6e9a150f5",
+            "id": "ed4ca19c-b967-52a3-bb39-8e816888614c",
             "component_id": "container",
             "values": {
-              "id": "858331f2-c94c-5fb4-8f89-48d6e9a150f5"
+              "id": "ed4ca19c-b967-52a3-bb39-8e816888614c"
             },
             "style": {},
             "children": [
               {
-                "id": "686ce68c-c04e-53a1-9f04-b346e689923e",
-                "component_id": "paragraph",
+                "id": "7d8e872f-c3a5-556a-a556-bb09293e1bdd",
+                "component_id": "cluster",
                 "values": {
-                  "content": "© 2026 Community. Built with MCMS.",
-                  "id": "686ce68c-c04e-53a1-9f04-b346e689923e"
+                  "variant": "spread",
+                  "id": "7d8e872f-c3a5-556a-a556-bb09293e1bdd"
                 },
                 "style": {},
-                "children": []
-              },
-              {
-                "id": "4f260d9f-4b6e-5e6f-aa52-191a26e74419",
-                "component_id": "link",
-                "values": {
-                  "href": "/sitemap.xml",
-                  "content": "Sitemap",
-                  "variant": "subtle",
-                  "id": "4f260d9f-4b6e-5e6f-aa52-191a26e74419"
-                },
-                "style": {},
-                "children": []
+                "children": [
+                  {
+                    "id": "686ce68c-c04e-53a1-9f04-b346e689923e",
+                    "component_id": "paragraph",
+                    "values": {
+                      "content": "© 2026 Community. Built with MCMS.",
+                      "id": "686ce68c-c04e-53a1-9f04-b346e689923e"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "706c14ec-201d-5160-bba0-3cf9f032c9ec",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "706c14ec-201d-5160-bba0-3cf9f032c9ec"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "4f260d9f-4b6e-5e6f-aa52-191a26e74419",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/sitemap.xml",
+                          "content": "Sitemap",
+                          "variant": "subtle",
+                          "id": "4f260d9f-4b6e-5e6f-aa52-191a26e74419"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "858331f2-c94c-5fb4-8f89-48d6e9a150f5",
+                        "component_id": "link",
+                        "values": {
+                          "href": "#top",
+                          "content": "Back to top",
+                          "variant": "subtle",
+                          "id": "858331f2-c94c-5fb4-8f89-48d6e9a150f5"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

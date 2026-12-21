@@ -58,6 +58,18 @@ function readOptional(id, fallback) {
  */
 export const previewPages = readOptional("mcms-theme-preview-pages", []);
 
+/**
+ * The states (pseudo-classes) a style or effect may have, in order.
+ *
+ * @type {string[]}
+ */
+export const styleStates = readOptional("mcms-editor-style-states", [
+  "hover",
+  "focus",
+  "focus-visible",
+  "active",
+]);
+
 /** The page previewed first: a page id, or ``"sample"``. */
 export const previewPage = readOptional("mcms-theme-preview-page", "sample");
 

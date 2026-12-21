@@ -81,6 +81,10 @@ def test_input_defines_all_expected_fields() -> None:
         # Miscellaneous
         "id",
         "no_translate",
+        "motion",
+        "motion_trigger",
+        "motion_duration",
+        "motion_delay",
         "dirname",
         "size",
         "enterkeyhint",

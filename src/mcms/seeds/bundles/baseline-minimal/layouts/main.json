@@ -1,10 +1,10 @@
 {
   "version": 1,
   "tree": {
-    "id": "62c9fdfb-770f-5960-8d98-8d57fc723858",
+    "id": "e0c03575-d6a8-5f96-81dd-b560f6bcdbd3",
     "component_id": "empty",
     "values": {
-      "id": "62c9fdfb-770f-5960-8d98-8d57fc723858"
+      "id": "e0c03575-d6a8-5f96-81dd-b560f6bcdbd3"
     },
     "style": {},
     "children": [
@@ -28,6 +28,7 @@
                 "id": "fb704ccc-3871-50de-a6ce-11fac7aa3f41",
                 "component_id": "cluster",
                 "values": {
+                  "variant": "spread",
                   "id": "fb704ccc-3871-50de-a6ce-11fac7aa3f41"
                 },
                 "style": {},
@@ -55,8 +56,8 @@
                         "id": "5a8439f3-e4b1-5efa-953c-4d46e8cded6d",
                         "component_id": "link",
                         "values": {
-                          "href": "/",
-                          "content": "Home",
+                          "href": "#1605c3fc-d602-55c7-85fe-880ee9af3626",
+                          "content": "Services",
                           "id": "5a8439f3-e4b1-5efa-953c-4d46e8cded6d"
                         },
                         "style": {},
@@ -66,7 +67,7 @@
                         "id": "6593a9a8-eb65-590b-9175-2873e04dd839",
                         "component_id": "link",
                         "values": {
-                          "href": "/about/",
+                          "href": "#36a56ac4-263a-5e87-9299-cf3203b1ef02",
                           "content": "About",
                           "id": "6593a9a8-eb65-590b-9175-2873e04dd839"
                         },
@@ -77,12 +78,16 @@
                         "id": "cf3c416f-bcd2-575d-9e3b-8744357cb5cc",
                         "component_id": "link",
                         "values": {
-                          "href": "/contact/",
+                          "href": "#5e38725f-30df-5680-87e4-a6e8802b5faf",
                           "content": "Contact",
                           "variant": "button",
                           "id": "cf3c416f-bcd2-575d-9e3b-8744357cb5cc"
                         },
-                        "style": {},
+                        "style": {
+                          "effects": [
+                            "glow"
+                          ]
+                        },
                         "children": []
                       }
                     ]
@@ -114,42 +119,75 @@
         ]
       },
       {
-        "id": "08e60d65-c7df-5725-b813-15803a4b14f0",
+        "id": "0d7f32a1-164d-5722-97f9-30c2da77239b",
         "component_id": "footer",
         "values": {
-          "id": "08e60d65-c7df-5725-b813-15803a4b14f0"
+          "id": "0d7f32a1-164d-5722-97f9-30c2da77239b"
         },
         "style": {},
         "children": [
           {
-            "id": "71eba1b6-3bce-5f6c-9e12-7ed712c00284",
+            "id": "b8a4244c-33db-5c5d-a444-d95d3507179f",
             "component_id": "container",
             "values": {
-              "id": "71eba1b6-3bce-5f6c-9e12-7ed712c00284"
+              "id": "b8a4244c-33db-5c5d-a444-d95d3507179f"
             },
             "style": {},
             "children": [
               {
-                "id": "c58959c2-2e60-5fab-9a98-44e77a5422e0",
-                "component_id": "paragraph",
+                "id": "62c9fdfb-770f-5960-8d98-8d57fc723858",
+                "component_id": "cluster",
                 "values": {
-                  "content": "© 2026 Minimal. Built with MCMS.",
-                  "id": "c58959c2-2e60-5fab-9a98-44e77a5422e0"
+                  "variant": "spread",
+                  "id": "62c9fdfb-770f-5960-8d98-8d57fc723858"
                 },
                 "style": {},
-                "children": []
-              },
-              {
-                "id": "366ad23b-b38e-5a1f-ae5f-8917bed82b39",
-                "component_id": "link",
-                "values": {
-                  "href": "/sitemap.xml",
-                  "content": "Sitemap",
-                  "variant": "subtle",
-                  "id": "366ad23b-b38e-5a1f-ae5f-8917bed82b39"
-                },
-                "style": {},
-                "children": []
+                "children": [
+                  {
+                    "id": "c58959c2-2e60-5fab-9a98-44e77a5422e0",
+                    "component_id": "paragraph",
+                    "values": {
+                      "content": "© 2026 Minimal. Built with MCMS.",
+                      "id": "c58959c2-2e60-5fab-9a98-44e77a5422e0"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "08e60d65-c7df-5725-b813-15803a4b14f0",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "08e60d65-c7df-5725-b813-15803a4b14f0"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "366ad23b-b38e-5a1f-ae5f-8917bed82b39",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/sitemap.xml",
+                          "content": "Sitemap",
+                          "variant": "subtle",
+                          "id": "366ad23b-b38e-5a1f-ae5f-8917bed82b39"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "71eba1b6-3bce-5f6c-9e12-7ed712c00284",
+                        "component_id": "link",
+                        "values": {
+                          "href": "#top",
+                          "content": "Back to top",
+                          "variant": "subtle",
+                          "id": "71eba1b6-3bce-5f6c-9e12-7ed712c00284"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

@@ -107,3 +107,56 @@ def test_the_themes_differ() -> None:
 
     assert len(accents) == len(BUNDLES)
     assert len(pages) >= 4
+
+
+def _nodes(tree: dict[str, object]) -> list[dict[str, object]]:
+    """Every node of a stored tree (its JSON form), depth first."""
+    found = [tree]
+    for child in tree.get("children") or []:  # type: ignore[attr-defined]
+        found.extend(_nodes(child))
+    return found
+
+
+@pytest.mark.parametrize("bundle", BUNDLES, ids=NAMES)
+def test_pages_use_the_themes_animations_and_effects(bundle: Path) -> None:
+    """M8: the sample pages animate and use effects, all declared by their theme."""
+    theme = json.loads((bundle / "theme.json").read_text(encoding="utf-8"))
+    animations, effects = set(), set()
+    for name in ("layouts/main.json", "pages/home.json"):
+        tree = json.loads((bundle / name).read_text(encoding="utf-8"))["tree"]
+        for node in _nodes(tree):
+            values = node["values"]
+            assert isinstance(values, dict)
+            if values.get("motion"):
+                animations.add(values["motion"])
+            effects.update((node.get("style") or {}).get("effects") or [])  # type: ignore[union-attr]
+
+    assert animations and animations <= set(theme["animations"])
+    assert effects and effects <= set(theme["effects"])
+
+
+def test_the_bundles_match_the_build_script(tmp_path: Path) -> None:
+    """The bundles are generated: change scripts/build_baseline_bundles.py, not them."""
+    import importlib.util
+
+    script = (
+        Path(__file__).resolve().parents[2] / "scripts" / "build_baseline_bundles.py"
+    )
+    spec = importlib.util.spec_from_file_location("build_baseline_bundles", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.OUT = tmp_path
+    module.build()
+
+    for bundle in BUNDLES:
+        for name in (
+            "manifest.json",
+            "theme.json",
+            "layouts/main.json",
+            "pages/home.json",
+        ):
+            built = (tmp_path / bundle.name / name).read_text(encoding="utf-8")
+            assert built == (bundle / name).read_text(encoding="utf-8"), (
+                f"{bundle.name}/{name}"
+            )

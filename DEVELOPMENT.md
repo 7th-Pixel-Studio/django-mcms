@@ -125,10 +125,11 @@ The layers are defined in
 
 ## How work is organised
 
-The project is being overhauled in milestones (M0 to M7). Each milestone:
+The project is built in milestones (M0 to M7 were the overhaul up to 0.1.0;
+M8 onwards lead to 0.2.0 and 1.0.0). Each milestone:
 
 1. is built on the `overhaul` branch;
-2. is delivered as a zip of the **complete** project, with a note listing what
+2. is delivered as a zip of the changed files, with a note listing what
    changed and any files to delete;
 3. is unpacked over the branch (everything except `.git`) and committed, so Git
    shows exactly what changed;
@@ -166,8 +167,21 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M6c | Updates and rollback, plugin templates in the editor, admin polish | Done (17 Dec 2026, with M7a) |
 | M7a | Typing, docstrings and tests of `mcms.content`, `mcms.templates`, `mcms.files`, `mcms.layouts`; ratchets emptied | Done (17 Dec 2026) |
 | M7b | Guides, API reference, architecture docs and ADRs current, README | Done (19 Dec 2026): all manual tests (`TESTS.md`) passed after fixes M7b-fix1 to fix17 (fix5 withdrawn); all checks green |
-| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | In progress: metadata, smoke test and release workflow delivered (M7c-1); release pending |
-| M8 | Animations and effects (release 0.2.0): see [M8](#m8-animations-and-effects-020) | Planned, after 0.1.0 is deployed |
+| M7c | Package metadata, release checklist, wheel tested in a clean project, first PyPI release (0.1.0) | Done (19 Dec 2026): **django-mcms 0.1.0 released on PyPI** |
+| M8 | Animations and effects: see [M8](#m8-animations-and-effects) | Delivered (awaiting checks) |
+| M9 | Theme export and import (admin and commands): see [M9](#m9-theme-export-and-import) | Not started (0.2.0) |
+| M10 | Viewer context and access rules: see [M10](#m10-viewer-context-and-access-rules) | Not started (0.2.0) |
+| M11 | Versioned documentation site on GitHub Pages, with diagrams; **release 0.2.0**: see [M11](#m11-documentation-site-and-release-020) | Not started (0.2.0) |
+| M12 | Content essentials: media, shared sections, menus: see [M12](#m12-content-essentials) | Not started (toward 1.0.0) |
+| M13 | Plugin settings and common plugins in the store: see [M13](#m13-plugin-settings-and-common-plugins) | Not started (toward 1.0.0) |
+| M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
+| M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
+| M16 | API freeze and release 1.0.0: see [M16](#m16-release-100) | Not started (1.0.0) |
+
+**Releases.** 0.2.0 is released at the end of M11 and holds M8 to M11.
+1.0.0 is released at the end of M16. Releases in between (for example 0.3.0
+after M13) are optional and decided at the time. Work that is not planned is
+listed under [Possible future projects](#possible-future-projects).
 
 ### M0: Restructure and tooling
 
@@ -322,33 +336,253 @@ and M6c (updates, rollback, templates).
 - [x] M7c: Package metadata (author, e-mail, URLs, classifiers, keywords); wheel and sdist exclude caches
 - [x] M7c: `scripts/smoke_test_wheel.py`: the built wheel installed in a new environment and new project, *Getting started* followed, site and editors checked; run by CI (job **Package**) and before every release
 - [x] M7c: Release workflow: TestPyPI dry run (run by hand), PyPI on a `v*` tag, both with Trusted Publishing; release checklist ([Releasing](#releasing))
-- [ ] M7c: Checks and the smoke test pass on your machine
-- [ ] M7c: One-time setup done (trusted publishers, GitHub environments)
-- [ ] M7c: TestPyPI dry run checked
-- [ ] First release of `django-mcms` on PyPI (0.1.0)
+- [x] M7c: Checks and the smoke test pass on your machine
+- [x] M7c: One-time setup done (trusted publishers, GitHub environments)
+- [x] M7c: TestPyPI dry run checked
+- [x] First release of `django-mcms` on PyPI (0.1.0, 19 Dec 2026)
 
-### M8: Animations and effects (0.2.0)
+### Guiding principle for M8 onwards
 
-Planned after 0.1.0 is released and deployed (decision of 2026-12-18). It
-adds to the API without changing it, so it is a minor release. Already in
-place: theme `animations` (keyframes, compiled and checked), `motion`
-tokens, states (`:hover`, …) on styles and elements, and the CSS functions
-motion needs (`transform`, `filter`, `cubic-bezier()`). The `effects`
-column of `ThemeModel` and `Style.effects` exist but are not imported,
-exported or compiled yet.
+**Developers own the data; MCMS owns the presentation.** Data structures are
+ordinary Django models in ordinary Django apps, with ordinary migrations;
+MCMS shows them through data sources registered in code (already in place
+since M3a: field allow-lists, lookups such as `--url.slug--`, filters,
+ordering, pagination). Business logic stays in developer code, and MCMS
+offers clear places to connect it. MCMS does not store data structures in
+the database: no custom fields defined in the admin, no schema builder in
+the browser, no Python in plugins, no role system beside Django's groups and
+permissions. A feature that brings heavy dependencies or is needed by few
+sites goes in a separate package, not in `django-mcms`.
 
-- [ ] A. Element motion: an **Animation** section in an element's
-  properties (entrance animation; on load or when scrolled into view;
-  duration; delay), a bundled plugin for "in view", and
-  `prefers-reduced-motion` respected everywhere
-- [ ] B. Effects: named, reusable sets of properties and states in the theme
-  (`lift`, `glow`, `glass`…), switched on by name on styles and elements;
-  imported, exported, checked and compiled like styles
-- [ ] C. Theme editor: **Animations** and **Effects** in the theme tree, a
-  keyframe editor and a live preview; the sample page shows every
-  animation and effect
-- [ ] D. Starter animations and effects in the default and seed themes;
-  guides, API reference and `TESTS.md`
+### M8: Animations and effects
+
+Part of 0.2.0 (decisions of 2026-12-18 and 2026-12-21). Design in ADR-008
+Amendment 2 and `mcms.design.motion`.
+
+- [x] A. Element motion: global fields `motion`, `motion_trigger` (`in-view`,
+  `load`, `loop`), `motion_duration`, `motion_delay`; rendered as
+  `mcms-motion`, `data-mcms-motion` and CSS custom properties; bundled
+  plugin `mcms_motion` for "in view" (nothing hidden without JavaScript);
+  `prefers-reduced-motion` in every theme's CSS; an **Animation** section
+  (with **Play**) in the page editor; `render.motion_ignored` for unknown
+  names and bad durations
+- [x] B. Effects: `Theme.effects`, imported, exported, stored, checked
+  (no `extends` or nested effects; styles may name only declared ones) and
+  compiled to `.effect-<name>`; merged under theme styles that list them;
+  classes on elements whose style lists them; an **Effects** section in the
+  page editor; optional tokens (`OPTIONAL_TOKENS`)
+- [x] C. Theme editor: **Animations** and **Effects** in the tree, keyframe
+  editor, effect style editor, effects check boxes on theme styles, add and
+  delete (refused while used), **Play on the sample page**; the sample page
+  shows every animation and effect (checked in headless Chrome)
+- [x] D. Starter animations and effects in the default theme; default theme
+  layout overhaul (sites looked broken: `main` became a row, body styles
+  never applied, unreadable inverse sections, stray margins); document
+  base CSS; new variants (section `hero`, cluster `center`/`spread`,
+  paragraph `lead`/`muted`); baseline bundles regenerated by
+  `scripts/build_baseline_bundles.py` with a new layout and home page using
+  animations and effects (checked in headless Chrome, desktop and mobile);
+  guides, API reference, ADR, glossary, CHANGELOG and `TESTS.md` section 13
+- [ ] Checks pass on your machine
+- [ ] `TESTS.md` section 13 (and 6) passed by hand
+
+### M9: Theme export and import
+
+Part of 0.2.0. The JSON format exists already (`theme.json` in seed bundles,
+checked by `mcms_theme check`); M9 adds the parts people use.
+
+- [ ] **Export** button on the theme admin (and in the theme editor):
+  downloads the theme as `<identifier>.json`, including M8's animations
+  and effects
+- [ ] **Import** on the theme admin: upload a `.json` file; the theme
+  checker runs first and a theme with errors is refused, with each error
+  and its place in the file
+- [ ] An existing identifier asks for a choice: replace the theme (it keeps
+  its sites) or import it as a copy under a new identifier
+- [ ] Import and export limited to users allowed to add and change themes
+  (superusers by default)
+- [ ] `mcms_theme export THEME [--output FILE]` and
+  `mcms_theme import FILE [--replace | --as-copy IDENTIFIER]`
+- [ ] Exporting then importing gives back the same theme (tested for the
+  default and the six baseline themes)
+- [ ] Guide (*Themes*), API reference (commands) and `TESTS.md`
+- [ ] Checks pass on your machine
+
+### M10: Viewer context and access rules
+
+Part of 0.2.0. A feature of django-mcms that every project can use and none
+has to: with no access rules, every page renders for everyone, as before.
+It knows nothing about payments or sign-up; those belong to the project (or
+to the possible membership package).
+
+- [ ] **Viewer context**: who is looking, built once per request. By
+  default from Django: signed in or not, staff or not, Django groups.
+  An optional setting names a developer's function that adds more (a
+  tier, for example) without replacing the defaults
+- [ ] The viewer in expressions, read-only (`--viewer.signed_in--`,
+  `--viewer.tier--`), limited to the fields the viewer context declares
+- [ ] **Access rules** on pages, elements and data sources: everyone,
+  guests only, signed-in only, staff only, members of given groups, or a
+  condition on the viewer context
+- [ ] Checked on the server only: content a viewer may not see is never
+  rendered or sent to the browser
+- [ ] Locked pages: a sign-in prompt (redirect to `LOGIN_URL` with `next`)
+  or a page of the site's choice, or a 404; an optional short preview
+  for visitors and search engines
+- [ ] Locked content kept out of the sitemap and of search results; pages
+  with rules sent with `Cache-Control: private`
+- [ ] Editor: an **Access** section on pages and elements; the canvas can
+  preview the page as a guest, as a signed-in user or as a group
+- [ ] `mcms.render` stays user-agnostic: it receives the viewer context
+  from the page view instead of reading the request
+- [ ] ADR for viewer context and access rules; guide *Access and members*
+  (including how a project connects its own billing); API reference;
+  `TESTS.md`
+- [ ] Checks pass on your machine
+
+### M11: Documentation site and release 0.2.0
+
+The Markdown in `docs/` stays the only source of the documentation; M11
+builds it into a website on GitHub Pages, one copy per release, and adds
+diagrams of how MCMS works inside. Supersedes the 2026-12-17 decision of
+having no documentation site.
+
+- [ ] Site generator chosen and recorded at the start of M11. Candidate:
+  Sphinx with MyST Markdown (Django's own documentation uses Sphinx).
+  Material for MkDocs is not a candidate: it is in maintenance mode and
+  incompatible with MkDocs 2.0. Build tools go in a `docs` dependency
+  group, never in the package's dependencies
+- [ ] Two parts: **Using django-mcms** (getting started, guides, API
+  reference) and **Building django-mcms** (architecture, ADRs, packages,
+  contributing, conventions, checks, releasing)
+- [ ] Diagrams written as Mermaid in the Markdown, so they also show on
+  GitHub: a public page request (site → page → layout → theme → render,
+  with data contexts and access rules); an editor save (queue → operation
+  on a copy → validation → save → canvas update); data context
+  resolution; theme compiling; plugin install from the store and from a
+  ZIP; form submission (spam trap, rate limit, handler, e-mail, browser
+  events); seed bundle loading; the layer map of `mcms.*`
+- [ ] Versioned on GitHub Pages
+  (`https://7th-pixel-studio.github.io/django-mcms/`): each release in
+  its own folder (`/0.2.0/`), `/latest/` for the newest release,
+  optionally `/dev/` from `main`; a version switcher on every page
+- [ ] The release workflow builds and publishes the documentation on a
+  `v*` tag; CI builds it on every pull request and fails on warnings and
+  broken links
+- [ ] `pyproject.toml` Documentation URL points at the site; README links
+  to it
+- [ ] Optional: the 0.1.0 documentation built once from the `v0.1.0` tag
+- [ ] DEVELOPMENT.md and the docs agree (no copy of the same text in two
+  places)
+- [ ] Checks pass on your machine; docs site checked in a browser
+- [ ] **Release 0.2.0** (with M8 to M11), following [Releasing](#releasing)
+
+### M12: Content essentials
+
+Toward 1.0.0.
+
+- [ ] Media: alt text stored with each file and offered in the editor;
+  automatic image sizes with `srcset`; folders in the file picker
+- [ ] Shared sections: a part of a page edited once and placed on many
+  pages, per site
+- [ ] Menus: a menu editor per site, and a component that renders a menu
+  (current page marked)
+- [ ] Guides, API reference and `TESTS.md`
+- [ ] Checks pass on your machine
+
+### M13: Plugin settings and common plugins
+
+Toward 1.0.0. Plugins still never run Python.
+
+- [ ] Plugins declare settings in their manifest (text, number, yes/no,
+  choice, colour, URL), checked like other manifest values
+- [ ] A settings form per active plugin in the admin; values available to
+  the plugin's templates and scripts
+- [ ] Common plugins published in `mcms-plugin-store` (each in its own
+  repository, reviewed): cookie consent, gallery with lightbox, slider,
+  tabs and accordion, pricing table, testimonials, map embed, social
+  sharing, analytics snippet, countdown. They can be added at any time
+  after this milestone, separately from releases
+- [ ] Guide (*Plugins*), plugin format reference and `TESTS.md`
+- [ ] Checks pass on your machine
+
+### M14: Theme store
+
+Toward 1.0.0. Works like the plugin store; installs go through M9's import.
+
+- [ ] `7th-Pixel-Studio/mcms-theme-store`: `index.json`, schema, checker,
+  CI, CODEOWNERS and review guide; each theme in its own GitHub
+  repository, installed at a pinned commit and verified by digest
+- [ ] A theme repository holds `theme.json`, a sample page and, optionally,
+  a **starter bundle** of layouts and sample pages in the seed format
+- [ ] Sample and starter pages may use only the plugins bundled with MCMS,
+  so previews need only MCMS's own JavaScript (including M8's in-view
+  runtime); the store checker refuses anything else
+- [ ] Images may link to Unsplash instead of being shipped, each with a
+  credit naming the photographer and Unsplash, with links (Unsplash's API
+  guidelines); the store checker requires the credit
+- [ ] **Previews built by the store**: for each version in the index, the
+  store's GitHub Action renders the sample and starter pages at the
+  pinned commit to static HTML with a released django-mcms, takes
+  screenshots, and publishes both on the store's GitHub Pages under
+  `/previews/<theme>/<version>/`
+- [ ] Admin: a theme store page with screenshots and a **Preview** link;
+  install (and update) a theme; optionally load its starter bundle into
+  a site; `mcms_theme store` and `mcms_theme install-store`
+- [ ] The six baseline themes published in the store
+- [ ] Guide (*Themes*), API reference and `TESTS.md`
+- [ ] Checks pass on your machine
+
+### M15: Caching
+
+Toward 1.0.0. Last before the freeze, so it covers every feature before it.
+
+- [ ] The renderer marks each part of a page as static or dynamic. Dynamic:
+  data contexts, URL values, search, forms (their security token), parts
+  with access rules, and anything that reads the viewer
+- [ ] Static parts rendered once and kept in Django's cache; dynamic parts
+  rendered on every request and put in place
+- [ ] Cache keys include the published page version, layout, theme, active
+  plugins and their settings, so publishing or changing any of them
+  refreshes the page; pages with no dynamic part cached whole
+- [ ] Optional: a data source may allow its results to be cached for a
+  short time (set in code)
+- [ ] Settings to turn caching off and to choose the cache; a guide section
+  in *Deploying*; tests that a change always shows after publishing
+- [ ] Checks pass on your machine
+
+### M16: Release 1.0.0
+
+- [ ] Public API settled in `docs/API/`; anything not ready is marked
+  internal or removed
+- [ ] Documentation complete in both parts of the site; every diagram
+  current
+- [ ] Known issues reviewed: none left in *Security* or *Wrong results*
+- [ ] Release 1.0.0; from then on, breaking changes only in a major
+  release (Semantic Versioning)
+
+### Possible future projects
+
+Not planned; each would be a separate package or tool unless decided
+otherwise.
+
+- **Membership package** (for example `django-mcms-membership`): visitor
+  accounts through allauth, tiers, subscriptions, account pages, and a
+  viewer function for M10. Billing through an adapter per provider:
+  payment gateways (Stripe, PayPal, Braintree), merchants of record that
+  handle sales tax (Paddle, Lemon Squeezy), billing platforms (Chargebee,
+  Recurly) and regional providers, including mobile money where renewals
+  may be reminders rather than automatic charges. To be built first
+  inside a real project, then extracted.
+- **Site-to-theme tool**: studies a site in a headless browser, turns its
+  colours, type and spacing into tokens, maps its sections to components
+  and writes a seed bundle; placeholder content unless the site belongs
+  to the user or their client.
+- **Page export and import as JSON**: a page with a list of what it needs
+  (layout, templates, plugins, data sources, media), checked on import;
+  a ZIP to carry media to another installation.
+- **WordPress importer**: pages, posts and media from a WordPress export
+  file.
 
 ---
 
@@ -376,10 +610,19 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-16 | Demo content ships as seed bundles; the minimal theme's identifier became `stillform-minimal` (it clashed with the blog theme) | M1b |
 | 2026-12-16 | CI and releases through GitHub Actions; PyPI trusted publishing | `.github/workflows/` |
 | 2026-12-17 | 51 role tokens: the proposed 48 plus `color.info`, `size.control-height` and `size.icon`; M4 in three parts | ADR-008 Amendment 1 |
-| 2026-12-17 | Documentation stays Markdown in `docs/` (no documentation site) | M7b |
+| 2026-12-17 | Documentation stays Markdown in `docs/` (no documentation site); superseded on 2026-12-21 | M7b |
 | 2026-12-17 | The first release is 0.1.0, published at the end of M7c; until 1.0 a minor release may change the documented API | M7b, `docs/API/README.md` |
 | 2026-12-17 | The public API is what `docs/API/` documents; everything else is internal | M7b |
 | 2026-12-18 | Animations and effects come after the first release: 0.1.0 is released and deployed first, then M8 (0.2.0) | M8 |
+| 2026-12-21 | Developers own the data, MCMS the presentation: data structures stay Django models registered in code; no admin-defined fields or schema builder | [Guiding principle](#guiding-principle-for-m8-onwards) |
+| 2026-12-21 | 0.2.0 holds M8 to M11 (animations and effects, theme export and import, viewer context and access rules, documentation site); M12 to M16 lead to 1.0.0 | Milestone tracker |
+| 2026-12-21 | Viewer context and access rules are a built-in, optional feature, independent of any billing provider | M10 |
+| 2026-12-21 | Documentation source stays Markdown in `docs/`, now also built into a versioned site on GitHub Pages with Mermaid diagrams (supersedes 2026-12-17) | M11 |
+| 2026-12-21 | Theme store like the plugin store; previews built by the store on its GitHub Pages; sample and starter pages use only bundled plugins; Unsplash images linked with credits; optional starter bundles | M14 |
+| 2026-12-21 | Membership and billing, the site-to-theme tool, page export and import, and a WordPress importer are possible future projects, not planned | [Possible future projects](#possible-future-projects) |
+| 2026-12-21 | Element motion lives in global component fields (`motion*`); effects are theme styles compiled to `.effect-<name>`; in-view animations need the bundled `mcms_motion` plugin but never hide content without it | ADR-008 Amendment 2 |
+| 2026-12-21 | Baseline bundles are generated by `scripts/build_baseline_bundles.py`; a test keeps the files and the script in step | M8 |
+| 2026-12-21 | No separate milestone for developer data sources: the Internal data context (M3a, M3b) already covers them | this file |
 
 ---
 

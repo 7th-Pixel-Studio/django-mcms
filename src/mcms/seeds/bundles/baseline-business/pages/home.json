@@ -1,91 +1,119 @@
 {
   "version": 1,
   "tree": {
-    "id": "ebc5e7e9-2d8e-52cd-a1db-39a73a22602e",
+    "id": "3df7aa70-db3f-5ef4-9992-e2ff104856d2",
     "component_id": "empty",
     "values": {
-      "id": "ebc5e7e9-2d8e-52cd-a1db-39a73a22602e"
+      "id": "3df7aa70-db3f-5ef4-9992-e2ff104856d2"
     },
     "style": {},
     "children": [
       {
-        "id": "e2173f3f-706d-57c6-9f3f-04338be786cc",
+        "id": "c308717c-7059-5246-bb7b-f57213b3b67c",
         "component_id": "section",
         "values": {
-          "id": "e2173f3f-706d-57c6-9f3f-04338be786cc"
+          "variant": "hero",
+          "id": "c308717c-7059-5246-bb7b-f57213b3b67c"
         },
         "style": {},
         "children": [
           {
-            "id": "1a86b470-d65a-57c8-a022-d083f6a7be32",
+            "id": "e2173f3f-706d-57c6-9f3f-04338be786cc",
             "component_id": "container",
             "values": {
               "variant": "narrow",
-              "id": "1a86b470-d65a-57c8-a022-d083f6a7be32"
+              "id": "e2173f3f-706d-57c6-9f3f-04338be786cc"
             },
             "style": {},
             "children": [
               {
-                "id": "87aad608-38b9-5889-a6ea-c736a7545cf3",
-                "component_id": "heading",
-                "values": {
-                  "level": 1,
-                  "content": "Grow with a partner you can rely on",
-                  "id": "87aad608-38b9-5889-a6ea-c736a7545cf3"
-                },
-                "style": {},
-                "children": []
-              },
-              {
                 "id": "231114d7-5626-5376-8743-88df62b4e7f1",
-                "component_id": "paragraph",
-                "values": {
-                  "content": "Clear and trustworthy: navy text, blue accent, crisp cards. Every colour, size and corner on this page comes from the theme's role tokens.",
-                  "id": "231114d7-5626-5376-8743-88df62b4e7f1"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "id": "9ddd4335-1cea-5156-aa3c-28dd4d28b277",
                 "component_id": "cluster",
                 "values": {
-                  "id": "9ddd4335-1cea-5156-aa3c-28dd4d28b277"
+                  "variant": "center",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "id": "231114d7-5626-5376-8743-88df62b4e7f1"
                 },
                 "style": {},
                 "children": [
                   {
-                    "id": "14cf2a40-6831-5f76-bcc7-e042b0bc8610",
-                    "component_id": "link",
+                    "id": "87aad608-38b9-5889-a6ea-c736a7545cf3",
+                    "component_id": "badge",
                     "values": {
-                      "href": "/contact/",
-                      "content": "Get in touch",
-                      "variant": "button",
-                      "id": "14cf2a40-6831-5f76-bcc7-e042b0bc8610"
+                      "content": "Consulting and delivery",
+                      "variant": "accent",
+                      "id": "87aad608-38b9-5889-a6ea-c736a7545cf3"
                     },
                     "style": {},
                     "children": []
+                  }
+                ]
+              },
+              {
+                "id": "14cf2a40-6831-5f76-bcc7-e042b0bc8610",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "Grow with a partner you can rely on",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "100ms",
+                  "id": "14cf2a40-6831-5f76-bcc7-e042b0bc8610"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "248bc45b-3543-55f4-9def-9c9b53f04901",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "We help growing companies plan, build and run the systems their customers depend on.",
+                  "variant": "lead",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "200ms",
+                  "id": "248bc45b-3543-55f4-9def-9c9b53f04901"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "1a86b470-d65a-57c8-a022-d083f6a7be32",
+                "component_id": "cluster",
+                "values": {
+                  "variant": "center",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "300ms",
+                  "id": "1a86b470-d65a-57c8-a022-d083f6a7be32"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "7c62a43a-7fc7-589b-8108-2e46223740ae",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#9bff27c1-3745-5bb1-97e7-66edce403ebf",
+                      "content": "Get in touch",
+                      "variant": "button",
+                      "id": "7c62a43a-7fc7-589b-8108-2e46223740ae"
+                    },
+                    "style": {
+                      "effects": [
+                        "glow"
+                      ]
+                    },
+                    "children": []
                   },
                   {
-                    "id": "248bc45b-3543-55f4-9def-9c9b53f04901",
+                    "id": "9ddd4335-1cea-5156-aa3c-28dd4d28b277",
                     "component_id": "button",
                     "values": {
                       "content": "Learn more",
                       "type": "button",
                       "variant": "secondary",
-                      "id": "248bc45b-3543-55f4-9def-9c9b53f04901"
-                    },
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "id": "7c62a43a-7fc7-589b-8108-2e46223740ae",
-                    "component_id": "button",
-                    "values": {
-                      "content": "Ghost",
-                      "type": "button",
-                      "variant": "ghost",
-                      "id": "7c62a43a-7fc7-589b-8108-2e46223740ae"
+                      "id": "9ddd4335-1cea-5156-aa3c-28dd4d28b277"
                     },
                     "style": {},
                     "children": []
@@ -97,121 +125,149 @@
         ]
       },
       {
-        "id": "6ecbbf39-4eb1-5a0f-abf1-bbba63177c9a",
+        "id": "9e65b67a-48f4-5f63-9061-b055e8b65dbe",
         "component_id": "section",
         "values": {
-          "variant": "alt",
-          "id": "6ecbbf39-4eb1-5a0f-abf1-bbba63177c9a"
+          "id": "9e65b67a-48f4-5f63-9061-b055e8b65dbe"
         },
         "style": {},
         "children": [
           {
-            "id": "8c9f6fb8-f3ee-5ba2-9d99-69be64a71469",
+            "id": "4cfa6c07-aee4-5527-a427-702cb7907404",
             "component_id": "container",
             "values": {
-              "id": "8c9f6fb8-f3ee-5ba2-9d99-69be64a71469"
+              "id": "4cfa6c07-aee4-5527-a427-702cb7907404"
             },
             "style": {},
             "children": [
               {
-                "id": "9025f477-0a8e-50eb-930c-7b1869fb4e09",
+                "id": "7bbe1d97-0c79-5a93-96fe-a2ed0a7514fa",
                 "component_id": "heading",
                 "values": {
                   "level": 2,
                   "content": "What we do",
-                  "id": "9025f477-0a8e-50eb-930c-7b1869fb4e09"
+                  "motion": "rise-in",
+                  "motion_trigger": "in-view",
+                  "id": "7bbe1d97-0c79-5a93-96fe-a2ed0a7514fa"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "c05ab2d1-1fe5-5000-9788-beca1fcf8230",
+                "id": "374c8437-8bf4-580a-8e72-7adbb472ae2e",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Three things, done properly.",
+                  "variant": "muted",
+                  "motion": "rise-in",
+                  "motion_trigger": "in-view",
+                  "motion_delay": "100ms",
+                  "id": "374c8437-8bf4-580a-8e72-7adbb472ae2e"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "6ecbbf39-4eb1-5a0f-abf1-bbba63177c9a",
                 "component_id": "grid",
                 "values": {
-                  "id": "c05ab2d1-1fe5-5000-9788-beca1fcf8230"
+                  "id": "6ecbbf39-4eb1-5a0f-abf1-bbba63177c9a"
                 },
                 "style": {},
                 "children": [
                   {
-                    "id": "d5b07b5c-de84-5601-bd0b-e269602463ea",
+                    "id": "2017bd66-5142-5b8f-8bee-ef59f3994728",
                     "component_id": "article",
                     "values": {
                       "variant": "card",
-                      "id": "d5b07b5c-de84-5601-bd0b-e269602463ea"
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "id": "2017bd66-5142-5b8f-8bee-ef59f3994728"
                     },
-                    "style": {},
+                    "style": {
+                      "effects": [
+                        "lift"
+                      ]
+                    },
                     "children": [
                       {
-                        "id": "7bbe1d97-0c79-5a93-96fe-a2ed0a7514fa",
+                        "id": "1a673769-1363-5869-a571-acc95ab8f5f6",
                         "component_id": "badge",
                         "values": {
-                          "content": "New",
+                          "content": "01",
                           "variant": "accent",
-                          "id": "7bbe1d97-0c79-5a93-96fe-a2ed0a7514fa"
-                        },
-                        "style": {},
-                        "children": []
-                      },
-                      {
-                        "id": "374c8437-8bf4-580a-8e72-7adbb472ae2e",
-                        "component_id": "heading",
-                        "values": {
-                          "level": 3,
-                          "content": "Plan",
-                          "id": "374c8437-8bf4-580a-8e72-7adbb472ae2e"
-                        },
-                        "style": {},
-                        "children": []
-                      },
-                      {
-                        "id": "1a673769-1363-5869-a571-acc95ab8f5f6",
-                        "component_id": "paragraph",
-                        "values": {
-                          "content": "We start by listening, then write down what success looks like.",
                           "id": "1a673769-1363-5869-a571-acc95ab8f5f6"
                         },
                         "style": {},
                         "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "id": "088dfe5a-b9b6-5cfa-bb94-a12cca9b3587",
-                    "component_id": "article",
-                    "values": {
-                      "variant": "card",
-                      "id": "088dfe5a-b9b6-5cfa-bb94-a12cca9b3587"
-                    },
-                    "style": {},
-                    "children": [
+                      },
+                      {
+                        "id": "d5b07b5c-de84-5601-bd0b-e269602463ea",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Plan",
+                          "id": "d5b07b5c-de84-5601-bd0b-e269602463ea"
+                        },
+                        "style": {},
+                        "children": []
+                      },
                       {
                         "id": "58adb9db-e232-5c1e-be50-3603a101c5a9",
-                        "component_id": "badge",
+                        "component_id": "paragraph",
                         "values": {
-                          "content": "Popular",
-                          "variant": "success",
+                          "content": "We start by listening, then write down what success looks like.",
                           "id": "58adb9db-e232-5c1e-be50-3603a101c5a9"
                         },
                         "style": {},
                         "children": []
-                      },
+                      }
+                    ]
+                  },
+                  {
+                    "id": "47df9c99-99fa-5328-b041-0a8d097beaa7",
+                    "component_id": "article",
+                    "values": {
+                      "variant": "card",
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "120ms",
+                      "id": "47df9c99-99fa-5328-b041-0a8d097beaa7"
+                    },
+                    "style": {
+                      "effects": [
+                        "lift"
+                      ]
+                    },
+                    "children": [
                       {
-                        "id": "2017bd66-5142-5b8f-8bee-ef59f3994728",
-                        "component_id": "heading",
+                        "id": "4723e04f-2515-5d0c-9ad9-164dc37515c2",
+                        "component_id": "badge",
                         "values": {
-                          "level": 3,
-                          "content": "Make",
-                          "id": "2017bd66-5142-5b8f-8bee-ef59f3994728"
+                          "content": "02",
+                          "variant": "success",
+                          "id": "4723e04f-2515-5d0c-9ad9-164dc37515c2"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "4723e04f-2515-5d0c-9ad9-164dc37515c2",
+                        "id": "088dfe5a-b9b6-5cfa-bb94-a12cca9b3587",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Make",
+                          "id": "088dfe5a-b9b6-5cfa-bb94-a12cca9b3587"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "973f948b-5c1b-5c71-be14-f29b0bf19a26",
                         "component_id": "paragraph",
                         "values": {
                           "content": "Small steps, shown early, so nothing surprises anyone.",
-                          "id": "4723e04f-2515-5d0c-9ad9-164dc37515c2"
+                          "id": "973f948b-5c1b-5c71-be14-f29b0bf19a26"
                         },
                         "style": {},
                         "children": []
@@ -219,42 +275,49 @@
                     ]
                   },
                   {
-                    "id": "4850506e-63d2-54c0-8d3b-2e6369715a69",
+                    "id": "8c9f6fb8-f3ee-5ba2-9d99-69be64a71469",
                     "component_id": "article",
                     "values": {
                       "variant": "card",
-                      "id": "4850506e-63d2-54c0-8d3b-2e6369715a69"
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "240ms",
+                      "id": "8c9f6fb8-f3ee-5ba2-9d99-69be64a71469"
                     },
-                    "style": {},
+                    "style": {
+                      "effects": [
+                        "lift"
+                      ]
+                    },
                     "children": [
                       {
-                        "id": "973f948b-5c1b-5c71-be14-f29b0bf19a26",
+                        "id": "49819b0f-5ac3-5d18-918e-fe14f9e6a84b",
                         "component_id": "badge",
                         "values": {
-                          "content": "Ongoing",
+                          "content": "03",
                           "variant": "warning",
-                          "id": "973f948b-5c1b-5c71-be14-f29b0bf19a26"
+                          "id": "49819b0f-5ac3-5d18-918e-fe14f9e6a84b"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "47df9c99-99fa-5328-b041-0a8d097beaa7",
+                        "id": "4850506e-63d2-54c0-8d3b-2e6369715a69",
                         "component_id": "heading",
                         "values": {
                           "level": 3,
                           "content": "Care",
-                          "id": "47df9c99-99fa-5328-b041-0a8d097beaa7"
+                          "id": "4850506e-63d2-54c0-8d3b-2e6369715a69"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "49819b0f-5ac3-5d18-918e-fe14f9e6a84b",
+                        "id": "c05ab2d1-1fe5-5000-9788-beca1fcf8230",
                         "component_id": "paragraph",
                         "values": {
                           "content": "After launch we keep things fast, safe and up to date.",
-                          "id": "49819b0f-5ac3-5d18-918e-fe14f9e6a84b"
+                          "id": "c05ab2d1-1fe5-5000-9788-beca1fcf8230"
                         },
                         "style": {},
                         "children": []
@@ -268,61 +331,231 @@
         ]
       },
       {
-        "id": "08d89970-25fb-54aa-a4a7-56de1eb0b3e1",
+        "id": "2a36cf2c-3608-56d6-b681-11254c40af88",
         "component_id": "section",
         "values": {
-          "id": "08d89970-25fb-54aa-a4a7-56de1eb0b3e1"
+          "variant": "alt",
+          "id": "2a36cf2c-3608-56d6-b681-11254c40af88"
         },
         "style": {},
         "children": [
           {
-            "id": "c3731d0b-21b2-52a1-905f-d78718a9a000",
+            "id": "9f3bf8d5-bbe8-5d57-a192-1b8257da1ff8",
             "component_id": "container",
             "values": {
-              "variant": "narrow",
-              "id": "c3731d0b-21b2-52a1-905f-d78718a9a000"
+              "id": "9f3bf8d5-bbe8-5d57-a192-1b8257da1ff8"
             },
             "style": {},
             "children": [
               {
-                "id": "4cfa6c07-aee4-5527-a427-702cb7907404",
-                "component_id": "heading",
+                "id": "c61a76a0-5a89-5c88-9f28-8c0dfdf34cee",
+                "component_id": "row",
                 "values": {
-                  "level": 2,
-                  "content": "Good to know",
-                  "id": "4cfa6c07-aee4-5527-a427-702cb7907404"
+                  "id": "c61a76a0-5a89-5c88-9f28-8c0dfdf34cee"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "c3731d0b-21b2-52a1-905f-d78718a9a000",
+                    "component_id": "column",
+                    "values": {
+                      "motion": "slide-in-left",
+                      "motion_trigger": "in-view",
+                      "id": "c3731d0b-21b2-52a1-905f-d78718a9a000"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "e260822c-4d7b-517d-b15b-a16c5a7e6325",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 2,
+                          "content": "Twenty years of steady work",
+                          "id": "e260822c-4d7b-517d-b15b-a16c5a7e6325"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "4eab2a2f-9611-54be-a824-688470802754",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "We are a team of twelve: engineers, designers and project leads who have shipped together for years. Most of our clients found us through someone we had already helped.",
+                          "variant": "lead",
+                          "id": "4eab2a2f-9611-54be-a824-688470802754"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "0fa455c7-87c2-519b-8921-73ac614a5540",
+                    "component_id": "column",
+                    "values": {
+                      "motion": "slide-in-right",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "150ms",
+                      "id": "0fa455c7-87c2-519b-8921-73ac614a5540"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "1166606a-24f7-54a1-a25b-999bdc4748e1",
+                        "component_id": "grid",
+                        "values": {
+                          "id": "1166606a-24f7-54a1-a25b-999bdc4748e1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "1d8f82f2-ef18-50b8-930b-0b87565bc3b0",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "1d8f82f2-ef18-50b8-930b-0b87565bc3b0"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "08d89970-25fb-54aa-a4a7-56de1eb0b3e1",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "20+",
+                                  "id": "08d89970-25fb-54aa-a4a7-56de1eb0b3e1"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "9bc87fc8-047f-505a-805e-7a9cb41f9c7a",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "years in business",
+                                  "variant": "muted",
+                                  "id": "9bc87fc8-047f-505a-805e-7a9cb41f9c7a"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "ebc5e7e9-2d8e-52cd-a1db-39a73a22602e",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "ebc5e7e9-2d8e-52cd-a1db-39a73a22602e"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "1d0a8fd4-fa6e-5fb1-a7bf-560d2e6abba9",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "350",
+                                  "id": "1d0a8fd4-fa6e-5fb1-a7bf-560d2e6abba9"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "65949563-6f58-5841-b0ba-20396378727f",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "projects delivered",
+                                  "variant": "muted",
+                                  "id": "65949563-6f58-5841-b0ba-20396378727f"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "f2b102ef-10d4-5901-8f1c-c3a5c42d51bd",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "f2b102ef-10d4-5901-8f1c-c3a5c42d51bd"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "4bffe6e8-8b06-50be-8417-fc5b6f2fb6b9",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "98%",
+                                  "id": "4bffe6e8-8b06-50be-8417-fc5b6f2fb6b9"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "b246cd8c-5c33-5f8a-95d4-912d383e48e0",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "of clients come back",
+                                  "variant": "muted",
+                                  "id": "b246cd8c-5c33-5f8a-95d4-912d383e48e0"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "22de9d62-214d-588c-9f87-529c99306d3e",
+        "component_id": "section",
+        "values": {
+          "id": "22de9d62-214d-588c-9f87-529c99306d3e"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "baae62cd-a91d-5ae6-8f4a-1ca93cb14b17",
+            "component_id": "container",
+            "values": {
+              "variant": "narrow",
+              "id": "baae62cd-a91d-5ae6-8f4a-1ca93cb14b17"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "95e5ec77-e32a-52e6-b52c-9ee9c2d96f33",
+                "component_id": "blockquote",
+                "values": {
+                  "content": "They told us what would go wrong before it did, and then made sure it didn't.",
+                  "motion": "fade-in",
+                  "motion_trigger": "in-view",
+                  "id": "95e5ec77-e32a-52e6-b52c-9ee9c2d96f33"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "e260822c-4d7b-517d-b15b-a16c5a7e6325",
-                "component_id": "alert",
+                "id": "c64965e5-e904-506c-aaef-ac051928e551",
+                "component_id": "paragraph",
                 "values": {
-                  "variant": "info",
-                  "data-key": "alert",
-                  "id": "e260822c-4d7b-517d-b15b-a16c5a7e6325"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "id": "8ee77ece-5e08-58bf-9e64-8f1689642caa",
-                    "component_id": "paragraph",
-                    "values": {
-                      "content": "Alerts come in info, success, warning and danger variants.",
-                      "id": "8ee77ece-5e08-58bf-9e64-8f1689642caa"
-                    },
-                    "style": {},
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "4eab2a2f-9611-54be-a824-688470802754",
-                "component_id": "blockquote",
-                "values": {
-                  "content": "The best way to see a theme is to read a page set in it.",
-                  "id": "4eab2a2f-9611-54be-a824-688470802754"
+                  "content": "— Amina Odhiambo, operations director",
+                  "variant": "muted",
+                  "motion": "fade-in",
+                  "motion_trigger": "in-view",
+                  "motion_delay": "150ms",
+                  "id": "c64965e5-e904-506c-aaef-ac051928e551"
                 },
                 "style": {},
                 "children": []
@@ -332,42 +565,71 @@
         ]
       },
       {
-        "id": "65949563-6f58-5841-b0ba-20396378727f",
+        "id": "9bff27c1-3745-5bb1-97e7-66edce403ebf",
         "component_id": "section",
         "values": {
           "variant": "inverse",
-          "id": "65949563-6f58-5841-b0ba-20396378727f"
+          "id": "9bff27c1-3745-5bb1-97e7-66edce403ebf"
         },
         "style": {},
         "children": [
           {
-            "id": "1d0a8fd4-fa6e-5fb1-a7bf-560d2e6abba9",
+            "id": "656b8e96-ec73-5dfb-9334-58ae8b2d089d",
             "component_id": "container",
             "values": {
-              "id": "1d0a8fd4-fa6e-5fb1-a7bf-560d2e6abba9"
+              "variant": "narrow",
+              "motion": "zoom-in",
+              "motion_trigger": "in-view",
+              "id": "656b8e96-ec73-5dfb-9334-58ae8b2d089d"
             },
             "style": {},
             "children": [
               {
-                "id": "9bc87fc8-047f-505a-805e-7a9cb41f9c7a",
+                "id": "30ebf9df-28ee-542f-a5aa-1b2d96602043",
                 "component_id": "heading",
                 "values": {
                   "level": 2,
                   "content": "Ready when you are",
-                  "id": "9bc87fc8-047f-505a-805e-7a9cb41f9c7a"
+                  "id": "30ebf9df-28ee-542f-a5aa-1b2d96602043"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "1d8f82f2-ef18-50b8-930b-0b87565bc3b0",
+                "id": "4b7545e9-a4bd-5100-a42e-d921cf1e5bf8",
                 "component_id": "paragraph",
                 "values": {
-                  "content": "An inverse section, for a closing call to action.",
-                  "id": "1d8f82f2-ef18-50b8-930b-0b87565bc3b0"
+                  "content": "Tell us where you want to be next year. We will reply within one working day.",
+                  "id": "4b7545e9-a4bd-5100-a42e-d921cf1e5bf8"
                 },
                 "style": {},
                 "children": []
+              },
+              {
+                "id": "47a9523a-22b6-56d5-92c6-d6672ef803cb",
+                "component_id": "cluster",
+                "values": {
+                  "id": "47a9523a-22b6-56d5-92c6-d6672ef803cb"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "a9fc9ee3-b99b-56fc-813b-05c324e06544",
+                    "component_id": "link",
+                    "values": {
+                      "href": "mailto:hello@example.com",
+                      "content": "Email us",
+                      "variant": "button",
+                      "id": "a9fc9ee3-b99b-56fc-813b-05c324e06544"
+                    },
+                    "style": {
+                      "effects": [
+                        "glow"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
               }
             ]
           }

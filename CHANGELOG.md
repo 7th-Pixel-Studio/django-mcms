@@ -6,6 +6,52 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Element animations: every element can play one of its theme's animations
+  when it is scrolled into view, when the page loads, or in a loop, with its
+  own duration and delay (**Animation** in the editor's properties; the
+  `motion`, `motion_trigger`, `motion_duration` and `motion_delay` fields).
+  The bundled `mcms_motion` plugin starts animations as elements come into
+  view; without JavaScript they play on load.
+- Effects: named, reusable styles in themes (`"effects"`), compiled to
+  `.effect-<name>`, switched on per element (**Effects** in the editor) or
+  per theme style (`"effects": ["glass"]`, merged under the style).
+- Theme editor: **Animations** and **Effects** in the tree, a keyframe
+  editor, **Add**/**Delete**, **Play on the sample page**; the sample page
+  shows every animation and effect. Theme operations `animation`,
+  `animation_add`, `animation_delete`, `effect`, `effect_add`,
+  `effect_delete`.
+- Starter animations (`rise-in`, `zoom-in`, `blur-in`, `slide-in-left`,
+  `slide-in-right`) and effects (`lift`, `glow`, `grow`, `raised`, `glass`)
+  in the default and baseline themes; optional tokens
+  `motion.duration-entrance`, `motion.easing-entrance`, `motion.distance`
+  and `shadow.md` (`mcms.design.roles.OPTIONAL_TOKENS`).
+- Variants: section `hero`, cluster `center` and `spread`, paragraph `lead`
+  and `muted`.
+- Event code `render.motion_ignored`.
+- `scripts/build_baseline_bundles.py` generates the baseline bundles.
+
+### Changed
+
+- Reduced motion: every theme's CSS makes animations and transitions finish
+  at once for visitors who ask for reduced motion.
+- Every theme's CSS starts with a document base (`box-sizing`, no body
+  margin, heading sizes by level from the `font.size-*` tokens, pictures that
+  fit) and its `body` style also applies to `<body>`.
+- The default theme's layout styles were overhauled: containers stack their
+  content with even gaps, `main` no longer becomes a row on wide screens, the
+  header is sticky with the navigation on the right, sections no longer pad
+  their sides twice, buttons have no stray margins, and text in dark
+  (inverse) sections and the footer is readable (links, muted text, borders
+  and accent buttons switch colours there). The `fieldset` style is now
+  `field_set`, matching the component.
+- The six baseline bundles have a new layout and home page (hero, cards,
+  two-column section, quote, call to action) using animations and effects;
+  their themes are version 1.1.0.
+
+## [0.1.0] - 2026-12-19
+
 ### Security
 
 - An element's own style is checked like a theme style when it is saved and

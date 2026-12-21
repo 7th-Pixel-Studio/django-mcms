@@ -41,6 +41,8 @@ Each element of a page is one HTML element:
 | `id` | The element's id (stable, so links like `#pricing` keep working) |
 | `class` | The component's identifier, plus `<identifier>--<variant>` for a variant: `button button--secondary` |
 | `translate="no"` | When the element's `no_translate` property is ticked |
+| `class` (more) | `effect-<name>` for each of the element's effects; `mcms-motion` with an animation |
+| `data-mcms-motion` | With an animation: when it plays, `in-view`, `load` or `loop` |
 | `style` | Only when the element has its own style in the editor with properties only (compiled from the theme's tokens) |
 | others | The component's attribute fields (`href`, `src`, `alt`…), HTML-escaped |
 
@@ -52,6 +54,19 @@ An element whose own style has states (`:hover`) or responsive rules gets no
 (`#<id>:hover { … }`, `@media (min-width: 48rem) { #<id> { … } }`), written in
 one `<style data-mcms-element-styles>` element after the page's HTML. An id
 rule outranks the theme's class rules, as the attribute does.
+
+An element's animation is written as CSS custom properties in its `style`
+attribute (`--mcms-motion-name`, `--mcms-motion-duration`,
+`--mcms-motion-delay`); the theme's CSS plays it. The bundled `mcms_motion`
+plugin adds `mcms-motion-ready` to `<html>` and `mcms-in-view` to each
+`in-view` element as it comes into view; until then such elements have
+`opacity: 0`. Scripts that add elements later can add `mcms-in-view`
+themselves.
+
+Every theme's CSS starts with a small document base (`box-sizing`, no body
+margin, heading sizes from the `font.size-*` tokens, pictures that fit) and
+ends with the motion rules, including `prefers-reduced-motion`. The theme's
+`body` style also applies to `<body>`.
 
 The theme's CSS is an inline `<style>` element, and an element's own style
 an inline `style` attribute or rules in that `<style>` element. A

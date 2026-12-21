@@ -1,0 +1,13 @@
+{
+  "identifier": "mcms_motion",
+  "name": "MCMS Motion",
+  "version": "1.0.0",
+  "author": "7th Pixel Studio",
+  "description": "Plays element animations set to 'When scrolled into view' as each element comes into view",
+  "templates": [],
+  "js": ["mcms_motion_runtime.js"],
+  "css": [],
+  "editor_js": [],
+  "editor_css": [],
+  "dependencies": []
+}

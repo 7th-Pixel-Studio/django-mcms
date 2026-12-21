@@ -596,6 +596,8 @@ def test_compile_preserves_property_order():
     )
 
     css = compiler.compile(theme)
+    # Only the style's own rule (the document base comes first).
+    css = css[css.index(".ordered") :]
 
     display = css.index("display")
     padding = css.index("padding")

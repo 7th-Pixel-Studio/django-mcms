@@ -249,15 +249,10 @@ handlers), the `mcms/page.html` template, or a plugin. See the
 
 A reusable visual or behavioural enhancement that may be applied to Components.
 
-Effects may consist of:
-
-- CSS
-- JavaScript
-- Renderer Metadata
-
-Effects are independent of Component implementations.
-
-Effects are not implemented in version 0.1.0; animations are.
+An effect is a named style in a theme (properties, states, responsive
+rules), compiled to the class `effect-<name>`. Elements switch effects on in
+their style; theme styles list them and get them merged in. Effects are
+independent of Component implementations (since 0.2.0).
 
 ---
 
@@ -265,7 +260,7 @@ Effects are not implemented in version 0.1.0; animations are.
 
 A visual effect that changes the appearance or state of an element over time.
 
-Animation definitions are supported by the MCMS design system and are compiled into CSS as part of the design compilation process.
+Animation definitions are keyframes in the theme, compiled to `@keyframes`. Elements choose one, with a trigger (in view, on load, repeating), a duration and a delay; the bundled `mcms_motion` plugin starts in-view animations (since 0.2.0).
 
 ---
 

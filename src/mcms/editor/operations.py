@@ -21,7 +21,7 @@ from uuid import UUID
 
 from mcms.core.event_codes import EventCode
 from mcms.core.exceptions import MCMSError
-from mcms.design.checker import check_element_style, check_value
+from mcms.design.checker import IDENTIFIER, check_element_style, check_value
 from mcms.design.theme import Theme
 from mcms.editor.endpoints import EndpointError
 from mcms.render.node import RenderNode
@@ -51,7 +51,21 @@ CREATING_OPERATIONS = frozenset({"add_child", "add_template", "duplicate", "past
 
 #: Theme operations ("sections") the editor may send.
 THEME_SECTIONS = frozenset(
-    {"token", "token_add", "breakpoint", "style", "style_add", "preview", "save"}
+    {
+        "token",
+        "token_add",
+        "breakpoint",
+        "style",
+        "style_add",
+        "animation",
+        "animation_add",
+        "animation_delete",
+        "effect",
+        "effect_add",
+        "effect_delete",
+        "preview",
+        "save",
+    }
 )
 
 
@@ -415,6 +429,32 @@ def _check_token(identifier: str, token: object) -> None:
         raise invalid(f"{identifier}: {problem}")
 
 
+def _check_name(identifier: str, kind: str) -> None:
+    """Refuse an animation or effect name the checker would refuse."""
+    if not IDENTIFIER.fullmatch(identifier):
+        raise invalid(f"{kind} names use lowercase letters, digits and '-'.")
+
+
+def _apply_animation(
+    theme: Theme,
+    section: str,
+    identifier: str,
+    data: Mapping[str, Any],
+    importer: Any,
+) -> None:
+    """Replace (``animation``) or add (``animation_add``) one animation."""
+    _check_name(identifier, "Animation")
+    if section == "animation_add" and identifier in theme.animations:
+        raise invalid(f"An animation named {identifier!r} already exists.")
+    if section == "animation" and identifier not in theme.animations:
+        raise invalid(f"The theme has no animation {identifier!r}.")
+    frames = data.get("animation")
+    if not isinstance(frames, Mapping) or not frames:
+        raise invalid("'animation' maps keyframes (from, to, 50%) to properties.")
+    imported = importer.import_animations({identifier: dict(frames)})
+    theme.animations[identifier] = imported[identifier]
+
+
 def apply_theme_operation(
     theme: Theme,
     section: str,
@@ -460,6 +500,22 @@ def apply_theme_operation(
             theme.styles.update(identifier, importer.import_style(data.get("style")))
         elif section == "style_add":
             theme.styles.register(identifier, importer.import_style(data.get("style")))
+        elif section in ("animation", "animation_add"):
+            _apply_animation(theme, section, identifier, data, importer)
+        elif section in ("effect", "effect_add"):
+            if section == "effect_add" and identifier in theme.effects:
+                raise invalid(f"An effect named {identifier!r} already exists.")
+            if section == "effect" and identifier not in theme.effects:
+                raise invalid(f"The theme has no effect {identifier!r}.")
+            _check_name(identifier, "Effect")
+            theme.effects[identifier] = importer.import_effect(data.get("effect") or {})
+        elif section in ("animation_delete", "effect_delete"):
+            items: dict[str, Any] = (
+                theme.animations if section == "animation_delete" else theme.effects
+            )
+            if identifier not in items:
+                raise invalid(f"{identifier!r} does not exist.")
+            del items[identifier]
         elif section == "preview":
             pass  # Only compile the working copy (used after undo and redo).
         elif section == "save":

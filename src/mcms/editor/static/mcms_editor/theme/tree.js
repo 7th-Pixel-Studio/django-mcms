@@ -8,6 +8,7 @@
 import { getIdentifierLabel } from "../core/values.js";
 import { currentTheme } from "./context.js";
 import { openCreateStyleModal, openCreateTokenModal } from "./create.js";
+import { openCreateAnimationModal, openCreateEffectModal } from "./motion.js";
 import { displayThemeItemProperties, getRegistryItem } from "./properties.js";
 import { state } from "./state.js";
 
@@ -89,6 +90,43 @@ export function renderThemeTree() {
 
   StyleBtnDiv.appendChild(addStyleButton);
   root.appendChild(StyleBtnDiv);
+
+  // Animations (keyframes elements play) and effects (reusable styles).
+  root.appendChild(
+    createThemeTreeBranch(
+      "Animations",
+      "animations",
+      Object.keys(currentTheme().animations ?? {}),
+    ),
+  );
+  root.appendChild(addButtonRow("Add Animation", openCreateAnimationModal));
+  root.appendChild(
+    createThemeTreeBranch(
+      "Effects",
+      "effects",
+      Object.keys(currentTheme().effects ?? {}),
+    ),
+  );
+  root.appendChild(addButtonRow("Add Effect", openCreateEffectModal));
+}
+
+/**
+ * A tree row with one "Add …" button.
+ *
+ * @param {string} text
+ * @param {() => void} onClick
+ * @returns {HTMLElement}
+ */
+function addButtonRow(text, onClick) {
+  const row = document.createElement("div");
+  row.className = "render-tree-node-row";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = text;
+  button.className = "add-property";
+  button.addEventListener("click", onClick);
+  row.appendChild(button);
+  return row;
 }
 
 export function createThemeTreeItem(label, type, identifier = null) {

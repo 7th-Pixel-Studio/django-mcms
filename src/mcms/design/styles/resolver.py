@@ -46,6 +46,29 @@ class StyleResolver:
 
         return style
 
+    def apply_effects(self, style: Style, theme: Theme) -> Style:
+        """
+        Return ``style`` with its effects merged in underneath it.
+
+        Effects apply in the order listed; the style's own properties, states
+        and responsive rules win over them. An effect the theme does not
+        declare is skipped (the checker reports it).
+        """
+        if not style.effects:
+            return style
+        merged = Style()
+        for name in style.effects:
+            effect = theme.effects.get(name)
+            if effect is not None:
+                merged = self._merge(merged, effect)
+        own = Style(
+            properties=style.properties,
+            states=style.states,
+            responsive=style.responsive,
+            animations=style.animations,
+        )
+        return self._merge(merged, own)
+
     def _resolve_inheritance(
         self,
         style: Style,

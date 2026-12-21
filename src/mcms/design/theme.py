@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from mcms.design.styles.breakpoint import Breakpoint
 from mcms.design.styles.breakpoints.registry import BreakpointRegistry
 from mcms.design.styles.registry import StyleRegistry
+from mcms.design.styles.style import Style
 from mcms.design.tokens.registry import TokenRegistry
 
 default_breakpoint_registry = BreakpointRegistry()
@@ -64,10 +65,14 @@ class Theme:
     #: Keyframe animations: name → keyframe ("from", "to", "50%") → properties.
     animations: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
 
+    #: Effects: name → a style (properties, states, responsive rules) that
+    #: styles and elements switch on by name. Compiled to ``.effect-<name>``.
+    effects: dict[str, Style] = field(default_factory=dict)
+
     __hash__ = None  # type: ignore[assignment]  # registries are mutable
 
     def __eq__(self, other: object) -> bool:
-        """Compare metadata, breakpoints, tokens, styles and animations."""
+        """Compare metadata, breakpoints, tokens, styles, animations and effects."""
         if not isinstance(other, Theme):
             return NotImplemented
 
@@ -82,4 +87,5 @@ class Theme:
             and self.version == other.version
             and self.author == other.author
             and self.animations == other.animations
+            and self.effects == other.effects
         )

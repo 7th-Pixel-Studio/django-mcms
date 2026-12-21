@@ -76,7 +76,7 @@ class ThemeRepository:
             tokens=self.exporter.export_tokens(theme),
             styles=self.exporter.export_styles(theme),
             metadata=self.exporter.export_metadata(theme),
-            effects={},
+            effects=self.exporter.export_effects(theme),
             animations=self.exporter.export_animations(theme),
         )
 
@@ -95,6 +95,7 @@ class ThemeRepository:
             styles=self.exporter.export_styles(theme),
             metadata=self.exporter.export_metadata(theme),
             animations=self.exporter.export_animations(theme),
+            effects=self.exporter.export_effects(theme),
         )
 
         return theme

@@ -17,6 +17,7 @@ PARAGRAPH = Component(
         label="Paragraph",
         description="A paragraph of textual content.",
         category="content",
+        variants=("lead", "muted"),
     ),
     html_tag="p",
     fields={

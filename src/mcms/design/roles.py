@@ -97,6 +97,33 @@ ROLE_TOKENS: MappingProxyType[str, MappingProxyType[str, str]] = MappingProxyTyp
 )
 
 
+#: Tokens a theme may define and MCMS knows (no "not a role token" warning),
+#: but does not require: older themes stay valid. group → name → type.
+#: ``motion.*-entrance`` time an element's entrance animation (M8);
+#: ``motion.distance`` is how far the starter animations move;
+#: ``shadow.md`` sits between ``shadow.sm`` and ``shadow.lg``.
+OPTIONAL_TOKENS: MappingProxyType[str, MappingProxyType[str, str]] = MappingProxyType(
+    {
+        "motion": MappingProxyType(
+            {
+                "duration-entrance": "duration",
+                "easing-entrance": "string",
+                "distance": "length",
+            }
+        ),
+        "shadow": MappingProxyType({"md": "shadow"}),
+    }
+)
+
+
+def known_token_type(group: str, name: str) -> str | None:
+    """Return the type of a role or optional token, or ``None`` if MCMS does not know it."""
+    for tokens in (ROLE_TOKENS, OPTIONAL_TOKENS):
+        if group in tokens and name in tokens[group]:
+            return tokens[group][name]
+    return None
+
+
 def role_token_names() -> list[str]:
     """Return every role token as ``group.name`` (the theme's token identifier)."""
     return [f"{group}.{name}" for group, names in ROLE_TOKENS.items() for name in names]

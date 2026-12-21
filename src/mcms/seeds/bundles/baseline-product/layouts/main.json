@@ -1,10 +1,10 @@
 {
   "version": 1,
   "tree": {
-    "id": "31b21b4e-e420-5f3c-aad1-2bcfa72820aa",
+    "id": "58208e29-f46c-539f-9f69-84a039a6c6f5",
     "component_id": "empty",
     "values": {
-      "id": "31b21b4e-e420-5f3c-aad1-2bcfa72820aa"
+      "id": "58208e29-f46c-539f-9f69-84a039a6c6f5"
     },
     "style": {},
     "children": [
@@ -28,6 +28,7 @@
                 "id": "2d209599-b1c1-52a9-bc8f-b39efb045011",
                 "component_id": "cluster",
                 "values": {
+                  "variant": "spread",
                   "id": "2d209599-b1c1-52a9-bc8f-b39efb045011"
                 },
                 "style": {},
@@ -55,8 +56,8 @@
                         "id": "8a8293e1-d1e4-5a16-98d8-a891ce7f92ac",
                         "component_id": "link",
                         "values": {
-                          "href": "/",
-                          "content": "Home",
+                          "href": "#2ffc6a50-18c8-5f6f-9add-31cbf7b2610e",
+                          "content": "Services",
                           "id": "8a8293e1-d1e4-5a16-98d8-a891ce7f92ac"
                         },
                         "style": {},
@@ -66,7 +67,7 @@
                         "id": "d4533a34-4396-5eea-a48a-0860489a9aad",
                         "component_id": "link",
                         "values": {
-                          "href": "/about/",
+                          "href": "#f65984ee-7e48-5252-9ba7-4f8817446670",
                           "content": "About",
                           "id": "d4533a34-4396-5eea-a48a-0860489a9aad"
                         },
@@ -77,12 +78,16 @@
                         "id": "f7c97b8e-bb49-5fb5-84b0-2d76421ddb61",
                         "component_id": "link",
                         "values": {
-                          "href": "/contact/",
+                          "href": "#532d1e7b-e571-5eae-8f2b-9a6b8d411c11",
                           "content": "Contact",
                           "variant": "button",
                           "id": "f7c97b8e-bb49-5fb5-84b0-2d76421ddb61"
                         },
-                        "style": {},
+                        "style": {
+                          "effects": [
+                            "glow"
+                          ]
+                        },
                         "children": []
                       }
                     ]
@@ -114,42 +119,75 @@
         ]
       },
       {
-        "id": "bbd81949-6b04-5d0e-9a1f-d5258f0fe493",
+        "id": "81b8ba92-bbae-5065-b2e9-962c90c7da23",
         "component_id": "footer",
         "values": {
-          "id": "bbd81949-6b04-5d0e-9a1f-d5258f0fe493"
+          "id": "81b8ba92-bbae-5065-b2e9-962c90c7da23"
         },
         "style": {},
         "children": [
           {
-            "id": "defd28ba-f23e-57b0-8f56-cdc05539429e",
+            "id": "13030f30-53d9-53ca-a209-5912529e9769",
             "component_id": "container",
             "values": {
-              "id": "defd28ba-f23e-57b0-8f56-cdc05539429e"
+              "id": "13030f30-53d9-53ca-a209-5912529e9769"
             },
             "style": {},
             "children": [
               {
-                "id": "acc290a7-d1cd-5bee-8150-82fdfd1b0f95",
-                "component_id": "paragraph",
+                "id": "31b21b4e-e420-5f3c-aad1-2bcfa72820aa",
+                "component_id": "cluster",
                 "values": {
-                  "content": "© 2026 Product. Built with MCMS.",
-                  "id": "acc290a7-d1cd-5bee-8150-82fdfd1b0f95"
+                  "variant": "spread",
+                  "id": "31b21b4e-e420-5f3c-aad1-2bcfa72820aa"
                 },
                 "style": {},
-                "children": []
-              },
-              {
-                "id": "e475004d-92e2-5b2c-b898-5126f3415cef",
-                "component_id": "link",
-                "values": {
-                  "href": "/sitemap.xml",
-                  "content": "Sitemap",
-                  "variant": "subtle",
-                  "id": "e475004d-92e2-5b2c-b898-5126f3415cef"
-                },
-                "style": {},
-                "children": []
+                "children": [
+                  {
+                    "id": "acc290a7-d1cd-5bee-8150-82fdfd1b0f95",
+                    "component_id": "paragraph",
+                    "values": {
+                      "content": "© 2026 Product. Built with MCMS.",
+                      "id": "acc290a7-d1cd-5bee-8150-82fdfd1b0f95"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "bbd81949-6b04-5d0e-9a1f-d5258f0fe493",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "bbd81949-6b04-5d0e-9a1f-d5258f0fe493"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "e475004d-92e2-5b2c-b898-5126f3415cef",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/sitemap.xml",
+                          "content": "Sitemap",
+                          "variant": "subtle",
+                          "id": "e475004d-92e2-5b2c-b898-5126f3415cef"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "defd28ba-f23e-57b0-8f56-cdc05539429e",
+                        "component_id": "link",
+                        "values": {
+                          "href": "#top",
+                          "content": "Back to top",
+                          "variant": "subtle",
+                          "id": "defd28ba-f23e-57b0-8f56-cdc05539429e"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

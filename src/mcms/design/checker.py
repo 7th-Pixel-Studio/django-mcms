@@ -13,6 +13,9 @@ Checks (ADR-008, amended):
   syntax characters (``;``, ``{``, ``}``, ``<``) that could escape the rule;
 * animations: keyframes are objects of properties; ``animation-name`` and
   ``animation`` refer to declared animations;
+* effects: named styles (properties, states, responsive rules) without
+  ``extends`` or effects of their own; a style's ``effects`` names declared
+  effects;
 * breakpoints: media queries in parentheses.
 
 Errors make the theme unusable (import refuses it); warnings do not.
@@ -25,7 +28,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from mcms.design.roles import DEFAULT_BREAKPOINTS, ROLE_TOKENS
+from mcms.design.roles import DEFAULT_BREAKPOINTS, ROLE_TOKENS, known_token_type
 
 Level = Literal["error", "warning"]
 
@@ -96,6 +99,7 @@ class ThemeCheck:
         self.styles: set[str] = set()
         self.breakpoints: set[str] = set()
         self.animations: set[str] = set()
+        self.effects: set[str] = set()
         #: Checking one element's own style, without its theme: tokens,
         #: breakpoints and ``extends`` are not known, so they are not checked
         #: (an unknown one simply has no effect).
@@ -118,6 +122,8 @@ class ThemeCheck:
         self._tokens(self.data.get("tokens"))
         animations = self.data.get("animations") or {}
         self.animations = set(animations) if isinstance(animations, Mapping) else set()
+        effects = self.data.get("effects") or {}
+        self.effects = set(effects) if isinstance(effects, Mapping) else set()
         styles = self.data.get("styles") or {}
         if not isinstance(styles, Mapping):
             self.error("styles", "Styles must be an object.")
@@ -126,6 +132,7 @@ class ThemeCheck:
         for name, style in styles.items():
             self._style(f"styles.{name}", style)
         self._animations(animations)
+        self._effects(effects)
         return self.problems
 
     # --- Parts ---------------------------------------------------------------
@@ -175,9 +182,10 @@ class ThemeCheck:
             for name, token in names.items():
                 path = f"tokens.{group}.{name}"
                 self.variables.add(f"--{group}-{name}".replace(".", "-"))
-                if group not in ROLE_TOKENS or name not in ROLE_TOKENS[group]:
+                expected = known_token_type(str(group), str(name))
+                if expected is None:
                     self.warn(path, "Not a role token; components do not use it.")
-                self._token(path, token, ROLE_TOKENS.get(group, {}).get(name))
+                self._token(path, token, expected)
         for group, names in ROLE_TOKENS.items():
             for name in names:
                 present = (
@@ -201,12 +209,23 @@ class ThemeCheck:
         if problem:
             self.error(path, problem)
 
-    def _style(self, path: str, style: object) -> None:
+    def _style(self, path: str, style: object, *, effect: bool = False) -> None:
         if not isinstance(style, Mapping):
             self.error(path, "A style must be an object.")
             return
+        if effect:
+            for key in ("extends", "effects"):
+                if key in style:
+                    self.error(f"{path}.{key}", f"An effect cannot have '{key}'.")
+        else:
+            self._style_effects(path, style.get("effects"))
         extends = style.get("extends")
-        if extends is not None and not self.element and extends not in self.styles:
+        if (
+            extends is not None
+            and not self.element
+            and not effect
+            and extends not in self.styles
+        ):
             self.error(f"{path}.extends", f"Style '{extends}' does not exist.")
         properties = style.get("properties") or {}
         if not isinstance(properties, Mapping):
@@ -238,7 +257,33 @@ class ThemeCheck:
                         f"{path}.responsive.{key}",
                         f"Breakpoint '{key}' is not declared.",
                     )
-                self._style(f"{path}.{kind}.{key}", child)
+                self._style(f"{path}.{kind}.{key}", child, effect=effect)
+
+    def _style_effects(self, path: str, effects: object) -> None:
+        """Check a style's ``effects``: a list of effect names."""
+        if effects is None:
+            return
+        if not isinstance(effects, (list, tuple)):
+            self.error(f"{path}.effects", "Effects are a list of effect names.")
+            return
+        for name in effects:
+            if not isinstance(name, str) or not IDENTIFIER.fullmatch(name):
+                self.error(
+                    f"{path}.effects",
+                    f"'{name}' is not an effect name (lowercase letters, digits, '-').",
+                )
+            elif not self.element and name not in self.effects:
+                self.error(f"{path}.effects", f"Effect '{name}' is not declared.")
+
+    def _effects(self, effects: object) -> None:
+        if not isinstance(effects, Mapping):
+            self.error("effects", "Effects must be an object.")
+            return
+        for name, style in effects.items():
+            path = f"effects.{name}"
+            if not IDENTIFIER.fullmatch(str(name)):
+                self.error(path, "Effect names use lowercase letters, digits and '-'.")
+            self._style(path, style, effect=True)
 
     def _property(self, path: str, name: str, value: object) -> None:
         if not re.fullmatch(r"-{0,2}[a-z][a-z0-9-]*", name):

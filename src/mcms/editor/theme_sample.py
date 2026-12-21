@@ -13,6 +13,9 @@ uses no layout.
 - Components that only make sense inside another (a list item, a table cell,
   an option) are shown inside it; containers are shown with sample content.
 - Overlays (dialogs, modals) are closed until opened, as on a page.
+- Given the theme's animations and effects, two last sections show each one
+  on a card: animations play on load (the editor's **Play** replays them);
+  effects are switched on, so hovering a card shows its effect.
 """
 
 from __future__ import annotations
@@ -26,6 +29,7 @@ from typing import Any
 from mcms.components.component import Component
 from mcms.components.html import HTMLTagMap
 from mcms.content.fields.selection.choice import ChoiceField
+from mcms.design.styles.style import Style
 from mcms.render.node import RenderNode
 from mcms.render.tree import RenderTree
 
@@ -156,10 +160,17 @@ class _Builder:
     """Builds the sample tree from a component registry."""
 
     def __init__(
-        self, components: Mapping[str, Component], root: RenderNode | None = None
+        self,
+        components: Mapping[str, Component],
+        root: RenderNode | None = None,
+        *,
+        animations: Iterable[str] = (),
+        effects: Iterable[str] = (),
     ) -> None:
         self.components = components
         self.tree = RenderTree(root=root or RenderNode("container"))
+        self.animations = list(animations)
+        self.effects = list(effects)
 
     # --- nodes ----------------------------------------------------------
 
@@ -305,7 +316,50 @@ class _Builder:
                 by_category[category], key=lambda item: str(item.metadata.label).lower()
             ):
                 self._safely(section, component)
+        self._motion_section(
+            "Animations",
+            "Each of the theme's animations, played when the page loads.",
+            self.animations,
+            lambda name: {"motion": name, "motion_trigger": "load"},
+            None,
+        )
+        self._motion_section(
+            "Effects",
+            "Each of the theme's effects, switched on. Point at a card to see "
+            "effects that react to it.",
+            self.effects,
+            lambda name: {},
+            lambda name: Style(effects=(name,)),
+        )
         return self.tree
+
+    def _motion_section(
+        self,
+        title: str,
+        intro: str,
+        names: list[str],
+        values: Callable[[str], dict[str, Any]],
+        style: Callable[[str], Style] | None,
+    ) -> None:
+        """Add a section with one card per animation or effect."""
+        if not names or not self.has("section", "heading", "paragraph"):
+            return
+        section = self.node(self.tree.root, "section")
+        self.node(section, "heading", level=2, content=title)
+        self.text(section, "paragraph", intro)
+        grid = self.node(section, "grid") if self.has("grid") else section
+        card_component = "article" if self.has("article") else "container"
+        for name in names:
+            extra: dict[str, Any] = {}
+            if card_component == "article" and "card" in (
+                self.components["article"].metadata.variants
+            ):
+                extra["variant"] = "card"
+            card = self.node(grid, card_component, **extra, **values(name))
+            if style is not None:
+                card.style = style(name)
+            self.node(card, "heading", level=3, content=name)
+            self.text(card, "paragraph", f"A card with '{name}'.")
 
     def _safely(self, parent: RenderNode, component: Component) -> None:
         """
@@ -340,10 +394,16 @@ def _category_key(category: str) -> tuple[int, str]:
         return (len(CATEGORY_ORDER), category)
 
 
-def theme_sample_tree(components: Iterable[tuple[str, Component]]) -> RenderTree:
+def theme_sample_tree(
+    components: Iterable[tuple[str, Component]],
+    *,
+    animations: Iterable[str] = (),
+    effects: Iterable[str] = (),
+) -> RenderTree:
     """
     Return the sample page for the components ``(identifier, component)``.
 
-    Pass ``component_registry.items()``.
+    Pass ``component_registry.items()``, and the theme's animation and effect
+    names to show them too.
     """
-    return _Builder(dict(components)).build()
+    return _Builder(dict(components), animations=animations, effects=effects).build()

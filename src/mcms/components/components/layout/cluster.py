@@ -9,6 +9,7 @@ CLUSTER = Component(
         label="Cluster",
         description="A container for grouping related content horizontally.",
         category="layout",
+        variants=("center", "spread"),
     ),
     html_tag="div",
 )

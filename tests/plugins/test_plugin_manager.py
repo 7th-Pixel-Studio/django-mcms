@@ -29,7 +29,7 @@ from tests.plugins.conftest import write_plugin, zip_directory
 def test_bundled_plugins_are_always_on(manager: PluginManager) -> None:
     identifiers = [enabled.plugin.identifier for enabled in manager.enabled()]
 
-    assert identifiers == ["mcms_form", "mcms_navigation", "mcms_popup"]
+    assert identifiers == ["mcms_form", "mcms_motion", "mcms_navigation", "mcms_popup"]
     assert all(enabled.source is PluginSource.BUNDLED for enabled in manager.enabled())
 
 

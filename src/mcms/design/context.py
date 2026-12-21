@@ -147,3 +147,8 @@ class DesignContext:
     def animations(self) -> dict[str, dict[str, dict[str, str]]]:
         """The theme's keyframe animations."""
         return self.theme.animations
+
+    @property
+    def effects(self) -> dict[str, Style]:
+        """The theme's effects."""
+        return self.theme.effects

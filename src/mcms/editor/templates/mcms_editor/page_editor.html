@@ -141,6 +141,7 @@
     {{ selected_layout|json_script:'mcms-selected-layout' }}
     {{ breakpoints|json_script:'mcms-editor-breakpoints' }}
     {{ style_states|json_script:'mcms-editor-style-states' }}
+    {{ motion|json_script:'mcms-editor-motion' }}
     {{ page.path|default:''|json_script:'mcms-editor-page-path' }}
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'

@@ -56,6 +56,7 @@ class JSONExporter:
             "tokens": self._export_tokens(theme),
             "styles": self._export_styles(theme),
             "animations": self.export_animations(theme),
+            "effects": self.export_effects(theme),
         }
 
     def export_metadata(self, theme: Theme) -> dict[str, Any]:
@@ -75,8 +76,15 @@ class JSONExporter:
         return self._export_breakpoints(theme)
 
     def export_effects(self, theme: Theme) -> dict[str, Any]:
-        """Effects are not part of themes (yet): always empty."""
-        return {}
+        """Export effects (name → style)."""
+        return {
+            name: self._remove_empty(self._export_style(style))
+            for name, style in theme.effects.items()
+        }
+
+    def export_effect(self, style: Style) -> dict[str, Any]:
+        """Export one effect."""
+        return self._remove_empty(self._export_style(style))
 
     def export_animations(self, theme: Theme) -> dict[str, Any]:
         """Export keyframe animations."""
@@ -183,10 +191,10 @@ class JSONExporter:
             new_style["responsive"] = new_responsive
 
         if style.effects:
-            new_style["effects"] = style.effects
+            new_style["effects"] = list(style.effects)
 
         if style.animations:
-            new_style["animations"] = style.animations
+            new_style["animations"] = list(style.animations)
 
         if style.extends:
             new_style["extends"] = style.extends

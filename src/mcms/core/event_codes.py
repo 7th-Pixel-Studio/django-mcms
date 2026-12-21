@@ -27,6 +27,8 @@ class EventCode(StrEnum):
     RENDER_NODE_FAILED = "render.node_failed"
     #: A node's style could not be compiled; it was rendered without it.
     RENDER_STYLE_FAILED = "render.style_failed"
+    #: An element's animation or effect is unknown or not valid; it was left out.
+    RENDER_MOTION_IGNORED = "render.motion_ignored"
     #: A data expression in an attribute could not be resolved.
     RENDER_ATTRIBUTE_UNRESOLVED = "render.attribute_unresolved"
     #: A URL attribute would run code (``javascript:`` and the like); it was

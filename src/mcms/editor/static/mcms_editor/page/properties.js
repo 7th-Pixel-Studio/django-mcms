@@ -12,6 +12,11 @@ import { updateCanvasNode } from "./canvas.js";
 import { breakpoints, styleStates } from "./context.js";
 import { renderDataContextEditor } from "./data_context.js";
 import {
+  MOTION_FIELDS,
+  renderEffectsEditor,
+  renderMotionEditor,
+} from "./motion.js";
+import {
   attachDataPicker,
   attachPaginationKeyPicker,
   attachTokenPicker,
@@ -67,6 +72,10 @@ export function displayNodeProperties(node) {
   });
 
   Object.entries(component.fields).forEach(([name, params]) => {
+    // The animation fields have their own section, below the style.
+    if (MOTION_FIELDS.includes(name)) {
+      return;
+    }
     const type = params.type;
     const field = document.createElement("div");
     field.className = "property-field";
@@ -143,7 +152,7 @@ export function displayNodeProperties(node) {
   const styleField = document.createElement("fieldset");
 
   // Properties, states and responsive rules in collapsible sections.
-  new StyleEditor(styleField, {
+  const styleEditor = new StyleEditor(styleField, {
     value: node.style ?? null,
     states: styleStates,
     breakpoints,
@@ -158,6 +167,11 @@ export function displayNodeProperties(node) {
   markSearchable(styleField, "style");
 
   panel.appendChild(styleField);
+
+  // The element's effects are part of its style; its animation has its own
+  // fields. Neither is filtered by the search.
+  renderEffectsEditor(panel, node, styleEditor);
+  renderMotionEditor(panel, node);
 
   // Filters the component's fields by name. The Data Context box always
   // stays, and nothing inside it or the Style box is filtered.

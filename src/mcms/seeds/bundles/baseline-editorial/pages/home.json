@@ -1,91 +1,119 @@
 {
   "version": 1,
   "tree": {
-    "id": "21460081-173f-507b-b4e1-d7233fa83607",
+    "id": "22bb7d97-f08d-5003-9665-0c495ece6388",
     "component_id": "empty",
     "values": {
-      "id": "21460081-173f-507b-b4e1-d7233fa83607"
+      "id": "22bb7d97-f08d-5003-9665-0c495ece6388"
     },
     "style": {},
     "children": [
       {
-        "id": "11d54468-af64-506f-aacb-b077e8c32695",
+        "id": "1e7c6364-19e5-5022-abfa-d80263c49fa4",
         "component_id": "section",
         "values": {
-          "id": "11d54468-af64-506f-aacb-b077e8c32695"
+          "variant": "hero",
+          "id": "1e7c6364-19e5-5022-abfa-d80263c49fa4"
         },
         "style": {},
         "children": [
           {
-            "id": "6b49c829-bdd7-55b9-a8e9-65f3bc9f4f7c",
+            "id": "11d54468-af64-506f-aacb-b077e8c32695",
             "component_id": "container",
             "values": {
               "variant": "narrow",
-              "id": "6b49c829-bdd7-55b9-a8e9-65f3bc9f4f7c"
+              "id": "11d54468-af64-506f-aacb-b077e8c32695"
             },
             "style": {},
             "children": [
               {
-                "id": "76451c50-c4cf-5c4a-b921-ba8255c11b67",
-                "component_id": "heading",
-                "values": {
-                  "level": 1,
-                  "content": "Stories worth the time it takes to read them",
-                  "id": "76451c50-c4cf-5c4a-b921-ba8255c11b67"
-                },
-                "style": {},
-                "children": []
-              },
-              {
                 "id": "88c8e050-2ab7-5e9c-b99f-3f406b106726",
-                "component_id": "paragraph",
-                "values": {
-                  "content": "For reading: serif type, warm paper, generous measure. Every colour, size and corner on this page comes from the theme's role tokens.",
-                  "id": "88c8e050-2ab7-5e9c-b99f-3f406b106726"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "id": "451d70ef-e527-5590-9f6a-2e54ff493204",
                 "component_id": "cluster",
                 "values": {
-                  "id": "451d70ef-e527-5590-9f6a-2e54ff493204"
+                  "variant": "center",
+                  "motion": "fade-in",
+                  "motion_trigger": "load",
+                  "id": "88c8e050-2ab7-5e9c-b99f-3f406b106726"
                 },
                 "style": {},
                 "children": [
                   {
-                    "id": "3c6d1d75-d86c-5bf8-8487-0c3b8977000a",
-                    "component_id": "link",
+                    "id": "76451c50-c4cf-5c4a-b921-ba8255c11b67",
+                    "component_id": "badge",
                     "values": {
-                      "href": "/contact/",
-                      "content": "Get in touch",
-                      "variant": "button",
-                      "id": "3c6d1d75-d86c-5bf8-8487-0c3b8977000a"
+                      "content": "Issue 42, winter",
+                      "variant": "accent",
+                      "id": "76451c50-c4cf-5c4a-b921-ba8255c11b67"
                     },
                     "style": {},
                     "children": []
+                  }
+                ]
+              },
+              {
+                "id": "3c6d1d75-d86c-5bf8-8487-0c3b8977000a",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "Stories worth the time it takes to read them",
+                  "motion": "fade-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "100ms",
+                  "id": "3c6d1d75-d86c-5bf8-8487-0c3b8977000a"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "20a03e0c-45d9-5039-9815-b28157a3b6da",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Long reads on cities, craft and the people who keep both going, published every other Sunday.",
+                  "variant": "lead",
+                  "motion": "fade-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "200ms",
+                  "id": "20a03e0c-45d9-5039-9815-b28157a3b6da"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "6b49c829-bdd7-55b9-a8e9-65f3bc9f4f7c",
+                "component_id": "cluster",
+                "values": {
+                  "variant": "center",
+                  "motion": "fade-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "300ms",
+                  "id": "6b49c829-bdd7-55b9-a8e9-65f3bc9f4f7c"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "2a2714b3-8729-5a7a-bba1-0d697a0e8ead",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#508622f6-b6e4-59d1-89c3-7d4b8a9ae624",
+                      "content": "Get in touch",
+                      "variant": "button",
+                      "id": "2a2714b3-8729-5a7a-bba1-0d697a0e8ead"
+                    },
+                    "style": {
+                      "effects": [
+                        "glow"
+                      ]
+                    },
+                    "children": []
                   },
                   {
-                    "id": "20a03e0c-45d9-5039-9815-b28157a3b6da",
+                    "id": "451d70ef-e527-5590-9f6a-2e54ff493204",
                     "component_id": "button",
                     "values": {
                       "content": "Learn more",
                       "type": "button",
                       "variant": "secondary",
-                      "id": "20a03e0c-45d9-5039-9815-b28157a3b6da"
-                    },
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "id": "2a2714b3-8729-5a7a-bba1-0d697a0e8ead",
-                    "component_id": "button",
-                    "values": {
-                      "content": "Ghost",
-                      "type": "button",
-                      "variant": "ghost",
-                      "id": "2a2714b3-8729-5a7a-bba1-0d697a0e8ead"
+                      "id": "451d70ef-e527-5590-9f6a-2e54ff493204"
                     },
                     "style": {},
                     "children": []
@@ -97,121 +125,149 @@
         ]
       },
       {
-        "id": "a598a927-5a71-587d-a021-d34b7cf79711",
+        "id": "66d3ca61-5b4e-56ae-ab7b-3f0d5a4c5b22",
         "component_id": "section",
         "values": {
-          "variant": "alt",
-          "id": "a598a927-5a71-587d-a021-d34b7cf79711"
+          "id": "66d3ca61-5b4e-56ae-ab7b-3f0d5a4c5b22"
         },
         "style": {},
         "children": [
           {
-            "id": "77aa15d8-07b9-5324-9953-bcc6396a59a3",
+            "id": "27dedd66-d6d9-5d7e-9994-0e9c3036d250",
             "component_id": "container",
             "values": {
-              "id": "77aa15d8-07b9-5324-9953-bcc6396a59a3"
+              "id": "27dedd66-d6d9-5d7e-9994-0e9c3036d250"
             },
             "style": {},
             "children": [
               {
-                "id": "b0b2c03d-2c89-598b-be20-65bea5f1dcbd",
+                "id": "6d2eb32e-e65c-5e5c-9b8c-c9dea948c137",
                 "component_id": "heading",
                 "values": {
                   "level": 2,
                   "content": "What we do",
-                  "id": "b0b2c03d-2c89-598b-be20-65bea5f1dcbd"
+                  "motion": "rise-in",
+                  "motion_trigger": "in-view",
+                  "id": "6d2eb32e-e65c-5e5c-9b8c-c9dea948c137"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "bb45fc83-52ae-5d29-9fc2-cbcf7549a6e0",
+                "id": "4b95b5bf-2bc0-5509-9eca-71286431d985",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Three things, done properly.",
+                  "variant": "muted",
+                  "motion": "rise-in",
+                  "motion_trigger": "in-view",
+                  "motion_delay": "100ms",
+                  "id": "4b95b5bf-2bc0-5509-9eca-71286431d985"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "a598a927-5a71-587d-a021-d34b7cf79711",
                 "component_id": "grid",
                 "values": {
-                  "id": "bb45fc83-52ae-5d29-9fc2-cbcf7549a6e0"
+                  "id": "a598a927-5a71-587d-a021-d34b7cf79711"
                 },
                 "style": {},
                 "children": [
                   {
-                    "id": "8b217f3b-0f81-5983-8f7a-63339f541990",
+                    "id": "4f0787b6-ed64-50e8-8699-a7c419eaf77b",
                     "component_id": "article",
                     "values": {
                       "variant": "card",
-                      "id": "8b217f3b-0f81-5983-8f7a-63339f541990"
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "id": "4f0787b6-ed64-50e8-8699-a7c419eaf77b"
                     },
-                    "style": {},
+                    "style": {
+                      "effects": [
+                        "raised"
+                      ]
+                    },
                     "children": [
                       {
-                        "id": "6d2eb32e-e65c-5e5c-9b8c-c9dea948c137",
+                        "id": "0e77b3b9-b9a9-5c55-abe4-0888726ef712",
                         "component_id": "badge",
                         "values": {
-                          "content": "New",
+                          "content": "01",
                           "variant": "accent",
-                          "id": "6d2eb32e-e65c-5e5c-9b8c-c9dea948c137"
-                        },
-                        "style": {},
-                        "children": []
-                      },
-                      {
-                        "id": "4b95b5bf-2bc0-5509-9eca-71286431d985",
-                        "component_id": "heading",
-                        "values": {
-                          "level": 3,
-                          "content": "Plan",
-                          "id": "4b95b5bf-2bc0-5509-9eca-71286431d985"
-                        },
-                        "style": {},
-                        "children": []
-                      },
-                      {
-                        "id": "0e77b3b9-b9a9-5c55-abe4-0888726ef712",
-                        "component_id": "paragraph",
-                        "values": {
-                          "content": "We start by listening, then write down what success looks like.",
                           "id": "0e77b3b9-b9a9-5c55-abe4-0888726ef712"
                         },
                         "style": {},
                         "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "id": "19193b64-8d4e-5845-93b0-cfbbfed3a0eb",
-                    "component_id": "article",
-                    "values": {
-                      "variant": "card",
-                      "id": "19193b64-8d4e-5845-93b0-cfbbfed3a0eb"
-                    },
-                    "style": {},
-                    "children": [
+                      },
+                      {
+                        "id": "8b217f3b-0f81-5983-8f7a-63339f541990",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Essays",
+                          "id": "8b217f3b-0f81-5983-8f7a-63339f541990"
+                        },
+                        "style": {},
+                        "children": []
+                      },
                       {
                         "id": "edf3dff3-0423-5d14-84f0-4e3443a8fd11",
-                        "component_id": "badge",
+                        "component_id": "paragraph",
                         "values": {
-                          "content": "Popular",
-                          "variant": "success",
+                          "content": "Arguments made slowly, with footnotes you will want to read.",
                           "id": "edf3dff3-0423-5d14-84f0-4e3443a8fd11"
                         },
                         "style": {},
                         "children": []
-                      },
+                      }
+                    ]
+                  },
+                  {
+                    "id": "08563653-f471-56f5-808b-d83c160a9c40",
+                    "component_id": "article",
+                    "values": {
+                      "variant": "card",
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "120ms",
+                      "id": "08563653-f471-56f5-808b-d83c160a9c40"
+                    },
+                    "style": {
+                      "effects": [
+                        "raised"
+                      ]
+                    },
+                    "children": [
                       {
-                        "id": "4f0787b6-ed64-50e8-8699-a7c419eaf77b",
-                        "component_id": "heading",
+                        "id": "aea21088-f64b-557f-859c-484d97f18181",
+                        "component_id": "badge",
                         "values": {
-                          "level": 3,
-                          "content": "Make",
-                          "id": "4f0787b6-ed64-50e8-8699-a7c419eaf77b"
+                          "content": "02",
+                          "variant": "success",
+                          "id": "aea21088-f64b-557f-859c-484d97f18181"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "aea21088-f64b-557f-859c-484d97f18181",
+                        "id": "19193b64-8d4e-5845-93b0-cfbbfed3a0eb",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Profiles",
+                          "id": "19193b64-8d4e-5845-93b0-cfbbfed3a0eb"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "ffad43e9-9045-5ca0-9201-691fca9bad38",
                         "component_id": "paragraph",
                         "values": {
-                          "content": "Small steps, shown early, so nothing surprises anyone.",
-                          "id": "aea21088-f64b-557f-859c-484d97f18181"
+                          "content": "Time spent with people who are very good at one thing.",
+                          "id": "ffad43e9-9045-5ca0-9201-691fca9bad38"
                         },
                         "style": {},
                         "children": []
@@ -219,42 +275,49 @@
                     ]
                   },
                   {
-                    "id": "e3a18bfd-d16e-5a14-928f-f4415a4a38cb",
+                    "id": "77aa15d8-07b9-5324-9953-bcc6396a59a3",
                     "component_id": "article",
                     "values": {
                       "variant": "card",
-                      "id": "e3a18bfd-d16e-5a14-928f-f4415a4a38cb"
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "240ms",
+                      "id": "77aa15d8-07b9-5324-9953-bcc6396a59a3"
                     },
-                    "style": {},
+                    "style": {
+                      "effects": [
+                        "raised"
+                      ]
+                    },
                     "children": [
                       {
-                        "id": "ffad43e9-9045-5ca0-9201-691fca9bad38",
+                        "id": "39dab5e1-c1eb-5b95-a766-02b2f95ec104",
                         "component_id": "badge",
                         "values": {
-                          "content": "Ongoing",
+                          "content": "03",
                           "variant": "warning",
-                          "id": "ffad43e9-9045-5ca0-9201-691fca9bad38"
+                          "id": "39dab5e1-c1eb-5b95-a766-02b2f95ec104"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "08563653-f471-56f5-808b-d83c160a9c40",
+                        "id": "e3a18bfd-d16e-5a14-928f-f4415a4a38cb",
                         "component_id": "heading",
                         "values": {
                           "level": 3,
-                          "content": "Care",
-                          "id": "08563653-f471-56f5-808b-d83c160a9c40"
+                          "content": "Letters",
+                          "id": "e3a18bfd-d16e-5a14-928f-f4415a4a38cb"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "39dab5e1-c1eb-5b95-a766-02b2f95ec104",
+                        "id": "bb45fc83-52ae-5d29-9fc2-cbcf7549a6e0",
                         "component_id": "paragraph",
                         "values": {
-                          "content": "After launch we keep things fast, safe and up to date.",
-                          "id": "39dab5e1-c1eb-5b95-a766-02b2f95ec104"
+                          "content": "Readers write back. The best letters run in the next issue.",
+                          "id": "bb45fc83-52ae-5d29-9fc2-cbcf7549a6e0"
                         },
                         "style": {},
                         "children": []
@@ -268,61 +331,231 @@
         ]
       },
       {
-        "id": "ac5a25fc-7a11-5e45-8005-1fc1dfa9834f",
+        "id": "26fc92d6-d7cb-5af2-8223-acb9c8299f15",
         "component_id": "section",
         "values": {
-          "id": "ac5a25fc-7a11-5e45-8005-1fc1dfa9834f"
+          "variant": "alt",
+          "id": "26fc92d6-d7cb-5af2-8223-acb9c8299f15"
         },
         "style": {},
         "children": [
           {
-            "id": "da4e123b-db1e-5360-9a71-693a0625f1ce",
+            "id": "dc2bab8b-bcdf-5499-aea2-d9c1acb88e94",
             "component_id": "container",
             "values": {
-              "variant": "narrow",
-              "id": "da4e123b-db1e-5360-9a71-693a0625f1ce"
+              "id": "dc2bab8b-bcdf-5499-aea2-d9c1acb88e94"
             },
             "style": {},
             "children": [
               {
-                "id": "27dedd66-d6d9-5d7e-9994-0e9c3036d250",
-                "component_id": "heading",
+                "id": "5937bcd1-07ff-56e0-8a43-2a0c25fc7c9b",
+                "component_id": "row",
                 "values": {
-                  "level": 2,
-                  "content": "Good to know",
-                  "id": "27dedd66-d6d9-5d7e-9994-0e9c3036d250"
+                  "id": "5937bcd1-07ff-56e0-8a43-2a0c25fc7c9b"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "da4e123b-db1e-5360-9a71-693a0625f1ce",
+                    "component_id": "column",
+                    "values": {
+                      "motion": "fade-in",
+                      "motion_trigger": "in-view",
+                      "id": "da4e123b-db1e-5360-9a71-693a0625f1ce"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "53675e44-e91c-5c3d-92a4-2b7a1d5a15d5",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 2,
+                          "content": "A small magazine, on purpose",
+                          "id": "53675e44-e91c-5c3d-92a4-2b7a1d5a15d5"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "ed0f4207-8115-5734-abcb-0402769ce6b5",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Four editors, a few dozen writers and no algorithm. We publish less than most, and we take our time with every piece.",
+                          "variant": "lead",
+                          "id": "ed0f4207-8115-5734-abcb-0402769ce6b5"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "2dcbed15-e9fc-5840-a937-49d177f386a6",
+                    "component_id": "column",
+                    "values": {
+                      "motion": "fade-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "150ms",
+                      "id": "2dcbed15-e9fc-5840-a937-49d177f386a6"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "343e2b60-a5d7-57d8-a17e-25694225dd59",
+                        "component_id": "grid",
+                        "values": {
+                          "id": "343e2b60-a5d7-57d8-a17e-25694225dd59"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "a25b9d6a-649c-5376-a0c3-0b7eebbc0a6f",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "a25b9d6a-649c-5376-a0c3-0b7eebbc0a6f"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "ac5a25fc-7a11-5e45-8005-1fc1dfa9834f",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "42",
+                                  "id": "ac5a25fc-7a11-5e45-8005-1fc1dfa9834f"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "7f489403-45e7-5007-a685-2971965f5079",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "issues so far",
+                                  "variant": "muted",
+                                  "id": "7f489403-45e7-5007-a685-2971965f5079"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "21460081-173f-507b-b4e1-d7233fa83607",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "21460081-173f-507b-b4e1-d7233fa83607"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "2bcb16af-3bd3-55f7-b4e3-8441f012e47b",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "18 min",
+                                  "id": "2bcb16af-3bd3-55f7-b4e3-8441f012e47b"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "6e47710e-2dc6-5e49-9661-cfec95741d99",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "average read",
+                                  "variant": "muted",
+                                  "id": "6e47710e-2dc6-5e49-9661-cfec95741d99"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "104ab1d0-b924-5110-a27b-84f049d8a194",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "104ab1d0-b924-5110-a27b-84f049d8a194"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "75f1d7b7-e683-565d-9f17-12d1526bb5ce",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "0",
+                                  "id": "75f1d7b7-e683-565d-9f17-12d1526bb5ce"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "9d6148b3-e69b-5029-9020-aaad003b7ea8",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "adverts",
+                                  "variant": "muted",
+                                  "id": "9d6148b3-e69b-5029-9020-aaad003b7ea8"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "03646c6f-9e59-51b0-982e-a5b4918a11ca",
+        "component_id": "section",
+        "values": {
+          "id": "03646c6f-9e59-51b0-982e-a5b4918a11ca"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "b85554c2-3833-5b1c-b32e-94492d72b4de",
+            "component_id": "container",
+            "values": {
+              "variant": "narrow",
+              "id": "b85554c2-3833-5b1c-b32e-94492d72b4de"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "91ec6873-1a63-54d6-8908-2bc67bd9a2d9",
+                "component_id": "blockquote",
+                "values": {
+                  "content": "The only magazine I finish. Every single issue.",
+                  "motion": "fade-in",
+                  "motion_trigger": "in-view",
+                  "id": "91ec6873-1a63-54d6-8908-2bc67bd9a2d9"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "53675e44-e91c-5c3d-92a4-2b7a1d5a15d5",
-                "component_id": "alert",
+                "id": "da4c736b-b292-5113-a72d-4139b3461a79",
+                "component_id": "paragraph",
                 "values": {
-                  "variant": "info",
-                  "data-key": "alert",
-                  "id": "53675e44-e91c-5c3d-92a4-2b7a1d5a15d5"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "id": "a18b0805-b7bb-5766-a624-c0cfdcececb5",
-                    "component_id": "paragraph",
-                    "values": {
-                      "content": "Alerts come in info, success, warning and danger variants.",
-                      "id": "a18b0805-b7bb-5766-a624-c0cfdcececb5"
-                    },
-                    "style": {},
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "ed0f4207-8115-5734-abcb-0402769ce6b5",
-                "component_id": "blockquote",
-                "values": {
-                  "content": "The best way to see a theme is to read a page set in it.",
-                  "id": "ed0f4207-8115-5734-abcb-0402769ce6b5"
+                  "content": "— A reader in Lisbon",
+                  "variant": "muted",
+                  "motion": "fade-in",
+                  "motion_trigger": "in-view",
+                  "motion_delay": "150ms",
+                  "id": "da4c736b-b292-5113-a72d-4139b3461a79"
                 },
                 "style": {},
                 "children": []
@@ -332,42 +565,71 @@
         ]
       },
       {
-        "id": "6e47710e-2dc6-5e49-9661-cfec95741d99",
+        "id": "508622f6-b6e4-59d1-89c3-7d4b8a9ae624",
         "component_id": "section",
         "values": {
           "variant": "inverse",
-          "id": "6e47710e-2dc6-5e49-9661-cfec95741d99"
+          "id": "508622f6-b6e4-59d1-89c3-7d4b8a9ae624"
         },
         "style": {},
         "children": [
           {
-            "id": "2bcb16af-3bd3-55f7-b4e3-8441f012e47b",
+            "id": "cee2a152-6b9a-5a91-a961-2d40ab1fa190",
             "component_id": "container",
             "values": {
-              "id": "2bcb16af-3bd3-55f7-b4e3-8441f012e47b"
+              "variant": "narrow",
+              "motion": "fade-in",
+              "motion_trigger": "in-view",
+              "id": "cee2a152-6b9a-5a91-a961-2d40ab1fa190"
             },
             "style": {},
             "children": [
               {
-                "id": "7f489403-45e7-5007-a685-2971965f5079",
+                "id": "988d4efe-c94e-5d42-8355-075cf458edc7",
                 "component_id": "heading",
                 "values": {
                   "level": 2,
-                  "content": "Ready when you are",
-                  "id": "7f489403-45e7-5007-a685-2971965f5079"
+                  "content": "Get the next issue",
+                  "id": "988d4efe-c94e-5d42-8355-075cf458edc7"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "a25b9d6a-649c-5376-a0c3-0b7eebbc0a6f",
+                "id": "c7747a7e-9dee-5c28-a8a2-ecf53361b14f",
                 "component_id": "paragraph",
                 "values": {
-                  "content": "An inverse section, for a closing call to action.",
-                  "id": "a25b9d6a-649c-5376-a0c3-0b7eebbc0a6f"
+                  "content": "Free, every other Sunday. Leave whenever you like.",
+                  "id": "c7747a7e-9dee-5c28-a8a2-ecf53361b14f"
                 },
                 "style": {},
                 "children": []
+              },
+              {
+                "id": "d04dbd35-5645-51f3-950c-7548b3dc29c3",
+                "component_id": "cluster",
+                "values": {
+                  "id": "d04dbd35-5645-51f3-950c-7548b3dc29c3"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "8286fd28-5e0a-5061-9c3a-950d4fbc692f",
+                    "component_id": "link",
+                    "values": {
+                      "href": "mailto:hello@example.com",
+                      "content": "Email us",
+                      "variant": "button",
+                      "id": "8286fd28-5e0a-5061-9c3a-950d4fbc692f"
+                    },
+                    "style": {
+                      "effects": [
+                        "glow"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
               }
             ]
           }

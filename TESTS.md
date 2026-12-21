@@ -10,7 +10,7 @@ Run them:
 - **before every release** (all sections);
 - after a change to the editor, the admin or the public pages (the
   sections it touches, plus [Smoke](#0-smoke-test));
-- in each supported browser for sections 3 to 6: current **Chrome**,
+- in each supported browser for sections 3 to 6 and 13: current **Chrome**,
   **Firefox**, **Safari** and **Edge**.
 
 Each test has steps and the expected result. Tick it when the result is
@@ -605,6 +605,73 @@ as two sites.
 
 ---
 
+## 13. Animations and effects
+
+Uses the `baseline-business` home page loaded while setting up. First, in
+**MCMS Sites › Site settings**, choose the theme **Business** for
+*example.com* (put the original back at the end).
+
+- [ ] **13.1 Public page.** Open <http://localhost:8000/>. The hero's badge,
+  heading, text and buttons rise into place one after another. Scroll down
+  slowly: the "What we do" heading and the three cards appear as each comes
+  into view (the cards one after another); the two halves of the grey
+  section slide in from the left and the right; the closing section zooms
+  in. Scrolling back up does not play them again.
+- [ ] **13.2 Effects.** Point at a card: it lifts and its shadow deepens.
+  Point at **Contact** in the header and **Get in touch**: an accent ring
+  appears. Tab to them with the keyboard: the ring shows on focus too.
+- [ ] **13.3 Navigation.** Click **Services**, **About** and **Contact** in
+  the header: the page scrolls smoothly to each section, which is not
+  hidden under the header. **Back to top** in the footer goes back up.
+- [ ] **13.4 Reduced motion.** Turn on reduced motion (Windows: *Settings ›
+  Accessibility › Visual effects › Animation effects* off; macOS: *System
+  Settings › Accessibility › Display › Reduce motion*; or Chrome DevTools ›
+  Rendering › *Emulate CSS media feature prefers-reduced-motion*). Reload:
+  everything is shown at once, nothing moves, cards do not lift. Turn it
+  off again.
+- [ ] **13.5 Without JavaScript.** Disable JavaScript for the site (DevTools
+  › Settings › Debugger › *Disable JavaScript*) and reload: every element
+  is visible (the animations play once, on load). Enable it again.
+- [ ] **13.6 Element animation.** Open the home page in the editor and
+  select the quote. Its properties have **Effects** and **Animation**
+  sections below **Style**, and the `motion` fields are not listed with the
+  other fields. **Animation** lists the theme's animations. Choose
+  `zoom-in`: the canvas plays it; **Play** plays it again. Type `fast` as
+  the **Delay**: the field is outlined in red and nothing is saved; type
+  `200ms`: it is saved. Set **Plays** to *Repeat continuously*: it keeps
+  playing. Set the animation back to **None**.
+- [ ] **13.7 Element effects.** With the quote selected, tick `raised` under
+  **Effects**: the quote gets a shadow on the canvas. Add a property under
+  **Style › Properties** (`padding` = `var(--space-lg)`): the shadow stays
+  (the effect is kept). Untick `raised`; publish and check the public page.
+- [ ] **13.8 Theme editor: animations.** **Edit with MCMS** on a copy of
+  *Business* (clone it as in 6.1). The tree has **Animations** and
+  **Effects**. The sample page ends with an **Animations** section (a card
+  per animation) and an **Effects** section (a card per effect). Open
+  `rise-in`: its keyframes `from` and `to` are listed with their
+  properties. **Play on the sample page** scrolls to its card and plays
+  it. Change `opacity` under `from` to `0.3`: the card plays from a
+  half-visible start (after **Play**). **Add keyframe** `50%`, then **Add
+  property** `transform` = `translateY(-0.5rem)`: the card overshoots on
+  **Play**. Undo (Ctrl+Z) removes the change.
+- [ ] **13.9 Theme editor: add and delete.** **Add Animation** `pop-in`,
+  starting from *Zoom in*: it appears in the tree, selected, and on the
+  sample page. Type `Pop In` as a name: refused (lowercase letters, digits
+  and `-`). **Add Effect** `dim`, then under **Properties** add `opacity` =
+  `0.85` and under **States** `hover` with `opacity` = `1`: the `dim` card
+  on the sample page is faded until pointed at. Open the `header` style and
+  tick `dim` under **Effects**: the preview's header fades. Open `dim` and
+  **Delete effect**: refused, naming `styles.header.effects`. Untick it in
+  the header, delete `dim` again: it is gone. **Save**, reload: `pop-in` is
+  still there.
+- [ ] **13.10 Other themes.** Load the other baselines on the second site of
+  section 12 (or look at them in the theme editor's sample page):
+  `baseline-product` and `baseline-portfolio` have a see-through blurred
+  header over the page as it scrolls (`glass`); `baseline-minimal` moves
+  nothing on hover (its `lift` only darkens the border).
+
+---
+
 ## Recording a run
 
 Copy this into the release issue or pull request.
@@ -616,7 +683,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13
 Failed tests (id, browser, what happened, error id):
 
 Notes:

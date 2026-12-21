@@ -43,6 +43,10 @@ def test_option_defines_expected_fields() -> None:
     expected_fields = {
         "id",
         "no_translate",
+        "motion",
+        "motion_trigger",
+        "motion_duration",
+        "motion_delay",
         "content",
         "value",
         "selected",

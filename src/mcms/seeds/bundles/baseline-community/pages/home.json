@@ -1,91 +1,119 @@
 {
   "version": 1,
   "tree": {
-    "id": "38ea2342-ad10-5212-a194-a0c52f977d49",
+    "id": "875fa255-725c-5f79-abfa-9a1892db63b5",
     "component_id": "empty",
     "values": {
-      "id": "38ea2342-ad10-5212-a194-a0c52f977d49"
+      "id": "875fa255-725c-5f79-abfa-9a1892db63b5"
     },
     "style": {},
     "children": [
       {
-        "id": "7f78f331-a71d-5cb7-9670-d2b52fb3c4bc",
+        "id": "a25ddb3b-160a-5fe1-9dca-4303dff340e6",
         "component_id": "section",
         "values": {
-          "id": "7f78f331-a71d-5cb7-9670-d2b52fb3c4bc"
+          "variant": "hero",
+          "id": "a25ddb3b-160a-5fe1-9dca-4303dff340e6"
         },
         "style": {},
         "children": [
           {
-            "id": "82549a77-b2df-5c45-8307-e077e1e4ef19",
+            "id": "7f78f331-a71d-5cb7-9670-d2b52fb3c4bc",
             "component_id": "container",
             "values": {
               "variant": "narrow",
-              "id": "82549a77-b2df-5c45-8307-e077e1e4ef19"
+              "id": "7f78f331-a71d-5cb7-9670-d2b52fb3c4bc"
             },
             "style": {},
             "children": [
               {
-                "id": "06241874-101e-5f54-94c9-9f71cbe5c150",
-                "component_id": "heading",
-                "values": {
-                  "level": 1,
-                  "content": "Neighbours helping neighbours since 2009",
-                  "id": "06241874-101e-5f54-94c9-9f71cbe5c150"
-                },
-                "style": {},
-                "children": []
-              },
-              {
                 "id": "41d1e188-eb3a-5277-ba0c-3aea6fc0d1b1",
-                "component_id": "paragraph",
-                "values": {
-                  "content": "Warm and welcoming: green accent, round buttons, larger text. Every colour, size and corner on this page comes from the theme's role tokens.",
-                  "id": "41d1e188-eb3a-5277-ba0c-3aea6fc0d1b1"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "id": "1a39a6b6-a55b-5fa4-9286-24ae0d52c10b",
                 "component_id": "cluster",
                 "values": {
-                  "id": "1a39a6b6-a55b-5fa4-9286-24ae0d52c10b"
+                  "variant": "center",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "id": "41d1e188-eb3a-5277-ba0c-3aea6fc0d1b1"
                 },
                 "style": {},
                 "children": [
                   {
-                    "id": "80aa87fa-38bf-5be6-92c3-b138ce585d06",
-                    "component_id": "link",
+                    "id": "06241874-101e-5f54-94c9-9f71cbe5c150",
+                    "component_id": "badge",
                     "values": {
-                      "href": "/contact/",
-                      "content": "Get in touch",
-                      "variant": "button",
-                      "id": "80aa87fa-38bf-5be6-92c3-b138ce585d06"
+                      "content": "Open to everyone",
+                      "variant": "accent",
+                      "id": "06241874-101e-5f54-94c9-9f71cbe5c150"
                     },
                     "style": {},
                     "children": []
+                  }
+                ]
+              },
+              {
+                "id": "80aa87fa-38bf-5be6-92c3-b138ce585d06",
+                "component_id": "heading",
+                "values": {
+                  "level": 1,
+                  "content": "Neighbours helping neighbours since 2009",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "100ms",
+                  "id": "80aa87fa-38bf-5be6-92c3-b138ce585d06"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "2dfe6392-06e5-54c1-9214-c44456af1638",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "A food bank, a tool library and a Saturday repair café, all run by volunteers from the neighbourhood.",
+                  "variant": "lead",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "200ms",
+                  "id": "2dfe6392-06e5-54c1-9214-c44456af1638"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "82549a77-b2df-5c45-8307-e077e1e4ef19",
+                "component_id": "cluster",
+                "values": {
+                  "variant": "center",
+                  "motion": "rise-in",
+                  "motion_trigger": "load",
+                  "motion_delay": "300ms",
+                  "id": "82549a77-b2df-5c45-8307-e077e1e4ef19"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "a61cec25-7b8c-5132-9c48-b39955f1c40f",
+                    "component_id": "link",
+                    "values": {
+                      "href": "#b39a1127-ada4-5fa2-8a03-54c291dc313c",
+                      "content": "Get in touch",
+                      "variant": "button",
+                      "id": "a61cec25-7b8c-5132-9c48-b39955f1c40f"
+                    },
+                    "style": {
+                      "effects": [
+                        "glow"
+                      ]
+                    },
+                    "children": []
                   },
                   {
-                    "id": "2dfe6392-06e5-54c1-9214-c44456af1638",
+                    "id": "1a39a6b6-a55b-5fa4-9286-24ae0d52c10b",
                     "component_id": "button",
                     "values": {
                       "content": "Learn more",
                       "type": "button",
                       "variant": "secondary",
-                      "id": "2dfe6392-06e5-54c1-9214-c44456af1638"
-                    },
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "id": "a61cec25-7b8c-5132-9c48-b39955f1c40f",
-                    "component_id": "button",
-                    "values": {
-                      "content": "Ghost",
-                      "type": "button",
-                      "variant": "ghost",
-                      "id": "a61cec25-7b8c-5132-9c48-b39955f1c40f"
+                      "id": "1a39a6b6-a55b-5fa4-9286-24ae0d52c10b"
                     },
                     "style": {},
                     "children": []
@@ -97,121 +125,149 @@
         ]
       },
       {
-        "id": "ceab2f68-d69c-5d0f-911b-42a122324bcf",
+        "id": "c965659b-0f6d-5f03-ab53-18281baa17fc",
         "component_id": "section",
         "values": {
-          "variant": "alt",
-          "id": "ceab2f68-d69c-5d0f-911b-42a122324bcf"
+          "id": "c965659b-0f6d-5f03-ab53-18281baa17fc"
         },
         "style": {},
         "children": [
           {
-            "id": "f0ebdcb8-8b2d-54ea-90d7-0edf72f542af",
+            "id": "d0adedfd-9329-5b9c-8258-697b103fd3e1",
             "component_id": "container",
             "values": {
-              "id": "f0ebdcb8-8b2d-54ea-90d7-0edf72f542af"
+              "id": "d0adedfd-9329-5b9c-8258-697b103fd3e1"
             },
             "style": {},
             "children": [
               {
-                "id": "968960cc-6dfc-53b1-a1bc-24920d9dc2d3",
+                "id": "99e5d7f3-6712-5cd2-831c-62f5651efcb9",
                 "component_id": "heading",
                 "values": {
                   "level": 2,
                   "content": "What we do",
-                  "id": "968960cc-6dfc-53b1-a1bc-24920d9dc2d3"
+                  "motion": "zoom-in",
+                  "motion_trigger": "in-view",
+                  "id": "99e5d7f3-6712-5cd2-831c-62f5651efcb9"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "fa21c425-1e15-514f-9521-7e8b4b76a337",
+                "id": "f71ddebe-3d0c-5e01-8aa2-03b0cab341e5",
+                "component_id": "paragraph",
+                "values": {
+                  "content": "Three things, done properly.",
+                  "variant": "muted",
+                  "motion": "zoom-in",
+                  "motion_trigger": "in-view",
+                  "motion_delay": "100ms",
+                  "id": "f71ddebe-3d0c-5e01-8aa2-03b0cab341e5"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "id": "ceab2f68-d69c-5d0f-911b-42a122324bcf",
                 "component_id": "grid",
                 "values": {
-                  "id": "fa21c425-1e15-514f-9521-7e8b4b76a337"
+                  "id": "ceab2f68-d69c-5d0f-911b-42a122324bcf"
                 },
                 "style": {},
                 "children": [
                   {
-                    "id": "6769f98d-3fcd-55ba-ad30-6e2a70e443bb",
+                    "id": "008ef843-4637-5920-8928-abc63c84abcc",
                     "component_id": "article",
                     "values": {
                       "variant": "card",
-                      "id": "6769f98d-3fcd-55ba-ad30-6e2a70e443bb"
+                      "motion": "zoom-in",
+                      "motion_trigger": "in-view",
+                      "id": "008ef843-4637-5920-8928-abc63c84abcc"
                     },
-                    "style": {},
+                    "style": {
+                      "effects": [
+                        "grow"
+                      ]
+                    },
                     "children": [
                       {
-                        "id": "99e5d7f3-6712-5cd2-831c-62f5651efcb9",
+                        "id": "6343bb0a-0a9c-5e1d-abd2-0b50a3b845c9",
                         "component_id": "badge",
                         "values": {
-                          "content": "New",
+                          "content": "01",
                           "variant": "accent",
-                          "id": "99e5d7f3-6712-5cd2-831c-62f5651efcb9"
-                        },
-                        "style": {},
-                        "children": []
-                      },
-                      {
-                        "id": "f71ddebe-3d0c-5e01-8aa2-03b0cab341e5",
-                        "component_id": "heading",
-                        "values": {
-                          "level": 3,
-                          "content": "Plan",
-                          "id": "f71ddebe-3d0c-5e01-8aa2-03b0cab341e5"
-                        },
-                        "style": {},
-                        "children": []
-                      },
-                      {
-                        "id": "6343bb0a-0a9c-5e1d-abd2-0b50a3b845c9",
-                        "component_id": "paragraph",
-                        "values": {
-                          "content": "We start by listening, then write down what success looks like.",
                           "id": "6343bb0a-0a9c-5e1d-abd2-0b50a3b845c9"
                         },
                         "style": {},
                         "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "id": "01419d5b-53c3-5d4d-af4f-f380a5e719d7",
-                    "component_id": "article",
-                    "values": {
-                      "variant": "card",
-                      "id": "01419d5b-53c3-5d4d-af4f-f380a5e719d7"
-                    },
-                    "style": {},
-                    "children": [
+                      },
+                      {
+                        "id": "6769f98d-3fcd-55ba-ad30-6e2a70e443bb",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Food bank",
+                          "id": "6769f98d-3fcd-55ba-ad30-6e2a70e443bb"
+                        },
+                        "style": {},
+                        "children": []
+                      },
                       {
                         "id": "3cca7d64-0816-583e-b588-e0dc4b5744b6",
-                        "component_id": "badge",
+                        "component_id": "paragraph",
                         "values": {
-                          "content": "Popular",
-                          "variant": "success",
+                          "content": "Fresh and dry food every Tuesday and Friday, no questions asked.",
                           "id": "3cca7d64-0816-583e-b588-e0dc4b5744b6"
                         },
                         "style": {},
                         "children": []
-                      },
+                      }
+                    ]
+                  },
+                  {
+                    "id": "ddebde40-1ec7-5d17-afe4-51396361001f",
+                    "component_id": "article",
+                    "values": {
+                      "variant": "card",
+                      "motion": "zoom-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "120ms",
+                      "id": "ddebde40-1ec7-5d17-afe4-51396361001f"
+                    },
+                    "style": {
+                      "effects": [
+                        "grow"
+                      ]
+                    },
+                    "children": [
                       {
-                        "id": "008ef843-4637-5920-8928-abc63c84abcc",
-                        "component_id": "heading",
+                        "id": "8534c26d-314a-5dac-b1c9-c9d49e5c1e27",
+                        "component_id": "badge",
                         "values": {
-                          "level": 3,
-                          "content": "Make",
-                          "id": "008ef843-4637-5920-8928-abc63c84abcc"
+                          "content": "02",
+                          "variant": "success",
+                          "id": "8534c26d-314a-5dac-b1c9-c9d49e5c1e27"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "8534c26d-314a-5dac-b1c9-c9d49e5c1e27",
+                        "id": "01419d5b-53c3-5d4d-af4f-f380a5e719d7",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 3,
+                          "content": "Tool library",
+                          "id": "01419d5b-53c3-5d4d-af4f-f380a5e719d7"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "5ebf83b9-b8f6-59a7-8518-73e4e93c73f8",
                         "component_id": "paragraph",
                         "values": {
-                          "content": "Small steps, shown early, so nothing surprises anyone.",
-                          "id": "8534c26d-314a-5dac-b1c9-c9d49e5c1e27"
+                          "content": "Borrow a drill, a ladder or a sewing machine for a week.",
+                          "id": "5ebf83b9-b8f6-59a7-8518-73e4e93c73f8"
                         },
                         "style": {},
                         "children": []
@@ -219,42 +275,49 @@
                     ]
                   },
                   {
-                    "id": "cd5c4347-6f92-5c74-b719-115227add922",
+                    "id": "f0ebdcb8-8b2d-54ea-90d7-0edf72f542af",
                     "component_id": "article",
                     "values": {
                       "variant": "card",
-                      "id": "cd5c4347-6f92-5c74-b719-115227add922"
+                      "motion": "zoom-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "240ms",
+                      "id": "f0ebdcb8-8b2d-54ea-90d7-0edf72f542af"
                     },
-                    "style": {},
+                    "style": {
+                      "effects": [
+                        "grow"
+                      ]
+                    },
                     "children": [
                       {
-                        "id": "5ebf83b9-b8f6-59a7-8518-73e4e93c73f8",
+                        "id": "9ef070d6-ffb1-54f5-9b2a-c9c066a1e820",
                         "component_id": "badge",
                         "values": {
-                          "content": "Ongoing",
+                          "content": "03",
                           "variant": "warning",
-                          "id": "5ebf83b9-b8f6-59a7-8518-73e4e93c73f8"
+                          "id": "9ef070d6-ffb1-54f5-9b2a-c9c066a1e820"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "ddebde40-1ec7-5d17-afe4-51396361001f",
+                        "id": "cd5c4347-6f92-5c74-b719-115227add922",
                         "component_id": "heading",
                         "values": {
                           "level": 3,
-                          "content": "Care",
-                          "id": "ddebde40-1ec7-5d17-afe4-51396361001f"
+                          "content": "Repair café",
+                          "id": "cd5c4347-6f92-5c74-b719-115227add922"
                         },
                         "style": {},
                         "children": []
                       },
                       {
-                        "id": "9ef070d6-ffb1-54f5-9b2a-c9c066a1e820",
+                        "id": "fa21c425-1e15-514f-9521-7e8b4b76a337",
                         "component_id": "paragraph",
                         "values": {
-                          "content": "After launch we keep things fast, safe and up to date.",
-                          "id": "9ef070d6-ffb1-54f5-9b2a-c9c066a1e820"
+                          "content": "Bring something broken. We fix it together, over tea.",
+                          "id": "fa21c425-1e15-514f-9521-7e8b4b76a337"
                         },
                         "style": {},
                         "children": []
@@ -268,61 +331,231 @@
         ]
       },
       {
-        "id": "b3f747fa-1062-5e29-bce6-a0c339721727",
+        "id": "fb26679d-1dc8-5316-89d6-4e128663ab7b",
         "component_id": "section",
         "values": {
-          "id": "b3f747fa-1062-5e29-bce6-a0c339721727"
+          "variant": "alt",
+          "id": "fb26679d-1dc8-5316-89d6-4e128663ab7b"
         },
         "style": {},
         "children": [
           {
-            "id": "997e9363-6181-5686-a1fb-8cc78941f395",
+            "id": "9ff85c4d-8592-5663-9942-38346ad7481f",
             "component_id": "container",
             "values": {
-              "variant": "narrow",
-              "id": "997e9363-6181-5686-a1fb-8cc78941f395"
+              "id": "9ff85c4d-8592-5663-9942-38346ad7481f"
             },
             "style": {},
             "children": [
               {
-                "id": "d0adedfd-9329-5b9c-8258-697b103fd3e1",
-                "component_id": "heading",
+                "id": "2279aa12-8bb1-5535-8400-b9d35c33da18",
+                "component_id": "row",
                 "values": {
-                  "level": 2,
-                  "content": "Good to know",
-                  "id": "d0adedfd-9329-5b9c-8258-697b103fd3e1"
+                  "id": "2279aa12-8bb1-5535-8400-b9d35c33da18"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "997e9363-6181-5686-a1fb-8cc78941f395",
+                    "component_id": "column",
+                    "values": {
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "id": "997e9363-6181-5686-a1fb-8cc78941f395"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "599ab457-537c-5c2f-bc73-0b9b66ded5a6",
+                        "component_id": "heading",
+                        "values": {
+                          "level": 2,
+                          "content": "Run by the people it serves",
+                          "id": "599ab457-537c-5c2f-bc73-0b9b66ded5a6"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "9204fb5d-1e36-53c5-a58a-57fbfb1b1c98",
+                        "component_id": "paragraph",
+                        "values": {
+                          "content": "Everyone who helps out lives within a few streets. Most of them came for help once and stayed to give it.",
+                          "variant": "lead",
+                          "id": "9204fb5d-1e36-53c5-a58a-57fbfb1b1c98"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "id": "c36161de-e4f9-5783-a11a-1f1932135084",
+                    "component_id": "column",
+                    "values": {
+                      "motion": "rise-in",
+                      "motion_trigger": "in-view",
+                      "motion_delay": "150ms",
+                      "id": "c36161de-e4f9-5783-a11a-1f1932135084"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "6d693799-9fef-512a-9932-f51e0cfc1c65",
+                        "component_id": "grid",
+                        "values": {
+                          "id": "6d693799-9fef-512a-9932-f51e0cfc1c65"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "id": "dea8f015-eed3-550c-8925-9aa3d30787f0",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "dea8f015-eed3-550c-8925-9aa3d30787f0"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "b3f747fa-1062-5e29-bce6-a0c339721727",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "120",
+                                  "id": "b3f747fa-1062-5e29-bce6-a0c339721727"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "4f61a791-56e9-5fdf-8f99-0a096bb04577",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "volunteers",
+                                  "variant": "muted",
+                                  "id": "4f61a791-56e9-5fdf-8f99-0a096bb04577"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "38ea2342-ad10-5212-a194-a0c52f977d49",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "38ea2342-ad10-5212-a194-a0c52f977d49"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "f05860a6-b80b-5cb0-8333-37641b87befa",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "3,400",
+                                  "id": "f05860a6-b80b-5cb0-8333-37641b87befa"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "6fb07be4-2d6c-5d7a-ba76-2ee6a63506c4",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "meals a month",
+                                  "variant": "muted",
+                                  "id": "6fb07be4-2d6c-5d7a-ba76-2ee6a63506c4"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          },
+                          {
+                            "id": "4575ebcb-af39-57f4-94cf-bd056680fe20",
+                            "component_id": "article",
+                            "values": {
+                              "variant": "card",
+                              "id": "4575ebcb-af39-57f4-94cf-bd056680fe20"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "id": "df280992-c920-5719-927f-5638478602b8",
+                                "component_id": "heading",
+                                "values": {
+                                  "level": 3,
+                                  "content": "900",
+                                  "id": "df280992-c920-5719-927f-5638478602b8"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "id": "a8c7bf03-94c2-5491-ae31-45af98a7e00d",
+                                "component_id": "paragraph",
+                                "values": {
+                                  "content": "repairs a year",
+                                  "variant": "muted",
+                                  "id": "a8c7bf03-94c2-5491-ae31-45af98a7e00d"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bac5f5df-d6bf-539d-b9fc-443efdb5bc74",
+        "component_id": "section",
+        "values": {
+          "id": "bac5f5df-d6bf-539d-b9fc-443efdb5bc74"
+        },
+        "style": {},
+        "children": [
+          {
+            "id": "411bb19a-06cb-5437-a28a-390a923f7378",
+            "component_id": "container",
+            "values": {
+              "variant": "narrow",
+              "id": "411bb19a-06cb-5437-a28a-390a923f7378"
+            },
+            "style": {},
+            "children": [
+              {
+                "id": "f59331eb-e154-5254-b4d3-83adc0f1eac8",
+                "component_id": "blockquote",
+                "values": {
+                  "content": "I came to fix a toaster and ended up running the Saturday café.",
+                  "motion": "zoom-in",
+                  "motion_trigger": "in-view",
+                  "id": "f59331eb-e154-5254-b4d3-83adc0f1eac8"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "599ab457-537c-5c2f-bc73-0b9b66ded5a6",
-                "component_id": "alert",
+                "id": "bd7d2f9d-adc7-5dc6-b134-81dca48f176b",
+                "component_id": "paragraph",
                 "values": {
-                  "variant": "info",
-                  "data-key": "alert",
-                  "id": "599ab457-537c-5c2f-bc73-0b9b66ded5a6"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "id": "db96a11a-c171-5720-99a9-23489e030775",
-                    "component_id": "paragraph",
-                    "values": {
-                      "content": "Alerts come in info, success, warning and danger variants.",
-                      "id": "db96a11a-c171-5720-99a9-23489e030775"
-                    },
-                    "style": {},
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "9204fb5d-1e36-53c5-a58a-57fbfb1b1c98",
-                "component_id": "blockquote",
-                "values": {
-                  "content": "The best way to see a theme is to read a page set in it.",
-                  "id": "9204fb5d-1e36-53c5-a58a-57fbfb1b1c98"
+                  "content": "— Joseph, volunteer since 2016",
+                  "variant": "muted",
+                  "motion": "zoom-in",
+                  "motion_trigger": "in-view",
+                  "motion_delay": "150ms",
+                  "id": "bd7d2f9d-adc7-5dc6-b134-81dca48f176b"
                 },
                 "style": {},
                 "children": []
@@ -332,42 +565,71 @@
         ]
       },
       {
-        "id": "6fb07be4-2d6c-5d7a-ba76-2ee6a63506c4",
+        "id": "b39a1127-ada4-5fa2-8a03-54c291dc313c",
         "component_id": "section",
         "values": {
           "variant": "inverse",
-          "id": "6fb07be4-2d6c-5d7a-ba76-2ee6a63506c4"
+          "id": "b39a1127-ada4-5fa2-8a03-54c291dc313c"
         },
         "style": {},
         "children": [
           {
-            "id": "f05860a6-b80b-5cb0-8333-37641b87befa",
+            "id": "d07ea61e-9a24-549b-8fde-676cedf3c4cc",
             "component_id": "container",
             "values": {
-              "id": "f05860a6-b80b-5cb0-8333-37641b87befa"
+              "variant": "narrow",
+              "motion": "rise-in",
+              "motion_trigger": "in-view",
+              "id": "d07ea61e-9a24-549b-8fde-676cedf3c4cc"
             },
             "style": {},
             "children": [
               {
-                "id": "4f61a791-56e9-5fdf-8f99-0a096bb04577",
+                "id": "52399925-4ad3-5f6c-a613-f771ff148d85",
                 "component_id": "heading",
                 "values": {
                   "level": 2,
-                  "content": "Ready when you are",
-                  "id": "4f61a791-56e9-5fdf-8f99-0a096bb04577"
+                  "content": "Come and say hello",
+                  "id": "52399925-4ad3-5f6c-a613-f771ff148d85"
                 },
                 "style": {},
                 "children": []
               },
               {
-                "id": "dea8f015-eed3-550c-8925-9aa3d30787f0",
+                "id": "3ebe01cb-2e83-5521-812e-8aba8fd78afe",
                 "component_id": "paragraph",
                 "values": {
-                  "content": "An inverse section, for a closing call to action.",
-                  "id": "dea8f015-eed3-550c-8925-9aa3d30787f0"
+                  "content": "Drop in any Saturday morning, or write to us and we will find you something to do.",
+                  "id": "3ebe01cb-2e83-5521-812e-8aba8fd78afe"
                 },
                 "style": {},
                 "children": []
+              },
+              {
+                "id": "c54f201f-4bdd-5fbd-8023-195631da0e01",
+                "component_id": "cluster",
+                "values": {
+                  "id": "c54f201f-4bdd-5fbd-8023-195631da0e01"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "id": "fad87a3b-d687-5a39-8041-c51ccf67cbb5",
+                    "component_id": "link",
+                    "values": {
+                      "href": "mailto:hello@example.com",
+                      "content": "Email us",
+                      "variant": "button",
+                      "id": "fad87a3b-d687-5a39-8041-c51ccf67cbb5"
+                    },
+                    "style": {
+                      "effects": [
+                        "glow"
+                      ]
+                    },
+                    "children": []
+                  }
+                ]
               }
             ]
           }

@@ -105,6 +105,7 @@
     {{ theme_update_link|json_script:'mcms-theme-preview' }}
     {{ preview_pages|json_script:'mcms-theme-preview-pages' }}
     {{ preview_page|json_script:'mcms-theme-preview-page' }}
+    {{ style_states|json_script:'mcms-editor-style-states' }}
     <script>
       window.MCMS_EDITOR_CSRF_TOKEN = '{{ csrf_token }}'
     </script>

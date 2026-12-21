@@ -27,6 +27,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views import View
 
+from mcms.components.global_fields import MOTION_TRIGGER_LABELS
 from mcms.core.event_codes import EventCode
 from mcms.core.event_collector import MCMSEventCollector
 from mcms.core.events import Severity
@@ -35,6 +36,7 @@ from mcms.core.permissions import EditorRequiredMixin
 from mcms.data.contexts.base import DataContextType
 from mcms.design.checker import STATES, Problem, check_theme
 from mcms.design.checker import errors as checker_errors
+from mcms.design.motion import MOTION_TRIGGERS
 from mcms.design.theme import Theme
 from mcms.editor.endpoints import (
     EditorRequest,
@@ -462,7 +464,7 @@ def perform_theme_operation(
         # Another preview page was chosen: its rendering, in the working copy.
         state["html"] = render_canvas(
             runtime,
-            theme_preview_tree(runtime, preview_page, request.user),
+            theme_preview_tree(runtime, preview_page, request.user, theme),
             call.events,
             theme=theme,
         )
@@ -489,7 +491,7 @@ class ThemeEditorView(EditorRequiredMixin, View):
 
         events = MCMSEventCollector()
         preview_page = request.GET.get("page") or SAMPLE_PAGE
-        preview_tree = theme_preview_tree(runtime, preview_page, request.user)
+        preview_tree = theme_preview_tree(runtime, preview_page, request.user, theme)
         html = render_canvas(runtime, preview_tree, events, theme=theme)
 
         return render(
@@ -506,6 +508,7 @@ class ThemeEditorView(EditorRequiredMixin, View):
                 ),
                 "preview_pages": theme_preview_pages(request.user),
                 "preview_page": preview_page,
+                "style_states": list(STATES),
                 "events": events.serialize(
                     include_traceback=may_see_tracebacks(request)
                 ),
@@ -653,6 +656,15 @@ def editor_page_context(
         ],
         # The states an element's style may have (mcms.design.checker).
         "style_states": list(STATES),
+        # What an element's Animation and Effects sections offer: the site
+        # theme's animations and effects, and when an animation plays.
+        "motion": {
+            "animations": sorted(design_context.theme.animations),
+            "effects": sorted(design_context.theme.effects),
+            "triggers": [
+                [trigger, MOTION_TRIGGER_LABELS[trigger]] for trigger in MOTION_TRIGGERS
+            ],
+        },
         "children_mapping": children_mapping,
         "parent_mapping": parent_mapping,
         "root_node": str(render_tree.root_id),
@@ -698,7 +710,7 @@ def theme_preview_pages(user: Any) -> list[dict[str, str]]:
 
 
 def theme_preview_tree(
-    runtime: MCMSRuntime, page_id: str | None, user: Any
+    runtime: MCMSRuntime, page_id: str | None, user: Any, theme: Theme | None = None
 ) -> RenderTree:
     """
     Return the tree the theme editor previews the theme on.
@@ -708,7 +720,8 @@ def theme_preview_tree(
     (:mod:`mcms.editor.theme_sample`). Otherwise that page, inside its layout,
     if it belongs to a site the user may edit; its latest version is used,
     published or not, so the preview works before anything is live. A page
-    that cannot be used gives the sample page.
+    that cannot be used gives the sample page. The sample page shows
+    ``theme``'s animations and effects too.
     """
     from mcms.pages.models.pages import PageModel
 
@@ -724,4 +737,8 @@ def theme_preview_tree(
         if chosen is not None:
             page = runtime.page_repository.get_by_id(page_id=chosen.pk, status=None)
             return runtime.page_tree(page)
-    return theme_sample_tree(runtime.component_registry.items())
+    return theme_sample_tree(
+        runtime.component_registry.items(),
+        animations=list(theme.animations) if theme is not None else (),
+        effects=list(theme.effects) if theme is not None else (),
+    )

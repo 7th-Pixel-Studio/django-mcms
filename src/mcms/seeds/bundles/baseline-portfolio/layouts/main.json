@@ -1,10 +1,10 @@
 {
   "version": 1,
   "tree": {
-    "id": "58602dc9-b0e7-5190-99b3-b205cdc8a37b",
+    "id": "1d91446a-fd6b-5b8c-8c1a-4ab99a03f65c",
     "component_id": "empty",
     "values": {
-      "id": "58602dc9-b0e7-5190-99b3-b205cdc8a37b"
+      "id": "1d91446a-fd6b-5b8c-8c1a-4ab99a03f65c"
     },
     "style": {},
     "children": [
@@ -28,6 +28,7 @@
                 "id": "f2bfb538-5bff-56fd-a617-3e55dd516939",
                 "component_id": "cluster",
                 "values": {
+                  "variant": "spread",
                   "id": "f2bfb538-5bff-56fd-a617-3e55dd516939"
                 },
                 "style": {},
@@ -55,8 +56,8 @@
                         "id": "92e1323b-6f74-5512-b632-d23af11eba14",
                         "component_id": "link",
                         "values": {
-                          "href": "/",
-                          "content": "Home",
+                          "href": "#b0622382-f41b-5323-86ae-32029030f541",
+                          "content": "Services",
                           "id": "92e1323b-6f74-5512-b632-d23af11eba14"
                         },
                         "style": {},
@@ -66,7 +67,7 @@
                         "id": "85130888-1a7f-531f-9f96-bce950683314",
                         "component_id": "link",
                         "values": {
-                          "href": "/about/",
+                          "href": "#232a5d2d-28f7-5cef-90ea-e6e0dd4205e9",
                           "content": "About",
                           "id": "85130888-1a7f-531f-9f96-bce950683314"
                         },
@@ -77,12 +78,16 @@
                         "id": "2ae80d6d-23e4-55ea-9009-176d690f3e69",
                         "component_id": "link",
                         "values": {
-                          "href": "/contact/",
+                          "href": "#4de5a94d-eece-564b-ae66-e334144bc822",
                           "content": "Contact",
                           "variant": "button",
                           "id": "2ae80d6d-23e4-55ea-9009-176d690f3e69"
                         },
-                        "style": {},
+                        "style": {
+                          "effects": [
+                            "glow"
+                          ]
+                        },
                         "children": []
                       }
                     ]
@@ -114,42 +119,75 @@
         ]
       },
       {
-        "id": "0cfe6c92-30cb-5c16-a06f-f5a5a4bcb2dd",
+        "id": "b0f2dd9c-ba13-5569-8d10-bbc832ebf8ee",
         "component_id": "footer",
         "values": {
-          "id": "0cfe6c92-30cb-5c16-a06f-f5a5a4bcb2dd"
+          "id": "b0f2dd9c-ba13-5569-8d10-bbc832ebf8ee"
         },
         "style": {},
         "children": [
           {
-            "id": "378110b4-a026-50ad-ae9f-4fadd355cd12",
+            "id": "e6d0958a-29a8-55b9-a85a-ad339cb53767",
             "component_id": "container",
             "values": {
-              "id": "378110b4-a026-50ad-ae9f-4fadd355cd12"
+              "id": "e6d0958a-29a8-55b9-a85a-ad339cb53767"
             },
             "style": {},
             "children": [
               {
-                "id": "7212c2b9-0d58-5d96-9095-529f30088ecb",
-                "component_id": "paragraph",
+                "id": "58602dc9-b0e7-5190-99b3-b205cdc8a37b",
+                "component_id": "cluster",
                 "values": {
-                  "content": "© 2026 Portfolio. Built with MCMS.",
-                  "id": "7212c2b9-0d58-5d96-9095-529f30088ecb"
+                  "variant": "spread",
+                  "id": "58602dc9-b0e7-5190-99b3-b205cdc8a37b"
                 },
                 "style": {},
-                "children": []
-              },
-              {
-                "id": "a99dbf3c-3794-5d16-9b1a-f95dfe838cff",
-                "component_id": "link",
-                "values": {
-                  "href": "/sitemap.xml",
-                  "content": "Sitemap",
-                  "variant": "subtle",
-                  "id": "a99dbf3c-3794-5d16-9b1a-f95dfe838cff"
-                },
-                "style": {},
-                "children": []
+                "children": [
+                  {
+                    "id": "7212c2b9-0d58-5d96-9095-529f30088ecb",
+                    "component_id": "paragraph",
+                    "values": {
+                      "content": "© 2026 Portfolio. Built with MCMS.",
+                      "id": "7212c2b9-0d58-5d96-9095-529f30088ecb"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "id": "0cfe6c92-30cb-5c16-a06f-f5a5a4bcb2dd",
+                    "component_id": "navigation",
+                    "values": {
+                      "id": "0cfe6c92-30cb-5c16-a06f-f5a5a4bcb2dd"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "id": "a99dbf3c-3794-5d16-9b1a-f95dfe838cff",
+                        "component_id": "link",
+                        "values": {
+                          "href": "/sitemap.xml",
+                          "content": "Sitemap",
+                          "variant": "subtle",
+                          "id": "a99dbf3c-3794-5d16-9b1a-f95dfe838cff"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "id": "378110b4-a026-50ad-ae9f-4fadd355cd12",
+                        "component_id": "link",
+                        "values": {
+                          "href": "#top",
+                          "content": "Back to top",
+                          "variant": "subtle",
+                          "id": "378110b4-a026-50ad-ae9f-4fadd355cd12"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

@@ -52,6 +52,12 @@ it looks on hover or focus, and **Responsive** for larger screens. Each opens
 with a click; **+ Add property**, **+ Add state** and **+ Add breakpoint** add
 entries. Prefer the theme for anything that should look the same everywhere.
 
+Below the style, **Effects** switches the theme's effects on for the element
+(`lift`, `glow`…), and **Animation** chooses one of the theme's animations,
+when it plays (scrolled into view, on load, or repeating), and optionally its
+duration and delay. **Play** shows it again on the canvas. Both lists come
+from the site's theme ([Themes](03-Themes.md#animations)).
+
 Changes are saved as a **draft** as you work. Visitors see the page only
 after **Publish**; after publishing, keep editing the draft and publish
 again when it is ready.

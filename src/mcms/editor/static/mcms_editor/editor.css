@@ -824,3 +824,61 @@ body {
 .mcms-panel-search-empty[hidden] {
   display: none !important;
 }
+
+/* An element's Animation and Effects sections (page/motion.js). */
+.properties-panel .mcms-motion-editor,
+.properties-panel .mcms-effects-editor {
+  margin-top: 8px;
+  padding: 0 8px 8px;
+  border: 1px solid var(--mcms-event-border, #d1d5db);
+  border-radius: 4px;
+}
+
+.properties-panel .mcms-motion-editor > summary,
+.properties-panel .mcms-effects-editor > summary {
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.properties-panel .mcms-motion-note {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+.properties-panel .mcms-effect-option {
+  display: block;
+  padding: 2px 0;
+}
+
+/* The theme editor's animations and effects (theme/motion.js). */
+.theme-property-editor .mcms-theme-help {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+.theme-property-editor .mcms-keyframe-property {
+  display: grid;
+  grid-template-columns: minmax(6rem, auto) 1fr auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-property-editor .mcms-keyframe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.theme-property-editor .mcms-style-effects .mcms-effect-option {
+  display: block;
+  padding: 2px 0;
+}
+
+.theme-property-editor .mcms-delete-item {
+  margin-top: 12px;
+  color: #b91c1c;
+}

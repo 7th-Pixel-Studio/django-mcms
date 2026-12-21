@@ -99,6 +99,18 @@ export const styleStates = readOptional("mcms-editor-style-states", [
  *
  * @type {string}
  */
+/**
+ * The site theme's animations and effects, and the animation triggers
+ * (``[value, label]``), for an element's Animation and Effects sections.
+ *
+ * @type {{animations: string[], effects: string[], triggers: [string, string][]}}
+ */
+export const motionOptions = readOptional("mcms-editor-motion", {
+  animations: [],
+  effects: [],
+  triggers: [],
+});
+
 export const pagePath = readOptional("mcms-editor-page-path", "");
 
 export const csrfToken = /** @type {HTMLInputElement} */ (

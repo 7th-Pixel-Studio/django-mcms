@@ -170,6 +170,7 @@ class ThemeAdmin(_ModelAdmin):
             styles=source.styles,
             metadata=source.metadata,
             animations=source.animations,
+            effects=source.effects,
         )
 
     def get_changeform_initial_data(
