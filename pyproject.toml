@@ -1,6 +1,6 @@
 [project]
 name = "django-mcms"
-version = "0.1.0"
+version = "0.2.0"
 description = "A component-based website CMS for Django, by 7th Pixel Studio."
 readme = "README.md"
 license = "BSD-3-Clause"
