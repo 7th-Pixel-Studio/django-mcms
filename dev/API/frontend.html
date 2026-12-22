@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e259d695"></script>
+    <script src="../_static/documentation_options.js?v=4621528c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/frontend';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.0" />
+  <meta name="docsearch:version" content="0.3.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1490,7 +1490,8 @@ plugin as <code class="docutils literal notranslate"><span class="pre">--mcms-me
 the same.</p>
 <p>Every theme’s CSS starts with a small document base (<code class="docutils literal notranslate"><span class="pre">box-sizing</span></code>, no body
 margin, heading sizes from the <code class="docutils literal notranslate"><span class="pre">font.size-*</span></code> tokens, pictures that fit, the
-images’ focal point), then the menu rules (a column on narrow screens, a row
+images’ focal point, and <code class="docutils literal notranslate"><span class="pre">[hidden]</span></code> elements hidden even when the theme
+gives their component a <code class="docutils literal notranslate"><span class="pre">display</span></code>; since 0.3.1), then the menu rules (a column on narrow screens, a row
 with drop-downs from the theme’s <code class="docutils literal notranslate"><span class="pre">md</span></code> breakpoint), and
 ends with the motion rules, including <code class="docutils literal notranslate"><span class="pre">prefers-reduced-motion</span></code>. The theme’s
 <code class="docutils literal notranslate"><span class="pre">body</span></code> style also applies to <code class="docutils literal notranslate"><span class="pre">&lt;body&gt;</span></code>.</p>
