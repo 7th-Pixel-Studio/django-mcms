@@ -70,6 +70,7 @@ from mcms.sections.repository import SectionRepository
 from mcms.sections.section import SharedSection
 from mcms.sites.services import can_edit_site, editable_site_ids
 from mcms.templates.enums import TemplateKind
+from mcms.templates.providers import ProvidedTemplate, provided_templates
 
 # ---------------------------------------------------------------------------
 # Shared helpers
@@ -88,8 +89,9 @@ def get_editor_plugin_styles() -> list[str]:
 
 class EditorTemplates:
     """
-    The templates the editor offers: the built-in ones, then those of the
-    plugins that are on (``<plugin>/<template>``).
+    The templates the editor offers: the built-in ones, those of the plugins
+    that are on (``<plugin>/<template>``), and those provided for the site,
+    such as its theme's (``theme:<theme>/<template>``).
     """
 
     def __init__(
@@ -98,15 +100,17 @@ class EditorTemplates:
         plugin_templates: dict[str, Any],
         *,
         for_layout: bool = False,
+        provided: dict[str, ProvidedTemplate] | None = None,
     ) -> None:
         """
-        Combine the template registry and the plugins' templates.
+        Combine the template registry, the plugins' and the provided templates.
 
         Templates of kind ``layout`` (the page content node) are offered only
         with ``for_layout``: they mean nothing on a page.
         """
         self.registry = registry
         self.plugin_templates = plugin_templates
+        self.provided = provided or {}
         self.for_layout = for_layout
 
     def _offered(self, template: Any) -> bool:
@@ -116,6 +120,8 @@ class EditorTemplates:
         """Return a template by name; raise KeyError if there is none here."""
         if name in self.plugin_templates:
             template = self.plugin_templates[name]
+        elif name in self.provided:
+            template = self.provided[name].definition
         else:
             template = self.registry.get(name)
         if not self._offered(template):
@@ -123,28 +129,52 @@ class EditorTemplates:
         return template
 
     def choices(self) -> list[dict[str, str]]:
-        """Return ``{"id", "name", "plugin"}`` for each template, for the editor."""
+        """
+        Return ``{"id", "name", "plugin", "source"}`` for each template, for
+        the editor (``source`` names a provided template's origin).
+        """
         choices = [
-            {"id": key, "name": template.name, "plugin": ""}
+            {"id": key, "name": template.name, "plugin": "", "source": ""}
             for key, template in self.registry.items()
             if self._offered(template)
         ]
         choices.extend(
-            {"id": key, "name": template.name, "plugin": key.split("/", 1)[0]}
+            {
+                "id": key,
+                "name": template.name,
+                "plugin": key.split("/", 1)[0],
+                "source": "",
+            }
             for key, template in sorted(self.plugin_templates.items())
             if self._offered(template)
+        )
+        choices.extend(
+            {
+                "id": key,
+                "name": item.definition.name,
+                "plugin": "",
+                "source": item.source,
+            }
+            for key, item in sorted(self.provided.items())
+            if self._offered(item.definition)
         )
         return choices
 
 
-def _template_registry(*, for_layout: bool = False) -> EditorTemplates:
-    """Return the templates the editor offers (built-in and from plugins)."""
+def _template_registry(
+    *, for_layout: bool = False, site_id: int | None = None
+) -> EditorTemplates:
+    """
+    Return the templates the editor offers: built-in, from plugins, and
+    those provided for ``site_id`` (its theme's).
+    """
     # Typed as Any: Django's AppConfig does not declare attributes set in ready().
     templates_app: Any = apps.get_app_config("mcms_templates")
     return EditorTemplates(
         templates_app.template_registry,
         get_runtime().plugin_manager.templates(),
         for_layout=for_layout,
+        provided=provided_templates(site_id),
     )
 
 
@@ -374,7 +404,7 @@ def perform_tree_operation(
         operation,
         call.data,
         component_registry=runtime.component_registry,
-        template_registry=_template_registry(),
+        template_registry=_template_registry(site_id=page.site_id),
         sections=sections,
     )
 
@@ -415,7 +445,7 @@ def perform_layout_operation(
         operation,
         call.data,
         component_registry=runtime.component_registry,
-        template_registry=_template_registry(for_layout=True),
+        template_registry=_template_registry(for_layout=True, site_id=layout.site_id),
         sections=runtime.sections_for(layout.site_id),
     )
     if MCMSLayout.get_content_node(new_tree) is None:
@@ -460,7 +490,7 @@ def perform_section_operation(
         operation,
         call.data,
         component_registry=runtime.component_registry,
-        template_registry=_template_registry(),
+        template_registry=_template_registry(site_id=section.site_id),
     )
     if any(
         new_tree.get_node(node_id).component_id == SHARED_SECTION_COMPONENT
@@ -795,7 +825,7 @@ def editor_page_context(
     section cannot hold another).
     """
     children_mapping, parent_mapping = tree_mappings(render_tree)
-    templates = _template_registry(for_layout=for_layout)
+    templates = _template_registry(for_layout=for_layout, site_id=site_id)
     design_context = runtime.design_context(site_id=site_id)
     return {
         "html": render_canvas(

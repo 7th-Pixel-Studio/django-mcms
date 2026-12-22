@@ -533,6 +533,7 @@ def test_plugin_templates_are_offered_and_added_in_the_editor(
         "id": "example/example_card",
         "name": "Example card",
         "plugin": "example",
+        "source": "",
     }
     assert templates.get("example/example_card").name == "Example card"
     assert any(choice["plugin"] == "" for choice in choices.values())  # built-in ones

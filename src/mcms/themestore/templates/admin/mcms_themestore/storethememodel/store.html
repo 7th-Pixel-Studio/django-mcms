@@ -1,0 +1,72 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'mcms_themestore/admin/themestore.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_themestore_storethememodel_changelist' %}">Store themes</a>
+    &rsaquo; Theme store
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-theme-store">
+    <p>
+      Themes in the 7th Pixel Studio store are reviewed: each release is a fixed commit of the theme's repository,
+      and MCMS checks that what it downloads is exactly what was reviewed. A theme is installed beside the others;
+      no site uses it until you choose it. Its sample pages can be loaded into a site as a starter.
+      <a href="?refresh=1">Refresh the list</a>.
+    </p>
+
+    {% if error %}
+      <p class="errornote">The store could not be read: {{ error }}</p>
+    {% elif not rows %}
+      <p>The store has no themes yet.</p>
+    {% else %}
+      <ul class="mcms-theme-store__grid">
+        {% for row in rows %}
+          <li class="mcms-theme-store__card">
+            <a class="mcms-theme-store__shot" href="{% url 'admin:mcms_themestore_storethememodel_preview' row.theme.identifier %}">
+              {% if row.screenshot %}
+                <img src="{{ row.screenshot }}" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              {% endif %}
+            </a>
+            <div class="mcms-theme-store__body">
+              <h2><a href="{% url 'admin:mcms_themestore_storethememodel_preview' row.theme.identifier %}">{{ row.theme.name }}</a></h2>
+              <p>{{ row.theme.description }}</p>
+              <p class="mcms-theme-store__meta">
+                {{ row.latest.version }} · {{ row.theme.author }}
+                {% if row.latest.requires_mcms %} · MCMS {{ row.requires }}{% endif %}
+              </p>
+              {% if row.installed %}
+                <p class="mcms-theme-store__meta">Installed: {{ row.installed|join:", " }}</p>
+              {% endif %}
+            </div>
+            <div class="mcms-theme-store__actions">
+              <a class="button" href="{% url 'admin:mcms_themestore_storethememodel_preview' row.theme.identifier %}">Preview</a>
+              {% if not row.latest.compatible %}
+                <span class="mcms-theme-store__note">Needs MCMS {{ row.requires }} (this site runs {{ mcms_version }})</span>
+              {% elif row.latest.version in row.installed %}
+                <span class="mcms-theme-store__note">Latest installed</span>
+              {% else %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="identifier" value="{{ row.theme.identifier }}" />
+                  <button type="submit" class="default">
+                    {% if row.installed %}Install {{ row.latest.version }} beside{% else %}Install{% endif %}
+                  </button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endblock %}

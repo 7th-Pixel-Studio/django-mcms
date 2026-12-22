@@ -1,0 +1,90 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'mcms_themestore/admin/themestore.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_themestore_storethememodel_changelist' %}">Store themes</a>
+    &rsaquo; <a href="{% url 'admin:mcms_themestore_storethememodel_store' %}">Theme store</a>
+    &rsaquo; {{ theme.name }}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-theme-preview">
+    <div class="mcms-theme-preview__header">
+      <div>
+        <p>{{ theme.description }}</p>
+        <p class="mcms-theme-store__meta">
+          By {{ theme.author }} ·
+          <a href="{{ release.source_url }}" rel="noopener">source at {{ release.commit|slice:":7" }}</a>
+          {% if theme.homepage %} · <a href="{{ theme.homepage }}" rel="noopener">home page</a>{% endif %}
+          {% if release.requires_mcms %} · needs MCMS {{ requires }}{% endif %}
+        </p>
+        {% if release.plugins %}
+          <p class="mcms-theme-store__meta">
+            Uses the plugins {{ release.plugins|join:", " }}: installing offers to add any this site does not have.
+          </p>
+        {% endif %}
+      </div>
+      <div class="mcms-theme-store__actions">
+        {% if versions|length > 1 %}
+          <form method="get">
+            <label for="version">Version</label>
+            <select id="version" name="version">
+              {% for item in versions %}
+                <option value="{{ item.version }}"{% if item.version == release.version %} selected{% endif %}>{{ item.version }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Show</button>
+          </form>
+        {% endif %}
+        {% if not release.compatible %}
+          <span class="mcms-theme-store__note">Needs MCMS {{ requires }} (this site runs {{ mcms_version }})</span>
+        {% elif release.version in installed %}
+          <span class="mcms-theme-store__note">Installed</span>
+        {% else %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="identifier" value="{{ theme.identifier }}" />
+            <input type="hidden" name="version" value="{{ release.version }}" />
+            <button type="submit" class="default">
+              {% if installed %}Install {{ release.version }} beside{% else %}Install {{ release.version }}{% endif %}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if preview %}
+      <div class="mcms-theme-preview__frame">
+        <input type="radio" name="mcms-preview-width" id="mcms-preview-desktop" checked />
+        <label for="mcms-preview-desktop">Desktop</label>
+        <input type="radio" name="mcms-preview-width" id="mcms-preview-phone" />
+        <label for="mcms-preview-phone">Phone</label>
+        <a href="{{ preview }}" target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        <div class="mcms-theme-preview__viewport">
+          <iframe
+            src="{{ preview }}"
+            title="Preview of {{ theme.name }} {{ release.version }}"
+            sandbox="allow-scripts"
+            referrerpolicy="no-referrer"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+      <p class="mcms-theme-store__meta">
+        The preview is built by the store from the theme's sample pages at this version.
+        Screenshots: <a href="{{ desktop }}" rel="noopener">desktop</a>, <a href="{{ phone }}" rel="noopener">phone</a>.
+      </p>
+    {% else %}
+      <p>Previews are turned off (<code>MCMS_THEME_STORE_PREVIEWS_URL</code> is None).</p>
+    {% endif %}
+  </div>
+{% endblock %}

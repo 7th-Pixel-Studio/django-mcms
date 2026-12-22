@@ -6,6 +6,48 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+### Added
+
+- The theme store (M14, ADR-021), in `mcms.themestore`:
+  - theme packages: a theme, the layouts, shared sections and pages of its
+    starter, templates for the editor, the plugins it needs, and Unsplash
+    credits, checked like the store checks them (`check_package`,
+    `mcms_theme check-package`);
+  - plugins with themes: installing a theme whose plugins are not ready
+    lists them, and installs them from the plugin store and turns them on
+    when a superuser agrees (`--with-plugins` on the command line);
+  - installing reviewed themes from `7th-Pixel-Studio/mcms-theme-store` at
+    their pinned commit, or packages from a file; each version is its own
+    theme, so updates install beside and sites switch when ready;
+  - starters: a theme's layouts, shared sections and pages added to any
+    site, never overwriting (taken names and paths get new ones, and pages
+    follow renamed sections);
+  - the editor offers the templates of a site's store theme
+    (`mcms.templates.providers`, for any app to offer site-dependent
+    templates);
+  - export: a theme, and a site's pages, as a package for the store;
+  - admin pages for superusers: **Store themes**, **Theme store** with
+    screenshots, previews inside the admin, **Load starter**;
+  - `mcms_theme store`, `install-store`, `install-package`,
+    `check-package`, `starter`, `export-package`;
+  - settings `MCMS_THEME_STORE_URL`, `MCMS_THEME_STORE_PREVIEWS_URL`,
+    `MCMS_THEME_STORE_TIMEOUT`, `MCMS_THEME_STORE_CACHE`.
+- The store itself, outside this package: `7th-Pixel-Studio/mcms-theme-store`
+  (index, checks with MCMS, previews and screenshots built by MCMS and
+  published on its GitHub Pages) and `7th-Pixel-Studio/mcms-themes`, the six
+  baseline themes as store packages, each with a starter for its kind of
+  site (a consultancy, an association, a magazine, a personal site, a
+  studio, a software product): five pages, two layouts, shared sections,
+  templates, and placeholder pictures in the theme's colours.
+
+### Changed
+
+- `mcms.themestore` is a new app in `MCMS_APPS` (migration
+  `mcms_themestore.0001`); the layer of the management commands moves up
+  one rank.
+
 ## [0.3.1] - 2026-12-22
 
 ### Fixed

@@ -73,6 +73,15 @@ required setting that is missing.
 | `MCMS_PLUGIN_STORE_TIMEOUT` | `10` | Seconds to wait for the store; downloads wait six times as long |
 | `MCMS_PLUGIN_STORE_CACHE` | `3600` | Seconds the store index is kept in Django's cache |
 
+### Theme store
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `MCMS_THEME_STORE_URL` | the store's `index.json` on GitHub | Where the theme store index is read (HTTPS only); `None` turns the store off |
+| `MCMS_THEME_STORE_PREVIEWS_URL` | the store's GitHub Pages `/previews` | Where previews and screenshots are (`<theme>/<version>/`); `None` hides them |
+| `MCMS_THEME_STORE_TIMEOUT` | `10` | Seconds to wait for the store; downloads wait six times as long |
+| `MCMS_THEME_STORE_CACHE` | `3600` | Seconds the store index is kept in Django's cache |
+
 ### Seed bundles
 
 | Setting | Default | Meaning |

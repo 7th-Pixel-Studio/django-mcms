@@ -1,0 +1,43 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'mcms_themestore/admin/themestore.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_themestore_storethememodel_changelist' %}">Store themes</a>
+    &rsaquo; <a href="{% url 'admin:mcms_themestore_storethememodel_store' %}">Theme store</a>
+    &rsaquo; Plugins
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-theme-plugins">
+    <p>This theme's pages and templates use these plugins. Some are not ready on this site yet.</p>
+    <ul class="mcms-theme-plugins__list">
+      {% for need in needs %}
+        <li class="mcms-theme-plugins__{{ need.status }}">{{ need.describe }}</li>
+      {% endfor %}
+    </ul>
+    <p>
+      Plugins from the plugin store were reviewed by 7th Pixel Studio and are installed at their reviewed
+      version. You can turn them off or remove them later in <b>MCMS Plugins</b>; the parts of the theme's
+      pages that use them then do nothing.
+    </p>
+    <form method="post" action="{{ action }}">
+      {% csrf_token %}
+      <input type="hidden" name="identifier" value="{{ identifier }}" />
+      <input type="hidden" name="version" value="{{ version }}" />
+      <input type="hidden" name="with_plugins" value="1" />
+      <div class="submit-row">
+        <input type="submit" class="default" value="Install the plugins and the theme" />
+        <a href="{% url 'admin:mcms_themestore_storethememodel_store' %}" class="button cancel-link">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

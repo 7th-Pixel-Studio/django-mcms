@@ -21,6 +21,12 @@ Loading is all or nothing: if any part fails, nothing is saved.
 | `mcms_theme check [THEME …] [--errors-only]` | Checks themes: files (`path/to/theme.json`) or stored identifiers; none means every stored theme |
 | `mcms_theme export THEME [--output FILE]` | Writes a stored theme's file (to the terminal without `--output`) |
 | `mcms_theme import FILE [--replace \| --as-copy IDENTIFIER [--name NAME]]` | Imports a theme file. If its identifier is taken: `--replace` gives that theme the file's design (it keeps its sites and active flag), `--as-copy` imports it under another identifier (name: `--name`, or the file's followed by "(copy)"); without either, nothing is saved |
+| `mcms_theme store` | Lists the theme store's themes, with the latest version and the installed ones |
+| `mcms_theme install-store THEME [--release X.Y.Z] [--with-plugins]` | Installs a store release (default: the latest the site's MCMS meets), beside any installed version; refuses, listing them, if it needs plugins that are not ready, unless `--with-plugins` installs and turns them on |
+| `mcms_theme install-package PATH [--path FOLDER] [--with-plugins]` | Installs a theme package from a folder or ZIP file (not reviewed); plugins as for `install-store` |
+| `mcms_theme check-package PATH [--path FOLDER]` | Checks a package like the store and prints its `sha256`; status 1 when it is not valid |
+| `mcms_theme starter THEME[@VERSION] --site ID [--use-theme] [--publish] [--dry-run]` | Adds an installed version's layouts and pages to a site, renaming whatever is taken; `--dry-run` only lists |
+| `mcms_theme export-package THEME --output FOLDER --release X.Y.Z [--site ID --pages home,about --layouts main] [--identifier …] [--name …] [--author …] [--description …] [--requires '>=0.4.0']` | Writes a stored theme, and a site's pages and their layouts, as a package for the store, then checks it |
 
 Exits with an error status when a theme has errors (`check`), or when an
 import is refused; the checker's errors are listed, each with its place in
