@@ -129,3 +129,12 @@ def test_every_theme_gets_the_document_base_and_motion_rules() -> None:
     assert "prefers-reduced-motion: reduce" in css
     assert ".body, body {" in css
     assert css.index(BASE_CSS) < css.index(".body, body {")
+
+
+def test_hidden_elements_stay_hidden_whatever_the_theme_says() -> None:
+    # Themes give components a display (.stack, .article); a script that sets
+    # the hidden attribute must still hide them.
+    assert (
+        '[hidden]:not([hidden="until-found"]) {\n    display: none !important;\n}'
+        in BASE_CSS
+    )

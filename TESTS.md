@@ -1088,6 +1088,97 @@ uv run python manage.py mcms_plugins install ../mcms-plugins/mcms-plugin-back-to
 
 ---
 
+## 21. Tabs, slider and gallery
+
+Unzip the plugins delivery as for section 19 and install and turn on
+`mcms-plugin-tabs`, `mcms-plugin-slider` and `mcms-plugin-gallery`
+(`mcms_plugins install ../mcms-plugins/mcms-plugin-<name> --activate`).
+Reinstall `mcms-plugin-charts` too (1.0.1).
+
+- [ ] **21.1 Tabs.** Insert the **Tabs** template and publish: three tabs,
+  one panel shown. Click **Business**: its panel shows. With the keyboard,
+  **Tab** to the chosen tab and press **→**: the next tab is chosen and its
+  panel shown.
+- [ ] **21.2 Accordion on phones.** At 390 px wide the same tabs are an
+  accordion with the first panel open; back at full width they are tabs
+  again.
+- [ ] **21.3 Accordion.** Insert the **Accordion** template and publish:
+  all four questions closed. Open two: both stay open (`multiple=yes`).
+  Remove `multiple=yes` from **Plugin options** and publish: opening one
+  closes the other.
+- [ ] **21.4 Link to a panel.** Open the page at `…#<id of the Enterprise
+  panel>` (the panel element's id in the editor): the Enterprise tab is
+  chosen.
+- [ ] **21.5 Without JavaScript.** With JavaScript off, every panel shows
+  under its heading, the slides scroll sideways and the galleries keep
+  their layout.
+- [ ] **21.6 Slider.** Insert the **Image slider** template, replace two
+  images with library images and publish. The arrows and dots move between
+  slides, swiping works on a phone (or DevTools' touch mode), and after the
+  last slide **→** goes back to the first (`loop=yes`).
+- [ ] **21.7 Autoplay.** Add `; autoplay=3` to its **Plugin options** and
+  publish: it moves every 3 seconds, stops while the pointer is over it,
+  and the pause button stops it. With DevTools › Rendering › *Emulate CSS
+  prefers-reduced-motion: reduce*, reload: it does not move.
+- [ ] **21.8 Cards.** Insert the **Card slider**: three cards at full
+  width, one on a phone.
+- [ ] **21.9 Gallery.** Insert **Gallery (grid)**, replace the images with
+  library images (with alt text) and publish. Click an image: the lightbox
+  shows it large with its caption and "1 of 6"; **→**, **←** and swiping
+  move; **Escape** closes it and focus returns to the image.
+- [ ] **21.10 Layouts.** Insert **Gallery (masonry)** and **Gallery
+  (justified)** with library images: columns with images at their own
+  heights, and rows of equal height filling the width. At 390 px: two
+  columns, and nothing scrolls sideways.
+- [ ] **21.11 Single image.** Insert **Image with lightbox**: it opens alone
+  (no counter, no arrows).
+- [ ] **21.12 Charts 1.0.1.** In the **Chart that filters** template
+  (section 20.6), clicking **Guides** now also hides the other articles in
+  themes whose Articles have their own layout.
+
+---
+
+## 22. Hidden elements (0.3.1), pricing, testimonials, sharing and maps
+
+Unzip the plugins delivery as for section 19 and install and turn on
+`mcms-plugin-pricing`, `mcms-plugin-testimonials`, `mcms-plugin-share` and
+`mcms-plugin-map` (`mcms_plugins install ../mcms-plugins/mcms-plugin-<name>
+--activate`). Keep cookie consent and the slider on.
+
+- [ ] **22.1 Hidden stays hidden.** In the editor, add a Stack with a
+  Paragraph and publish. In the public page's DevTools, add the `hidden`
+  attribute to the Stack: it disappears, although the theme gives Stacks
+  `display: flex`.
+- [ ] **22.2 Pricing.** Insert the **Pricing table** template and publish:
+  three cards with their buttons on one line, the middle one with a border
+  and **Most popular**. Choose **Yearly**: every price changes to the yearly
+  one and "Billed … once a year" appears; **Monthly** changes them back.
+  At 390 px the cards are stacked.
+- [ ] **22.3 Testimonials.** Insert **Testimonials** and **Testimonial
+  (large quote)**: three cards with stars (the third with four and a half),
+  and one large centred quote. With a screen reader (or DevTools'
+  accessibility pane) the stars read "Rated 4.5 out of 5".
+- [ ] **22.4 Quotes in a slider.** In the Testimonials group, change
+  **Plugin** from `testimonials` to `slider` and set **Plugin options** to
+  `per_view=2`: the quotes become a slider of cards, two at a time.
+- [ ] **22.5 Share.** Insert **Share buttons** and publish: WhatsApp, X,
+  Facebook, LinkedIn, Email and Copy link. Each network opens in a new tab
+  with the page's address filled in; **Copy link** says "Link copied" (on
+  https or localhost). On a phone, **Share…** opens the phone's share
+  sheet. With JavaScript off, the share element is not shown.
+- [ ] **22.6 Map waits.** Insert the **Map** template and publish. With
+  DevTools › Network open, reload: nothing from `openstreetmap.org` loads
+  until you click **Show map**; then the map shows Kenyatta Avenue in the
+  same space, without the page jumping.
+- [ ] **22.7 Map after consent.** In the plugin settings for `map`, tick
+  **Load at once after cookie consent**. In a new private window, the map
+  waits while the cookie banner is open, and loads when you click
+  **Accept**.
+- [ ] **22.8 Google.** Set **Plugin options** to `provider=google;
+  query=Kenyatta Avenue, Nairobi`: **Show map** loads Google Maps.
+
+---
+
 ## Recording a run
 
 Copy this into the release issue or pull request.
@@ -1099,7 +1190,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22
 Failed tests (id, browser, what happened, error id):
 
 Notes:

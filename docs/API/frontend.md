@@ -111,7 +111,8 @@ the same.
 
 Every theme's CSS starts with a small document base (`box-sizing`, no body
 margin, heading sizes from the `font.size-*` tokens, pictures that fit, the
-images' focal point), then the menu rules (a column on narrow screens, a row
+images' focal point, and `[hidden]` elements hidden even when the theme
+gives their component a `display`; since 0.3.1), then the menu rules (a column on narrow screens, a row
 with drop-downs from the theme's `md` breakpoint), and
 ends with the motion rules, including `prefers-reduced-motion`. The theme's
 `body` style also applies to `<body>`.
