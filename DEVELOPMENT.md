@@ -131,14 +131,17 @@ The layers are defined in
 The project is built in milestones (M0 to M7 were the overhaul up to 0.1.0;
 M8 onwards lead to 0.2.0 and 1.0.0). Each milestone:
 
-1. is built on the `overhaul` branch;
+1. is built on the `dev` branch (made from `main`; the overhaul up to 0.1.0
+   used `overhaul`);
 2. is delivered as a zip of the changed files, with a note listing what
    changed and any files to delete;
 3. is unpacked over the branch (everything except `.git`) and committed, so Git
    shows exactly what changed;
 4. is checked by running `uv run python scripts/check.py` and sharing the summary
    (or `check-report.txt` when something fails);
-5. is marked done in the tracker below once the checks pass.
+5. is marked done in the tracker below once the checks pass;
+6. reaches `main` through a pull request from `dev` (`main` takes no direct
+   pushes); releases are tagged on `origin/main` after the merge.
 
 **Local changes.** If you change something yourself between deliveries, share the
 changed file or the `git diff` before the next milestone starts, so it is carried
@@ -984,7 +987,7 @@ New code must pass with no exceptions.
 
 Use short, imperative commit messages that name the sub-package, for example
 `render: contain errors per node`. One milestone delivery is one commit on the
-`overhaul` branch unless agreed otherwise.
+`dev` branch unless agreed otherwise.
 
 ---
 
@@ -1031,7 +1034,7 @@ uv run ruff check --fix src tests mcms-demo scripts
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every push to
-`main` or `overhaul` and on every pull request, with tests on Python 3.13 and 3.14,
+`main` or `dev` and on every pull request, with tests on Python 3.13 and 3.14,
 each on SQLite and Postgres 17. It also builds the wheel and checks it contains the
 static files and bundled plugins. `.github/workflows/docs.yml` builds the
 documentation site on every push and pull request, with warnings as errors.
