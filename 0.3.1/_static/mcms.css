@@ -1,0 +1,14 @@
+/* Small adjustments to the documentation theme. */
+
+/* Wide tables scroll instead of squeezing their text. */
+.bd-article table {
+  display: block;
+  overflow-x: auto;
+}
+
+/* Diagrams are centred and never wider than the page. */
+.mermaid {
+  text-align: center;
+  max-width: 100%;
+  overflow-x: auto;
+}

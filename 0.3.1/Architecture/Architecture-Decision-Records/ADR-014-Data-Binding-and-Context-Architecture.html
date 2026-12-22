@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>ADR-014: MCMS Data Binding and Context Architecture &#8212; django-mcms 0.3.1</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mcms.css?v=c394ad0d" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=4621528c"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'Architecture/Architecture-Decision-Records/ADR-014-Data-Binding-and-Context-Architecture';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="ADR-015: MCMS Plugin System" href="ADR-015-Plugins-Architecture.html" />
+    <link rel="prev" title="ADR-013: MCMS Files Architecture" href="ADR-013-Files-Architecture.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.3.1" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">django-mcms 0.3.1</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/menus.html">
+    mcms.menus
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/menus.html">
+    mcms.menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">ADR-014: MCMS Data Binding and Context Architecture</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="adr-014-mcms-data-binding-and-context-architecture">
+<h1>ADR-014: MCMS Data Binding and Context Architecture<a class="headerlink" href="#adr-014-mcms-data-binding-and-context-architecture" title="Link to this heading">#</a></h1>
+<ul class="simple">
+<li><p><strong>Status:</strong> Accepted; see “Implementation notes” at the end</p></li>
+<li><p><strong>Date:</strong> 2026-08-22</p></li>
+<li><p><strong>Package:</strong> <code class="docutils literal notranslate"><span class="pre">mcms.data</span></code></p></li>
+</ul>
+<section id="context">
+<h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
+<p>MCMS components need to consume data originating from application models without coupling components directly to Django models or database access.</p>
+<p>A component field should continue to receive its expected primitive value. Dynamic data should therefore be represented using a lightweight expression syntax such as:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--post.title--
+</pre></div>
+</div>
+<p>The expression is resolved at runtime against the current data context before the component receives the value.</p>
+<p>Data should be introduced into the RenderTree through a dedicated, non-rendering context component. This provides a visible and inspectable boundary in the editor and establishes a data context for all descendant components.</p>
+<p>For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+├── Heading
+│   └── content = --post.title--
+├── Text
+│   └── content = --post.summary--
+└── Text
+    └── content = --post.content--
+</pre></div>
+</div>
+<p>The data source must also be explicitly identified so that its retrieval mechanism is deterministic and extensible. The initial source type is <code class="docutils literal notranslate"><span class="pre">Internal</span></code>, representing application data backed by a registered Django model.</p>
+<p>The source definition therefore follows this structure:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Internal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"posts"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="s2">"post"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Where:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code> identifies the retrieval mechanism.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">source</span></code> identifies the named data source.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">query</span></code> describes retrieval constraints.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">context</span></code> identifies the name under which the resolved data is exposed to descendants.</p></li>
+</ul>
+<p>A source may resolve to either a single object or a collection. These are not treated as separate binding mechanisms. If a source resolves to one object, the descendants render once. If it resolves to a collection, the descendants become an item template and are rendered once for each item.</p>
+</section>
+<section id="decision">
+<h2>Decision<a class="headerlink" href="#decision" title="Link to this heading">#</a></h2>
+<section id="mcms-data-will-provide-data-binding-and-runtime-data-resolution">
+<span id="1-mcmsdata-will-provide-data-binding-and-runtime-data-resolution"></span><h3>1. <code class="docutils literal notranslate"><span class="pre">mcms.data</span></code> will provide data binding and runtime data resolution<a class="headerlink" href="#mcms-data-will-provide-data-binding-and-runtime-data-resolution" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.data</span></code> is responsible for resolving declarative data sources and making their results available to components through runtime contexts.</p>
+<p>It is <strong>not</strong> responsible for:</p>
+<ul class="simple">
+<li><p>defining Django models;</p></li>
+<li><p>database schema creation;</p></li>
+<li><p>Django migrations;</p></li>
+<li><p>persistence;</p></li>
+<li><p>defining MCMS fields;</p></li>
+<li><p>rendering components.</p></li>
+</ul>
+<p>Django remains responsible for model persistence and migrations.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.content</span></code> remains responsible for field semantics and MCMS field definitions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.render</span></code> remains responsible for rendering the RenderTree.</p>
+</section>
+<hr class="docutils" />
+<section id="data-contexts-are-the-fundamental-binding-mechanism">
+<span id="2-data-contexts-are-the-fundamental-binding-mechanism"></span><h3>2. Data contexts are the fundamental binding mechanism<a class="headerlink" href="#data-contexts-are-the-fundamental-binding-mechanism" title="Link to this heading">#</a></h3>
+<p>A data context establishes a runtime context for its descendants.</p>
+<p>Conceptually:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+├── source
+├── query
+├── context
+└── children
+</pre></div>
+</div>
+<p>A context component does not produce HTML itself. Its purpose is to establish data availability for its descendants.</p>
+<p>The context name is used by data expressions:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--post.title--
+--post.author.name--
+</pre></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="data-expressions-use-syntax">
+<span id="3-data-expressions-use------syntax"></span><h3>3. Data expressions use <code class="docutils literal notranslate"><span class="pre">--...--</span></code> syntax<a class="headerlink" href="#data-expressions-use-syntax" title="Link to this heading">#</a></h3>
+<p>Dynamic values are represented as strings using the MCMS data expression syntax:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--post.title--
+</pre></div>
+</div>
+<p>A normal component field therefore remains a normal value:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="s2">"--post.title--"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>No binding object is injected into the field value.</p>
+<p>At runtime:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>"--post.title--"
+        ↓
+Expression Resolver
+        ↓
+Current DataContext
+        ↓
+post.title
+        ↓
+"Example Post"
+        ↓
+Component field
+</pre></div>
+</div>
+<p>The component itself does not need to know that the value originated from a data binding.</p>
+<p>The initial implementation should prioritize complete-value expressions such as:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>--post.title--
+</pre></div>
+</div>
+<p>Mixed-string interpolation such as:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>"Read --post.title-- today"
+</pre></div>
+</div>
+<p>is not required initially and may be introduced later.</p>
+</section>
+<hr class="docutils" />
+<section id="data-sources-are-explicitly-typed">
+<span id="4-data-sources-are-explicitly-typed"></span><h3>4. Data sources are explicitly typed<a class="headerlink" href="#data-sources-are-explicitly-typed" title="Link to this heading">#</a></h3>
+<p>A data context must identify the mechanism used to retrieve its data.</p>
+<p>The initial source type is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Internal
+</pre></div>
+</div>
+<p>Example:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Internal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"posts"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="s2">"post"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The architecture must allow additional source types in the future without changing the fundamental <code class="docutils literal notranslate"><span class="pre">DataContext</span></code> abstraction.</p>
+<p>Potential future source types may include:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Internal
+REST
+Static
+</pre></div>
+</div>
+<p>but only <code class="docutils literal notranslate"><span class="pre">Internal</span></code> is within the current implementation scope.</p>
+</section>
+<hr class="docutils" />
+<section id="dataregistry-is-a-registry-of-named-data-sources">
+<span id="5-dataregistry-is-a-registry-of-named-data-sources"></span><h3>5. <code class="docutils literal notranslate"><span class="pre">DataRegistry</span></code> is a registry of named data sources<a class="headerlink" href="#dataregistry-is-a-registry-of-named-data-sources" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">DataRegistry</span></code> is retained, but its purpose is now specifically to resolve stable MCMS data source names.</p>
+<p>It follows the existing MCMS registry convention:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">"posts"</span><span class="p">,</span> <span class="n">Post</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The registry therefore provides:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>"posts" → Post
+</pre></div>
+</div>
+<p>The registry does <strong>not</strong> own:</p>
+<ul class="simple">
+<li><p>model registration with Django;</p></li>
+<li><p>migrations;</p></li>
+<li><p>database persistence;</p></li>
+<li><p>model construction.</p></li>
+</ul>
+<p>Django remains the authority for those concerns.</p>
+</section>
+<hr class="docutils" />
+<section id="internal-sources-resolve-through-registered-models">
+<span id="6-internal-sources-resolve-through-registered-models"></span><h3>6. Internal sources resolve through registered models<a class="headerlink" href="#internal-sources-resolve-through-registered-models" title="Link to this heading">#</a></h3>
+<p>For an <code class="docutils literal notranslate"><span class="pre">Internal</span></code> source:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Internal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"posts"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+<span class="w">  </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="s2">"post"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>the resolution process is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+    ↓
+type = Internal
+    ↓
+source = "posts"
+    ↓
+DataRegistry
+    ↓
+Post
+    ↓
+Internal data resolver
+    ↓
+Post data
+</pre></div>
+</div>
+<p>The registered object is expected to be a Django model or an object that the internal resolver knows how to consume.</p>
+</section>
+<hr class="docutils" />
+<section id="query-is-part-of-the-data-source-definition">
+<span id="7-query-is-part-of-the-data-source-definition"></span><h3>7. Query is part of the data source definition<a class="headerlink" href="#query-is-part-of-the-data-source-definition" title="Link to this heading">#</a></h3>
+<p>A data context may specify a query:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Internal"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"posts"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"filter"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"published"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"order_by"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"-created_at"</span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="s2">"post"</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>The exact query schema is deliberately left open for a subsequent design decision.</p>
+<p>The current ADR establishes only that:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>source = what data source to use
+query  = how to retrieve data from that source
+</pre></div>
+</div>
+<p>The query mechanism must not require components to know about Django’s ORM.</p>
+</section>
+<hr class="docutils" />
+<section id="single-objects-and-collections-use-the-same-context-mechanism">
+<span id="8-single-objects-and-collections-use-the-same-context-mechanism"></span><h3>8. Single objects and collections use the same context mechanism<a class="headerlink" href="#single-objects-and-collections-use-the-same-context-mechanism" title="Link to this heading">#</a></h3>
+<p>There is no separate collection-binding abstraction.</p>
+<p>A source may resolve to:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Post
+</pre></div>
+</div>
+<p>or:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>QuerySet[Post]
+</pre></div>
+</div>
+<p>The runtime determines the appropriate behavior from the result.</p>
+<p>For a single object:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+source = post
+context = post
+
+    ↓
+
+post → Post
+
+    ↓
+
+render children once
+</pre></div>
+</div>
+<p>For a collection:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+source = posts
+context = post
+
+    ↓
+
+Post #1
+Post #2
+Post #3
+
+    ↓
+
+render children once per item
+</pre></div>
+</div>
+<p>Thus, the children of a <code class="docutils literal notranslate"><span class="pre">DataContext</span></code> naturally form a <strong>data item template</strong> when the resolved source contains multiple values.</p>
+</section>
+<hr class="docutils" />
+<section id="data-contexts-may-be-nested">
+<span id="9-data-contexts-may-be-nested"></span><h3>9. Data contexts may be nested<a class="headerlink" href="#data-contexts-may-be-nested" title="Link to this heading">#</a></h3>
+<p>A child <code class="docutils literal notranslate"><span class="pre">DataContext</span></code> extends the runtime context established by its parent.</p>
+<p>For example:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+source = posts
+context = post
+
+├── Heading
+│   └── --post.title--
+│
+└── DataContext
+    source = post.author
+    context = author
+
+    └── Text
+        └── --author.name--
+</pre></div>
+</div>
+<p>The runtime context therefore behaves conceptually as a stack or layered scope:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>root context
+    ↓
+post
+    ↓
+author
+</pre></div>
+</div>
+<p>This allows descendants to reference both local and ancestor contexts where appropriate.</p>
+</section>
+<hr class="docutils" />
+<section id="components-remain-data-source-agnostic">
+<span id="10-components-remain-data-source-agnostic"></span><h3>10. Components remain data-source agnostic<a class="headerlink" href="#components-remain-data-source-agnostic" title="Link to this heading">#</a></h3>
+<p>Components must not directly retrieve application data.</p>
+<p>A component should not contain logic such as:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Post</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>or:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Post</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Instead:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+    ↓
+mcms.data
+    ↓
+resolved runtime context
+    ↓
+component values
+    ↓
+mcms.render
+</pre></div>
+</div>
+<p>This keeps components reusable and independent of Django persistence.</p>
+</section>
+<hr class="docutils" />
+<section id="mcms-content-remains-responsible-for-field-semantics">
+<span id="11-mcmscontent-remains-responsible-for-field-semantics"></span><h3>11. <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code> remains responsible for field semantics<a class="headerlink" href="#mcms-content-remains-responsible-for-field-semantics" title="Link to this heading">#</a></h3>
+<p>The MCMS fields associated with a Django model remain the canonical definitions of MCMS field semantics.</p>
+<p>For example:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Post</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">255</span><span class="p">)</span>
+    <span class="n">summary</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">TextField</span><span class="p">()</span>
+    <span class="n">content</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">TextField</span><span class="p">()</span>
+
+    <span class="k">class</span><span class="w"> </span><span class="nc">MCMS</span><span class="p">:</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">TextField</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"title"</span><span class="p">,</span>
+                <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">TextField</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"summary"</span><span class="p">,</span>
+            <span class="p">),</span>
+            <span class="n">TextField</span><span class="p">(</span>
+                <span class="n">name</span><span class="o">=</span><span class="s2">"content"</span><span class="p">,</span>
+                <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="p">),</span>
+        <span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.data</span></code> does not translate Django fields into MCMS fields.</p>
+<p>When data is resolved, the existing MCMS field definitions may be used for appropriate validation, serialization, deserialization, and other field-level behavior.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="runtime-model">
+<h2>Runtime Model<a class="headerlink" href="#runtime-model" title="Link to this heading">#</a></h2>
+<p>The overall flow is:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Django Model
+     │
+     │ registered as named data source
+     ▼
+DataRegistry
+     │
+     ▼
+DataContext
+     │
+     ├── type
+     ├── source
+     ├── query
+     └── context
+     │
+     ▼
+Data Resolver
+     │
+     ▼
+Runtime Data Context
+     │
+     ▼
+Expression Resolver
+     │
+     ▼
+--post.title--
+     │
+     ▼
+"Example Post"
+     │
+     ▼
+Component
+     │
+     ▼
+mcms.render
+</pre></div>
+</div>
+<p>For collections:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>DataContext
+     │
+     ▼
+Post.objects.all()
+     │
+     ├── Post #1
+     ├── Post #2
+     └── Post #3
+            │
+            ▼
+      Data Item Context
+            │
+            ▼
+       Child Components
+</pre></div>
+</div>
+<p>The persisted RenderTree remains unchanged. Data contexts and their resolved values are runtime concerns.</p>
+</section>
+<hr class="docutils" />
+<section id="consequences">
+<h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading">#</a></h2>
+<section id="positive">
+<h3>Positive<a class="headerlink" href="#positive" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Components remain independent of Django and database access.</p></li>
+<li><p>Component fields continue receiving their expected primitive types.</p></li>
+<li><p>Dynamic data is represented with a simple JSON-compatible syntax.</p></li>
+<li><p>The editor gets an explicit visual boundary for data contexts.</p></li>
+<li><p>Children naturally become item templates for collection results.</p></li>
+<li><p>Single-object and collection data use the same abstraction.</p></li>
+<li><p>Nested data contexts are possible.</p></li>
+<li><p>Source retrieval is predictable because source types are explicit.</p></li>
+<li><p>New source types can be added without changing components.</p></li>
+<li><p>Django retains full ownership of model persistence and migrations.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.content</span></code> fields retain their full behavior without reverse translation from Django fields.</p></li>
+<li><p>The persisted RenderTree remains declarative and does not need to contain runtime data.</p></li>
+</ul>
+</section>
+<section id="negative-trade-offs">
+<span id="negative--trade-offs"></span><h3>Negative / Trade-offs<a class="headerlink" href="#negative-trade-offs" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>A data-expression parser is required.</p></li>
+<li><p>Runtime context scoping must be defined carefully.</p></li>
+<li><p>Query definitions require a separate schema/design.</p></li>
+<li><p>Collection results require runtime iteration semantics.</p></li>
+<li><p>Security and authorization must be considered when resolving internal data.</p></li>
+<li><p>The relationship between data contexts and component rendering needs to be explicitly implemented in <code class="docutils literal notranslate"><span class="pre">mcms.render</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="out-of-scope">
+<h2>Out of Scope<a class="headerlink" href="#out-of-scope" title="Link to this heading">#</a></h2>
+<p>This ADR does not define:</p>
+<ul class="simple">
+<li><p>the complete query JSON schema;</p></li>
+<li><p>REST or external data providers;</p></li>
+<li><p>authentication/authorization rules;</p></li>
+<li><p>caching;</p></li>
+<li><p>pagination;</p></li>
+<li><p>filtering syntax beyond establishing the existence of <code class="docutils literal notranslate"><span class="pre">query</span></code>;</p></li>
+<li><p>expression functions or transformations;</p></li>
+<li><p>mixed-string interpolation;</p></li>
+<li><p>mutation of data through bindings;</p></li>
+<li><p>editor UI implementation.</p></li>
+</ul>
+<p>These concerns may be addressed in subsequent ADRs.</p>
+</section>
+<section id="initial-implementation-scope">
+<h2>Initial Implementation Scope<a class="headerlink" href="#initial-implementation-scope" title="Link to this heading">#</a></h2>
+<p>The first implementation should establish:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">DataRegistry</span></code> using the existing registry abstraction.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DataContext</span></code> definition.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Internal</span></code> source resolution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--expression--</span></code> parsing and resolution.</p></li>
+<li><p>Context scoping.</p></li>
+<li><p>Single-object resolution.</p></li>
+<li><p>Collection resolution and child-template iteration.</p></li>
+<li><p>Basic nested contexts.</p></li>
+<li><p>Tests covering the above behavior.</p></li>
+</ol>
+<p>The query schema should be implemented separately once the core context-resolution model is established.</p>
+</section>
+<section id="implementation-notes-0-1-0-17-december-2026">
+<span id="implementation-notes-010-17-december-2026"></span><h2>Implementation notes (0.1.0, 17 December 2026)<a class="headerlink" href="#implementation-notes-0-1-0-17-december-2026" title="Link to this heading">#</a></h2>
+<p>Implemented as decided, and since extended:</p>
+<ul class="simple">
+<li><p>source types <code class="docutils literal notranslate"><span class="pre">Internal</span></code>, <code class="docutils literal notranslate"><span class="pre">Context</span></code>, <code class="docutils literal notranslate"><span class="pre">Json</span></code> (a static JSON file) and
+<code class="docutils literal notranslate"><span class="pre">Search</span></code> (site search, M3);</p></li>
+<li><p>the query schema (<code class="docutils literal notranslate"><span class="pre">filter</span></code>, <code class="docutils literal notranslate"><span class="pre">order</span></code>, <code class="docutils literal notranslate"><span class="pre">limit</span></code>, <code class="docutils literal notranslate"><span class="pre">pagination</span></code>, <code class="docutils literal notranslate"><span class="pre">lookup</span></code>) with
+a field allow-list per data source;</p></li>
+<li><p>mixed text (<code class="docutils literal notranslate"><span class="pre">By</span> <span class="pre">--post.author.name--</span></code>), which this record left out, is
+supported; every value is HTML-escaped;</p></li>
+<li><p>page path parameters (<code class="docutils literal notranslate"><span class="pre">--url.slug--</span></code>) and query parameters
+(<code class="docutils literal notranslate"><span class="pre">--query.q--</span></code>).</p></li>
+</ul>
+<p>Details: <a class="reference internal" href="../../Packages/data.html"><span class="std std-doc">mcms.data</span></a>.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ADR-013-Files-Architecture.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">ADR-013: MCMS Files Architecture</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ADR-015-Plugins-Architecture.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ADR-015: MCMS Plugin System</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision">Decision</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-data-will-provide-data-binding-and-runtime-data-resolution">1. <code class="docutils literal notranslate"><span class="pre">mcms.data</span></code> will provide data binding and runtime data resolution</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-contexts-are-the-fundamental-binding-mechanism">2. Data contexts are the fundamental binding mechanism</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-expressions-use-syntax">3. Data expressions use <code class="docutils literal notranslate"><span class="pre">--...--</span></code> syntax</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-sources-are-explicitly-typed">4. Data sources are explicitly typed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dataregistry-is-a-registry-of-named-data-sources">5. <code class="docutils literal notranslate"><span class="pre">DataRegistry</span></code> is a registry of named data sources</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#internal-sources-resolve-through-registered-models">6. Internal sources resolve through registered models</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#query-is-part-of-the-data-source-definition">7. Query is part of the data source definition</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#single-objects-and-collections-use-the-same-context-mechanism">8. Single objects and collections use the same context mechanism</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#data-contexts-may-be-nested">9. Data contexts may be nested</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#components-remain-data-source-agnostic">10. Components remain data-source agnostic</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mcms-content-remains-responsible-for-field-semantics">11. <code class="docutils literal notranslate"><span class="pre">mcms.content</span></code> remains responsible for field semantics</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-model">Runtime Model</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consequences">Consequences</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#positive">Positive</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#negative-trade-offs">Negative / Trade-offs</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#out-of-scope">Out of Scope</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#initial-implementation-scope">Initial Implementation Scope</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-notes-0-1-0-17-december-2026">Implementation notes (0.1.0, 17 December 2026)</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, 7th Pixel Studio.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

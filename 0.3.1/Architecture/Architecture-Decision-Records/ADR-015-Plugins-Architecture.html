@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>ADR-015: MCMS Plugin System &#8212; django-mcms 0.3.1</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mcms.css?v=c394ad0d" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=4621528c"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'Architecture/Architecture-Decision-Records/ADR-015-Plugins-Architecture';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="ADR-016: Single Distribution with Sub-packages" href="ADR-016-Single-Distribution.html" />
+    <link rel="prev" title="ADR-014: MCMS Data Binding and Context Architecture" href="ADR-014-Data-Binding-and-Context-Architecture.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.3.1" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">django-mcms 0.3.1</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/menus.html">
+    mcms.menus
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-013-Files-Architecture.html">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/menus.html">
+    mcms.menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">ADR-015: MCMS Plugin System</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="adr-015-mcms-plugin-system">
+<h1>ADR-015: MCMS Plugin System<a class="headerlink" href="#adr-015-mcms-plugin-system" title="Link to this heading">#</a></h1>
+<ul class="simple">
+<li><p><strong>Status:</strong> Accepted; amended 2026-12-17 (see “Amendment 1” below, which takes precedence)</p></li>
+<li><p><strong>Date:</strong> 16 November 2026</p></li>
+<li><p><strong>Package:</strong> <code class="docutils literal notranslate"><span class="pre">mcms.plugins</span></code></p></li>
+</ul>
+<section id="amendment-1-2026-12-17-m6a">
+<h2>Amendment 1 (2026-12-17, M6a)<a class="headerlink" href="#amendment-1-2026-12-17-m6a" title="Link to this heading">#</a></h2>
+<p>These decisions replace the parts of the ADR below that they contradict.</p>
+<ol class="arabic simple">
+<li><p><strong>Two kinds of add-on.</strong> Built-in extensions, which may contain Python, live
+in <code class="docutils literal notranslate"><span class="pre">mcms.contrib</span></code> and are installed as Django apps. Plugins stay
+declarative: no Python, no Django templates, no HTML.</p></li>
+<li><p><strong>Where plugins come from.</strong> Bundled plugins ship with MCMS
+(<code class="docutils literal notranslate"><span class="pre">mcms/plugins/bundled</span></code>, always on). Other plugins come from the
+7th Pixel Studio plugin store (reviewed by organisation members; M6b) or
+are uploaded as a ZIP by a superuser, at their own risk.</p></li>
+<li><p><strong>Setting.</strong> The installation root is <code class="docutils literal notranslate"><span class="pre">MCMS_PLUGINS_ROOT</span></code> (not
+<code class="docutils literal notranslate"><span class="pre">BASE_DIR</span> <span class="pre">/</span> <span class="pre">&quot;mcms.plugins&quot;</span></code>). It must be outside the code. Unset, plugins
+cannot be installed; bundled plugins still work.</p></li>
+<li><p><strong>Assets are served, not copied.</strong> §7.3–7.4 are withdrawn: nothing is
+copied into the static folders of <code class="docutils literal notranslate"><span class="pre">mcms</span></code> or <code class="docutils literal notranslate"><span class="pre">mcms.editor</span></code> (packages may be
+read-only, and copies went stale). <code class="docutils literal notranslate"><span class="pre">mcms.plugins.views.plugin_asset</span></code> serves
+declared scripts and styles from the plugin’s folder at a URL holding the
+version and a checksum, so they can be cached for a year.
+<code class="docutils literal notranslate"><span class="pre">PluginAssetResolver</span></code> is removed.</p></li>
+<li><p><strong>Package contents.</strong> A package may only hold <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code>, the declared
+resources and README, LICENSE or CHANGELOG files. Resource extensions are
+fixed per list; scripts and styles must be UTF-8; templates must be valid
+MCMS templates. ZIPs wrapped in a single folder are accepted.</p></li>
+<li><p><strong>Database and admin.</strong> Installed plugins have a record (source, reviewed,
+active, editor scripts allowed, checksum, installer). Which plugins are on
+is read from the database, so all processes agree. The admin (superusers
+only) uploads, turns on and off, and removes plugins.</p></li>
+<li><p><strong>Dependencies are enforced</strong> (§4.3, §10): a plugin is turned on only when
+its dependencies are on, and cannot be turned off or removed while an
+active plugin depends on it. Scripts load in dependency order.</p></li>
+<li><p><strong>Editor assets of unreviewed plugins</strong> load only when a superuser allows
+them for that plugin.</p></li>
+<li><p><strong>Versions (M6c).</strong> Installing another version updates a plugin; its
+history is recorded (<code class="docutils literal notranslate"><span class="pre">PluginVersionModel</span></code>) and the newest three versions
+keep their files, so a superuser can roll back. Templates of plugins that
+are on are offered in the editor as <code class="docutils literal notranslate"><span class="pre">&lt;plugin&gt;/&lt;template&gt;</span></code>.</p></li>
+</ol>
+</section>
+<section id="context">
+<span id="1-context"></span><h2>1. Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
+<p>MCMS requires an extensibility mechanism that allows developers to introduce additional functionality without modifying the core CMS packages.</p>
+<p>The system should support independently installable plugins that can provide reusable templates, frontend assets, and editor-specific assets.</p>
+<p>Plugins should be distributable as ZIP archives or installable from local directories. They should also be independently versioned, allowing future upgrades, removal, and rollback without modifying the MCMS core installation.</p>
+<p>The plugin system must integrate with the existing MCMS architecture, particularly:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.core</span></code> for shared infrastructure and registries.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.templates</span></code> for loading and interpreting JSON-based RenderTree templates.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.render</span></code> for rendering functionality.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms.editor</span></code> for editor-specific extensions and assets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mcms</span></code> for the main application’s frontend assets.</p></li>
+</ul>
+<p>The initial implementation should prioritize security, predictable installation, and a minimal plugin contract.</p>
+</section>
+<section id="decision">
+<span id="2-decision"></span><h2>2. Decision<a class="headerlink" href="#decision" title="Link to this heading">#</a></h2>
+<p>MCMS will implement a declarative plugin system in which plugins are independently packaged, versioned, and installed.</p>
+<p>A plugin will consist of:</p>
+<ol class="arabic simple">
+<li><p>A required <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> manifest.</p></li>
+<li><p>Optional JSON RenderTree template definitions.</p></li>
+<li><p>Optional frontend JavaScript files.</p></li>
+<li><p>Optional frontend CSS files.</p></li>
+<li><p>Optional editor JavaScript files.</p></li>
+<li><p>Optional editor CSS files.</p></li>
+</ol>
+<p>Plugins will not execute Python code or introduce their own Django applications in the initial implementation.</p>
+<p>All plugin templates will use the existing JSON RenderTree format and will be consumed through <code class="docutils literal notranslate"><span class="pre">mcms.templates</span></code>.</p>
+</section>
+<section id="plugin-package-structure">
+<span id="3-plugin-package-structure"></span><h2>3. Plugin Package Structure<a class="headerlink" href="#plugin-package-structure" title="Link to this heading">#</a></h2>
+<p>A plugin package will follow this structure:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>contact_form/
+├── plugin.json
+├── templates/
+│   └── contact_form.json
+├── js/
+│   └── contact_form.js
+├── css/
+│   └── contact_form.css
+└── editor/
+    ├── js/
+    │   └── contact_form_editor.js
+    └── css/
+        └── contact_form_editor.css
+</pre></div>
+</div>
+<p>The package structure is standardized as follows:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Directory</p></th>
+<th class="head"><p>Purpose</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">templates/</span></code></p></td>
+<td><p>JSON RenderTree template definitions</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">js/</span></code></p></td>
+<td><p>Frontend JavaScript</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">css/</span></code></p></td>
+<td><p>Frontend CSS</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">editor/js/</span></code></p></td>
+<td><p>Editor-specific JavaScript</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editor/css/</span></code></p></td>
+<td><p>Editor-specific CSS</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All resource paths declared in the manifest will be relative to their respective resource directories.</p>
+<p>The plugin package must contain <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> at its root.</p>
+</section>
+<section id="plugin-manifest">
+<span id="4-plugin-manifest"></span><h2>4. Plugin Manifest<a class="headerlink" href="#plugin-manifest" title="Link to this heading">#</a></h2>
+<p>Every plugin must provide a <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> manifest describing its metadata and resources.</p>
+<p>Example:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"identifier"</span><span class="p">:</span><span class="w"> </span><span class="s2">"contact_form"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Contact Form"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.0.0"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"author"</span><span class="p">:</span><span class="w"> </span><span class="s2">"7th Pixel Studio"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Provides reusable contact form templates."</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"templates"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"contact_form.json"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"js"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"contact_form.js"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"css"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"contact_form.css"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"editor_js"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"contact_form_editor.js"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"editor_css"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="s2">"contact_form_editor.css"</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">"dependencies"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<section id="required-metadata">
+<span id="41-required-metadata"></span><h3>4.1 Required metadata<a class="headerlink" href="#required-metadata" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Property</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">identifier</span></code></p></td>
+<td><p>Unique machine-readable plugin identifier</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>Human-readable plugin name</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">version</span></code></p></td>
+<td><p>Plugin version</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">author</span></code></p></td>
+<td><p>Plugin author</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">description</span></code></p></td>
+<td><p>Plugin description</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="resource-declarations">
+<span id="42-resource-declarations"></span><h3>4.2 Resource declarations<a class="headerlink" href="#resource-declarations" title="Link to this heading">#</a></h3>
+<p>The manifest may declare the following resource lists:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">templates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">js</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">css</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">editor_js</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">editor_css</span></code></p></li>
+</ul>
+<p>All resource lists are optional and default to empty lists.</p>
+</section>
+<section id="dependencies">
+<span id="43-dependencies"></span><h3>4.3 Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading">#</a></h3>
+<p>The manifest will retain a <code class="docutils literal notranslate"><span class="pre">dependencies</span></code> property containing a list of plugin identifiers required by the plugin.</p>
+<p>Dependency resolution and enforcement will be implemented as a later extension of the plugin management system.</p>
+</section>
+<section id="manifest-validation">
+<span id="44-manifest-validation"></span><h3>4.4 Manifest validation<a class="headerlink" href="#manifest-validation" title="Link to this heading">#</a></h3>
+<p>The <code class="docutils literal notranslate"><span class="pre">PluginManifestLoader</span></code> will be responsible for:</p>
+<ul class="simple">
+<li><p>Reading and parsing <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code>.</p></li>
+<li><p>Rejecting malformed JSON.</p></li>
+<li><p>Rejecting duplicate JSON keys.</p></li>
+<li><p>Rejecting unexpected manifest properties.</p></li>
+<li><p>Validating required metadata.</p></li>
+<li><p>Validating identifier and version formats.</p></li>
+<li><p>Enforcing metadata length limits.</p></li>
+<li><p>Validating resource declarations.</p></li>
+<li><p>Rejecting duplicate resource declarations.</p></li>
+<li><p>Validating resource paths.</p></li>
+<li><p>Confirming that every declared resource exists and is a regular file.</p></li>
+<li><p>Enforcing manifest and resource size limits.</p></li>
+</ul>
+<p>The loader will produce an <code class="docutils literal notranslate"><span class="pre">MCMSPlugin</span></code> instance only after successful validation.</p>
+</section>
+</section>
+<section id="plugin-definition">
+<span id="5-plugin-definition"></span><h2>5. Plugin Definition<a class="headerlink" href="#plugin-definition" title="Link to this heading">#</a></h2>
+<p>Plugins will be represented internally using an <code class="docutils literal notranslate"><span class="pre">MCMSPlugin</span></code> dataclass.</p>
+<p>Proposed definition:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Plugin definitions for django-mcms."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">MCMSPlugin</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Represents an installed MCMS plugin."""</span>
+
+    <span class="n">identifier</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">version</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">author</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span>
+
+    <span class="n">templates</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">js</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">css</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="n">editor_js</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+    <span class="n">editor_css</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
+    <span class="n">dependencies</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The plugin definition will contain metadata and declared resources only.</p>
+<p>Installation paths and filesystem-specific information will not be stored on the plugin object. These will be managed centrally through plugin configuration and asset resolution.</p>
+</section>
+<section id="plugin-installation">
+<span id="6-plugin-installation"></span><h2>6. Plugin Installation<a class="headerlink" href="#plugin-installation" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">PluginInstaller</span></code> will support two installation sources:</p>
+<ol class="arabic simple">
+<li><p>A local plugin directory.</p></li>
+<li><p>A ZIP archive containing a plugin package.</p></li>
+</ol>
+<p>Installation will follow a staged process:</p>
+<ol class="arabic simple">
+<li><p>Accept the installation source.</p></li>
+<li><p>Extract the archive when the source is a ZIP file.</p></li>
+<li><p>Validate the package structure.</p></li>
+<li><p>Load and validate the manifest.</p></li>
+<li><p>Validate all declared resources.</p></li>
+<li><p>Prepare the installation directory.</p></li>
+<li><p>Move the validated plugin into its final installation location.</p></li>
+<li><p>Clean up temporary installation data.</p></li>
+</ol>
+<p>The installer must not publish a partially installed plugin.</p>
+<section id="installation-directory">
+<span id="61-installation-directory"></span><h3>6.1 Installation directory<a class="headerlink" href="#installation-directory" title="Link to this heading">#</a></h3>
+<p>The plugin installation root will be configured globally through:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MCMS_PLUGINS_ROOT</span> <span class="o">=</span> <span class="n">BASE_DIR</span> <span class="o">/</span> <span class="s2">"mcms.plugins"</span>
+</pre></div>
+</div>
+<p>Each plugin will be installed into an identifier and version-specific directory.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MCMS_PLUGINS_ROOT/
+├── contact_form/
+│   └── 1.0.0/
+│       ├── plugin.json
+│       ├── templates/
+│       ├── js/
+│       ├── css/
+│       └── editor/
+│           ├── js/
+│           └── css/
+└── testimonials/
+    └── 1.0.0/
+        ├── plugin.json
+        └── ...
+</pre></div>
+</div>
+<p>This structure allows multiple plugin versions to coexist.</p>
+</section>
+<section id="installation-safety">
+<span id="62-installation-safety"></span><h3>6.2 Installation safety<a class="headerlink" href="#installation-safety" title="Link to this heading">#</a></h3>
+<p>The installer must protect the application against malicious or malformed packages.</p>
+<p>It must:</p>
+<ul class="simple">
+<li><p>Reject directory traversal paths.</p></li>
+<li><p>Reject absolute resource paths.</p></li>
+<li><p>Reject symbolic links.</p></li>
+<li><p>Reject unsupported filesystem entries.</p></li>
+<li><p>Reject duplicate archive entries and conflicting paths.</p></li>
+<li><p>Enforce maximum archive size.</p></li>
+<li><p>Enforce maximum extracted file count.</p></li>
+<li><p>Enforce maximum individual file size.</p></li>
+<li><p>Enforce maximum total extracted size.</p></li>
+<li><p>Validate the package before publishing it.</p></li>
+<li><p>Use a temporary staging directory.</p></li>
+<li><p>Publish installations atomically where supported.</p></li>
+<li><p>Clean up temporary files following failed installations.</p></li>
+<li><p>Prevent overwriting unrelated files or existing installations.</p></li>
+</ul>
+<p>Installation failures must raise meaningful plugin-specific exceptions.</p>
+</section>
+</section>
+<section id="plugin-asset-resolution">
+<span id="7-plugin-asset-resolution"></span><h2>7. Plugin Asset Resolution<a class="headerlink" href="#plugin-asset-resolution" title="Link to this heading">#</a></h2>
+<p>The <code class="docutils literal notranslate"><span class="pre">PluginAssetResolver</span></code> will be responsible for locating plugin resources and making static assets available to the appropriate MCMS applications.</p>
+<p>It will provide the following operations:</p>
+<section id="resolve-plugin-plugin-mcmsplugin">
+<span id="71-resolve_pluginplugin-mcmsplugin"></span><h3>7.1 <code class="docutils literal notranslate"><span class="pre">resolve_plugin(plugin:</span> <span class="pre">MCMSPlugin)</span></code><a class="headerlink" href="#resolve-plugin-plugin-mcmsplugin" title="Link to this heading">#</a></h3>
+<p>Accepts an <code class="docutils literal notranslate"><span class="pre">MCMSPlugin</span></code> instance and resolves all resources declared by that plugin.</p>
+<p>It will iterate over the plugin’s resource declarations and delegate individual resolution to <code class="docutils literal notranslate"><span class="pre">resolve_file()</span></code>.</p>
+<p>The result should preserve the resource category so that templates, frontend assets, and editor assets remain distinguishable.</p>
+</section>
+<section id="resolve-file-plugin-resource-type-filename">
+<span id="72-resolve_fileplugin-resource_type-filename"></span><h3>7.2 <code class="docutils literal notranslate"><span class="pre">resolve_file(plugin,</span> <span class="pre">resource_type,</span> <span class="pre">filename)</span></code><a class="headerlink" href="#resolve-file-plugin-resource-type-filename" title="Link to this heading">#</a></h3>
+<p>Resolves a specific plugin resource and returns its absolute filesystem path.</p>
+<p>Supported resource types:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">templates</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">js</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">css</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">editor_js</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">editor_css</span></code></p></li>
+</ul>
+<p>Resource resolution must use the globally configured plugin installation root and validate that the requested file exists within its expected resource directory.</p>
+</section>
+<section id="static-asset-directories">
+<span id="73-static-asset-directories"></span><h3>7.3 Static asset directories<a class="headerlink" href="#static-asset-directories" title="Link to this heading">#</a></h3>
+<p>Plugin static resources will be managed under a dedicated static directory within the plugin root.</p>
+<p>The resolver will also discover the static source directories of the main <code class="docutils literal notranslate"><span class="pre">mcms</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms.editor</span></code> Django applications through Django’s application registry.</p>
+<p>These application paths will be resolved during <code class="docutils literal notranslate"><span class="pre">PluginAssetResolver</span></code> initialization and retained by the resolver instance.</p>
+</section>
+<section id="initiate-plugins">
+<span id="74-initiate_plugins"></span><h3>7.4 <code class="docutils literal notranslate"><span class="pre">initiate_plugins()</span></code><a class="headerlink" href="#initiate-plugins" title="Link to this heading">#</a></h3>
+<p>This operation will ensure that the required plugin static assets are available in their respective application static directories.</p>
+<p>It will:</p>
+<ul class="simple">
+<li><p>Identify frontend resources that belong in the <code class="docutils literal notranslate"><span class="pre">mcms</span></code> application.</p></li>
+<li><p>Identify editor resources that belong in <code class="docutils literal notranslate"><span class="pre">mcms.editor</span></code>.</p></li>
+<li><p>Check whether the destination files exist.</p></li>
+<li><p>Copy missing files to their corresponding destinations.</p></li>
+<li><p>Preserve existing destination files.</p></li>
+</ul>
+<p>Version-aware synchronization and automatic replacement of existing assets are outside the initial implementation.</p>
+<p>JSON templates will remain plugin resources and will not be copied into application static directories.</p>
+</section>
+</section>
+<section id="plugin-registry">
+<span id="8-plugin-registry"></span><h2>8. Plugin Registry<a class="headerlink" href="#plugin-registry" title="Link to this heading">#</a></h2>
+<p>MCMS will use a plugin registry to track plugin definitions made available to the application.</p>
+<p>The registry will extend the existing <code class="docutils literal notranslate"><span class="pre">mcms.core.Registry</span></code> implementation.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="sd">"""Registry for MCMS plugins."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcms.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">Registry</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PluginRegistry</span><span class="p">(</span><span class="n">Registry</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Registry containing registered MCMS plugins."""</span>
+</pre></div>
+</div>
+<p>The registry will follow the existing <code class="docutils literal notranslate"><span class="pre">Registry</span></code> contract:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">registry</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The registry will not introduce a separate registration interface or singleton behavior.</p>
+<p>Plugin discovery, persistence, activation, and registry population will be handled by the plugin management layer when those capabilities are implemented.</p>
+</section>
+<section id="security-and-validation">
+<span id="9-security-and-validation"></span><h2>9. Security and Validation<a class="headerlink" href="#security-and-validation" title="Link to this heading">#</a></h2>
+<p>Security is a primary consideration because plugin packages may originate from external developers.</p>
+<p>The plugin system will initially enforce the following restrictions:</p>
+<ul class="simple">
+<li><p>Plugins cannot provide executable Python code.</p></li>
+<li><p>Plugins cannot provide Django templates.</p></li>
+<li><p>Plugins cannot provide arbitrary HTML files.</p></li>
+<li><p>Plugins cannot provide editor HTML files.</p></li>
+<li><p>Only declared resource types are supported.</p></li>
+<li><p>All package paths must remain within their designated installation directories.</p></li>
+<li><p>All declared resources must pass manifest validation.</p></li>
+<li><p>Archive extraction must not permit filesystem traversal.</p></li>
+<li><p>Installation must not expose incomplete packages.</p></li>
+</ul>
+<p>JavaScript and CSS are treated as plugin-provided assets and must be loaded only through the MCMS plugin asset management mechanism.</p>
+</section>
+<section id="deferred-functionality">
+<span id="10-deferred-functionality"></span><h2>10. Deferred Functionality<a class="headerlink" href="#deferred-functionality" title="Link to this heading">#</a></h2>
+<p>The following features are intentionally outside the initial implementation:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Feature</p></th>
+<th class="head"><p>Reason</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Python plugin execution</p></td>
+<td><p>Avoid executing arbitrary third-party Python code</p></td>
+</tr>
+<tr class="row-odd"><td><p>Plugin-provided Django applications</p></td>
+<td><p>Keep initial plugin integration independent of Django app installation</p></td>
+</tr>
+<tr class="row-even"><td><p>Django template support</p></td>
+<td><p>Templates use the MCMS JSON RenderTree format</p></td>
+</tr>
+<tr class="row-odd"><td><p>Arbitrary HTML resources</p></td>
+<td><p>Rendering remains controlled by MCMS</p></td>
+</tr>
+<tr class="row-even"><td><p>Editor HTML resources</p></td>
+<td><p>Editor extensions use the existing editor architecture</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dependency resolution</p></td>
+<td><p>Dependencies are recorded but not enforced initially</p></td>
+</tr>
+<tr class="row-even"><td><p>Plugin database models</p></td>
+<td><p>Installation and validation are implemented first</p></td>
+</tr>
+<tr class="row-odd"><td><p>Plugin administration interface</p></td>
+<td><p>To be built after the underlying management layer</p></td>
+</tr>
+<tr class="row-even"><td><p>Plugin activation/deactivation workflow</p></td>
+<td><p>Requires the future management and registry integration</p></td>
+</tr>
+<tr class="row-odd"><td><p>Version-aware asset synchronization</p></td>
+<td><p>Existing static files are not overwritten initially</p></td>
+</tr>
+<tr class="row-even"><td><p>Automatic plugin updates</p></td>
+<td><p>Deferred until installation and version management are established</p></td>
+</tr>
+<tr class="row-odd"><td><p>Plugin marketplace</p></td>
+<td><p>Not required for the initial local/ZIP installation workflow</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="consequences">
+<span id="11-consequences"></span><h2>11. Consequences<a class="headerlink" href="#consequences" title="Link to this heading">#</a></h2>
+<section id="positive-consequences">
+<h3>Positive consequences<a class="headerlink" href="#positive-consequences" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Plugins can be distributed independently of MCMS.</p></li>
+<li><p>The core CMS remains independent of third-party plugin code.</p></li>
+<li><p>JSON RenderTree templates integrate with the existing template architecture.</p></li>
+<li><p>Plugin versions can coexist.</p></li>
+<li><p>Installation can be validated before publication.</p></li>
+<li><p>Frontend and editor assets have distinct destinations.</p></li>
+<li><p>The manifest provides a predictable contract for plugin developers.</p></li>
+<li><p>The system can be extended later with activation, dependency resolution, administration, and updates.</p></li>
+</ul>
+</section>
+<section id="negative-consequences">
+<h3>Negative consequences<a class="headerlink" href="#negative-consequences" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Plugin developers must follow a strict package structure.</p></li>
+<li><p>Plugins cannot extend server-side Python functionality in the initial implementation.</p></li>
+<li><p>Static assets require an additional publishing step.</p></li>
+<li><p>Plugin activation and dependency management will require subsequent implementation.</p></li>
+<li><p>Existing static files will not automatically synchronize when a plugin is upgraded.</p></li>
+</ul>
+</section>
+</section>
+<section id="implementation-components">
+<span id="12-implementation-components"></span><h2>12. Implementation Components<a class="headerlink" href="#implementation-components" title="Link to this heading">#</a></h2>
+<p>The initial implementation will contain the following main components:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MCMSPlugin</span></code></p></td>
+<td><p>Internal plugin definition</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PluginManifestLoader</span></code></p></td>
+<td><p>Manifest parsing and validation</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PluginInstaller</span></code></p></td>
+<td><p>Safe installation from directories and ZIP archives</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PluginAssetResolver</span></code></p></td>
+<td><p>Plugin resource resolution and static asset publishing</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PluginRegistry</span></code></p></td>
+<td><p>Registry of registered plugin definitions</p></td>
+</tr>
+<tr class="row-odd"><td><p>Plugin exceptions</p></td>
+<td><p>Consistent error reporting</p></td>
+</tr>
+<tr class="row-even"><td><p>Plugin limits</p></td>
+<td><p>Centralized package and metadata limits</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="final-decision-summary">
+<span id="13-final-decision-summary"></span><h2>13. Final Decision Summary<a class="headerlink" href="#final-decision-summary" title="Link to this heading">#</a></h2>
+<p>MCMS will use a declarative, manifest-driven plugin architecture.</p>
+<p>Plugins will be versioned packages containing JSON RenderTree templates and optional frontend/editor JavaScript and CSS resources. Installation will be performed through a secure installer that validates packages before publishing them to a globally configured plugin root.</p>
+<p>Plugin resources will be resolved centrally, while static assets will be published to the appropriate MCMS application directories.</p>
+<p>The initial implementation will not execute Python code, load Django templates, or provide arbitrary HTML resources. Advanced plugin management features will be introduced incrementally without changing the fundamental plugin package contract.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ADR-014-Data-Binding-and-Context-Architecture.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">ADR-014: MCMS Data Binding and Context Architecture</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ADR-016-Single-Distribution.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ADR-016: Single Distribution with Sub-packages</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amendment-1-2026-12-17-m6a">Amendment 1 (2026-12-17, M6a)</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">1. Context</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision">2. Decision</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-package-structure">3. Plugin Package Structure</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-manifest">4. Plugin Manifest</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#required-metadata">4.1 Required metadata</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#resource-declarations">4.2 Resource declarations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dependencies">4.3 Dependencies</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#manifest-validation">4.4 Manifest validation</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-definition">5. Plugin Definition</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-installation">6. Plugin Installation</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installation-directory">6.1 Installation directory</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#installation-safety">6.2 Installation safety</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-asset-resolution">7. Plugin Asset Resolution</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#resolve-plugin-plugin-mcmsplugin">7.1 <code class="docutils literal notranslate"><span class="pre">resolve_plugin(plugin:</span> <span class="pre">MCMSPlugin)</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#resolve-file-plugin-resource-type-filename">7.2 <code class="docutils literal notranslate"><span class="pre">resolve_file(plugin,</span> <span class="pre">resource_type,</span> <span class="pre">filename)</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#static-asset-directories">7.3 Static asset directories</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#initiate-plugins">7.4 <code class="docutils literal notranslate"><span class="pre">initiate_plugins()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-registry">8. Plugin Registry</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#security-and-validation">9. Security and Validation</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deferred-functionality">10. Deferred Functionality</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consequences">11. Consequences</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#positive-consequences">Positive consequences</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#negative-consequences">Negative consequences</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#implementation-components">12. Implementation Components</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#final-decision-summary">13. Final Decision Summary</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, 7th Pixel Studio.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

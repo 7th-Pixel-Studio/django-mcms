@@ -66,7 +66,10 @@ Where this amendment and the original text disagree, the amendment applies.
    `motion.distance`, `shadow.md`.
 5. **Document base**: every theme's CSS starts with `box-sizing`, no body
    margin, heading sizes by level from `font.size-*`, and fitting pictures;
-   the `body` style also applies to `<body>`.
+   the `body` style also applies to `<body>`. Since 0.3.1 it also keeps
+   elements with the `hidden` attribute hidden (`display: none !important`,
+   except `hidden="until-found"`), so scripts can hide any element whatever
+   the theme's styles.
 
 ## 1. Context
 

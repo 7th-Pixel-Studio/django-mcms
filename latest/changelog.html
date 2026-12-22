@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Changelog &#8212; django-mcms 0.3.0</title>
+    <title>Changelog &#8212; django-mcms 0.3.1</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=e259d695"></script>
+    <script src="_static/documentation_options.js?v=4621528c"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'changelog';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.0" />
+  <meta name="docsearch:version" content="0.3.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.3.0</p>
+    <p class="title logo__title">django-mcms 0.3.1</p>
   
 </a></div>
     
@@ -1328,7 +1328,19 @@
 <h2>[Unreleased]<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
 </section>
 <section id="id1">
-<span id="030---2026-12-22"></span><h2>[0.3.0] - 2026-12-22<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<span id="031---2026-12-22"></span><h2>[0.3.1] - 2026-12-22<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Elements with the <code class="docutils literal notranslate"><span class="pre">hidden</span></code> attribute stay hidden in every theme: the
+document base now has <code class="docutils literal notranslate"><span class="pre">[hidden]:not([hidden=&quot;until-found&quot;])</span> <span class="pre">{</span> <span class="pre">display:</span> <span class="pre">none</span> <span class="pre">!important;</span> <span class="pre">}</span></code>. Themes give components a <code class="docutils literal notranslate"><span class="pre">display</span></code> (Stacks,
+Articles), which beat the attribute, so panels, popups and filtered
+elements that scripts hid could stay visible.</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<span id="030---2026-12-22"></span><h2>[0.3.0] - 2026-12-22<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
@@ -1419,8 +1431,8 @@ newest of all when none does). <code class="docutils literal notranslate"><span 
 <code class="docutils literal notranslate"><span class="pre">Component.fields</span></code> and serialized component definitions list them.</p></li>
 </ul>
 </section>
-<section id="fixed">
-<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<section id="id3">
+<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>A plugin’s git clone can be checked and installed as it is: version-control
 data (<code class="docutils literal notranslate"><span class="pre">.git</span></code>, <code class="docutils literal notranslate"><span class="pre">.hg</span></code>, <code class="docutils literal notranslate"><span class="pre">.svn</span></code>) is left out of checks, checksums and
@@ -1439,10 +1451,10 @@ imported again from their file (see <em>Deploying</em>, Upgrading).</p></li>
 </ul>
 </section>
 </section>
-<section id="id2">
-<span id="020---2026-12-21"></span><h2>[0.2.0] - 2026-12-21<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<section id="id3">
-<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id4">
+<span id="020---2026-12-21"></span><h2>[0.2.0] - 2026-12-21<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Element animations: every element can play one of its theme’s animations
 when it is scrolled into view, when the page loads, or in a loop, with its
@@ -1495,8 +1507,8 @@ data contexts, editing, themes, plugin installs, forms and seeds.</p></li>
 installed.</p></li>
 </ul>
 </section>
-<section id="id4">
-<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="id6">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The package’s Documentation link points at the documentation site.</p></li>
 <li><p>Pages that depend on the visitor are sent with <code class="docutils literal notranslate"><span class="pre">Cache-Control:</span> <span class="pre">private</span></code>
@@ -1523,8 +1535,8 @@ their themes are version 1.1.0.</p></li>
 </ul>
 </section>
 </section>
-<section id="id5">
-<span id="010---2026-12-19"></span><h2>[0.1.0] - 2026-12-19<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id7">
+<span id="010---2026-12-19"></span><h2>[0.1.0] - 2026-12-19<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
 <section id="security">
 <h3>Security<a class="headerlink" href="#security" title="Link to this heading">#</a></h3>
 <ul class="simple">
@@ -1559,8 +1571,8 @@ published version, so unpublished edits were visible.</p></li>
 <li><p>Plugins can only be managed by superusers.</p></li>
 </ul>
 </section>
-<section id="id6">
-<span id="added-2"></span><h3>Added<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="id8">
+<span id="added-2"></span><h3>Added<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>Package metadata for PyPI (maintainer, e-mail, documentation and issue
 links, classifiers, keywords).</p></li>
@@ -1733,8 +1745,8 @@ and templates, created after <code class="docutils literal notranslate"><span cl
 <li><p><code class="docutils literal notranslate"><span class="pre">DEVELOPMENT.md</span></code> with the milestone tracker, conventions and release steps.</p></li>
 </ul>
 </section>
-<section id="id7">
-<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<section id="id9">
+<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><em>Getting started</em> and the README add <code class="docutils literal notranslate"><span class="pre">handler404</span> <span class="pre">=</span> <span class="pre">&quot;mcms.views.not_found&quot;</span></code>
 to the project’s URLs.</p></li>
@@ -1824,8 +1836,8 @@ change from <code class="docutils literal notranslate"><span class="pre">mcms_&l
 <li><p>The demo application moved to <code class="docutils literal notranslate"><span class="pre">mcms-demo/</span></code> and uses SQLite by default.</p></li>
 </ul>
 </section>
-<section id="id8">
-<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<section id="id10">
+<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>MCMS Plugins › Plugins</strong> lists the bundled plugins (always on) above the
 installed ones.</p></li>
@@ -2030,22 +2042,26 @@ and the empty <code class="docutils literal notranslate"><span class="pre">setti
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">[Unreleased]</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">[0.3.0] - 2026-12-22</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">[0.3.1] - 2026-12-22</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">[0.2.0] - 2026-12-21</a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Changed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">[0.3.0] - 2026-12-22</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">[0.1.0] - 2026-12-19</a><ul class="nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">[0.2.0] - 2026-12-21</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Changed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">[0.1.0] - 2026-12-19</a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#security">Security</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Fixed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Fixed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#removed">Removed</a></li>
 </ul>
 </li>

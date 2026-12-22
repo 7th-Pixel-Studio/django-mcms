@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Developing django-mcms &#8212; django-mcms 0.3.0</title>
+    <title>Developing django-mcms &#8212; django-mcms 0.3.1</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=e259d695"></script>
+    <script src="_static/documentation_options.js?v=4621528c"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'development';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.0" />
+  <meta name="docsearch:version" content="0.3.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.3.0</p>
+    <p class="title logo__title">django-mcms 0.3.1</p>
   
 </a></div>
     
@@ -1648,7 +1648,7 @@ forward rather than overwritten.</p>
 </tr>
 <tr class="row-odd"><td><p>M13b</p></td>
 <td><p>Plugin hooks and eleven common plugins, in their own repositories: see <a class="reference internal" href="#m13-plugin-settings-and-common-plugins">M13</a></p></td>
-<td><p>In progress (batch 1, charts and back-to-top 1.2.0 done; <strong>django-mcms 0.3.0 released</strong> 22 Dec 2026; batches 2 and 3 next)</p></td>
+<td><p>Done in code (batches 1 to 3, charts, back-to-top 1.2.0; <strong>0.3.0 released</strong> 22 Dec 2026; <strong>0.3.1</strong> prepared; awaiting checks and the store listing)</p></td>
 </tr>
 <tr class="row-even"><td><p>M14</p></td>
 <td><p>Theme store, previews and starter bundles: see <a class="reference internal" href="#m14-theme-store">M14</a></p></td>
@@ -1667,7 +1667,8 @@ forward rather than overwritten.</p>
 </div>
 <p><strong>Releases.</strong> 0.2.0 is released at the end of M11 and holds M8 to M11.
 0.3.0 holds M12, M13a and the MCMS part of M13b (plugin hooks,
-<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>); the M13b plugins need it. 1.0.0 is released at the end
+<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>); the M13b plugins need it. 0.3.1 keeps hidden elements
+hidden in every theme. 1.0.0 is released at the end
 of M16. Other releases in between are optional and decided at the time. Work that is not planned is
 listed under <a class="reference internal" href="#possible-future-projects">Possible future projects</a>.</p>
 <section id="m0-restructure-and-tooling">
@@ -2123,9 +2124,22 @@ store</strong>.</p>
 <em>Cookie settings</em> link, <code class="docutils literal notranslate"><span class="pre">window.MCMS.consent</span></code>), analytics (<code class="docutils literal notranslate"><span class="pre">analytics</span></code>:
 Plausible, Fathom, Matomo or GA4; GA4 and Matomo wait for consent),
 countdown (<code class="docutils literal notranslate"><span class="pre">countdown</span></code>)</p></li>
-<li><p>[ ] Batch 2: tabs and accordion, slider, gallery with lightbox</p></li>
-<li><p>[ ] Batch 3: pricing table, testimonials, social sharing, map embed
-(OpenStreetMap by default, loaded on click; Google as a choice)</p></li>
+<li><p>[x] Batch 2 (decisions: one tabs plugin whose tabs become an accordion on
+phones; slider autoplay off unless a slider asks for it, with pause;
+lightbox for galleries and for single images that opt in; captions in the
+lightbox; grid, masonry and justified layouts; slides of any content):
+<code class="docutils literal notranslate"><span class="pre">tabs</span></code>, <code class="docutils literal notranslate"><span class="pre">slider</span></code>, <code class="docutils literal notranslate"><span class="pre">gallery</span></code>; charts 1.0.1 (filtered elements hidden in
+every theme)</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 21 passed by hand</p></li>
+<li><p>[x] Batch 3: pricing table (<code class="docutils literal notranslate"><span class="pre">pricing</span></code>: featured plan, badge, ticks, a
+billing-period switch), testimonials (<code class="docutils literal notranslate"><span class="pre">testimonials</span></code>: grid, masonry or one
+quote; star ratings; work inside the slider), social sharing (<code class="docutils literal notranslate"><span class="pre">share</span></code>:
+plain share links, Copy link, the phone’s share sheet; no outside
+scripts), map embed (<code class="docutils literal notranslate"><span class="pre">map</span></code>: OpenStreetMap by default, loaded on click, or
+at once after cookie consent if the site chooses; Google as a choice)</p></li>
+<li><p>[x] 0.3.1: the document base keeps <code class="docutils literal notranslate"><span class="pre">[hidden]</span></code> elements hidden whatever
+the theme’s <code class="docutils literal notranslate"><span class="pre">display</span></code> (found with the batch 2 plugins)</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 22 passed by hand; <strong>release 0.3.1</strong></p></li>
 <li><p>[x] <code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code> in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> and store releases
 (<code class="docutils literal notranslate"><span class="pre">mcms.plugins.requirements</span></code>): plugins for another MCMS version are
 refused with a clear message; the store offers the newest release a site
@@ -2144,8 +2158,8 @@ hand</p></li>
 <li><p>[x] <strong>Release 0.3.0</strong> (M12, M13a, the MCMS part of M13b), 22 Dec 2026</p></li>
 <li><p>[ ] The plugins’ repositories created and listed in the store, each
 release with <code class="docutils literal notranslate"><span class="pre">&quot;requires_mcms&quot;:</span> <span class="pre">&quot;&gt;=0.3.0&quot;</span></code></p></li>
-<li><p>[ ] Later for charts: stacked bars and area charts, charts from tables
-(once MCMS has Table components), filters kept in the address
+<li><p>[ ] Later for charts: stacked bars and area charts, charts drawn from a
+Table in the page, filters kept in the address
 (<code class="docutils literal notranslate"><span class="pre">?posts=Guides</span></code>), value labels on bars</p></li>
 </ul>
 </section>
@@ -2387,6 +2401,14 @@ file.</p></li>
 </tr>
 <tr class="row-odd"><td><p>2026-12-21</p></td>
 <td><p>Plugins declare the MCMS versions they work with (<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>); 0.3.0 is released for the M13b plugins</p></td>
+<td><p>M13b</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-12-22</p></td>
+<td><p>The document base keeps <code class="docutils literal notranslate"><span class="pre">[hidden]</span></code> elements hidden with <code class="docutils literal notranslate"><span class="pre">!important</span></code> (except <code class="docutils literal notranslate"><span class="pre">until-found</span></code>), so scripts can hide any element whatever the theme’s <code class="docutils literal notranslate"><span class="pre">display</span></code>; released as 0.3.1</p></td>
+<td><p>M13b</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-22</p></td>
+<td><p>Batch 3 plugins load nothing from outside until a visitor asks: share buttons are plain links, maps wait for a click (or cookie consent, if the site chooses)</p></td>
 <td><p>M13b</p></td>
 </tr>
 <tr class="row-even"><td><p>2026-12-21</p></td>
