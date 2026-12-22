@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=4621528c"></script>
+    <script src="../_static/documentation_options.js?v=6c02275b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'API/python';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -490,6 +490,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -604,6 +611,13 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1069,6 +1083,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1183,6 +1204,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1731,6 +1759,10 @@ error id.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms.seeds.bundle</span></code></p></td>
 <td><p>Seed bundles</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ThemeStoreError</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.themestore.exceptions</span></code></p></td>
+<td><p>The theme store; <code class="docutils literal notranslate"><span class="pre">ThemePackageError</span></code> for an invalid package, <code class="docutils literal notranslate"><span class="pre">StarterError</span></code> when a starter cannot be loaded, <code class="docutils literal notranslate"><span class="pre">PluginsNeededError</span></code> (with <code class="docutils literal notranslate"><span class="pre">needs</span></code>) when a theme needs plugins that are not ready</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1766,7 +1798,27 @@ error id.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms.sections.repository</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.sections.lookup</span></code>, <code class="docutils literal notranslate"><span class="pre">mcms.sections.usages</span></code></p></td>
 <td><p>Shared sections from code: create, publish, find where one is used (see <a class="reference internal" href="../Packages/sections.html"><span class="std std-doc">mcms.sections</span></a>)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">__version__</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">check_package</span></code>, <code class="docutils literal notranslate"><span class="pre">read_folder</span></code>, <code class="docutils literal notranslate"><span class="pre">read_zip</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.themestore.package</span></code></p></td>
+<td><p>Check a theme package, as the store does (see <a class="reference internal" href="../Packages/themestore.html"><span class="std std-doc">mcms.themestore</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">install_from_store</span></code>, <code class="docutils literal notranslate"><span class="pre">install_package</span></code>, <code class="docutils literal notranslate"><span class="pre">plan_starter</span></code>, <code class="docutils literal notranslate"><span class="pre">load_starter</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.themestore.manager</span></code></p></td>
+<td><p>Install store themes (with <code class="docutils literal notranslate"><span class="pre">with_plugins=True</span></code>, their plugins too) and load their starters from code</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">plugin_needs</span></code>, <code class="docutils literal notranslate"><span class="pre">provide_plugins</span></code>, <code class="docutils literal notranslate"><span class="pre">PluginNeed</span></code>, <code class="docutils literal notranslate"><span class="pre">PluginStatus</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.themestore.manager</span></code></p></td>
+<td><p>What a theme’s plugins need on this installation, and providing them</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">register_template_provider</span></code>, <code class="docutils literal notranslate"><span class="pre">provided_templates</span></code>, <code class="docutils literal notranslate"><span class="pre">ProvidedTemplate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.templates.providers</span></code></p></td>
+<td><p>Offer site-dependent templates in the editor (the theme store offers a site’s theme’s templates)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">export_package</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mcms.themestore.export</span></code></p></td>
+<td><p>A stored theme, and a site’s pages, as a theme package</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">__version__</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mcms</span></code></p></td>
 <td><p>The installed version</p></td>
 </tr>

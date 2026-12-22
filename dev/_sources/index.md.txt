@@ -94,4 +94,5 @@ Packages/menus
 Packages/runtime
 Packages/editor
 Packages/seeds
+Packages/themestore
 ```

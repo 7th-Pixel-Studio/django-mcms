@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=4621528c"></script>
+    <script src="../_static/documentation_options.js?v=6c02275b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Guides/03-Themes';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -490,6 +490,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -604,6 +611,13 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1069,6 +1083,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1183,6 +1204,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1458,6 +1486,109 @@ python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span c
 </div>
 <p>A seed bundle’s <code class="docutils literal notranslate"><span class="pre">theme.json</span></code> imports the same way.</p>
 </section>
+<section id="the-theme-store">
+<h2>The theme store<a class="headerlink" href="#the-theme-store" title="Link to this heading">#</a></h2>
+<p>Reviewed themes from 7th Pixel Studio are in <strong>MCMS Theme store › Store
+themes › Theme store</strong> (superusers; also linked above the theme list). Each
+theme has screenshots, and <strong>Preview</strong> shows its sample pages inside the
+admin, at desktop or phone width, for any of its versions.</p>
+<p>The six baseline themes are in the store too, each with a starter made for
+its kind of site:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Theme</p></th>
+<th class="head"><p>For</p></th>
+<th class="head"><p>Plugins it uses</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">business</span></code></p></td>
+<td><p>A consultancy: services, case studies, team, contact</p></td>
+<td><p>Testimonials, Tabs</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">community</span></code></p></td>
+<td><p>An association: events with a countdown, volunteering, photos</p></td>
+<td><p>Countdown, Gallery</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">editorial</span></code></p></td>
+<td><p>A magazine or blog: a featured story, a reading layout, topics</p></td>
+<td><p>Share</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">minimal</span></code></p></td>
+<td><p>A personal site: notes and projects</p></td>
+<td><p>none</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">portfolio</span></code></p></td>
+<td><p>A studio: project pictures, case studies, a lightbox gallery</p></td>
+<td><p>Gallery</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">product</span></code></p></td>
+<td><p>A software product: features, pricing, changelog</p></td>
+<td><p>Pricing, Tabs, Testimonials</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul class="simple">
+<li><p><strong>Install</strong> adds the theme beside your others: no site uses it until you
+choose it in a site’s settings (<strong>MCMS Sites › Site settings</strong>). If the
+theme uses plugins this site does not have (or has turned off, or in a
+version that does not fit), a page lists them first; <strong>Install the plugins
+and the theme</strong> installs them from the plugin store and turns them on. A
+plugin that cannot be provided (not in the plugin store, or no version for
+your MCMS) stops the install, and the page says why.</p></li>
+<li><p><strong>Install x.y.z beside</strong> installs a newer version as its own theme
+(“Business 1.1.0”). The version your sites use, with any changes you made
+to it, stays as it is until you switch; delete old versions from the
+theme list when you no longer need them.</p></li>
+<li><p><strong>Load starter…</strong> (in <strong>Store themes</strong>) adds the theme’s layouts, shared
+sections and sample pages to a site. It shows what it will add first, and
+never changes anything that is there: taken names and addresses get new
+ones (<code class="docutils literal notranslate"><span class="pre">/about-2/</span></code>, <code class="docutils literal notranslate"><span class="pre">contact-band-2</span></code>). Pages arrive as drafts unless you tick
+<strong>Publish</strong>, and you can switch the site to the theme at the same time.</p></li>
+<li><p><strong>Layouts</strong> are frames any page can use: choose one in the page editor.
+Most themes bring two (a main one and one for landing pages, articles or
+case studies).</p></li>
+<li><p><strong>Shared sections</strong> (a contact band, a newsletter sign-up, an author box)
+are edited once in <strong>MCMS Sections</strong>; every page or layout placing them
+changes with them.</p></li>
+<li><p><strong>Templates</strong>: on a site using the theme, the editor’s <strong>Templates</strong> list
+also offers the theme’s own blocks and whole pages (“from Business
+theme”). Each copy is yours to change.</p></li>
+<li><p>Sample pages may show photos from Unsplash; the starter page lists their
+credits. Keep a photo’s credit on the page while you use the photo.</p></li>
+</ul>
+<p>From the command line:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span class="w"> </span>store
+python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span class="w"> </span>install-store<span class="w"> </span>business<span class="w"> </span>--with-plugins
+python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span class="w"> </span>starter<span class="w"> </span>business<span class="w"> </span>--site<span class="w"> </span><span class="m">1</span><span class="w"> </span>--dry-run
+python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span class="w"> </span>starter<span class="w"> </span>business<span class="w"> </span>--site<span class="w"> </span><span class="m">1</span><span class="w"> </span>--use-theme
+</pre></div>
+</div>
+<section id="publish-a-theme-in-the-store">
+<h3>Publish a theme in the store<a class="headerlink" href="#publish-a-theme-in-the-store" title="Link to this heading">#</a></h3>
+<p>Make the theme in MCMS, with a few sample pages on a site, then export it
+as a package:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span class="w"> </span>export-package<span class="w"> </span>studio-light<span class="w"> </span>--output<span class="w"> </span>../mcms-theme-studio<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--release<span class="w"> </span><span class="m">1</span>.0.0<span class="w"> </span>--author<span class="w"> </span><span class="s2">"Your name"</span><span class="w"> </span>--site<span class="w"> </span><span class="m">1</span><span class="w"> </span>--pages<span class="w"> </span>home,about
+python<span class="w"> </span>manage.py<span class="w"> </span>mcms_theme<span class="w"> </span>check-package<span class="w"> </span>../mcms-theme-studio
+</pre></div>
+</div>
+<p>The package is a folder for a repository of its own (or one folder of a
+repository holding several, like <code class="docutils literal notranslate"><span class="pre">7th-Pixel-Studio/mcms-themes</span></code>): <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>,
+<code class="docutils literal notranslate"><span class="pre">theme.json</span></code>, <code class="docutils literal notranslate"><span class="pre">layouts/</span></code>, <code class="docutils literal notranslate"><span class="pre">pages/</span></code>, the shared sections the pages place
+(<code class="docutils literal notranslate"><span class="pre">sections/</span></code>), a README and a CHANGELOG (add a LICENSE). The plugins the
+pages hook into are listed in the manifest, needing at least the version
+you have; a theme installed from the store keeps its templates. The check
+prints what it still needs. Store themes’ pages may use only MCMS’s
+elements and plugins from the plugin store, no data of your site, and
+pictures only from Unsplash (with their credits in the manifest and on the
+page) or as <code class="docutils literal notranslate"><span class="pre">data:</span></code> images. The format is in
+<a class="reference internal" href="../Packages/themestore.html#theme-packages"><span class="std std-ref">mcms.themestore</span></a>. When the check
+passes, push the folder and ask for a review in the theme store’s
+repository, with the <code class="docutils literal notranslate"><span class="pre">sha256</span></code> it printed for that commit.</p>
+</section>
+</section>
 <section id="keep-a-theme-in-your-repository">
 <h2>Keep a theme in your repository<a class="headerlink" href="#keep-a-theme-in-your-repository" title="Link to this heading">#</a></h2>
 <p>A theme can live as a JSON file in a seed bundle of your own, loaded with
@@ -1648,6 +1779,10 @@ list per component is in <a class="reference internal" href="../Packages/compone
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#start-from-a-baseline">Start from a baseline</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#make-it-yours">Make it yours</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#export-and-import">Export and import</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-theme-store">The theme store</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#publish-a-theme-in-the-store">Publish a theme in the store</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#keep-a-theme-in-your-repository">Keep a theme in your repository</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#animations">Animations</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#effects">Effects</a></li>

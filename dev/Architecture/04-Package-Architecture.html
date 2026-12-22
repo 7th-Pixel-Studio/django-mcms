@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=4621528c"></script>
+    <script src="../_static/documentation_options.js?v=6c02275b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Architecture/04-Package-Architecture';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -490,6 +490,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -604,6 +611,13 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="../Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1069,6 +1083,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/core.html">
     mcms.core
   </a>
@@ -1183,6 +1204,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="../Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1322,7 +1350,7 @@
   <section id="package-architecture">
 <h1>Package Architecture<a class="headerlink" href="#package-architecture" title="Link to this heading">#</a></h1>
 <p><strong>Project:</strong> django-mcms</p>
-<p><strong>Documentation Version:</strong> 0.3.1</p>
+<p><strong>Documentation Version:</strong> 0.4.0</p>
 <p><strong>Status:</strong> Accepted</p>
 <p><strong>Applies To:</strong> All Packages</p>
 <p><strong>Author:</strong> 7th Pixel Studio</p>
@@ -1368,13 +1396,13 @@ packages in <strong>lower</strong> layers, and inside a layer only in the order 
 <td><p>Wires everything together and serves the public site</p></td>
 </tr>
 <tr class="row-odd"><td><p>6. Tools</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">editor</span></code>, <code class="docutils literal notranslate"><span class="pre">seeds</span></code> → <code class="docutils literal notranslate"><span class="pre">management</span></code></p></td>
-<td><p>The visual editors, starter content, <code class="docutils literal notranslate"><span class="pre">manage.py</span></code> commands</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">editor</span></code>, <code class="docutils literal notranslate"><span class="pre">seeds</span></code> → <code class="docutils literal notranslate"><span class="pre">themestore</span></code> → <code class="docutils literal notranslate"><span class="pre">management</span></code></p></td>
+<td><p>The visual editors, starter content, the theme store, <code class="docutils literal notranslate"><span class="pre">manage.py</span></code> commands</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="highlight-text notranslate"><div class="highlight"><pre><span></span> Tools          editor   seeds → management
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span> Tools          editor   seeds → themestore → management
                    │       │
  Runtime        mcms.runtime, views, urls
                    │
@@ -1437,8 +1465,11 @@ editor.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">seeds</span></code></p></td>
 <td><p>runtime, <code class="docutils literal notranslate"><span class="pre">core</span></code>, <code class="docutils literal notranslate"><span class="pre">design</span></code>, <code class="docutils literal notranslate"><span class="pre">render</span></code>, <code class="docutils literal notranslate"><span class="pre">sites</span></code>, <code class="docutils literal notranslate"><span class="pre">pages</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">management</span></code></p></td>
-<td><p>runtime, <code class="docutils literal notranslate"><span class="pre">design</span></code>, <code class="docutils literal notranslate"><span class="pre">files</span></code>, <code class="docutils literal notranslate"><span class="pre">pages</span></code>, <code class="docutils literal notranslate"><span class="pre">plugins</span></code>, <code class="docutils literal notranslate"><span class="pre">sections</span></code>, <code class="docutils literal notranslate"><span class="pre">sites</span></code>, <code class="docutils literal notranslate"><span class="pre">seeds</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">themestore</span></code></p></td>
+<td><p>runtime, <code class="docutils literal notranslate"><span class="pre">core</span></code>, <code class="docutils literal notranslate"><span class="pre">design</span></code>, <code class="docutils literal notranslate"><span class="pre">render</span></code>, <code class="docutils literal notranslate"><span class="pre">sites</span></code>, <code class="docutils literal notranslate"><span class="pre">layouts</span></code>, <code class="docutils literal notranslate"><span class="pre">pages</span></code>, <code class="docutils literal notranslate"><span class="pre">plugins</span></code> (its store client and requirement rules)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">management</span></code></p></td>
+<td><p>runtime, <code class="docutils literal notranslate"><span class="pre">design</span></code>, <code class="docutils literal notranslate"><span class="pre">files</span></code>, <code class="docutils literal notranslate"><span class="pre">pages</span></code>, <code class="docutils literal notranslate"><span class="pre">plugins</span></code>, <code class="docutils literal notranslate"><span class="pre">sections</span></code>, <code class="docutils literal notranslate"><span class="pre">sites</span></code>, <code class="docutils literal notranslate"><span class="pre">seeds</span></code>, <code class="docutils literal notranslate"><span class="pre">themestore</span></code></p></td>
 </tr>
 </tbody>
 </table>

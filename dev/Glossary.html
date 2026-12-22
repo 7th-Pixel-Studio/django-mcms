@@ -38,7 +38,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=4621528c"></script>
+    <script src="_static/documentation_options.js?v=6c02275b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'Glossary';</script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -490,6 +490,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -604,6 +611,13 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1069,6 +1083,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -1183,6 +1204,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1561,6 +1589,16 @@ independent of Component implementations (since 0.2.0).</p>
 <p>A value a plugin lets a superuser set per site (a message, a colour, an ID), declared in <code class="docutils literal notranslate"><span class="pre">plugin.json</span></code> as an MCMS content field with a default. Settings are public: they reach templates (<code class="docutils literal notranslate"><span class="pre">--plugin.&lt;plugin&gt;.&lt;setting&gt;--</span></code>), scripts and CSS on every page (since 0.3.0).</p>
 </section>
 <hr class="docutils" />
+<section id="theme-package">
+<h2>Theme package<a class="headerlink" href="#theme-package" title="Link to this heading">#</a></h2>
+<p>A folder (usually a repository of its own) holding a theme, its starter’s layouts, shared sections and pages, templates for the editor, the plugins it needs, photo credits and a <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code>: what the theme store lists and installs (since 0.4.0).</p>
+</section>
+<hr class="docutils" />
+<section id="starter">
+<h2>Starter<a class="headerlink" href="#starter" title="Link to this heading">#</a></h2>
+<p>A theme’s layouts, shared sections and sample pages, loaded into a site from <strong>Store themes › Load starter</strong>. It adds and never overwrites: taken names and addresses get new ones (since 0.4.0).</p>
+</section>
+<hr class="docutils" />
 <section id="rendition">
 <h2>Rendition<a class="headerlink" href="#rendition" title="Link to this heading">#</a></h2>
 <p>A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image’s renditions in <code class="docutils literal notranslate"><span class="pre">srcset</span></code> and the browser downloads the smallest one that is sharp on its screen. The original is never changed.</p>
@@ -1744,6 +1782,8 @@ independent of Component implementations (since 0.2.0).</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-hook">Plugin hook</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-requirement">Plugin requirement</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plugin-setting">Plugin setting</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#theme-package">Theme package</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#starter">Starter</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rendition">Rendition</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#focal-point">Focal point</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#folder-files">Folder (files)</a></li>
