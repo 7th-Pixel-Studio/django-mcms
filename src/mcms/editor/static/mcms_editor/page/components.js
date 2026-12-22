@@ -115,10 +115,13 @@ export function renderComponentPanel() {
           template.id,
           "templates",
           template.plugin,
+          template.source,
         );
         item.title = template.plugin
           ? `${template.name} (from the ${template.plugin} plugin)`
-          : template.name;
+          : template.source
+            ? `${template.name} (from ${template.source})`
+            : template.name;
 
         item.addEventListener("click", () => {
           addTemplate(state.selectedNode.id, template.id);
@@ -130,10 +133,10 @@ export function renderComponentPanel() {
 
         item.appendChild(name);
 
-        if (template.plugin) {
+        if (template.plugin || template.source) {
           const source = document.createElement("small");
           source.className = "component-item-source";
-          source.textContent = template.plugin;
+          source.textContent = template.plugin || template.source;
           item.appendChild(source);
         }
 
@@ -219,20 +222,22 @@ function byText(a, b) {
 }
 
 /**
- * A template offered by the editor: ``{id, name, plugin}`` (``plugin`` is
- * empty for built-in templates). Plain strings (an identifier) are accepted
- * too.
+ * A template offered by the editor: ``{id, name, plugin, source}``
+ * (``plugin`` names the plugin a template comes from; ``source`` what else it
+ * comes from, such as "Business theme"; both are empty for built-in
+ * templates). Plain strings (an identifier) are accepted too.
  *
- * @param {string | {id: string, name?: string, plugin?: string}} entry
- * @returns {{id: string, name: string, plugin: string}}
+ * @param {string | {id: string, name?: string, plugin?: string, source?: string}} entry
+ * @returns {{id: string, name: string, plugin: string, source: string}}
  */
 export function templateChoice(entry) {
   if (typeof entry === "string") {
-    return { id: entry, name: entry, plugin: "" };
+    return { id: entry, name: entry, plugin: "", source: "" };
   }
   return {
     id: entry.id,
     name: entry.name || entry.id,
     plugin: entry.plugin || "",
+    source: entry.source || "",
   };
 }

@@ -9,6 +9,22 @@
   import a theme file. When its identifier is taken, ``--replace`` gives the
   stored theme the file's design (it keeps its sites), ``--as-copy`` imports
   it under another identifier; without either, nothing is saved.
+
+The theme store (M14):
+
+* ``mcms_theme store``: list the store's themes.
+* ``mcms_theme install-store THEME [--release X.Y.Z]``: install a store
+  release (default: the latest), beside any installed version.
+* ``mcms_theme install-package PATH [--path FOLDER]``: install a package from a
+  folder or ZIP file (not reviewed).
+* ``mcms_theme check-package PATH [--path FOLDER]``: check a package and print
+  its digest, as the store does.
+* ``mcms_theme starter THEME-VERSION --site ID [--use-theme] [--publish]
+  [--dry-run]``: load an installed version's starter into a site
+  (``business@1.0.0``, or the theme's identifier).
+* ``mcms_theme export-package THEME --output FOLDER --release X.Y.Z
+  [--site ID --pages home,about --layouts main] [--author …]``: write a
+  theme (and a site's pages) as a package for the store.
 """
 
 from __future__ import annotations
@@ -35,7 +51,20 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: CommandParser) -> None:
         """The action, then files or identifiers, then options."""
-        parser.add_argument("action", choices=["check", "export", "import"])
+        parser.add_argument(
+            "action",
+            choices=[
+                "check",
+                "export",
+                "import",
+                "store",
+                "install-store",
+                "install-package",
+                "check-package",
+                "starter",
+                "export-package",
+            ],
+        )
         parser.add_argument(
             "themes",
             nargs="*",
@@ -59,15 +88,74 @@ class Command(BaseCommand):
             metavar="IDENTIFIER",
             help="import: import under this identifier if the file's is taken.",
         )
-        parser.add_argument("--name", default="", help="import: the copy's name.")
+        parser.add_argument(
+            "--name",
+            default="",
+            help="import: the copy's name; export-package: the theme's.",
+        )
+        store = parser.add_argument_group("theme store")
+        store.add_argument(
+            "--release",
+            default="",
+            help="install-store, export-package: the version, X.Y.Z (--version is Django's own).",
+        )
+        store.add_argument(
+            "--path",
+            default="",
+            help="install-package, check-package: the package's folder.",
+        )
+        store.add_argument(
+            "--site", type=int, help="starter, export-package: the site's id."
+        )
+        store.add_argument(
+            "--use-theme", action="store_true", help="starter: use the theme."
+        )
+        store.add_argument(
+            "--publish", action="store_true", help="starter: publish the pages."
+        )
+        store.add_argument("--dry-run", action="store_true", help="starter: only list.")
+        store.add_argument(
+            "--with-plugins",
+            action="store_true",
+            help=(
+                "install-store, install-package: also install (from the plugin store) "
+                "and turn on the plugins the theme needs."
+            ),
+        )
+        store.add_argument(
+            "--pages", default="", help="export-package: page identifiers."
+        )
+        store.add_argument(
+            "--layouts", default="", help="export-package: layout identifiers."
+        )
+        store.add_argument("--author", default="", help="export-package: the author.")
+        store.add_argument(
+            "--description", default="", help="export-package: one sentence."
+        )
+        store.add_argument(
+            "--requires", default=">=0.4.0", help="export-package: requires_mcms."
+        )
+        store.add_argument(
+            "--identifier", default="", help="export-package: the store identifier."
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         """Run the action."""
         action = options["action"]
+        store_actions = {
+            "store": self._store,
+            "install-store": self._install_store,
+            "install-package": self._install_package,
+            "check-package": self._check_package,
+            "starter": self._starter,
+            "export-package": self._export_package,
+        }
         if action == "export":
             self._export(options)
         elif action == "import":
             self._import(options)
+        elif action in store_actions:
+            store_actions[action](options)
         else:
             self._check(options)
 
@@ -212,3 +300,235 @@ class Command(BaseCommand):
                 f"{verb} {result.theme.name} ({result.theme.identifier})."
             )
         )
+
+    # --- the theme store (M14) -----------------------------------------------------
+
+    def _store(self, options: dict[str, Any]) -> None:
+        """List the store's themes."""
+        from mcms.plugins.requirements import normalise
+        from mcms.themestore import manager
+        from mcms.themestore.exceptions import ThemeStoreError
+
+        try:
+            index = manager.store_index(refresh=True)
+        except ThemeStoreError as error:
+            raise CommandError(str(error)) from error
+        installed = manager.installed_versions()
+        if not index.themes:
+            self.stdout.write("The store has no themes yet.")
+        for theme in index.themes:
+            latest = theme.latest
+            versions = ", ".join(
+                item.version for item in installed.get(theme.identifier, [])
+            )
+            needs = (
+                ""
+                if latest.compatible
+                else f"  [needs MCMS {normalise(latest.requires_mcms)}]"
+            )
+            have = f"  (installed: {versions})" if versions else ""
+            self.stdout.write(
+                f"{theme.identifier} {latest.version}  {theme.name} by {theme.author}{needs}{have}"
+            )
+
+    def _install_store(self, options: dict[str, Any]) -> None:
+        """Install a store release."""
+        from mcms.themestore import manager
+        from mcms.themestore.exceptions import ThemeStoreError
+
+        identifier = self._one(options, "store theme")
+        try:
+            record = manager.install_from_store(
+                identifier,
+                version=options["release"] or None,
+                with_plugins=options["with_plugins"],
+            )
+        except ThemeStoreError as error:
+            raise CommandError(self._plugins_hint(error)) from error
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Installed {record} as the theme '{record.theme.identifier}'. No site uses "
+                "it yet."
+            )
+        )
+
+    @staticmethod
+    def _plugins_hint(error: Exception) -> str:
+        """The error, with how to provide missing plugins."""
+        from mcms.themestore.exceptions import PluginsNeededError
+
+        if not isinstance(error, PluginsNeededError):
+            return str(error)
+        lines = [
+            "The theme needs plugins that are not ready:",
+            *(f"  {need.describe()}" for need in error.needs),  # type: ignore[attr-defined]
+            "Run again with --with-plugins to install and turn them on, or provide "
+            "them first (mcms_plugins).",
+        ]
+        return "\n".join(lines)
+
+    def _read_package(self, options: dict[str, Any]) -> Any:
+        from mcms.themestore.exceptions import ThemeStoreError
+        from mcms.themestore.manager import read_package
+
+        source = Path(self._one(options, "package folder or ZIP file"))
+        try:
+            return read_package(source, options["path"])
+        except ThemeStoreError as error:
+            raise CommandError(str(error)) from error
+
+    def _check_package(self, options: dict[str, Any]) -> None:
+        """Check a package and print what the store would list."""
+        from mcms.plugins.requirements import normalise
+
+        package = self._read_package(options)
+        self.stdout.write(
+            self.style.SUCCESS(f"{package.identifier} {package.version}: OK")
+        )
+        self.stdout.write(
+            f"  {len(package.layouts)} layout(s), {len(package.pages)} page(s), "
+            f"{len(package.sections)} shared section(s), "
+            f"{len(package.templates)} template(s), "
+            f"{len(package.credits)} photo credit(s); {package.files} files, "
+            f"{package.size} bytes"
+        )
+        if package.requires_mcms:
+            self.stdout.write(f"  requires_mcms: {normalise(package.requires_mcms)}")
+        for plugin in package.plugins:
+            source = "bundled with MCMS" if plugin.bundled else "plugin store"
+            wanted = f" {normalise(plugin.requires)}" if plugin.requires else ""
+            self.stdout.write(f"  plugin: {plugin.identifier}{wanted} ({source})")
+        self.stdout.write(f"  sha256: {package.digest}")
+
+    def _install_package(self, options: dict[str, Any]) -> None:
+        """Install a package file (not reviewed)."""
+        from mcms.themestore import manager
+        from mcms.themestore.exceptions import ThemeStoreError
+
+        package = self._read_package(options)
+        try:
+            record = manager.install_package(
+                package, with_plugins=options["with_plugins"]
+            )
+        except ThemeStoreError as error:
+            raise CommandError(self._plugins_hint(error)) from error
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Installed {record} as the theme '{record.theme.identifier}' (from a "
+                "package file: not reviewed)."
+            )
+        )
+
+    def _installed(self, target: str) -> Any:
+        """``business@1.0.0``, ``business`` (the newest) or a theme identifier."""
+        from mcms.themestore.models import StoreThemeModel
+        from mcms.themestore.store import version_key
+
+        identifier, _, version = target.partition("@")
+        records = StoreThemeModel.objects.select_related("theme").filter(
+            store_identifier=identifier
+        )
+        if version:
+            records = records.filter(version=version)
+        found = sorted(
+            records, key=lambda item: version_key(item.version), reverse=True
+        )
+        if not found:
+            found = list(
+                StoreThemeModel.objects.select_related("theme").filter(
+                    theme__identifier=target
+                )
+            )
+        if not found:
+            raise CommandError(f"No installed store theme '{target}'.")
+        return found[0]
+
+    def _starter(self, options: dict[str, Any]) -> None:
+        """Load an installed version's starter into a site."""
+        from mcms.themestore import manager
+        from mcms.themestore.exceptions import ThemeStoreError
+
+        record = self._installed(self._one(options, "installed store theme"))
+        site_id = options.get("site")
+        if not site_id:
+            raise CommandError("Give the site with --site ID.")
+        plan = manager.plan_starter(record, site_id)
+        lines = plan.summary()
+        if options["dry_run"]:
+            self.stdout.write(
+                f"Loading the starter of {record} into site {site_id} adds:"
+            )
+            for line in lines or ["nothing (no starter)"]:
+                self.stdout.write(f"  {line}")
+            self._warn_plugins(plan)
+            return
+        try:
+            added = manager.load_starter(
+                record,
+                site_id,
+                use_theme=options["use_theme"],
+                publish=options["publish"],
+            )
+        except ThemeStoreError as error:
+            raise CommandError(f"Nothing was added: {error}") from error
+        self.stdout.write(self.style.SUCCESS(f"Added to site {site_id}:"))
+        for line in added:
+            self.stdout.write(f"  {line}")
+        self._warn_plugins(plan)
+
+    def _warn_plugins(self, plan: Any) -> None:
+        """Name the needed plugins that are not ready."""
+        missing = plan.missing_plugins()
+        if missing:
+            self.stdout.write(
+                self.style.WARNING(
+                    "These plugins are not installed or not on; the parts of the pages "
+                    "that use them do nothing until they are: "
+                    + ", ".join(need.name for need in missing)
+                )
+            )
+
+    def _export_package(self, options: dict[str, Any]) -> None:
+        """Write a theme (and a site's pages) as a package."""
+        from mcms.themestore.exceptions import ThemeStoreError
+        from mcms.themestore.export import export_package, write_files
+
+        identifier = self._one(options, "theme identifier")
+        output = options.get("output")
+        if not output or not options["release"]:
+            raise CommandError("Give --output FOLDER and --release X.Y.Z.")
+
+        def names(value: str) -> list[str]:
+            return [item.strip() for item in value.split(",") if item.strip()]
+
+        try:
+            result = export_package(
+                identifier,
+                version=options["release"],
+                author=options["author"],
+                description=options["description"],
+                requires_mcms=options["requires"],
+                package_identifier=options["identifier"],
+                name=options.get("name") or "",
+                site_id=options.get("site"),
+                layouts=names(options["layouts"]),
+                pages=names(options["pages"]),
+            )
+            write_files(result.files, Path(output))
+        except ThemeStoreError as error:
+            raise CommandError(str(error)) from error
+        self.stdout.write(
+            self.style.SUCCESS(f"Wrote {len(result.files)} files to {output}.")
+        )
+        if result.problems:
+            self.stdout.write(
+                self.style.WARNING("The package is not ready for the store yet:")
+            )
+            for problem in result.problems:
+                self.stdout.write(f"  {problem}")
+            self.stdout.write(
+                "Fix it in the folder, then run: manage.py mcms_theme check-package "
+                f"{output}"
+            )
+        else:
+            self.stdout.write(f"  sha256: {result.digest}")

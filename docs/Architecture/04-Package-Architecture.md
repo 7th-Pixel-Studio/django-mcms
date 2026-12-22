@@ -2,7 +2,7 @@
 
 **Project:** django-mcms
 
-**Documentation Version:** 0.3.1
+**Documentation Version:** 0.4.0
 
 **Status:** Accepted
 
@@ -32,10 +32,10 @@ packages in **lower** layers, and inside a layer only in the order shown
 | 3. Presentation | `components` → `render` | What elements exist, and turning a tree of them into HTML |
 | 4. Features | `templates`, `layouts`, `pages` → `plugins`, `sections`, `menus` | What a website is made of: reusable trees, frames, pages; plugins add templates; shared sections are placed in pages and layouts; menus link to pages |
 | 5. Runtime | `mcms` (top-level modules) | Wires everything together and serves the public site |
-| 6. Tools | `editor`, `seeds` → `management` | The visual editors, starter content, `manage.py` commands |
+| 6. Tools | `editor`, `seeds` → `themestore` → `management` | The visual editors, starter content, the theme store, `manage.py` commands |
 
 ```text
- Tools          editor   seeds → management
+ Tools          editor   seeds → themestore → management
                    │       │
  Runtime        mcms.runtime, views, urls
                    │
@@ -69,7 +69,8 @@ Each package's actual dependencies:
 | runtime | `core`, `data`, `design`, `sites`, `files`, `components`, `render`, `layouts`, `pages`, `plugins`, `sections`, `menus` |
 | `editor` | runtime, `core`, `data`, `design`, `sites`, `components`, `render`, `layouts`, `pages`, `sections`, `menus` |
 | `seeds` | runtime, `core`, `design`, `render`, `sites`, `pages` |
-| `management` | runtime, `design`, `files`, `pages`, `plugins`, `sections`, `sites`, `seeds` |
+| `themestore` | runtime, `core`, `design`, `render`, `sites`, `layouts`, `pages`, `plugins` (its store client and requirement rules) |
+| `management` | runtime, `design`, `files`, `pages`, `plugins`, `sections`, `sites`, `seeds`, `themestore` |
 
 ---
 

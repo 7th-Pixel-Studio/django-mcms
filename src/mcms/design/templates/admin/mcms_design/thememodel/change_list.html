@@ -4,5 +4,9 @@
   {% if may_import %}
     <li><a href="{% url 'admin:mcms_design_thememodel_import' %}">Import theme</a></li>
   {% endif %}
+  {% if request.user.is_superuser %}
+    {% url 'admin:mcms_themestore_storethememodel_store' as theme_store_url %}
+    {% if theme_store_url %}<li><a href="{{ theme_store_url }}">Theme store</a></li>{% endif %}
+  {% endif %}
   {{ block.super }}
 {% endblock %}

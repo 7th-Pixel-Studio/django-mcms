@@ -61,6 +61,10 @@ REQUIRED = (
     "mcms/pages/migrations/0001_initial.py",
     "mcms/sites/migrations/",
     "mcms/management/commands/mcms_seed.py",
+    "mcms/themestore/migrations/0001_initial.py",
+    "mcms/themestore/templates/admin/mcms_themestore/storethememodel/store.html",
+    "mcms/themestore/templates/admin/mcms_themestore/storethememodel/plugins.html",
+    "mcms/themestore/static/mcms_themestore/admin/themestore.css",
 )
 
 #: Path fragments the wheel must not contain.

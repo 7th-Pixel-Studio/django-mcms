@@ -4,7 +4,7 @@ The layer rule of docs/Architecture/04-Package-Architecture.md.
 A sub-package of ``mcms`` may import only from sub-packages in a lower rank.
 The ranks below are the layers of that document, with the order *inside* a
 layer made explicit (components before render, templates before plugins,
-seeds before the management commands).
+seeds and the theme store before the management commands).
 Change the document and this table together.
 """
 
@@ -45,7 +45,8 @@ RANKS: dict[str, int] = {
     # Tools
     "editor": 7,
     "seeds": 7,
-    "management": 8,  # the commands use seeds
+    "themestore": 8,  # installs themes and loads starters (pages, layouts)
+    "management": 9,  # the commands use seeds and the theme store
 }
 
 

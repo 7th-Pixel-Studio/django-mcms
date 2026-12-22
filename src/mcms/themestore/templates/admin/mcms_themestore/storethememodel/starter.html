@@ -1,0 +1,85 @@
+{% extends 'admin/base_site.html' %}
+
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'mcms_themestore/admin/themestore.css' %}" />
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:mcms_themestore_storethememodel_changelist' %}">Store themes</a>
+    &rsaquo; Load starter
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div class="mcms-theme-starter">
+    <p>
+      The starter adds the theme's layouts, shared sections and sample pages to a site. It never changes or
+      replaces anything: those whose names or addresses are taken get new ones. The shared sections are
+      published (only the starter's pages use them); edit them once in <b>MCMS Sections</b> and every page
+      placing them changes.
+    </p>
+
+    {% if not sites %}
+      <p class="errornote">There is no site yet.</p>
+    {% else %}
+      <form method="get" class="mcms-theme-starter__site">
+        <label for="site">Site</label>
+        <select id="site" name="site">
+          {% for item in sites %}
+            <option value="{{ item.pk }}"{% if site and item.pk == site.pk %} selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Show</button>
+      </form>
+
+      {% if plan %}
+        <h2>What will be added to {{ site }}</h2>
+        <ul>
+          {% for line in plan.summary %}<li>{{ line }}</li>{% empty %}<li>Nothing: this theme has no starter.</li>{% endfor %}
+        </ul>
+        {% with missing=plan.missing_plugins %}
+          {% if missing %}
+            <p class="errornote">
+              These plugins are not installed or not on, so the parts of the pages that use them will do nothing
+              until they are: {% for need in missing %}{{ need.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.
+              Install them in <b>MCMS Plugins</b>.
+            </p>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="site" value="{{ site.pk }}" />
+          <p>
+            <label><input type="checkbox" name="use_theme" value="1" /> Use {{ record.theme.name }} on {{ site }}</label>
+          </p>
+          <p>
+            <label><input type="checkbox" name="publish" value="1" /> Publish the pages (otherwise they are drafts)</label>
+          </p>
+          <div class="submit-row">
+            <input type="submit" class="default" value="Load the starter" />
+          </div>
+        </form>
+      {% endif %}
+    {% endif %}
+
+    {% if credits %}
+      <h2>Photo credits</h2>
+      <p>The sample pages show photos from Unsplash. Keep their credits when you keep the photos.</p>
+      <ul>
+        {% for item in credits %}
+          <li>
+            Photo by <a href="{{ item.photographer_link }}" rel="noopener">{{ item.credit.photographer }}</a>
+            on <a href="{{ item.unsplash_link }}" rel="noopener">Unsplash</a>
+            (<a href="{{ item.credit.photo_url }}" rel="noopener">photo</a>)
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endblock %}

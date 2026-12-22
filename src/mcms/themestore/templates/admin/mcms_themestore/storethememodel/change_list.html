@@ -1,0 +1,15 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+  <li><a href="{% url 'admin:mcms_themestore_storethememodel_store' %}">Theme store</a></li>
+  {{ block.super }}
+{% endblock %}
+
+{% block content %}
+  <p>
+    Themes installed from the 7th Pixel Studio theme store. Each version is its own theme, so a site keeps the
+    version it uses (and any change made to it) until you choose another in its settings.
+    <strong>Load starter</strong> adds a theme's layouts and sample pages to a site, without overwriting anything.
+  </p>
+  {{ block.super }}
+{% endblock %}

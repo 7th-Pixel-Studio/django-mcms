@@ -1179,6 +1179,147 @@ Unzip the plugins delivery as for section 19 and install and turn on
 
 ---
 
+## 23. The theme store in MCMS (M14a)
+
+The store itself comes in M14b; these tests use a package exported from
+your own installation. Run `uv run python manage.py migrate` first
+(migration `mcms_themestore.0001`). The packages below declare
+`--requires ">=0.3.0"`, because store themes will ask for 0.4.0.
+
+- [ ] **23.1 Superusers only.** As a superuser, the admin has **MCMS Theme
+  store › Store themes**, and **Theme store** above **MCMS Design ›
+  Themes**. As a member of "MCMS Editors", neither appears.
+- [ ] **23.2 No store yet.** **Store themes › Theme store** says the store
+  could not be read (it does not exist until M14b), without an error page.
+  With `MCMS_THEME_STORE_URL = None`, it says the store is turned off.
+- [ ] **23.3 Export.** Export the Business baseline and your home page:
+
+  ```bash
+  uv run python manage.py mcms_theme export-package baseline-business \
+      --output ../theme-test --release 1.0.0 --identifier studio-test \
+      --name "Studio test" --author "Test" --requires ">=0.3.0" \
+      --site 1 --pages home
+  ```
+
+  It writes `manifest.json`, `theme.json`, `layouts/`, `pages/`, a README
+  and a CHANGELOG, and prints a `sha256`, or what the package still needs
+  (for example a picture that is not from Unsplash: replace it, or leave
+  the page out, and run the check below).
+- [ ] **23.4 Check.** `uv run python manage.py mcms_theme check-package
+  ../theme-test` prints `studio-test 1.0.0: OK`, the counts and the
+  `sha256`. Add a file `../theme-test/notes.txt`: the check refuses it by
+  name. Delete it again.
+- [ ] **23.5 Install.** `uv run python manage.py mcms_theme install-package
+  ../theme-test`: **Store themes** lists *Studio test 1.0.0*, installed as
+  the theme `studio-test`, from a "Package file (not reviewed)". Running
+  the command again says it is installed already.
+- [ ] **23.6 Beside, never over.** In the theme editor, change a colour of
+  `studio-test` and save. Set `"version": "1.1.0"` in
+  `../theme-test/manifest.json` and install again: a second theme,
+  `studio-test-1-1-0` ("… 1.1.0"), appears; `studio-test` keeps your
+  colour.
+- [ ] **23.7 Starter plan.** On *Studio test 1.0.0*, click **Load
+  starter…** and choose site 1: it lists the layout and the page; those
+  whose names or addresses are taken are shown with their new ones
+  (`main-2`, `/home/`).
+- [ ] **23.8 Load.** Tick **Use … on example.com**, leave **Publish**
+  unticked, and **Load the starter**: the message lists what was added; the
+  pages are drafts in **Pages**; your own pages and layouts are unchanged;
+  the site now uses the theme.
+- [ ] **23.9 Command.** `uv run python manage.py mcms_theme starter
+  studio-test@1.0.0 --site 1 --dry-run` lists what would be added and adds
+  nothing.
+- [ ] **23.10 Deleting.** Delete the theme `studio-test-1-1-0` in **MCMS
+  Design › Themes**: its row leaves **Store themes** too.
+
+## 24. The theme store and its themes (M14b, after 0.4.0 is released)
+
+The store's workflows install the released MCMS, so run this section after
+**0.4.0** is tagged and published, and after the plugins the themes use
+(Countdown, Gallery, Pricing, Share, Tabs, Testimonials) are listed in the
+plugin store. You need the `mcms-themes` and
+`mcms-theme-store` repositories pushed (see their READMEs) and GitHub Pages
+on for the store (**Settings › Pages › Source: GitHub Actions**).
+
+- [ ] **24.1 The themes check.** The *Check the themes* run of
+  `mcms-themes` passes and prints six digests; they equal the `sha256`
+  values in `store-index-entries.json`.
+- [ ] **24.2 Listing by pull request.** In `mcms-theme-store`, a pull request
+  that puts the six entries in `index.json` (commit: the pushed commit of
+  `mcms-themes`) passes *Check the index*: both jobs green; its **previews**
+  artifact opens (`index.html`) with six screenshots, and each theme's
+  Home, About and Contact pages link to each other.
+- [ ] **24.3 Published previews.** After merging, *Publish the previews*
+  passes and <https://7th-pixel-studio.github.io/mcms-theme-store/> lists
+  the six themes with screenshots.
+- [ ] **24.4 The admin store.** On a site with no theme store settings,
+  **MCMS Theme store › Store themes › Theme store** lists the six themes
+  with their desktop screenshots (use **Refresh** if it was opened before).
+- [ ] **24.5 Preview.** **Preview** on *Editorial*: the pages show in the
+  frame; **Phone** narrows it and the menu becomes the phone menu; the
+  frame's links move between Home, About and Contact; nothing outside the
+  frame changes.
+- [ ] **24.6 Install and starter.** Install *Portfolio*: a page lists the
+  Gallery plugin ("will be installed from the plugin store"); **Install
+  the plugins and the theme**. Then **Load starter…** into site 1 with
+  **Use** and **Publish** ticked: `/`, `/work/`, `/work/harbour/`,
+  `/studio/` and `/contact/` (or their new addresses, if taken) show the
+  pages in the Portfolio theme, on a phone and a desktop, and the Work
+  pictures open in the lightbox.
+- [ ] **24.7 Command line.** `uv run python manage.py mcms_theme store`
+  lists the six themes as installable or installed;
+  `uv run python manage.py mcms_theme install-store minimal` installs
+  *Minimal*.
+
+## 25. Theme starters, shared sections, templates and plugins (M14c, before 0.4.0)
+
+You need the `mcms-themes` folder from the delivery beside the project
+(`../mcms-themes`), `MCMS_PLUGINS_ROOT` set, and the plugin zips (Tabs,
+Testimonials) from M13b. Run on a test database.
+
+- [ ] **25.1 Check.** `uv run python manage.py mcms_theme check-package
+  ../mcms-themes/business`: OK, "5 page(s), 2 shared section(s), 6
+  template(s)", and the lines `plugin: testimonials >=1.0.0 (plugin store)`
+  and `plugin: tabs >=1.0.0 (plugin store)`. All six folders pass.
+- [ ] **25.2 No plugins needed.** `mcms_theme install-package
+  ../mcms-themes/minimal` installs; **Load starter…** on site 1 with **Use**
+  and **Publish**: five pages, two layouts and the shared section
+  `elsewhere` (in **MCMS Sections**, published). The footer shows its links
+  on every page; edit the section, publish, and every page changes.
+- [ ] **25.3 Missing plugins are listed.** `mcms_theme install-package
+  ../mcms-themes/business` (Tabs and Testimonials not installed) refuses and
+  lists both; until they are in the plugin store, as "cannot be provided".
+  Nothing is installed.
+- [ ] **25.4 Turned on with the theme.** Install the Tabs and Testimonials
+  zips with `mcms_plugins install` and leave them off. The same command now
+  says each "will be turned on"; with `--with-plugins` it turns them on and
+  installs the theme.
+- [ ] **25.5 Renamed sections.** Create a shared section `contact-band` on
+  site 1, then load Business's starter there: the plan lists
+  `contact-band-2`; afterwards your section is unchanged, and the Main
+  layout places `contact-band-2`.
+- [ ] **25.6 Theme templates.** On site 1 (using Business), open a page in
+  the editor: **Templates** lists "Service with picture", "Figures band" and
+  the others, marked "Business theme". Add one; change its text; the
+  template itself is unchanged. On a site using another theme they are not
+  offered.
+- [ ] **25.7 Starter warning.** Turn Tabs off; **Load starter…** for
+  Business warns that Tabs is not installed or not on (the starter still
+  loads, and the Services questions show open, without the accordion).
+- [ ] **25.8 Export.** `mcms_theme export-package business --output
+  ../business-export --release 1.1.0 --site 1 --pages home,services`: the
+  folder has `sections/contact-band-2.json` (or `contact-band.json`),
+  `templates/`, and the manifest lists `testimonials` and `tabs` with
+  `>=` their installed versions; `check-package` passes.
+- [ ] **25.9 Each starter looks right.** Load every theme's starter into a
+  fresh site, published, and look at each page on a phone and a desktop:
+  Editorial's story uses the reading layout with the author box and
+  newsletter; Portfolio's case study uses its own layout; Community's
+  countdown counts down; Product's pricing switches between monthly and
+  yearly.
+
+---
+
 ## Recording a run
 
 Copy this into the release issue or pull request.
@@ -1190,7 +1331,7 @@ Tester:
 Browsers (version): Chrome      Firefox      Safari      Edge
 Database: SQLite / PostgreSQL
 
-Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22
+Sections run: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25
 Failed tests (id, browser, what happened, error id):
 
 Notes:

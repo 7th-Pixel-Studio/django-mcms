@@ -131,14 +131,17 @@ The layers are defined in
 The project is built in milestones (M0 to M7 were the overhaul up to 0.1.0;
 M8 onwards lead to 0.2.0 and 1.0.0). Each milestone:
 
-1. is built on the `overhaul` branch;
+1. is built on the `dev` branch (made from `main`; the overhaul up to 0.1.0
+   used `overhaul`);
 2. is delivered as a zip of the changed files, with a note listing what
    changed and any files to delete;
 3. is unpacked over the branch (everything except `.git`) and committed, so Git
    shows exactly what changed;
 4. is checked by running `uv run python scripts/check.py` and sharing the summary
    (or `check-report.txt` when something fails);
-5. is marked done in the tracker below once the checks pass.
+5. is marked done in the tracker below once the checks pass;
+6. reaches `main` through a pull request from `dev` (`main` takes no direct
+   pushes); releases are tagged on `origin/main` after the merge.
 
 **Local changes.** If you change something yourself between deliveries, share the
 changed file or the `git diff` before the next milestone starts, so it is carried
@@ -179,15 +182,17 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M13a | Plugin settings (content fields, per site, superusers; public): see [M13](#m13-plugin-settings-and-common-plugins) | Done (21 Dec 2026) |
-| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | Done in code (batches 1 to 3, charts, back-to-top 1.2.0; **0.3.0 released** 22 Dec 2026; **0.3.1** prepared; awaiting checks and the store listing) |
-| M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
+| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | Done in code (batches 1 to 3, charts, back-to-top 1.2.0; **0.3.0** and **0.3.1 released** 22 Dec 2026; awaiting the store listing) |
+| M14a | Theme store in MCMS: packages, install beside, starters, export, admin and previews: see [M14](#m14-theme-store) | Done (22 Dec 2026) |
+| M14b | The theme store repository, previews, the six themes; release 0.4.0: see [M14](#m14-theme-store) | Delivered; reworked by M14c |
+| M14c | Theme starters per kind of site, shared sections, editor templates, plugins installed with themes: see [M14](#m14-theme-store) | Delivered: **0.4.0** prepared (awaiting checks); then the store listings (`TESTS.md` sections 24, 25) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
 | M16 | API freeze and release 1.0.0: see [M16](#m16-release-100) | Not started (1.0.0) |
 
 **Releases.** 0.2.0 is released at the end of M11 and holds M8 to M11.
 0.3.0 holds M12, M13a and the MCMS part of M13b (plugin hooks,
 `requires_mcms`); the M13b plugins need it. 0.3.1 keeps hidden elements
-hidden in every theme. 1.0.0 is released at the end
+hidden in every theme. 0.4.0 holds the theme store (M14). 1.0.0 is released at the end
 of M16. Other releases in between are optional and decided at the time. Work that is not planned is
 listed under [Possible future projects](#possible-future-projects).
 
@@ -669,30 +674,99 @@ store**.
 
 ### M14: Theme store
 
-Toward 1.0.0. Works like the plugin store; installs go through M9's import.
+Toward 1.0.0, in two deliveries; **0.4.0** is released after M14b.
+Decisions (22 December 2026): each installed version is its own theme
+(updates install beside; sites switch when ready); a starter loads into any
+site and never overwrites (taken names and paths get new ones); also an
+export of a theme as a store package, and previews inside the admin.
 
-- [ ] `7th-Pixel-Studio/mcms-theme-store`: `index.json`, schema, checker,
-  CI, CODEOWNERS and review guide; each theme in its own GitHub
-  repository, installed at a pinned commit and verified by digest
-- [ ] A theme repository holds `theme.json`, a sample page and, optionally,
-  a **starter bundle** of layouts and sample pages in the seed format
-- [ ] Sample and starter pages may use only the plugins bundled with MCMS,
-  so previews need only MCMS's own JavaScript (including M8's in-view
-  runtime); the store checker refuses anything else
-- [ ] Images may link to Unsplash instead of being shipped, each with a
-  credit naming the photographer and Unsplash, with links (Unsplash's API
-  guidelines); the store checker requires the credit
-- [ ] **Previews built by the store**: for each version in the index, the
-  store's GitHub Action renders the sample and starter pages at the
-  pinned commit to static HTML with a released django-mcms, takes
-  screenshots, and publishes both on the store's GitHub Pages under
-  `/previews/<theme>/<version>/`
-- [ ] Admin: a theme store page with screenshots and a **Preview** link;
-  install (and update) a theme; optionally load its starter bundle into
-  a site; `mcms_theme store` and `mcms_theme install-store`
-- [ ] The six baseline themes published in the store
-- [ ] Guide (*Themes*), API reference and `TESTS.md`
-- [ ] Checks pass on your machine
+**M14a: MCMS** (`mcms.themestore`, ADR-021)
+
+- [x] Theme packages (`mcms.themestore.package`): a seed bundle with a
+  store manifest (`mcms_theme_package`, identifier, version,
+  `requires_mcms`, credits); only listed files; the theme checked; layouts
+  with their content element; pages with plain paths; only MCMS's
+  components and bundled plugins' hooks; no data contexts or shared
+  sections; pictures `data:` or Unsplash with credits shown on the page;
+  the plugin store's digest; folders and ZIP archives (GitHub's), `.git`
+  left out
+- [x] Store index (`themes`, releases pinned like plugins) and client;
+  install from the store (refused before downloading when the MCMS does
+  not fit; digest checked) or from a package file; each version beside the
+  others (`business`, then `business-1-1-0`); `StoreThemeModel` keeps the
+  source and the starter
+- [x] Starters: a plan (renames listed), then loading in one transaction,
+  drafts unless published, optionally using the theme
+- [x] Export: `export_package` writes a theme and a site's pages (with their
+  layouts) as a package and checks it
+- [x] Admin (superusers): **Store themes** (installed versions, sites, source,
+  **Load starter**), **Theme store** (screenshots, install, install beside),
+  preview page (the store's preview in a sandboxed frame, desktop and
+  phone, any version); a **Theme store** link above the theme list
+- [x] `mcms_theme store`, `install-store`, `install-package`,
+  `check-package`, `starter`, `export-package`
+- [x] Docs: guide (*Themes*), `mcms.themestore`, ADR-021, commands,
+  settings, Python API, glossary, layers; `TESTS.md` section 23
+- [x] Checks pass on your machine (after fix 1: `--release` instead of
+  `--version`, which Django commands already have)
+- [ ] `TESTS.md` section 23 passed by hand
+
+**M14b: the store**
+
+- [x] `7th-Pixel-Studio/mcms-theme-store`: `index.json`, schema,
+  `check_index.py` (standard library: structure, downloads, listed files,
+  identifier, version, `requires_mcms`, digest), `check_packages.py`
+  (MCMS's own `check_package` on each release at its commit), CI (both,
+  plus the previews as an artifact for reviewers), CODEOWNERS
+  (`theme-reviewers`), review guide, pull request template, tests
+- [x] **Previews built by the store**: `build_previews.py` installs each
+  release in a fresh MCMS, loads its starter (published, theme in use) and
+  saves every page as static files with their scripts and styles;
+  `screenshot_previews.py` takes `desktop.png` (1280 x 800) and `phone.png`
+  (390 x 844) with reduced motion; a workflow publishes them on the store's
+  GitHub Pages under `/previews/<theme>/<version>/`, with a list of themes
+  at the top, on every change and weekly
+- [x] The six baseline themes as packages, together in
+  `7th-Pixel-Studio/mcms-themes` (one folder each, one review per commit),
+  version 1.0.0, `requires_mcms >=0.4.0`; a check script and CI that print
+  the digests
+- [x] **0.4.0** prepared: version, changelog
+
+**M14c: richer starters (before 0.4.0)**
+
+Decisions (22 December 2026): both shared sections and editor templates;
+a theme's missing plugins are offered and installed with it (superuser
+confirms), refused if they cannot be provided; 0.4.0 waits for this;
+placeholder pictures drawn in each theme's colours.
+
+- [x] Package format: `sections` (placed only by the package's pages and
+  layouts; none inside a section or template), `templates` (kinds section,
+  component, page), `plugins` (identifier, `requires`; hooks must name a
+  bundled or listed plugin); `bundled_plugins()` now finds the bundled
+  plugins (it found none before)
+- [x] `plugin_needs`, `provide_plugins`, `PluginsNeededError`;
+  `with_plugins` on both installs; the admin's plugins page;
+  `--with-plugins`; the starter page and `starter` command warn about
+  plugins that are not ready
+- [x] Starters create shared sections (published; renamed when taken, and
+  the pages and layouts placing them follow)
+- [x] Editor templates from the site's store theme
+  (`mcms.templates.providers`, `theme:<id>/<template>`, shown as from the
+  theme)
+- [x] Export carries shared sections, a store theme's templates and the
+  hooked plugins
+- [x] Store index releases may list `plugins` (shown before installing;
+  the store's checker compares them with the manifest); previews install
+  each release's plugins in a fresh plugin folder
+- [x] The six starters rebuilt for their kind of site: five pages, two
+  layouts, shared sections and templates each; plugins Testimonials and
+  Tabs (Business), Countdown and Gallery (Community), Share (Editorial),
+  none (Minimal), Gallery (Portfolio), Pricing, Tabs and Testimonials
+  (Product)
+- [ ] Checks pass; `TESTS.md` sections 23 and 25 by hand; **release
+  0.4.0**; list the plugins the themes need in the plugin store; then push
+  `mcms-themes` and `mcms-theme-store`, list the six themes, and pass
+  `TESTS.md` section 24
 
 ### M15: Caching
 
@@ -791,6 +865,9 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | Plugins declare the MCMS versions they work with (`requires_mcms`); 0.3.0 is released for the M13b plugins | M13b |
 | 2026-12-22 | The document base keeps `[hidden]` elements hidden with `!important` (except `until-found`), so scripts can hide any element whatever the theme's `display`; released as 0.3.1 | M13b |
 | 2026-12-22 | Batch 3 plugins load nothing from outside until a visitor asks: share buttons are plain links, maps wait for a click (or cookie consent, if the site chooses) | M13b |
+| 2026-12-22 | Theme store: each installed version is its own theme (updates install beside); starters load into any site and never overwrite; themes can be exported as store packages; previews shown inside the admin; 0.4.0 after M14 (ADR-021) | M14 |
+| 2026-12-22 | The six store themes share one repository (`mcms-themes`, a folder each); previews are rendered by the released MCMS itself (fresh database, starter loaded) rather than by a separate renderer, so they match what a site shows | M14b |
+| 2026-12-22 | Theme packages bring shared sections, editor templates and the plugins they need; missing plugins are installed with the theme after a superuser agrees; starters are made per kind of site; 0.4.0 waits for this (ADR-021 points 8 and 9) | M14c |
 | 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
 | 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
 | 2026-12-21 | Plugin settings: declared as MCMS content fields, set per site by superusers, public (secret-looking names refused); reach templates (`--plugin.…--`), scripts (`window.MCMS.pluginSettings`) and CSS (custom properties) | M13a |
@@ -984,7 +1061,7 @@ New code must pass with no exceptions.
 
 Use short, imperative commit messages that name the sub-package, for example
 `render: contain errors per node`. One milestone delivery is one commit on the
-`overhaul` branch unless agreed otherwise.
+`dev` branch unless agreed otherwise.
 
 ---
 
@@ -1031,7 +1108,7 @@ uv run ruff check --fix src tests mcms-demo scripts
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every push to
-`main` or `overhaul` and on every pull request, with tests on Python 3.13 and 3.14,
+`main` or `dev` and on every pull request, with tests on Python 3.13 and 3.14,
 each on SQLite and Postgres 17. It also builds the wheel and checks it contains the
 static files and bundled plugins. `.github/workflows/docs.yml` builds the
 documentation site on every push and pull request, with warnings as errors.
