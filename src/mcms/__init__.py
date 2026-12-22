@@ -24,4 +24,4 @@ from __future__ import annotations
 __all__ = ["__version__"]
 
 #: The installed version of django-mcms. Kept in step with pyproject.toml.
-__version__: str = "0.3.0"
+__version__: str = "0.3.1"

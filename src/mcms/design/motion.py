@@ -56,9 +56,15 @@ def effect_class(name: str) -> str:
 #: Written before the theme's styles (which win over it): sizes include
 #: padding and borders, the page has no margin, headings follow the theme's
 #: type scale by level, pictures fit their space, and links to a part of the
-#: page scroll smoothly unless reduced motion is asked for.
+#: page scroll smoothly unless reduced motion is asked for. One rule wins
+#: over the theme: an element with the ``hidden`` attribute stays hidden even
+#: when the theme gives its component a ``display`` (scripts hide elements
+#: that way); ``hidden="until-found"`` keeps the browser's own behaviour.
 BASE_CSS: Final[str] = """*, *::before, *::after {
     box-sizing: border-box;
+}
+[hidden]:not([hidden="until-found"]) {
+    display: none !important;
 }
 body {
     margin: 0;

@@ -179,14 +179,15 @@ Status values: Not started · In progress · Delivered (awaiting checks) · Done
 | M12b | Shared sections (`mcms.sections`, ADR-019): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M12c | Menus, responsive (`mcms.menus`, ADR-020): see [M12](#m12-content-essentials) | Done (21 Dec 2026) |
 | M13a | Plugin settings (content fields, per site, superusers; public): see [M13](#m13-plugin-settings-and-common-plugins) | Done (21 Dec 2026) |
-| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | In progress (batch 1, charts and back-to-top 1.2.0 done; **django-mcms 0.3.0 released** 22 Dec 2026; batches 2 and 3 next) |
+| M13b | Plugin hooks and eleven common plugins, in their own repositories: see [M13](#m13-plugin-settings-and-common-plugins) | Done in code (batches 1 to 3, charts, back-to-top 1.2.0; **0.3.0 released** 22 Dec 2026; **0.3.1** prepared; awaiting checks and the store listing) |
 | M14 | Theme store, previews and starter bundles: see [M14](#m14-theme-store) | Not started (toward 1.0.0) |
 | M15 | Caching of the static parts of pages: see [M15](#m15-caching) | Not started (toward 1.0.0) |
 | M16 | API freeze and release 1.0.0: see [M16](#m16-release-100) | Not started (1.0.0) |
 
 **Releases.** 0.2.0 is released at the end of M11 and holds M8 to M11.
 0.3.0 holds M12, M13a and the MCMS part of M13b (plugin hooks,
-`requires_mcms`); the M13b plugins need it. 1.0.0 is released at the end
+`requires_mcms`); the M13b plugins need it. 0.3.1 keeps hidden elements
+hidden in every theme. 1.0.0 is released at the end
 of M16. Other releases in between are optional and decided at the time. Work that is not planned is
 listed under [Possible future projects](#possible-future-projects).
 
@@ -628,9 +629,22 @@ store**.
   *Cookie settings* link, `window.MCMS.consent`), analytics (`analytics`:
   Plausible, Fathom, Matomo or GA4; GA4 and Matomo wait for consent),
   countdown (`countdown`)
-- [ ] Batch 2: tabs and accordion, slider, gallery with lightbox
-- [ ] Batch 3: pricing table, testimonials, social sharing, map embed
-  (OpenStreetMap by default, loaded on click; Google as a choice)
+- [x] Batch 2 (decisions: one tabs plugin whose tabs become an accordion on
+  phones; slider autoplay off unless a slider asks for it, with pause;
+  lightbox for galleries and for single images that opt in; captions in the
+  lightbox; grid, masonry and justified layouts; slides of any content):
+  `tabs`, `slider`, `gallery`; charts 1.0.1 (filtered elements hidden in
+  every theme)
+- [ ] `TESTS.md` section 21 passed by hand
+- [x] Batch 3: pricing table (`pricing`: featured plan, badge, ticks, a
+  billing-period switch), testimonials (`testimonials`: grid, masonry or one
+  quote; star ratings; work inside the slider), social sharing (`share`:
+  plain share links, Copy link, the phone's share sheet; no outside
+  scripts), map embed (`map`: OpenStreetMap by default, loaded on click, or
+  at once after cookie consent if the site chooses; Google as a choice)
+- [x] 0.3.1: the document base keeps `[hidden]` elements hidden whatever
+  the theme's `display` (found with the batch 2 plugins)
+- [ ] `TESTS.md` section 22 passed by hand; **release 0.3.1**
 - [x] `requires_mcms` in `plugin.json` and store releases
   (`mcms.plugins.requirements`): plugins for another MCMS version are
   refused with a clear message; the store offers the newest release a site
@@ -649,8 +663,8 @@ store**.
 - [x] **Release 0.3.0** (M12, M13a, the MCMS part of M13b), 22 Dec 2026
 - [ ] The plugins' repositories created and listed in the store, each
   release with `"requires_mcms": ">=0.3.0"`
-- [ ] Later for charts: stacked bars and area charts, charts from tables
-  (once MCMS has Table components), filters kept in the address
+- [ ] Later for charts: stacked bars and area charts, charts drawn from a
+  Table in the page, filters kept in the address
   (`?posts=Guides`), value labels on bars
 
 ### M14: Theme store
@@ -775,6 +789,8 @@ Decisions agreed with the project owner. Architectural ones are also recorded as
 | 2026-12-21 | Plugin hooks are global fields (`plugin`, `plugin_options`); common plugins live in their own repositories (`mcms-plugin-<name>`) | M13b |
 | 2026-12-21 | Charts take their data from elements in the page (one per value, optionally repeated over a data context), not from options or tables; a click can filter the page or open an address | M13b |
 | 2026-12-21 | Plugins declare the MCMS versions they work with (`requires_mcms`); 0.3.0 is released for the M13b plugins | M13b |
+| 2026-12-22 | The document base keeps `[hidden]` elements hidden with `!important` (except `until-found`), so scripts can hide any element whatever the theme's `display`; released as 0.3.1 | M13b |
+| 2026-12-22 | Batch 3 plugins load nothing from outside until a visitor asks: share buttons are plain links, maps wait for a click (or cookie consent, if the site chooses) | M13b |
 | 2026-12-21 | Optional dependencies are extras named after their feature (`images`), all also in `all`; a missing extra never stops a site, its feature falls back and a system check names the extra | M12a, `docs/API/README.md` |
 | 2026-12-21 | Pillow is optional (`django-mcms[images]`), recommended in *Getting started*; images get resized copies (never cropped) and a focal point; per-screen crops ("art direction") are not planned | M12a |
 | 2026-12-21 | Plugin settings: declared as MCMS content fields, set per site by superusers, public (secret-looking names refused); reach templates (`--plugin.…--`), scripts (`window.MCMS.pluginSettings`) and CSS (custom properties) | M13a |

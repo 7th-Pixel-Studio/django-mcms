@@ -2,7 +2,7 @@
 
 **Project:** django-mcms
 
-**Documentation Version:** 0.3.0
+**Documentation Version:** 0.3.1
 
 **Status:** Accepted
 

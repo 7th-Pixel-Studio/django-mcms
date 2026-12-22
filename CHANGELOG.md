@@ -6,6 +6,16 @@ All notable changes to django-mcms are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
+### Fixed
+
+- Elements with the `hidden` attribute stay hidden in every theme: the
+  document base now has `[hidden]:not([hidden="until-found"]) { display:
+  none !important; }`. Themes give components a `display` (Stacks,
+  Articles), which beat the attribute, so panels, popups and filtered
+  elements that scripts hid could stay visible.
+
 ## [0.3.0] - 2026-12-22
 
 ### Added
