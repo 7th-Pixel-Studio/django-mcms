@@ -294,6 +294,18 @@ A value a plugin lets a superuser set per site (a message, a colour, an ID), dec
 
 ---
 
+## Theme package
+
+A folder (usually a repository of its own) holding a theme, its starter's layouts, shared sections and pages, templates for the editor, the plugins it needs, photo credits and a `manifest.json`: what the theme store lists and installs (since 0.4.0).
+
+---
+
+## Starter
+
+A theme's layouts, shared sections and sample pages, loaded into a site from **Store themes › Load starter**. It adds and never overwrites: taken names and addresses get new ones (since 0.4.0).
+
+---
+
 ## Rendition
 
 A smaller copy of a library image, in WebP, made when the image is uploaded (with Pillow installed). Pages list an image's renditions in `srcset` and the browser downloads the smallest one that is sharp on its screen. The original is never changed.

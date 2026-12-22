@@ -96,6 +96,87 @@ python manage.py mcms_theme import studio-light.json --as-copy studio-light-2
 
 A seed bundle's `theme.json` imports the same way.
 
+## The theme store
+
+Reviewed themes from 7th Pixel Studio are in **MCMS Theme store › Store
+themes › Theme store** (superusers; also linked above the theme list). Each
+theme has screenshots, and **Preview** shows its sample pages inside the
+admin, at desktop or phone width, for any of its versions.
+
+The six baseline themes are in the store too, each with a starter made for
+its kind of site:
+
+| Theme | For | Plugins it uses |
+| --- | --- | --- |
+| `business` | A consultancy: services, case studies, team, contact | Testimonials, Tabs |
+| `community` | An association: events with a countdown, volunteering, photos | Countdown, Gallery |
+| `editorial` | A magazine or blog: a featured story, a reading layout, topics | Share |
+| `minimal` | A personal site: notes and projects | none |
+| `portfolio` | A studio: project pictures, case studies, a lightbox gallery | Gallery |
+| `product` | A software product: features, pricing, changelog | Pricing, Tabs, Testimonials |
+
+- **Install** adds the theme beside your others: no site uses it until you
+  choose it in a site's settings (**MCMS Sites › Site settings**). If the
+  theme uses plugins this site does not have (or has turned off, or in a
+  version that does not fit), a page lists them first; **Install the plugins
+  and the theme** installs them from the plugin store and turns them on. A
+  plugin that cannot be provided (not in the plugin store, or no version for
+  your MCMS) stops the install, and the page says why.
+- **Install x.y.z beside** installs a newer version as its own theme
+  ("Business 1.1.0"). The version your sites use, with any changes you made
+  to it, stays as it is until you switch; delete old versions from the
+  theme list when you no longer need them.
+- **Load starter…** (in **Store themes**) adds the theme's layouts, shared
+  sections and sample pages to a site. It shows what it will add first, and
+  never changes anything that is there: taken names and addresses get new
+  ones (`/about-2/`, `contact-band-2`). Pages arrive as drafts unless you tick
+  **Publish**, and you can switch the site to the theme at the same time.
+- **Layouts** are frames any page can use: choose one in the page editor.
+  Most themes bring two (a main one and one for landing pages, articles or
+  case studies).
+- **Shared sections** (a contact band, a newsletter sign-up, an author box)
+  are edited once in **MCMS Sections**; every page or layout placing them
+  changes with them.
+- **Templates**: on a site using the theme, the editor's **Templates** list
+  also offers the theme's own blocks and whole pages ("from Business
+  theme"). Each copy is yours to change.
+- Sample pages may show photos from Unsplash; the starter page lists their
+  credits. Keep a photo's credit on the page while you use the photo.
+
+From the command line:
+
+```bash
+python manage.py mcms_theme store
+python manage.py mcms_theme install-store business --with-plugins
+python manage.py mcms_theme starter business --site 1 --dry-run
+python manage.py mcms_theme starter business --site 1 --use-theme
+```
+
+### Publish a theme in the store
+
+Make the theme in MCMS, with a few sample pages on a site, then export it
+as a package:
+
+```bash
+python manage.py mcms_theme export-package studio-light --output ../mcms-theme-studio \
+    --release 1.0.0 --author "Your name" --site 1 --pages home,about
+python manage.py mcms_theme check-package ../mcms-theme-studio
+```
+
+The package is a folder for a repository of its own (or one folder of a
+repository holding several, like `7th-Pixel-Studio/mcms-themes`): `manifest.json`,
+`theme.json`, `layouts/`, `pages/`, the shared sections the pages place
+(`sections/`), a README and a CHANGELOG (add a LICENSE). The plugins the
+pages hook into are listed in the manifest, needing at least the version
+you have; a theme installed from the store keeps its templates. The check
+prints what it still needs. Store themes' pages may use only MCMS's
+elements and plugins from the plugin store, no data of your site, and
+pictures only from Unsplash (with their credits in the manifest and on the
+page) or as `data:` images. The format is in
+[mcms.themestore](../Packages/themestore.md#theme-packages). When the check
+passes, push the folder and ask for a review in the theme store's
+repository, with the `sha256` it printed for that commit.
+
 ## Keep a theme in your repository
 
 A theme can live as a JSON file in a seed bundle of your own, loaded with

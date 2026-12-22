@@ -5,10 +5,15 @@
     "url": "https://7th-pixel-studio.github.io/django-mcms/dev/"
   },
   {
-    "name": "0.3.1 (latest)",
-    "version": "0.3.1",
-    "url": "https://7th-pixel-studio.github.io/django-mcms/0.3.1/",
+    "name": "0.4.0 (latest)",
+    "version": "0.4.0",
+    "url": "https://7th-pixel-studio.github.io/django-mcms/0.4.0/",
     "preferred": true
+  },
+  {
+    "name": "0.3.1",
+    "version": "0.3.1",
+    "url": "https://7th-pixel-studio.github.io/django-mcms/0.3.1/"
   },
   {
     "name": "0.3.0",

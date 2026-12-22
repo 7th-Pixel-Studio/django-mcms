@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Developing django-mcms &#8212; django-mcms 0.3.1</title>
+    <title>Developing django-mcms &#8212; django-mcms 0.4.0</title>
   
   
   
@@ -38,14 +38,14 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=4621528c"></script>
+    <script src="_static/documentation_options.js?v=6c02275b"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'development';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.3.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3.1" />
+  <meta name="docsearch:version" content="0.4.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -125,7 +125,7 @@
   
   
   
-    <p class="title logo__title">django-mcms 0.3.1</p>
+    <p class="title logo__title">django-mcms 0.4.0</p>
   
 </a></div>
     
@@ -490,6 +490,13 @@
 
 
 <li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -604,6 +611,13 @@
 <li class=" ">
   <a class="nav-link dropdown-item nav-internal" href="Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1069,6 +1083,13 @@
 
 
 <li class="nav-item ">
+  <a class="nav-link nav-internal" href="Architecture/Architecture-Decision-Records/ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/core.html">
     mcms.core
   </a>
@@ -1183,6 +1204,13 @@
 <li class="nav-item ">
   <a class="nav-link nav-internal" href="Packages/seeds.html">
     mcms.seeds
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="Packages/themestore.html">
+    themestore
   </a>
 </li>
 
@@ -1513,14 +1541,17 @@ from lower layers; <code class="docutils literal notranslate"><span class="pre">
 <p>The project is built in milestones (M0 to M7 were the overhaul up to 0.1.0;
 M8 onwards lead to 0.2.0 and 1.0.0). Each milestone:</p>
 <ol class="arabic simple">
-<li><p>is built on the <code class="docutils literal notranslate"><span class="pre">overhaul</span></code> branch;</p></li>
+<li><p>is built on the <code class="docutils literal notranslate"><span class="pre">dev</span></code> branch (made from <code class="docutils literal notranslate"><span class="pre">main</span></code>; the overhaul up to 0.1.0
+used <code class="docutils literal notranslate"><span class="pre">overhaul</span></code>);</p></li>
 <li><p>is delivered as a zip of the changed files, with a note listing what
 changed and any files to delete;</p></li>
 <li><p>is unpacked over the branch (everything except <code class="docutils literal notranslate"><span class="pre">.git</span></code>) and committed, so Git
 shows exactly what changed;</p></li>
 <li><p>is checked by running <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">python</span> <span class="pre">scripts/check.py</span></code> and sharing the summary
 (or <code class="docutils literal notranslate"><span class="pre">check-report.txt</span></code> when something fails);</p></li>
-<li><p>is marked done in the tracker below once the checks pass.</p></li>
+<li><p>is marked done in the tracker below once the checks pass;</p></li>
+<li><p>reaches <code class="docutils literal notranslate"><span class="pre">main</span></code> through a pull request from <code class="docutils literal notranslate"><span class="pre">dev</span></code> (<code class="docutils literal notranslate"><span class="pre">main</span></code> takes no direct
+pushes); releases are tagged on <code class="docutils literal notranslate"><span class="pre">origin/main</span></code> after the merge.</p></li>
 </ol>
 <p><strong>Local changes.</strong> If you change something yourself between deliveries, share the
 changed file or the <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">diff</span></code> before the next milestone starts, so it is carried
@@ -1648,11 +1679,19 @@ forward rather than overwritten.</p>
 </tr>
 <tr class="row-odd"><td><p>M13b</p></td>
 <td><p>Plugin hooks and eleven common plugins, in their own repositories: see <a class="reference internal" href="#m13-plugin-settings-and-common-plugins">M13</a></p></td>
-<td><p>Done in code (batches 1 to 3, charts, back-to-top 1.2.0; <strong>0.3.0 released</strong> 22 Dec 2026; <strong>0.3.1</strong> prepared; awaiting checks and the store listing)</p></td>
+<td><p>Done in code (batches 1 to 3, charts, back-to-top 1.2.0; <strong>0.3.0</strong> and <strong>0.3.1 released</strong> 22 Dec 2026; awaiting the store listing)</p></td>
 </tr>
-<tr class="row-even"><td><p>M14</p></td>
-<td><p>Theme store, previews and starter bundles: see <a class="reference internal" href="#m14-theme-store">M14</a></p></td>
-<td><p>Not started (toward 1.0.0)</p></td>
+<tr class="row-even"><td><p>M14a</p></td>
+<td><p>Theme store in MCMS: packages, install beside, starters, export, admin and previews: see <a class="reference internal" href="#m14-theme-store">M14</a></p></td>
+<td><p>Done (22 Dec 2026)</p></td>
+</tr>
+<tr class="row-odd"><td><p>M14b</p></td>
+<td><p>The theme store repository, previews, the six themes; release 0.4.0: see <a class="reference internal" href="#m14-theme-store">M14</a></p></td>
+<td><p>Delivered; reworked by M14c</p></td>
+</tr>
+<tr class="row-even"><td><p>M14c</p></td>
+<td><p>Theme starters per kind of site, shared sections, editor templates, plugins installed with themes: see <a class="reference internal" href="#m14-theme-store">M14</a></p></td>
+<td><p>Delivered: <strong>0.4.0</strong> prepared (awaiting checks); then the store listings (<code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> sections 24, 25)</p></td>
 </tr>
 <tr class="row-odd"><td><p>M15</p></td>
 <td><p>Caching of the static parts of pages: see <a class="reference internal" href="#m15-caching">M15</a></p></td>
@@ -1668,7 +1707,7 @@ forward rather than overwritten.</p>
 <p><strong>Releases.</strong> 0.2.0 is released at the end of M11 and holds M8 to M11.
 0.3.0 holds M12, M13a and the MCMS part of M13b (plugin hooks,
 <code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>); the M13b plugins need it. 0.3.1 keeps hidden elements
-hidden in every theme. 1.0.0 is released at the end
+hidden in every theme. 0.4.0 holds the theme store (M14). 1.0.0 is released at the end
 of M16. Other releases in between are optional and decided at the time. Work that is not planned is
 listed under <a class="reference internal" href="#possible-future-projects">Possible future projects</a>.</p>
 <section id="m0-restructure-and-tooling">
@@ -2165,30 +2204,97 @@ Table in the page, filters kept in the address
 </section>
 <section id="m14-theme-store">
 <h3>M14: Theme store<a class="headerlink" href="#m14-theme-store" title="Link to this heading">#</a></h3>
-<p>Toward 1.0.0. Works like the plugin store; installs go through M9’s import.</p>
+<p>Toward 1.0.0, in two deliveries; <strong>0.4.0</strong> is released after M14b.
+Decisions (22 December 2026): each installed version is its own theme
+(updates install beside; sites switch when ready); a starter loads into any
+site and never overwrites (taken names and paths get new ones); also an
+export of a theme as a store package, and previews inside the admin.</p>
+<p><strong>M14a: MCMS</strong> (<code class="docutils literal notranslate"><span class="pre">mcms.themestore</span></code>, ADR-021)</p>
 <ul class="simple">
-<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">7th-Pixel-Studio/mcms-theme-store</span></code>: <code class="docutils literal notranslate"><span class="pre">index.json</span></code>, schema, checker,
-CI, CODEOWNERS and review guide; each theme in its own GitHub
-repository, installed at a pinned commit and verified by digest</p></li>
-<li><p>[ ] A theme repository holds <code class="docutils literal notranslate"><span class="pre">theme.json</span></code>, a sample page and, optionally,
-a <strong>starter bundle</strong> of layouts and sample pages in the seed format</p></li>
-<li><p>[ ] Sample and starter pages may use only the plugins bundled with MCMS,
-so previews need only MCMS’s own JavaScript (including M8’s in-view
-runtime); the store checker refuses anything else</p></li>
-<li><p>[ ] Images may link to Unsplash instead of being shipped, each with a
-credit naming the photographer and Unsplash, with links (Unsplash’s API
-guidelines); the store checker requires the credit</p></li>
-<li><p>[ ] <strong>Previews built by the store</strong>: for each version in the index, the
-store’s GitHub Action renders the sample and starter pages at the
-pinned commit to static HTML with a released django-mcms, takes
-screenshots, and publishes both on the store’s GitHub Pages under
-<code class="docutils literal notranslate"><span class="pre">/previews/&lt;theme&gt;/&lt;version&gt;/</span></code></p></li>
-<li><p>[ ] Admin: a theme store page with screenshots and a <strong>Preview</strong> link;
-install (and update) a theme; optionally load its starter bundle into
-a site; <code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">store</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">install-store</span></code></p></li>
-<li><p>[ ] The six baseline themes published in the store</p></li>
-<li><p>[ ] Guide (<em>Themes</em>), API reference and <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code></p></li>
-<li><p>[ ] Checks pass on your machine</p></li>
+<li><p>[x] Theme packages (<code class="docutils literal notranslate"><span class="pre">mcms.themestore.package</span></code>): a seed bundle with a
+store manifest (<code class="docutils literal notranslate"><span class="pre">mcms_theme_package</span></code>, identifier, version,
+<code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>, credits); only listed files; the theme checked; layouts
+with their content element; pages with plain paths; only MCMS’s
+components and bundled plugins’ hooks; no data contexts or shared
+sections; pictures <code class="docutils literal notranslate"><span class="pre">data:</span></code> or Unsplash with credits shown on the page;
+the plugin store’s digest; folders and ZIP archives (GitHub’s), <code class="docutils literal notranslate"><span class="pre">.git</span></code>
+left out</p></li>
+<li><p>[x] Store index (<code class="docutils literal notranslate"><span class="pre">themes</span></code>, releases pinned like plugins) and client;
+install from the store (refused before downloading when the MCMS does
+not fit; digest checked) or from a package file; each version beside the
+others (<code class="docutils literal notranslate"><span class="pre">business</span></code>, then <code class="docutils literal notranslate"><span class="pre">business-1-1-0</span></code>); <code class="docutils literal notranslate"><span class="pre">StoreThemeModel</span></code> keeps the
+source and the starter</p></li>
+<li><p>[x] Starters: a plan (renames listed), then loading in one transaction,
+drafts unless published, optionally using the theme</p></li>
+<li><p>[x] Export: <code class="docutils literal notranslate"><span class="pre">export_package</span></code> writes a theme and a site’s pages (with their
+layouts) as a package and checks it</p></li>
+<li><p>[x] Admin (superusers): <strong>Store themes</strong> (installed versions, sites, source,
+<strong>Load starter</strong>), <strong>Theme store</strong> (screenshots, install, install beside),
+preview page (the store’s preview in a sandboxed frame, desktop and
+phone, any version); a <strong>Theme store</strong> link above the theme list</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">mcms_theme</span> <span class="pre">store</span></code>, <code class="docutils literal notranslate"><span class="pre">install-store</span></code>, <code class="docutils literal notranslate"><span class="pre">install-package</span></code>,
+<code class="docutils literal notranslate"><span class="pre">check-package</span></code>, <code class="docutils literal notranslate"><span class="pre">starter</span></code>, <code class="docutils literal notranslate"><span class="pre">export-package</span></code></p></li>
+<li><p>[x] Docs: guide (<em>Themes</em>), <code class="docutils literal notranslate"><span class="pre">mcms.themestore</span></code>, ADR-021, commands,
+settings, Python API, glossary, layers; <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 23</p></li>
+<li><p>[x] Checks pass on your machine (after fix 1: <code class="docutils literal notranslate"><span class="pre">--release</span></code> instead of
+<code class="docutils literal notranslate"><span class="pre">--version</span></code>, which Django commands already have)</p></li>
+<li><p>[ ] <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 23 passed by hand</p></li>
+</ul>
+<p><strong>M14b: the store</strong></p>
+<ul class="simple">
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">7th-Pixel-Studio/mcms-theme-store</span></code>: <code class="docutils literal notranslate"><span class="pre">index.json</span></code>, schema,
+<code class="docutils literal notranslate"><span class="pre">check_index.py</span></code> (standard library: structure, downloads, listed files,
+identifier, version, <code class="docutils literal notranslate"><span class="pre">requires_mcms</span></code>, digest), <code class="docutils literal notranslate"><span class="pre">check_packages.py</span></code>
+(MCMS’s own <code class="docutils literal notranslate"><span class="pre">check_package</span></code> on each release at its commit), CI (both,
+plus the previews as an artifact for reviewers), CODEOWNERS
+(<code class="docutils literal notranslate"><span class="pre">theme-reviewers</span></code>), review guide, pull request template, tests</p></li>
+<li><p>[x] <strong>Previews built by the store</strong>: <code class="docutils literal notranslate"><span class="pre">build_previews.py</span></code> installs each
+release in a fresh MCMS, loads its starter (published, theme in use) and
+saves every page as static files with their scripts and styles;
+<code class="docutils literal notranslate"><span class="pre">screenshot_previews.py</span></code> takes <code class="docutils literal notranslate"><span class="pre">desktop.png</span></code> (1280 x 800) and <code class="docutils literal notranslate"><span class="pre">phone.png</span></code>
+(390 x 844) with reduced motion; a workflow publishes them on the store’s
+GitHub Pages under <code class="docutils literal notranslate"><span class="pre">/previews/&lt;theme&gt;/&lt;version&gt;/</span></code>, with a list of themes
+at the top, on every change and weekly</p></li>
+<li><p>[x] The six baseline themes as packages, together in
+<code class="docutils literal notranslate"><span class="pre">7th-Pixel-Studio/mcms-themes</span></code> (one folder each, one review per commit),
+version 1.0.0, <code class="docutils literal notranslate"><span class="pre">requires_mcms</span> <span class="pre">&gt;=0.4.0</span></code>; a check script and CI that print
+the digests</p></li>
+<li><p>[x] <strong>0.4.0</strong> prepared: version, changelog</p></li>
+</ul>
+<p><strong>M14c: richer starters (before 0.4.0)</strong></p>
+<p>Decisions (22 December 2026): both shared sections and editor templates;
+a theme’s missing plugins are offered and installed with it (superuser
+confirms), refused if they cannot be provided; 0.4.0 waits for this;
+placeholder pictures drawn in each theme’s colours.</p>
+<ul class="simple">
+<li><p>[x] Package format: <code class="docutils literal notranslate"><span class="pre">sections</span></code> (placed only by the package’s pages and
+layouts; none inside a section or template), <code class="docutils literal notranslate"><span class="pre">templates</span></code> (kinds section,
+component, page), <code class="docutils literal notranslate"><span class="pre">plugins</span></code> (identifier, <code class="docutils literal notranslate"><span class="pre">requires</span></code>; hooks must name a
+bundled or listed plugin); <code class="docutils literal notranslate"><span class="pre">bundled_plugins()</span></code> now finds the bundled
+plugins (it found none before)</p></li>
+<li><p>[x] <code class="docutils literal notranslate"><span class="pre">plugin_needs</span></code>, <code class="docutils literal notranslate"><span class="pre">provide_plugins</span></code>, <code class="docutils literal notranslate"><span class="pre">PluginsNeededError</span></code>;
+<code class="docutils literal notranslate"><span class="pre">with_plugins</span></code> on both installs; the admin’s plugins page;
+<code class="docutils literal notranslate"><span class="pre">--with-plugins</span></code>; the starter page and <code class="docutils literal notranslate"><span class="pre">starter</span></code> command warn about
+plugins that are not ready</p></li>
+<li><p>[x] Starters create shared sections (published; renamed when taken, and
+the pages and layouts placing them follow)</p></li>
+<li><p>[x] Editor templates from the site’s store theme
+(<code class="docutils literal notranslate"><span class="pre">mcms.templates.providers</span></code>, <code class="docutils literal notranslate"><span class="pre">theme:&lt;id&gt;/&lt;template&gt;</span></code>, shown as from the
+theme)</p></li>
+<li><p>[x] Export carries shared sections, a store theme’s templates and the
+hooked plugins</p></li>
+<li><p>[x] Store index releases may list <code class="docutils literal notranslate"><span class="pre">plugins</span></code> (shown before installing;
+the store’s checker compares them with the manifest); previews install
+each release’s plugins in a fresh plugin folder</p></li>
+<li><p>[x] The six starters rebuilt for their kind of site: five pages, two
+layouts, shared sections and templates each; plugins Testimonials and
+Tabs (Business), Countdown and Gallery (Community), Share (Editorial),
+none (Minimal), Gallery (Portfolio), Pricing, Tabs and Testimonials
+(Product)</p></li>
+<li><p>[ ] Checks pass; <code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> sections 23 and 25 by hand; <strong>release
+0.4.0</strong>; list the plugins the themes need in the plugin store; then push
+<code class="docutils literal notranslate"><span class="pre">mcms-themes</span></code> and <code class="docutils literal notranslate"><span class="pre">mcms-theme-store</span></code>, list the six themes, and pass
+<code class="docutils literal notranslate"><span class="pre">TESTS.md</span></code> section 24</p></li>
 </ul>
 </section>
 <section id="m15-caching">
@@ -2411,27 +2517,39 @@ file.</p></li>
 <td><p>Batch 3 plugins load nothing from outside until a visitor asks: share buttons are plain links, maps wait for a click (or cookie consent, if the site chooses)</p></td>
 <td><p>M13b</p></td>
 </tr>
-<tr class="row-even"><td><p>2026-12-21</p></td>
+<tr class="row-even"><td><p>2026-12-22</p></td>
+<td><p>Theme store: each installed version is its own theme (updates install beside); starters load into any site and never overwrite; themes can be exported as store packages; previews shown inside the admin; 0.4.0 after M14 (ADR-021)</p></td>
+<td><p>M14</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-22</p></td>
+<td><p>The six store themes share one repository (<code class="docutils literal notranslate"><span class="pre">mcms-themes</span></code>, a folder each); previews are rendered by the released MCMS itself (fresh database, starter loaded) rather than by a separate renderer, so they match what a site shows</p></td>
+<td><p>M14b</p></td>
+</tr>
+<tr class="row-even"><td><p>2026-12-22</p></td>
+<td><p>Theme packages bring shared sections, editor templates and the plugins they need; missing plugins are installed with the theme after a superuser agrees; starters are made per kind of site; 0.4.0 waits for this (ADR-021 points 8 and 9)</p></td>
+<td><p>M14c</p></td>
+</tr>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
 <td><p>Optional dependencies are extras named after their feature (<code class="docutils literal notranslate"><span class="pre">images</span></code>), all also in <code class="docutils literal notranslate"><span class="pre">all</span></code>; a missing extra never stops a site, its feature falls back and a system check names the extra</p></td>
 <td><p>M12a, <code class="docutils literal notranslate"><span class="pre">docs/API/README.md</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>2026-12-21</p></td>
+<tr class="row-even"><td><p>2026-12-21</p></td>
 <td><p>Pillow is optional (<code class="docutils literal notranslate"><span class="pre">django-mcms[images]</span></code>), recommended in <em>Getting started</em>; images get resized copies (never cropped) and a focal point; per-screen crops (“art direction”) are not planned</p></td>
 <td><p>M12a</p></td>
 </tr>
-<tr class="row-even"><td><p>2026-12-21</p></td>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
 <td><p>Plugin settings: declared as MCMS content fields, set per site by superusers, public (secret-looking names refused); reach templates (<code class="docutils literal notranslate"><span class="pre">--plugin.…--</span></code>), scripts (<code class="docutils literal notranslate"><span class="pre">window.MCMS.pluginSettings</span></code>) and CSS (custom properties)</p></td>
 <td><p>M13a</p></td>
 </tr>
-<tr class="row-odd"><td><p>2026-12-21</p></td>
+<tr class="row-even"><td><p>2026-12-21</p></td>
 <td><p>Menus are a package of their own (<code class="docutils literal notranslate"><span class="pre">mcms.menus</span></code>, Features), saved live; links to pages (following them) or checked addresses, three levels; responsive from the theme’s <code class="docutils literal notranslate"><span class="pre">md</span></code> breakpoint and tokens; bundled <code class="docutils literal notranslate"><span class="pre">mcms_menu</span></code> plugin, every link reachable without it</p></td>
 <td><p>ADR-020</p></td>
 </tr>
-<tr class="row-even"><td><p>2026-12-21</p></td>
+<tr class="row-odd"><td><p>2026-12-21</p></td>
 <td><p>Shared sections are a package of their own (<code class="docutils literal notranslate"><span class="pre">mcms.sections</span></code>, Features, after <code class="docutils literal notranslate"><span class="pre">pages</span></code> and <code class="docutils literal notranslate"><span class="pre">layouts</span></code>), with drafts; in use means not deletable; no nesting; pages and layouts may place them; a section sees only the visitor’s and the address’s data</p></td>
 <td><p>ADR-019</p></td>
 </tr>
-<tr class="row-odd"><td><p>2026-12-21</p></td>
+<tr class="row-even"><td><p>2026-12-21</p></td>
 <td><p>M12 is split into M12a (media and O7), M12b (shared sections, linked, with “make it part of this page”) and M12c (menus: pages or links, three levels, one editor per site, responsive)</p></td>
 <td><p>M12</p></td>
 </tr>
@@ -2958,7 +3076,7 @@ argument defaults, unordered test models), which are deliberate.</p>
 <h3>Commits<a class="headerlink" href="#commits" title="Link to this heading">#</a></h3>
 <p>Use short, imperative commit messages that name the sub-package, for example
 <code class="docutils literal notranslate"><span class="pre">render:</span> <span class="pre">contain</span> <span class="pre">errors</span> <span class="pre">per</span> <span class="pre">node</span></code>. One milestone delivery is one commit on the
-<code class="docutils literal notranslate"><span class="pre">overhaul</span></code> branch unless agreed otherwise.</p>
+<code class="docutils literal notranslate"><span class="pre">dev</span></code> branch unless agreed otherwise.</p>
 </section>
 </section>
 <hr class="docutils" />
@@ -3018,7 +3136,7 @@ uv<span class="w"> </span>run<span class="w"> </span>ruff<span class="w"> </span
 </pre></div>
 </div>
 <p>GitHub Actions (<code class="docutils literal notranslate"><span class="pre">.github/workflows/ci.yml</span></code>) runs the same checks on every push to
-<code class="docutils literal notranslate"><span class="pre">main</span></code> or <code class="docutils literal notranslate"><span class="pre">overhaul</span></code> and on every pull request, with tests on Python 3.13 and 3.14,
+<code class="docutils literal notranslate"><span class="pre">main</span></code> or <code class="docutils literal notranslate"><span class="pre">dev</span></code> and on every pull request, with tests on Python 3.13 and 3.14,
 each on SQLite and Postgres 17. It also builds the wheel and checks it contains the
 static files and bundled plugins. <code class="docutils literal notranslate"><span class="pre">.github/workflows/docs.yml</span></code> builds the
 documentation site on every push and pull request, with warnings as errors.</p>

@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>ADR-013: MCMS Files Architecture &#8212; django-mcms 0.4.0</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mcms.css?v=c394ad0d" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=6c02275b"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'Architecture/Architecture-Decision-Records/ADR-013-Files-Architecture';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://7th-pixel-studio.github.io/django-mcms/switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '0.4.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="ADR-014: MCMS Data Binding and Context Architecture" href="ADR-014-Data-Binding-and-Context-Architecture.html" />
+    <link rel="prev" title="ADR-012: Template Architecture" href="ADR-012-Template-Architecture.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.4.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="auto">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">django-mcms 0.4.0</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+            <li class="nav-item dropdown">
+                <button class="btn dropdown-toggle nav-item" type="button"
+                data-bs-toggle="dropdown" aria-expanded="false"
+                aria-controls="pst-nav-more-links">
+                    More
+                </button>
+                <ul id="pst-nav-more-links" class="dropdown-menu">
+                    
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class=" current active">
+  <a class="nav-link dropdown-item nav-internal" href="#" aria-current="page">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/menus.html">
+    mcms.menus
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+
+<li class=" ">
+  <a class="nav-link dropdown-item nav-internal" href="../../Packages/themestore.html">
+    themestore
+  </a>
+</li>
+
+                </ul>
+            </li>
+            
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/README.html">
+    Guides
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/01-Getting-started.html">
+    Getting started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/02-Editing-pages.html">
+    Editing pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/03-Themes.html">
+    Themes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/04-Showing-your-data.html">
+    Showing your data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/05-Adding-components.html">
+    Adding components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/06-Plugins.html">
+    Plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/07-Several-sites.html">
+    Several sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/08-Deploying.html">
+    Deploying
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Guides/09-Access-and-members.html">
+    Access and members
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/README.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/settings.html">
+    Settings
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/urls.html">
+    URLs
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/python.html">
+    Python
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/commands.html">
+    Commands
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/frontend.html">
+    Pages and scripts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../API/codes.html">
+    Codes
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../changelog.html">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../README.html">
+    django-mcms documentation
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../README.html">
+    Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../01-Vision.html">
+    Vision
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../02-Principles.html">
+    Principles
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../03-Repository-Structure.html">
+    Repository Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../04-Package-Architecture.html">
+    Package Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../05-How-MCMS-works.html">
+    How MCMS works
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="README.html">
+    Architecture Decision Records (ADRs)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/README.html">
+    Packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Glossary.html">
+    Glossary
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../development.html">
+    Developing django-mcms
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-001-Monorepo-Architecture.html">
+    ADR-001: Monorepo Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-002-Package-Structure.html">
+    ADR-002: Package Structure
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-003-uv-Workspace.html">
+    ADR-003: uv Workspace
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-004-Exceptions.html">
+    ADR-004: Exception Hierarchy
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-005-Field-Definitions-and-Model-Configuration-Architecture.html">
+    ADR-005: Canonical Field Definitions and Model Configuration Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-006-Design-System-Architecture.html">
+    ADR-006: Design System Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-007-Design-Language-and-Style-Values.html">
+    ADR-007: Design Language and Style Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-008-Theme-Definition.html">
+    ADR-008: Semantic Token-Based Theme Definition and Restricted CSS Values
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-009-Rendering-Tree-Component-Architecture.html">
+    ADR-009: Recursive Component Tree and Layout Composition Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-010-Data-Binding-Architecture.html">
+    ADR-010: Declarative Component Data Binding Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-011-RenderNode-Based-Rendering-Architecture.html">
+    ADR-011: RenderNode-Based Rendering Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-012-Template-Architecture.html">
+    ADR-012: Template Architecture
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    ADR-013: MCMS Files Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-014-Data-Binding-and-Context-Architecture.html">
+    ADR-014: MCMS Data Binding and Context Architecture
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-015-Plugins-Architecture.html">
+    ADR-015: MCMS Plugin System
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-016-Single-Distribution.html">
+    ADR-016: Single Distribution with Sub-packages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-017-Sites-and-Editor-Permissions.html">
+    ADR-017: Sites and Editor Permissions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-018-Viewer-Context-and-Access-Rules.html">
+    ADR-018: Viewer Context and Access Rules
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-019-Shared-Sections.html">
+    ADR-019: Shared Sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-020-Menus.html">
+    ADR-020: Menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="ADR-021-Theme-Store.html">
+    ADR-021: Theme store
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/core.html">
+    mcms.core
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/content.html">
+    mcms.content
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/data.html">
+    mcms.data
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/design.html">
+    mcms.design
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sites.html">
+    mcms.sites
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/files.html">
+    mcms.files
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/components.html">
+    mcms.components
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/render.html">
+    mcms.render
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/templates.html">
+    mcms.templates
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/layouts.html">
+    mcms.layouts
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/pages.html">
+    mcms.pages
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/plugins.html">
+    mcms.plugins
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/sections.html">
+    mcms.sections
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/menus.html">
+    mcms.menus
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/runtime.html">
+    The runtime (mcms)
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/editor.html">
+    mcms.editor
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/seeds.html">
+    mcms.seeds
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../Packages/themestore.html">
+    themestore
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/7th-Pixel-Studio/django-mcms" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">ADR-013: MCMS Files Architecture</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="adr-013-mcms-files-architecture">
+<h1>ADR-013: MCMS Files Architecture<a class="headerlink" href="#adr-013-mcms-files-architecture" title="Link to this heading">#</a></h1>
+<ul class="simple">
+<li><p><strong>Status:</strong> Accepted; amended 2026-12-21 (see “Amendment 1” below, which takes precedence)</p></li>
+<li><p><strong>Date:</strong> 2026-08-21</p></li>
+<li><p><strong>Scope:</strong> <code class="docutils literal notranslate"><span class="pre">mcms.files</span></code></p></li>
+</ul>
+<section id="amendment-1-2026-12-21-m12a-folders-image-details-and-renditions">
+<h2>Amendment 1 (2026-12-21, M12a): folders, image details and renditions<a class="headerlink" href="#amendment-1-2026-12-21-m12a-folders-image-details-and-renditions" title="Link to this heading">#</a></h2>
+<p>Three items of “Future Considerations” below are now part of <code class="docutils literal notranslate"><span class="pre">mcms.files</span></code>:</p>
+<ol class="arabic simple">
+<li><p><strong>Folders</strong> are paths stored on each file (<code class="docutils literal notranslate"><span class="pre">folder</span></code>, such as
+<code class="docutils literal notranslate"><span class="pre">blog/2026</span></code>), not a table of their own: a folder exists while a file is
+in it, and moving files is one update. Folders organise the library
+only; storage keys and URLs do not change.</p></li>
+<li><p><strong>Image details</strong> are stored on the file: <code class="docutils literal notranslate"><span class="pre">alt_text</span></code>, a focal point
+(<code class="docutils literal notranslate"><span class="pre">focal_x</span></code>, <code class="docutils literal notranslate"><span class="pre">focal_y</span></code> in percent) and, when known, <code class="docutils literal notranslate"><span class="pre">width</span></code> and
+<code class="docutils literal notranslate"><span class="pre">height</span></code>.</p></li>
+<li><p><strong>Renditions</strong> (smaller WebP copies, never crops) are made by
+<code class="docutils literal notranslate"><span class="pre">FileManager.create</span></code> when Pillow is installed, stored through the same
+<code class="docutils literal notranslate"><span class="pre">FileStorage</span></code> under <code class="docutils literal notranslate"><span class="pre">renditions/&lt;file</span> <span class="pre">id&gt;/</span></code>, recorded in
+<code class="docutils literal notranslate"><span class="pre">File.metadata[&quot;renditions&quot;]</span></code> and deleted with their file. Pillow is an
+optional extra (<code class="docutils literal notranslate"><span class="pre">django-mcms[images]</span></code>): without it nothing else changes.</p></li>
+</ol>
+<p>Pages find the file behind an image’s URL through
+<code class="docutils literal notranslate"><span class="pre">FileStorage.key_for_url</span></code> and <code class="docutils literal notranslate"><span class="pre">FileManager.image_for_url</span></code>; the renderer
+receives that lookup (<code class="docutils literal notranslate"><span class="pre">Renderer(image_lookup=…)</span></code>) and depends on no
+storage. Per-screen crops (“art direction”) remain out of scope.</p>
+</section>
+<section id="context">
+<h2>Context<a class="headerlink" href="#context" title="Link to this heading">#</a></h2>
+<p>MCMS requires a system for managing files and other media assets used by
+pages, components, templates, and other parts of the CMS.</p>
+<p>The file system needs to address two separate concerns:</p>
+<ol class="arabic simple">
+<li><p>Representing a file as an MCMS domain object.</p></li>
+<li><p>Storing and retrieving the actual file bytes.</p></li>
+</ol>
+<p>The persistence mechanism must also be independent from the physical storage
+backend. A file may eventually be stored on the local filesystem, Amazon S3,
+or another storage provider without changing the domain representation or
+database structure.</p>
+<p>The architecture should also remain consistent with the boundaries established
+by the other MCMS packages:</p>
+<ul class="simple">
+<li><p>Domain objects should not depend on Django.</p></li>
+<li><p>Django models should be persistence representations of domain objects.</p></li>
+<li><p>Repositories should own persistence operations.</p></li>
+<li><p>Infrastructure implementations should be replaceable.</p></li>
+<li><p>Unnecessary application/service abstractions should be avoided.</p></li>
+</ul>
+</section>
+<section id="decision">
+<h2>Decision<a class="headerlink" href="#decision" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.files</span></code> will use a layered architecture consisting of:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">File</span></code> — domain object representing a managed file.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FileStorage</span></code> — abstract class defining the physical storage contract.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LocalFileStorage</span></code> — local filesystem implementation of <code class="docutils literal notranslate"><span class="pre">FileStorage</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FileModel</span></code> — Django persistence model.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FileRepository</span></code> — persistence boundary between the domain and Django.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">FileManager</span></code> — coordinates operations that span both persistence and
+physical storage.</p></li>
+</ul>
+<section id="file-is-a-domain-object">
+<span id="1-file-is-a-domain-object"></span><h3>1. File is a domain object<a class="headerlink" href="#file-is-a-domain-object" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">File</span></code> represents the CMS-level identity and metadata of a file.</p>
+<p>It contains information such as:</p>
+<ul class="simple">
+<li><p>ID</p></li>
+<li><p>name</p></li>
+<li><p>MIME type</p></li>
+<li><p>size</p></li>
+<li><p>storage key</p></li>
+<li><p>status</p></li>
+<li><p>metadata</p></li>
+<li><p>creation timestamp</p></li>
+<li><p>modification timestamp</p></li>
+</ul>
+<p>The <code class="docutils literal notranslate"><span class="pre">File</span></code> domain object has no dependency on Django or a specific storage
+backend.</p>
+<p>The actual file contents are not part of the domain object.</p>
+</section>
+<section id="physical-storage-is-separated-from-persistence">
+<span id="2-physical-storage-is-separated-from-persistence"></span><h3>2. Physical storage is separated from persistence<a class="headerlink" href="#physical-storage-is-separated-from-persistence" title="Link to this heading">#</a></h3>
+<p>The actual bytes of a file are managed by <code class="docutils literal notranslate"><span class="pre">FileStorage</span></code>.</p>
+<p>The relationship is:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>File
+  |
+  | storage_key
+  v
+FileStorage
+  |
+  +-- LocalFileStorage
+  +-- future storage implementations
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">FileStorage</span></code> is an abstract base class using Python’s <code class="docutils literal notranslate"><span class="pre">ABC</span></code> mechanism.</p>
+<p>All storage operations are abstract and must be implemented by concrete
+subclasses.</p>
+<p>The storage contract currently consists of:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">save()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">delete()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">exists()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">open()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">url()</span></code></p></li>
+</ul>
+</section>
+<section id="storage-keys-identify-physical-files">
+<span id="3-storage-keys-identify-physical-files"></span><h3>3. Storage keys identify physical files<a class="headerlink" href="#storage-keys-identify-physical-files" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">File.storage_key</span></code> identifies the physical location of the file within the
+configured storage backend.</p>
+<p>The database therefore does not store the file contents.</p>
+<p>Instead:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>FileModel
+    |
+    +-- metadata
+    +-- storage_key
+                 |
+                 v
+           FileStorage
+                 |
+                 v
+            file bytes
+</pre></div>
+</div>
+<p>This allows the storage backend to change without changing the domain model.</p>
+</section>
+<section id="local-storage-is-the-initial-implementation">
+<span id="4-local-storage-is-the-initial-implementation"></span><h3>4. Local storage is the initial implementation<a class="headerlink" href="#local-storage-is-the-initial-implementation" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">LocalFileStorage</span></code> is the initial concrete implementation of <code class="docutils literal notranslate"><span class="pre">FileStorage</span></code>.</p>
+<p>It stores files beneath a configured root directory and exposes them through
+a configured base URL.</p>
+<p>Storage keys are resolved relative to the storage root.</p>
+<p>The implementation must prevent a storage key from escaping the configured
+root directory through path traversal.</p>
+<p>For example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>images/hero.jpg
+</pre></div>
+</div>
+<p>is valid, while:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>../outside.txt
+</pre></div>
+</div>
+<p>must be rejected.</p>
+</section>
+<section id="django-persistence-is-separate-from-the-domain">
+<span id="5-django-persistence-is-separate-from-the-domain"></span><h3>5. Django persistence is separate from the domain<a class="headerlink" href="#django-persistence-is-separate-from-the-domain" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">FileModel</span></code> is the Django persistence representation of <code class="docutils literal notranslate"><span class="pre">File</span></code>.</p>
+<p>It stores:</p>
+<ul class="simple">
+<li><p>ID</p></li>
+<li><p>name</p></li>
+<li><p>MIME type</p></li>
+<li><p>size</p></li>
+<li><p>storage key</p></li>
+<li><p>status</p></li>
+<li><p>metadata</p></li>
+<li><p>created timestamp</p></li>
+<li><p>updated timestamp</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">FileModel</span></code> does not use Django’s <code class="docutils literal notranslate"><span class="pre">FileField</span></code> for the physical file.</p>
+<p>The physical file remains the responsibility of <code class="docutils literal notranslate"><span class="pre">FileStorage</span></code>.</p>
+</section>
+<section id="filerepository-owns-persistence">
+<span id="6-filerepository-owns-persistence"></span><h3>6. FileRepository owns persistence<a class="headerlink" href="#filerepository-owns-persistence" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">FileRepository</span></code> provides persistence operations for <code class="docutils literal notranslate"><span class="pre">File</span></code>.</p>
+<p>It is responsible for translating between:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>File &lt;-&gt; FileModel
+</pre></div>
+</div>
+<p>The repository provides operations such as:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">create()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">save()</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">delete()</span></code></p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">FileRepository</span></code> does not manipulate physical file contents.</p>
+<p>It should not depend on <code class="docutils literal notranslate"><span class="pre">FileStorage</span></code>.</p>
+</section>
+<section id="filemanager-coordinates-cross-boundary-operations">
+<span id="7-filemanager-coordinates-cross-boundary-operations"></span><h3>7. FileManager coordinates cross-boundary operations<a class="headerlink" href="#filemanager-coordinates-cross-boundary-operations" title="Link to this heading">#</a></h3>
+<p>Some file operations involve both the database and physical storage.</p>
+<p>For example, creating a file requires:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>FileStorage.save()
+         +
+FileRepository.create()
+</pre></div>
+</div>
+<p>These operations cannot be made truly atomic because database transactions
+cannot atomically include arbitrary filesystem or external object-storage
+operations.</p>
+<p><code class="docutils literal notranslate"><span class="pre">FileManager</span></code> therefore coordinates these operations.</p>
+<p>For creation, the physical file is stored first and the database record is
+then persisted. If persistence fails, the manager attempts to remove the
+physical file as compensation.</p>
+<p>The manager is not the domain owner of <code class="docutils literal notranslate"><span class="pre">File</span></code>; it is an application-level
+coordinator.</p>
+</section>
+<section id="file-lifecycle-distinguishes-archiving-from-purging">
+<span id="8-file-lifecycle-distinguishes-archiving-from-purging"></span><h3>8. File lifecycle distinguishes archiving from purging<a class="headerlink" href="#file-lifecycle-distinguishes-archiving-from-purging" title="Link to this heading">#</a></h3>
+<p>Files have an explicit lifecycle status.</p>
+<p>Currently:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ACTIVE</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ARCHIVED</span></code></p></li>
+</ul>
+<p>Archiving removes a file from active CMS use without immediately removing its
+physical contents.</p>
+<p>Physical deletion is represented by a separate purge operation.</p>
+<p>Conceptually:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>ACTIVE
+  |
+  v
+ARCHIVED
+  |
+  v
+PURGED
+</pre></div>
+</div>
+<p>This distinction allows future cleanup mechanisms to safely remove archived
+files without immediately destroying the persistence record.</p>
+</section>
+<section id="no-fileregistry">
+<span id="9-no-fileregistry"></span><h3>9. No FileRegistry<a class="headerlink" href="#no-fileregistry" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mcms.files</span></code> does not introduce an in-memory <code class="docutils literal notranslate"><span class="pre">FileRegistry</span></code>.</p>
+<p>Files are persisted through the repository and loaded when required.</p>
+<p>Caching may be introduced later if profiling demonstrates a need for it, but
+caching is not part of the current architecture.</p>
+</section>
+<section id="no-generic-service-layer">
+<span id="10-no-generic-service-layer"></span><h3>10. No generic service layer<a class="headerlink" href="#no-generic-service-layer" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">FileManager</span></code> exists specifically because file operations cross two distinct
+infrastructure boundaries:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Database
+Physical storage
+</pre></div>
+</div>
+<p>A generic <code class="docutils literal notranslate"><span class="pre">FileService</span></code> abstraction is not introduced merely for the sake of
+having a service layer.</p>
+<p>Additional abstractions should only be introduced when a concrete
+responsibility requires them.</p>
+</section>
+</section>
+<section id="consequences">
+<h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading">#</a></h2>
+<section id="positive-consequences">
+<h3>Positive consequences<a class="headerlink" href="#positive-consequences" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The domain remains independent of Django.</p></li>
+<li><p>The database is independent of the physical storage backend.</p></li>
+<li><p>Local filesystem storage can later be replaced with S3 or another backend.</p></li>
+<li><p>File metadata can be queried without accessing the physical file.</p></li>
+<li><p>Storage operations can be tested independently from Django.</p></li>
+<li><p>Persistence can be tested independently from storage.</p></li>
+<li><p>Cross-boundary operations have an explicit coordinator.</p></li>
+<li><p>Archiving provides a safer lifecycle than immediate physical deletion.</p></li>
+<li><p>The architecture remains consistent with the separation used by other MCMS
+packages.</p></li>
+</ul>
+</section>
+<section id="negative-consequences">
+<h3>Negative consequences<a class="headerlink" href="#negative-consequences" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>Creating or deleting a file involves multiple systems.</p></li>
+<li><p>Database transactions cannot provide complete atomicity across the database
+and physical storage.</p></li>
+<li><p>Failed storage/database operations may require compensating actions.</p></li>
+<li><p>A future cleanup mechanism may be required for orphaned physical files.</p></li>
+<li><p>There is additional code compared with simply using Django’s <code class="docutils literal notranslate"><span class="pre">FileField</span></code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="rejected-alternatives">
+<h2>Rejected Alternatives<a class="headerlink" href="#rejected-alternatives" title="Link to this heading">#</a></h2>
+<section id="django-filefield">
+<h3>Django FileField<a class="headerlink" href="#django-filefield" title="Link to this heading">#</a></h3>
+<p>Rejected because it couples the persistence model directly to Django’s file
+storage mechanism and makes the storage boundary less explicit.</p>
+</section>
+<section id="protocol-based-filestorage">
+<h3>Protocol-based FileStorage<a class="headerlink" href="#protocol-based-filestorage" title="Link to this heading">#</a></h3>
+<p>Rejected in favor of an abstract base class because the project requires an
+explicit storage contract where concrete implementations must implement every
+storage operation.</p>
+</section>
+<section id="filerepository-managing-physical-storage">
+<h3>FileRepository managing physical storage<a class="headerlink" href="#filerepository-managing-physical-storage" title="Link to this heading">#</a></h3>
+<p>Rejected because repositories are responsible for persistence, not physical
+file management.</p>
+</section>
+<section id="file-containing-a-filestorage-instance">
+<h3>File containing a FileStorage instance<a class="headerlink" href="#file-containing-a-filestorage-instance" title="Link to this heading">#</a></h3>
+<p>Rejected because the domain object should not depend on infrastructure.</p>
+</section>
+<section id="immediate-physical-deletion-on-archive">
+<h3>Immediate physical deletion on archive<a class="headerlink" href="#immediate-physical-deletion-on-archive" title="Link to this heading">#</a></h3>
+<p>Rejected because archiving should preserve the physical asset and allow future
+cleanup or restoration workflows.</p>
+</section>
+<section id="fileregistry">
+<h3>FileRegistry<a class="headerlink" href="#fileregistry" title="Link to this heading">#</a></h3>
+<p>Rejected because an in-memory registry provides no demonstrated benefit at
+this stage. Caching can be introduced later if required.</p>
+</section>
+<section id="generic-fileservice">
+<h3>Generic FileService<a class="headerlink" href="#generic-fileservice" title="Link to this heading">#</a></h3>
+<p>Rejected because it would add an abstraction without a specific responsibility.
+<code class="docutils literal notranslate"><span class="pre">FileManager</span></code> is retained because it coordinates operations spanning database
+persistence and physical storage.</p>
+</section>
+</section>
+<section id="future-considerations">
+<h2>Future Considerations<a class="headerlink" href="#future-considerations" title="Link to this heading">#</a></h2>
+<p>The following are intentionally outside the current implementation:</p>
+<ul class="simple">
+<li><p>S3 or other object-storage implementations.</p></li>
+<li><p>Background cleanup of archived files.</p></li>
+<li><p>Orphan-file detection.</p></li>
+<li><p>File deduplication.</p></li>
+<li><p>File versioning.</p></li>
+<li><p>Folder/directory management.</p></li>
+<li><p>Image transformations and thumbnails.</p></li>
+<li><p>Upload sessions or chunked uploads.</p></li>
+<li><p>File access permissions.</p></li>
+<li><p>CDN integration.</p></li>
+<li><p>Storage quotas.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="ADR-012-Template-Architecture.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">ADR-012: Template Architecture</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="ADR-014-Data-Binding-and-Context-Architecture.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">ADR-014: MCMS Data Binding and Context Architecture</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#amendment-1-2026-12-21-m12a-folders-image-details-and-renditions">Amendment 1 (2026-12-21, M12a): folders, image details and renditions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#context">Context</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#decision">Decision</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#file-is-a-domain-object">1. File is a domain object</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#physical-storage-is-separated-from-persistence">2. Physical storage is separated from persistence</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#storage-keys-identify-physical-files">3. Storage keys identify physical files</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-storage-is-the-initial-implementation">4. Local storage is the initial implementation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#django-persistence-is-separate-from-the-domain">5. Django persistence is separate from the domain</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filerepository-owns-persistence">6. FileRepository owns persistence</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filemanager-coordinates-cross-boundary-operations">7. FileManager coordinates cross-boundary operations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#file-lifecycle-distinguishes-archiving-from-purging">8. File lifecycle distinguishes archiving from purging</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#no-fileregistry">9. No FileRegistry</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#no-generic-service-layer">10. No generic service layer</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consequences">Consequences</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#positive-consequences">Positive consequences</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#negative-consequences">Negative consequences</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rejected-alternatives">Rejected Alternatives</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#django-filefield">Django FileField</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#protocol-based-filestorage">Protocol-based FileStorage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#filerepository-managing-physical-storage">FileRepository managing physical storage</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#file-containing-a-filestorage-instance">File containing a FileStorage instance</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#immediate-physical-deletion-on-archive">Immediate physical deletion on archive</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fileregistry">FileRegistry</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#generic-fileservice">Generic FileService</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#future-considerations">Future Considerations</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026, 7th Pixel Studio.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 9.2.0.
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

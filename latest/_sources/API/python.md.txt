@@ -214,6 +214,7 @@ Every MCMS exception derives from `mcms.core.exceptions.MCMSError`, so
 | `SectionError` | `mcms.sections.exceptions` | Shared sections; `SectionNotFoundError` when one does not exist |
 | `MenuError` | `mcms.menus.exceptions` | A menu's links are not valid |
 | `SeedError` | `mcms.seeds.bundle` | Seed bundles |
+| `ThemeStoreError` | `mcms.themestore.exceptions` | The theme store; `ThemePackageError` for an invalid package, `StarterError` when a starter cannot be loaded, `PluginsNeededError` (with `needs`) when a theme needs plugins that are not ready |
 
 The messages are written to be shown to the person who caused them.
 
@@ -226,4 +227,9 @@ The messages are written to be shown to the person who caused them.
 | `check_theme(data)` | `mcms.design.checker` | The problems (`level`, `path`, `message`) of a theme's JSON data |
 | `SiteMenus`, `clean_items` | `mcms.menus.lookup`, `mcms.menus.items` | Menus from code: the links a site's menu shows; checking links before storing them (see [mcms.menus](../Packages/menus.md)) |
 | `SectionRepository`, `SiteSections`, `section_usages` | `mcms.sections.repository`, `mcms.sections.lookup`, `mcms.sections.usages` | Shared sections from code: create, publish, find where one is used (see [mcms.sections](../Packages/sections.md)) |
+| `check_package`, `read_folder`, `read_zip` | `mcms.themestore.package` | Check a theme package, as the store does (see [mcms.themestore](../Packages/themestore.md)) |
+| `install_from_store`, `install_package`, `plan_starter`, `load_starter` | `mcms.themestore.manager` | Install store themes (with `with_plugins=True`, their plugins too) and load their starters from code |
+| `plugin_needs`, `provide_plugins`, `PluginNeed`, `PluginStatus` | `mcms.themestore.manager` | What a theme's plugins need on this installation, and providing them |
+| `register_template_provider`, `provided_templates`, `ProvidedTemplate` | `mcms.templates.providers` | Offer site-dependent templates in the editor (the theme store offers a site's theme's templates) |
+| `export_package` | `mcms.themestore.export` | A stored theme, and a site's pages, as a theme package |
 | `__version__` | `mcms` | The installed version |
